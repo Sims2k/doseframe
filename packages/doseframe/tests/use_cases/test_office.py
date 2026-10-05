@@ -119,6 +119,7 @@ def test_version_detail(world: World) -> None:
     assert detail.medication.name == "Adrenalin"
     assert detail.permitted == {Operation.WITHDRAW}
     assert detail.evaluation.submittable
+    assert detail.today == world.clock.today()
     assert detail.approval == ApprovalReasons(
         not_author=True, approver_role=True, complete=True, cases_pass=True
     )

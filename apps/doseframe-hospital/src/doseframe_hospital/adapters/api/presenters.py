@@ -273,6 +273,7 @@ def version_detail(d: VersionDetail, content: Any, names: Mapping[str, str]) -> 
         "change_reason": v.change_reason,
         "effective_from": iso(v.effective_from),
         "review_overdue": d.review_overdue,
+        "today": iso(d.today),
         "content": content,
         "events": events(v, names),
         "evaluation": evaluation(d.evaluation),

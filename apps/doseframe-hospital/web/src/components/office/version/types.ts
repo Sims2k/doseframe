@@ -15,6 +15,8 @@ export type Detail = {
   change_reason: string;
   effective_from: string | null;
   review_overdue: boolean;
+  /** The hospital's date on the server, the earliest start date an approval accepts. */
+  today: string;
   content: Json;
   events: { kind: string; at: string; actor: string | null; reason: string | null; fallback_note: string | null }[];
   evaluation: Evaluation;

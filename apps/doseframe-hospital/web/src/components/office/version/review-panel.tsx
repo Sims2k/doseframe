@@ -18,7 +18,8 @@ import { cn } from "@/lib/utils";
 /** The four-eyes review: why approval is or is not possible, then approve or reject. */
 export function ReviewPanel({ detail, act }: { detail: Detail; act: Act }) {
   const { t } = useTranslation();
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  // The server's date, not the browser's: around midnight the two differ.
+  const [date, setDate] = useState(detail.today);
   const [rejecting, setRejecting] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
   const reasons = detail.approval_reasons;
@@ -59,7 +60,7 @@ export function ReviewPanel({ detail, act }: { detail: Detail; act: Act }) {
                   {t("office.effective_from")}
                   <Hint topic="effective_from" className="-my-1" />
                 </FieldLabel>
-                <Input id="effective" type="date" className="w-44" value={date} onChange={(e) => setDate(e.target.value)} />
+                <Input id="effective" type="date" className="w-44" min={detail.today} value={date} onChange={(e) => setDate(e.target.value)} />
               </Field>
               <Button onClick={() => act(() => post(`/versions/${detail.id}/approve`, { effective_from: date }), t("office.approved"))}>
                 {t("office.approve")}

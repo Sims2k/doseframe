@@ -96,6 +96,7 @@ class VersionDetail:
     permitted: frozenset[Operation]
     approval: ApprovalReasons
     review_overdue: bool
+    today: date  # the hospital's date: the earliest start date an approval accepts
 
 
 class ProtocolOffice:
@@ -160,6 +161,7 @@ class ProtocolOffice:
             permitted=permitted,
             approval=approval,
             review_overdue=version.is_review_overdue(self._clock.today()),
+            today=self._clock.today(),
         )
 
     def diff(self, user_id: str, version_id: str) -> list[FieldChange]:
