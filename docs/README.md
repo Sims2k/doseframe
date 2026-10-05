@@ -1,5 +1,7 @@
 # Doseframe docs
 
+The code is outside this folder: the library in `packages/doseframe`, the hospital app in `apps/doseframe-hospital`. See the repository README for how to run it.
+
 | Folder | What it holds | Edit? |
 |---|---|---|
 | `documentation/` | Three PDFs from one LaTeX source (see below). New diagrams go in `diagrams/`. | Yes |

@@ -1,6 +1,6 @@
 # Doseframe: Implementation Specification
 
-**Version:** 1.0 · **Date:** 5 October 2026 · **Status:** agreed basis for implementation
+**Version:** 1.1 · **Date:** 5 October 2026 · **Status:** implemented (M0 to M9, see Section 17)
 **Reads with:** `docs/documentation/doseframe-documentation.tex` (design), `docs/research/specification/PerfusKlar-Fachliche-Spezifikation.md` (clinical requirements, IDs such as ST-01, RP-02, AT-05)
 
 This document turns the design documentation into buildable work. Where it is more precise than the design documents, this document wins for the implementation; Section 15 lists every place where it deliberately differs, so the LaTeX documents can be updated afterwards.
@@ -509,6 +509,9 @@ To be carried into the LaTeX sources (team documentation first, then assignment 
 9. The reverse check reports dose limit violations as WARN and keeps the numbers visible (S-1, to be confirmed by clinicians).
 10. Protocol matching is a POST request so that the weight never appears in a URL.
 11. The glossary entry "Hot-spot" says three hot-spots; it should say four.
+12. `Finding` and `Severity` live in a small `findings` package below `protocols`, so schemes can report findings about their own data.
+13. A `SchemeRegistry` maps a stored scheme kind to its class; the governance interactors are one class, `ProtocolOffice`.
+14. The schema of the database belongs to the gateway (`adapters/persistence/tables.py`); routers depend on an `ApiServices` object, not on the container, so no adapter imports the infrastructure.
 
 ---
 
@@ -523,3 +526,33 @@ To be carried into the LaTeX sources (team documentation first, then assignment 
 | Where the backend demo is hosted (Vercel hosts only the frontend) | Simon | decided in M9 |
 | Is the PyPI name `doseframe` free; is publishing needed? | Simon | the library is used from the workspace; no publication in v1 |
 | Portuguese interface and reviewers of the interface texts | Simon, course | EN and DE only |
+
+---
+
+## 17. Implementation status (5 October 2026)
+
+All milestones M0 to M9 are implemented on the branch `claude/hopeful-faraday-8djx8s`, except the hosted demo deployment, which waits for the hosting decision in Section 16.
+
+| Milestone | State | Evidence |
+|---|---|---|
+| M0 Scaffolding | done | `make check` runs Ruff, ty, ESLint, tsc, four import contracts, pytest, Vitest; GitHub Actions has Python, web and e2e jobs |
+| M1 Units | done | `packages/doseframe/tests/units` (AT-02, AT-03, round-trip property) |
+| M2 Calculation | done | worked examples A to E, inverse properties, structural rules, AT-09 |
+| M3 Rounding and checks | done | hot-spot 2 and 4 tests with second implementations; dose unit mismatch blocked |
+| M4 Governance | done | lifecycle, G1, G2, activation, diff, AT-04, AT-12 (domain) |
+| M5 Use cases | done | gate, calculation, reverse check, office; AT-05 (backend), AT-06, AT-08, DA-06 |
+| M6 Backend | done | SQLite repository, codec, API, accounts, seed; AT-11 privacy test, AT-12 over HTTP |
+| M7 Bedside interface | done | flows 1 and 2, cross-check, blocked and unavailable states, EN and DE |
+| M8 Protocol office | done | list, editor with live reference cases, diff, review, approval, withdrawal, accounts |
+| M9 End to end | done except hosting | Playwright: example A in DE (0,096 ml/h, +4,17 %) and EN, blocked dose, ambiguous input, AT-05, AT-10, the four-eyes cycle |
+
+Found during implementation and handled:
+- Units are scaled by exact fractions, because 1/1440 (per day in minutes) has no finite decimal; conversions divide once, at the end.
+- An undiluted ("pur") syringe draws exactly the final volume and is allowed; only more than the final volume blocks.
+- FastAPI's default validation error echoes the submitted input; Doseframe's handler names fields only, and unexpected errors are logged by type only.
+- SQLite drops time zones from timestamps; a UTC column type restores them.
+- Numbers inside warning texts are localized in the interface, so a German screen never shows 0.096 next to 0,096.
+- The shadcn/ui registry was not reachable from the build environment; the few components used are written in the project in the same style.
+
+Not built in v1, by decision: `VialSizeRounding`, the Portuguese interface, email reminders, creating a brand-new protocol from the interface (the API supports it; the office derives changes from published versions), and offline operation.
+

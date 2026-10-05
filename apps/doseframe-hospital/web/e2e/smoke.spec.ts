@@ -105,3 +105,24 @@ test("protocol office: change, four-eyes review, publication", async ({ page }) 
   await expect(page.getByText("Approved.")).toBeVisible();
   await expect(page.getByText("Published").first()).toBeVisible();
 });
+
+test("a changed input clears the result, and a reload keeps no case (AT-05, AT-10)", async ({ page }) => {
+  await page.goto("/calculate");
+  await chooseLanguage(page, "en");
+  await pickAdrenaline(page, "2.4", {
+    medication: /Medication/,
+    weight: /^Weight$/,
+    find: /Show protocols/,
+    use: /Use this version/,
+  });
+  await page.getByLabel("Prescribed dose").fill("0.02");
+  await page.getByRole("button", { name: "Calculate" }).click();
+  await expect(page.getByText("0.096 ml/h").first()).toBeVisible();
+  await page.getByLabel("Prescribed dose").fill("0.03");
+  await expect(page.getByText("Exact rate")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Calculate" }).click();
+  await expect(page.getByText("Exact rate")).toBeVisible();
+  await page.goto("/cross-check");
+  await expect(page.getByText(/There is no calculation in this window/)).toBeVisible();
+});
