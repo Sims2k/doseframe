@@ -1,0 +1,52 @@
+% Wireframe, flow 1: prepare a new perfusor (nurse). Spec example A:
+% 2.4 kg, 30 ug/ml, 0.02 ug/kg/min -> 0.096 ml/h; checked setting 0.10 ml/h -> +4.17 %.
+\begin{tikzpicture}[font=\sffamily\scriptsize]
+% ---- screen 1: choose the protocol ----
+\wfscreen{7.4}{9.2}{Doseframe \textperiodcentered{} \tr{New perfusor}{Neuer Perfusor}}
+\node[wfhead] at (0.35,-1.15) {\tr{1. Protocol}{1. Protokoll}};
+\wffield{(0.35,-2.05)}{6.7}{\tr{Medication}{Medikament}}{Adrenalin}{$\vee$}
+\wffield{(0.35,-3.05)}{3.2}{\tr{Body weight}{K\"orpergewicht}}{\tr{2.4}{2,4}}{kg}
+\wfmark{(-0.3,-2.8)}{1}
+\node[wftext, text=mutedColor] at (0.35,-3.85) {\tr{Matching published protocols}{Passende freigegebene Protokolle}};
+\draw[wfcard] (0.35,-4.2) rectangle (7.05,-5.7);
+\draw[actColor, fill=actColor] (0.62,-4.52) circle (0.1);
+\node[wftext, font=\sffamily\scriptsize\bfseries] at (0.9,-4.35) {Adrenalin -- \tr{standard concentration}{Standardkonzentration}};
+\node[wftext] at (0.9,-4.8) {\tr{Version 7 \textperiodcentered{} published 01.09.2026}{Version 7 \textperiodcentered{} freigegeben 01.09.2026}};
+\node[wftext] at (0.9,-5.2) {1--10\,kg \textperiodcentered{} 30\,\textmu g/ml \textperiodcentered{} \tr{final volume 50\,ml}{ad 50\,ml}};
+\draw[draw=wfLine, rounded corners=2pt] (0.35,-5.9) rectangle (7.05,-6.9);
+\draw[wfLine] (0.62,-6.22) circle (0.1);
+\node[wftext] at (0.9,-6.05) {Adrenalin -- \tr{individual preparation}{individuelle Zubereitung}};
+\node[wftext, text=mutedColor] at (0.9,-6.5) {\tr{Version 3 \textperiodcentered{} 0.5--10\,kg}{Version 3 \textperiodcentered{} 0,5--10\,kg}};
+\wfmark{(-0.3,-4.95)}{2}
+\wfnote{(0.35,-7.2)}{6.7}{\tr{Only published versions whose weight range contains 2.4\,kg are listed. Nothing is chosen automatically.}{Angezeigt werden nur freigegebene Versionen, deren Gewichtsbereich 2,4\,kg enth\"alt. Nichts wird automatisch ausgew\"ahlt.}}
+\wfbutton{(0.35,-8.2)}{6.7}{\tr{Confirm version 7}{Version 7 best\"atigen}}
+
+\draw[-{Latex[length=2.5mm]}, actColor, line width=1pt] (7.45,-5.9) -- (7.95,-5.9);
+
+% ---- screen 2: dose and result ----
+\begin{scope}[xshift=8cm]
+\wfscreen{7.4}{9.2}{Doseframe \textperiodcentered{} \tr{New perfusor}{Neuer Perfusor}}
+\draw[draw=wfLine, fill=mutedColor!8, rounded corners=2pt] (0.35,-1.1) rectangle (7.05,-1.7);
+\node[anchor=west, font=\sffamily\scriptsize] at (0.5,-1.4) {Adrenalin \textperiodcentered{} v7 \textperiodcentered{} \tr{2.4}{2,4}\,kg \textperiodcentered{} 30\,\textmu g/ml};
+\node[anchor=east, font=\sffamily\scriptsize, text=actColor] at (6.95,-1.4) {\tr{change}{\"andern}};
+\wffield{(0.35,-2.3)}{4.2}{\tr{Prescribed dose}{Verordnete Dosis}}{\tr{0.02}{0,02}}{\textmu g/kg/min}
+\wfmark{(-0.3,-2.55)}{3}
+\draw[wfcard] (0.35,-3.1) rectangle (7.05,-6.3);
+\node[wftext, font=\sffamily\tiny, text=mutedColor] at (0.55,-3.25) {\tr{PREPARATION}{ZUBEREITUNG}};
+\node[wftext] at (0.55,-3.55) {30\,\textmu g/ml \textperiodcentered{} \tr{final volume 50\,ml, as in version 7}{ad 50\,ml, laut Version 7}};
+\node[wftext, font=\sffamily\tiny, text=mutedColor] at (0.55,-4.05) {\tr{EXACT RATE}{EXAKTE LAUFRATE}};
+\node[wftext, font=\sffamily\Large\bfseries] at (0.55,-4.3) {\tr{0.096}{0,096}\,ml/h};
+\node[wftext, font=\sffamily\tiny, text=mutedColor] at (0.55,-5.1) {\tr{CALCULATION}{RECHENWEG}};
+\node[wftext, font=\sffamily\tiny] at (0.55,-5.4) {\tr{0.02}{0,02}\,\textmu g/kg/min $\times$ \tr{2.4}{2,4}\,kg $\times$ 60\,min/h $\div$ 30\,\textmu g/ml $=$ \tr{0.096}{0,096}\,ml/h};
+\node[wftext, font=\sffamily\tiny, text=mutedColor] at (0.55,-5.8) {\tr{Every value carries its unit.}{Jeder Wert steht mit seiner Einheit.}};
+\wfmark{(-0.3,-4.6)}{4}
+\wffield{(0.35,-6.95)}{2.8}{\tr{Pump setting to check}{Zu pr\"ufende Einstellung}}{\tr{0.10}{0,10}}{ml/h}
+\draw[wfwarn] (3.35,-6.75) rectangle (7.05,-7.65);
+\node[wftext, font=\sffamily\scriptsize\bfseries, text=wfWarn!80!black] at (3.5,-6.85) {\tr{Delivers 0.0208}{Ergibt 0,0208}\,\textmu g/kg/min};
+\node[wftext, text=wfWarn!80!black] at (3.5,-7.25) {\tr{+4.17\,\% above prescribed}{+4,17\,\% \"uber Verordnung}};
+\wfmark{(-0.3,-7.2)}{5}
+\wfnote{(0.35,-7.85)}{6.7}{\tr{No approved rounding rule for this protocol: the tool suggests no setting, it only checks yours.}{F\"ur dieses Protokoll gibt es keine freigegebene Rundungsregel: Das Tool schl\"agt keine Einstellung vor, es pr\"uft nur Ihre.}}
+\wfbuttonalt{(0.35,-8.45)}{6.7}{\tr{Open cross-check view}{Gegenkontrolle \"offnen}}
+\wfmark{(-0.3,-8.7)}{6}
+\end{scope}
+\end{tikzpicture}

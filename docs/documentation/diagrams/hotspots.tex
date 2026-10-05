@@ -1,0 +1,82 @@
+% Framework kernel, hot-spots, and plug-ins, after the course's framework lecture (Aula 5.2).
+% Left: the kernel, frozen spots grouped in three zones, each tile with what it guarantees.
+% Right edge: four sockets (hot-spots), each with its interface and design pattern.
+% Plugs: teal = default plug-in shipped by the framework, dashed = planned.
+% Bottom band (olive): what this hospital supplies. Hospital facts live only there. Not a UML diagram.
+\begin{tikzpicture}[
+    font=\sffamily\scriptsize, text=inkColor,
+    kernel/.style={draw=actColor, fill=frameworkFill, rounded corners=3pt, line width=0.9pt},
+    zone/.style={font=\sffamily\scriptsize\bfseries, text=actColor!70!black, anchor=west},
+    tile/.style={draw=actColor!55, fill=white, rounded corners=2pt, minimum width=7.6cm, minimum height=0.82cm,
+                 align=left, text width=7.3cm, inner sep=2.5pt},
+    socket/.style={draw=inkColor, fill=white, rounded corners=1pt, minimum width=0.5cm, minimum height=1.0cm, line width=0.7pt},
+    plug/.style={draw=actColor!70!black, fill=frameworkFill, rounded corners=2pt, minimum width=5.6cm, minimum height=0.6cm, align=center},
+    hplug/.style={plug, draw=investigateColor!60!black, fill=instanceFill},
+    cable/.style={draw=inkColor, line width=0.7pt},
+    caption/.style={align=left, anchor=south west, inner sep=1pt},
+    chip/.style={draw=investigateColor!60!black, fill=white, rounded corners=2pt, inner sep=3pt, align=center, font=\sffamily\scriptsize}
+  ]
+\newcommand{\tl}[3]{\node[tile] at (4.1,#1) {\textbf{#2}\\[-1pt]{\color{mutedColor}#3}};}
+
+% ---------------- kernel ----------------
+\draw[kernel] (0,0) rectangle (8.2,-13.95);
+\node[font=\sffamily\small\bfseries, anchor=north] at (4.1,-0.15) {Framework kernel};
+\node[text=mutedColor, anchor=north] at (4.1,-0.6) {frozen spots: the same in every hospital};
+
+\node[zone] at (0.3,-1.3) {GOVERNANCE};
+\tl{-1.95}{Protocol lifecycle \textcolor{patternColor}{(State)}}{six states; every change of state is an explicit operation}
+\tl{-2.9}{Four-eyes rule}{author and approver are two different people}
+\tl{-3.85}{Reference cases before approval}{every worked example must give its expected result}
+\tl{-4.8}{Drafts copy the published version \textcolor{patternColor}{(Prototype)}}{\texttt{derive\_draft()} keeps \texttt{based\_on} for the review diff}
+
+\node[zone] at (0.3,-5.55) {CALCULATION SAFETY};
+\tl{-6.2}{Units on every value}{exact decimals; insulin units (IU) never become mg}
+\tl{-7.15}{Availability gate}{no usable, approved version, no numbers}
+\tl{-8.1}{Check chain \textcolor{patternColor}{(Chain of Responsibility)}}{unit and limit checks always run; a BLOCK finding stops}
+\tl{-9.05}{Exact value and deviation}{any rounded value comes with its deviation in \%}
+\tl{-10.0}{Structural rules}{drawn-up volume above final volume: always BLOCK}
+
+\node[zone] at (0.3,-10.75) {DATA};
+\tl{-11.4}{Weight matching}{lower limit included, upper limit excluded}
+\tl{-12.35}{Nothing about a case is stored}{weight, dose, and result are never saved or logged}
+\tl{-13.3}{Versions are never overwritten}{every result names the exact version it used}
+
+% ---------------- sockets, captions, plugs ----------------
+\foreach \n/\y in {1/-2.4, 2/-5.6, 3/-8.9, 4/-12.0} {
+  \node[socket] (s\n) at (8.2,\y) {};
+  \fill[inkColor] ($(s\n.center)+(0,0.2)$) circle (0.055) ($(s\n.center)+(0,-0.2)$) circle (0.055);
+}
+\node[caption] at (8.65,-2.3)  {\textbf{Hot-spot \#1} \textcolor{patternColor}{\textbf{Strategy}}\\ CalculationStrategy\\{\color{mutedColor}how to calculate}};
+\node[caption] at (8.65,-5.5)  {\textbf{Hot-spot \#2} \textcolor{patternColor}{\textbf{Strategy}}\\ RoundingPolicy\\{\color{mutedColor}how to round}};
+\node[caption] at (8.65,-8.8)  {\textbf{Hot-spot \#3} \textcolor{patternColor}{\textbf{Factory Method}}\\ PreparationScheme\\{\color{mutedColor}how the syringe is prepared}};
+\node[caption] at (8.65,-11.9) {\textbf{Hot-spot \#4} \textcolor{patternColor}{\textbf{Chain of Resp.}}\\ Check\\{\color{mutedColor}extra checks}};
+
+\node[plug] (p11) at (16.4,-2.0) {StandardConcentrationStrategy};
+\node[plug] (p12) at (16.4,-2.8) {IndividualPreparationStrategy};
+\node[plug] (p21) at (16.4,-4.8) {NoAutoRounding \textcolor{mutedColor}{(default)}};
+\node[plug] (p22) at (16.4,-5.6) {NearestPumpStepRounding};
+\node[plug, dashed] (p23) at (16.4,-6.4) {VialSizeRounding \textcolor{mutedColor}{\guillemotleft planned\guillemotright}};
+\node[plug] (p31) at (16.4,-8.1) {StandardConcentrationScheme};
+\node[plug] (p32) at (16.4,-8.9) {IndividualPreparationScheme};
+\node[plug, dashed, fill=white, draw=mutedColor, text=mutedColor] (p33) at (16.4,-9.7) {TwoStepPreparationScheme \guillemotleft planned\guillemotright};
+\node[plug] (p41) at (16.4,-11.6) {UnitCheck \textcolor{mutedColor}{(mandatory)}};
+\node[plug] (p42) at (16.4,-12.4) {LimitCheck \textcolor{mutedColor}{(mandatory)}};
+\node[hplug, dashed] (p43) at (16.4,-13.2) {hospital checks \textcolor{mutedColor}{(none in v1)}};
+
+\foreach \n/\ps in {1/{p11,p12}, 2/{p21,p22,p23}, 3/{p31,p32,p33}, 4/{p41,p42,p43}} {
+  \coordinate (j\n) at ($(s\n.east)+(4.6,0)$);
+  \draw[cable] (s\n.east) -- (j\n);
+  \foreach \p in \ps \draw[cable] (j\n) |- (\p.west);
+}
+
+% ---------------- what this hospital supplies ----------------
+\draw[draw=investigateColor!60!black, fill=instanceFill, rounded corners=3pt, line width=0.9pt] (0,-14.6) rectangle (19.2,-16.95);
+\node[font=\sffamily\small\bfseries, anchor=north west] at (0.2,-14.7) {Doseframe instance: what this hospital supplies};
+\node[text=mutedColor, anchor=north west] at (0.2,-15.2) {data and configuration, approved like any protocol content; nothing here is part of the kernel};
+\node[chip, anchor=north west] (c1) at (0.2,-15.8) {protocols: concentrations,\\weight ranges, limit values};
+\node[chip, right=0.25cm of c1] (c2) {rounding rule per protocol\\(perfusors: none)};
+\node[chip, right=0.25cm of c2] (c3) {approver role:\\physicians};
+\node[chip, right=0.25cm of c3] (c4) {fallback:\\paper table};
+\node[chip, right=0.25cm of c4] (c5) {pump profiles\\(min.\ 0.01\,ml/h)};
+\node[chip, right=0.25cm of c5] (c6) {SQLite storage, web router,\\Next.js screens};
+\end{tikzpicture}

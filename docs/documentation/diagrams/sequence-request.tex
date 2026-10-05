@@ -1,0 +1,42 @@
+% Request-path sequence diagram (shown second in the chapter).
+% Spec: section 10 (workflow), ST-03 (choose protocol), DA-06 (pinned version),
+% BE-06/AT-08 (no result when unavailable), BE-03 (nothing stored or logged).
+\begin{tikzpicture}[font=\sffamily\scriptsize]
+% \lbl: opaque label, so lifelines never run through text
+\protected\def\lbl#1{{\setlength{\fboxsep}{1pt}\colorbox{white}{#1}}}
+\begin{umlseqdiag}
+\umlactor[x=0, class=Clinical user]{user}
+\umlobject[x=4.4, class=Next.js UI]{ui}
+\umlobject[x=9.6, class=CalculationRouter]{api}
+\umlobject[x=14.2, class=CalculateRateUseCase]{uc}
+\umlobject[x=18.6, class=AvailabilityGate]{gate}
+\umlobject[x=22.6, class=ProtocolRepository]{repo}
+
+% phase 1: match protocol by weight
+\begin{umlcall}[op={\lbl{\stepno{1} enter weight}}, return={\lbl{confirm version}}, dt=3]{user}{ui}
+  \begin{umlcall}[op={\lbl{\stepno{2} get\_protocols(medication, weight)}}, return={\lbl{matching versions}}, dt=3]{ui}{api}
+    \begin{umlcall}[op={\lbl{\stepno{3} find\_published(medication, weight)}}, return={\lbl{[v7]}}, dt=3]{api}{repo}
+    \end{umlcall}
+  \end{umlcall}
+\end{umlcall}
+
+% phase 2: calculate on the pinned version
+\begin{umlcall}[op={\lbl{\stepno{4} enter dose, setting}}, return={\lbl{result view}}, dt=8]{user}{ui}
+  \begin{umlcall}[op={\lbl{\stepno{5} post\_calculation(request)}}, return={\lbl{CalculationResponse}}, dt=3]{ui}{api}
+    \begin{umlcall}[op={\lbl{\stepno{6} execute(v7, ...)}}, return={\lbl{CalculationResult}}, dt=3]{api}{uc}
+      \begin{umlcall}[op={\lbl{\stepno{7} ensure\_usable(v7)}}, return={\lbl{v7 or unusable}}, dt=3]{uc}{gate}
+        \begin{umlcall}[op={\lbl{\stepno{8} get\_version(v7)}}, return={\lbl{v7}}, dt=3]{gate}{repo}
+        \end{umlcall}
+      \end{umlcall}
+      \begin{umlfragment}[type=alt, label={unusable}, inner xsep=6]
+        \begin{umlcallself}[padding=1.5, op={\lbl{\stepno{9a} no numbers, name the fallback}}, dt=4]{uc}
+        \end{umlcallself}
+        \umlfpart[else]
+        \begin{umlcallself}[padding=1.5, dt=4, op={\lbl{\stepno{9b} calculate on v7, see Figure~\ref{fig:sequence-calculate}}}]{uc}
+        \end{umlcallself}
+      \end{umlfragment}
+    \end{umlcall}
+  \end{umlcall}
+\end{umlcall}
+\end{umlseqdiag}
+\end{tikzpicture}

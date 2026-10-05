@@ -1,0 +1,39 @@
+% Screen map of the prototype: three flows, who uses them, how they connect, and their side paths
+% (blocked result, reject, withdraw). Dashed arrows are side paths.
+\begin{tikzpicture}[font=\sffamily\scriptsize,
+  role/.style={draw=inkColor, fill=instanceFill, rounded corners=2pt, minimum width=2.7cm, minimum height=0.9cm, align=center, font=\sffamily\scriptsize\bfseries},
+  scr/.style={draw=inkColor!70, fill=white, rounded corners=2pt, minimum width=2.9cm, minimum height=0.9cm, align=center, text width=2.7cm},
+  side/.style={scr, draw=wfWarn!70, fill=wfWarn!6},
+  go/.style={-{Latex[length=2mm]}, draw=actColor, line width=0.8pt},
+  alt/.style={-{Latex[length=2mm]}, draw=wfWarn!80!black, dashed, line width=0.7pt},
+  lbl/.style={font=\sffamily\tiny, text=mutedColor, inner sep=1.5pt, fill=white}]
+\node[role] (r1) at (0,0)    {\tr{Nurse}{Pflege}\\[-1pt]{\normalfont\sffamily\tiny\tr{prepares the syringe}{zieht die Spritze auf}}};
+\node[role] (r2) at (0,-2.2) {\tr{Nurse or doctor}{Pflege oder Arzt/\"Arztin}\\[-1pt]{\normalfont\sffamily\tiny\tr{checks a running pump}{pr\"uft eine laufende Pumpe}}};
+\node[role] (r3) at (0,-4.6) {\tr{Protocol office}{Protokollpflege}\\[-1pt]{\normalfont\sffamily\tiny\tr{editor drafts, physician approves}{Entwurf, \"arztliche Freigabe}}};
+
+% flow 1 and its side path
+\node[scr] (a1) at (3.8,0)    {\stepno{1} \tr{Choose protocol by weight}{Protokoll nach Gewicht w\"ahlen}};
+\node[scr] (a2) at (7.3,0)    {\tr{Enter dose, see preparation and rate}{Dosis eingeben, Zubereitung und Laufrate sehen}};
+\node[side] (a3) at (7.3,1.6) {\tr{No numbers: blocking finding or withdrawn version}{Keine Zahlen: Sperrbefund oder Version zur\"uckgezogen}};
+% flow 2
+\node[scr] (b1) at (3.8,-2.2) {\stepno{2} \tr{Enter label and pump values}{Etikett- und Pumpenwerte eingeben}};
+\node[scr] (b2) at (7.3,-2.2) {\tr{Delivered dose and deviation}{Verabreichte Dosis und Abweichung}};
+\node[scr, fill=actColor!8, draw=actColor] (x) at (10.8,-1.1) {\tr{Cross-check view for the second person}{Gegenkontrolle f\"ur die zweite Person}};
+% flow 3 and its side paths
+\node[scr] (c0) at (3.8,-4.6)  {\stepno{3} \tr{Start a change: copy the published version}{\"Anderung beginnen: Kopie der g\"ultigen Version}};
+\node[scr] (c1) at (7.3,-4.6)  {\tr{Review the change}{\"Anderung pr\"ufen}};
+\node[scr] (c2) at (10.8,-4.6) {\tr{Approve (not the author)}{Freigeben (nicht Autor:in)}};
+\node[scr] (c3) at (14.3,-4.6) {\tr{Publish with a start date}{Mit Startdatum ver\"offentlichen}};
+\node[side] (c4) at (14.3,-6.4) {\tr{Withdraw with a reason}{Mit Grund zur\"uckziehen}};
+
+\draw[go] (r1) -- (a1); \draw[go] (a1) -- (a2);
+\draw[go] (r2) -- (b1); \draw[go] (b1) -- (b2);
+\draw[go] (r3) -- (c0); \draw[go] (c0) -- (c1);
+\draw[go] (c1) -- (c2); \draw[go] (c2) -- (c3);
+\draw[go] (a2.east) -| ([xshift=-4mm]x.north);
+\draw[go] (b2.east) -| ([xshift=-4mm]x.south);
+\draw[alt] (a2.north) -- (a3.south);
+\draw[alt] (c1.south) -- ++(0,-0.75) -| node[lbl, pos=0.25, below=2pt] {\tr{reject with a reason: back to draft}{mit Grund ablehnen: zur\"uck in den Entwurf}} (c0.south);
+\draw[alt] (c3.south) -- (c4.north);
+\draw[-{Latex[length=2mm]}, draw=mutedColor, dashed, line width=0.7pt] (c3.east) -| (16.2,2.75) -| node[pos=0.25, above, font=\sffamily\tiny, text=mutedColor, inner sep=1.5pt] {\tr{only published versions are offered}{angeboten werden nur ver\"offentlichte Versionen}} (a1.north);
+\end{tikzpicture}

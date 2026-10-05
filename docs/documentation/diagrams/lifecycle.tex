@@ -1,0 +1,46 @@
+% State machine of one ProtocolVersion (State pattern, LifecycleState subclasses).
+% Spec: DA-03 (draft, review, approval, publication; withdrawal independent of a
+% newer version), DA-04 (review_due), DA-06, section 3 (own change is not an
+% independent review), PR-01 (required fields), AT-12.
+\begin{tikzpicture}[font=\sffamily\small]
+\umlstateinitial[x=-5.2, y=0, name=init]
+\umlbasicstate[x=0, y=0, name=draft]{Draft}
+\umlbasicstate[x=5.6, y=0, name=review]{InReview}
+\umlbasicstate[x=11.4, y=0, name=approved]{Approved}
+\umlbasicstate[x=17.2, y=0, name=published, fill=actColor!12]{Published}
+\umlbasicstate[x=22.8, y=0, name=superseded]{Superseded}
+\umlbasicstate[x=17.2, y=-5, name=withdrawn]{Withdrawn}
+\umlstatefinal[x=17.2, y=-8, name=final]
+
+\umltrans{init}{draft}
+\umltrans[anchor1=15, anchor2=165]{draft}{review}
+\umltrans[anchor1=-165, anchor2=-15]{review}{draft}
+\umltrans{review}{approved}
+\umltrans{approved}{published}
+\umltrans{published}{superseded}
+\umltrans[geometry=|-]{approved}{withdrawn}
+\umltrans{published}{withdrawn}
+\umltrans[geometry=|-]{superseded}{withdrawn}
+\umltrans{withdrawn}{final}
+
+% transition labels, placed against the state anchors so none touches a box or a line
+\begin{scope}[every node/.style={font=\sffamily\footnotesize, inner sep=1.5pt}]
+\node[anchor=south] at ($(init.east)!0.5!(draft.west)+(0,0.1)$) {derive\_draft(author)};
+\node[anchor=south] at ($(draft.15)!0.5!(review.165)+(0,0.1)$)        {\stepno{1} submit()};
+\node[anchor=north] at ($(draft.-15)!0.5!(review.-165)+(0,-0.1)$)     {\stepno{2} reject(reason)};
+\node[anchor=south] at ($(review.east)!0.5!(approved.west)+(0,0.1)$)  {\stepno{3} approve(reviewer)};
+\node[anchor=north] at ($(review.east)!0.5!(approved.west)+(0,-0.1)$) {[G1]};
+\node[anchor=south] at ($(approved.east)!0.5!(published.west)+(0,0.1)$)  {\stepno{4} publish(today)};
+\node[anchor=north] at ($(approved.east)!0.5!(published.west)+(0,-0.1)$) {[G2]};
+\node[anchor=south] at ($(published.east)!0.5!(superseded.west)+(0,0.1)$) {\stepno{5} supersede()};
+\node[anchor=south] at ($(withdrawn.west)+(-2.2,0.1)$) {\stepno{6} withdraw(reason)};
+\node[anchor=east]  at ($(published.south)!0.5!(withdrawn.north)+(-0.15,0)$) {\stepno{6} withdraw(reason)};
+\node[anchor=south] at ($(withdrawn.east)+(2.2,0.1)$)  {\stepno{6} withdraw(reason)};
+\end{scope}
+
+\umlnote[x=5.6, y=3.6, width=6.4cm]{review}{%
+  G1: reviewer $\neq$ author, reviewer holds the approver role, every preparation field the scheme requires is filled, and every reference case gives its expected result.\\
+  G2: today $\geq$ effective\_from.}
+\umlnote[x=20, y=3.6, width=5.6cm]{published}{%
+  Only Published versions reach the calculator. When review\_due passes, the version is flagged, not withdrawn; what happens next is still open.}
+\end{tikzpicture}

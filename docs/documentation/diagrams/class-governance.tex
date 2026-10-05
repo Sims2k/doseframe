@@ -1,0 +1,83 @@
+% Framework class diagram, part 1: protocol governance (domain layer).
+% Spec: DA-01 (data groups), DA-03/DA-06 (versions), PU-01 (device), PR-02 (limits).
+\begin{tikzpicture}
+\umlclass[x=0, y=0, fill=frameworkFill]{Medication}{
+  name : str \\ active\_ingredient : str}{}
+\umlclass[x=6, y=0, fill=frameworkFill]{Protocol}{
+  name : str}{}
+\umlclass[x=12, y=0, fill=frameworkFill]{WeightScope}{
+  lower : Quantity \\ upper : Quantity}{
+  + contains(weight : Quantity) : bool}
+
+\umlclass[x=6, y=-5.2, fill=frameworkFill]{ProtocolVersion}{
+  number : int \\
+  based\_on : version\_id [0..1] \\
+  author : UserRef \\
+  reviewer : UserRef [0..1] \\
+  effective\_from : date \\
+  review\_due : date \\
+  rounding\_policy\_key : str}{
+  + derive\_draft(author) : ProtocolVersion \\
+  + submit() \\
+  + reject(reason : str) \\
+  + approve(reviewer : UserRef) \\
+  + publish(today : date) \\
+  + supersede() \\
+  + withdraw(reason : str) \\
+  + is\_usable() : bool}
+\umlabstract[x=13.8, y=-5.2, fill=frameworkFill]{LifecycleState}{}{
+  + submit(v : ProtocolVersion) \\
+  + reject(v, reason) \\
+  + approve(v, reviewer) \\
+  + publish(v, today) \\
+  + supersede(v) \\
+  + withdraw(v, reason)}
+\umlinterface[x=-2.6, y=-4.6, fill=frameworkFill]{ProtocolRepository}{}{
+  + find\_published(medication, weight) : list[ProtocolVersion] \\
+  + get\_version(id) : ProtocolVersion \\
+  + save(version : ProtocolVersion)}
+
+\umlabstract[x=0.5, y=-12, fill=frameworkFill]{PreparationScheme}{
+  final\_volume : Quantity}{
+  + create\_strategy() : CalculationStrategy \\
+  + prepare(weight : Quantity) : Preparation}
+\umlclass[x=6, y=-12, fill=frameworkFill]{Limit}{
+  target : LimitTarget \\
+  lower : Quantity [0..1] \\
+  upper : Quantity [0..1] \\
+  severity : Severity \\
+  justification : str}{}
+\umlclass[x=12.6, y=-12, fill=frameworkFill]{DeviceProfile}{
+  step\_size : Quantity [0..1] \\
+  settable\_range : Range [0..1] \\
+  approved\_range : Range [0..1]}{}
+
+\umlclass[x=-1.8, y=-8.8, fill=frameworkFill]{ReferenceCase}{
+  weight : Quantity \\ dose : Quantity \\ expected\_rate : Quantity}{}
+\umlassoc[mult1=1, mult2=0..*, pos2=0.85]{Medication}{Protocol}
+\umlcompo[mult=1, pos=0.8]{Protocol}{WeightScope}
+\umlcompo[mult=1..*, pos=0.85]{Protocol}{ProtocolVersion}
+\umlassoc[arg2=state, mult2=1, pos2=0.8]{ProtocolVersion}{LifecycleState}
+\umldep{ProtocolRepository}{ProtocolVersion}
+\umlcompo[mult=1, pos=0.85]{ProtocolVersion}{PreparationScheme}
+\umlcompo[mult=0..*, pos=0.8]{ProtocolVersion}{Limit}
+\umlaggreg[mult=0..1, pos=0.75]{ProtocolVersion}{DeviceProfile}
+\umlcompo[mult=1..*, pos=0.8]{ProtocolVersion}{ReferenceCase}
+
+\umlnote[x=13.8, y=-8.4, width=4.2cm]{LifecycleState}{State pattern: one subclass per state (Draft, InReview, Approved, Published, Superseded, Withdrawn), see Figure~\ref{fig:lifecycle}.}
+\umlnote[x=0.5, y=-15.4, width=5cm]{PreparationScheme}{Hot-spot \#3. The framework ships two default subclasses (Figure~\ref{fig:class-instance}). create\_strategy() is a factory method.}
+\ptag{ProtocolVersion}{Prototype}
+\ptag{LifecycleState}{State}
+\ptag{PreparationScheme}{Factory Method}
+% Clean Architecture roles (ring and role, Robert C. Martin; DDD for value object and domain service)
+\rtag{Medication}{1}{entity}
+\rtag{Protocol}{1}{entity}
+\rtag{WeightScope}{1}{value object}
+\rtag{ProtocolVersion}{1}{entity, aggregate root}
+\rtag{LifecycleState}{1}{entity state}
+\rtag{ProtocolRepository}{2}{gateway (port)}
+\rtag{PreparationScheme}{1}{value object}
+\rtag{Limit}{1}{value object}
+\rtag{DeviceProfile}{1}{value object}
+\rtag{ReferenceCase}{1}{value object}
+\end{tikzpicture}

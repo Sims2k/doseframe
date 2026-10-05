@@ -1,0 +1,70 @@
+\chapter{Glossary}\label{chap:glossary}
+
+Terms are grouped by field and sorted alphabetically within each group. Each entry says what the term means in this project.
+
+\newcommand{\term}[2]{\item[\textbf{#1}] #2}
+\newenvironment{terms}{\begin{description}[style=nextline, leftmargin=1.5em, itemsep=4pt]}{\end{description}}
+
+\section{Clinical terms}
+\begin{terms}
+\term{Assistant physician}{A doctor in specialist training (Assistenzarzt). Outside the senior physician's 8 to 10 hours on the unit, an assistant physician is the doctor responsible.}
+\term{Carrier fluid}{The neutral solution, for example saline or glucose, that a medication is diluted with in the syringe, or that runs alongside it to keep the line open. In neonatology a carrier solution (Schlepperl\"osung) always runs from a second perfusor and joins the medication line through a Y-connector, usually at a combined rate of 1\,ml/h. It moves the drug to the patient faster but does not change the dose.}
+\term{Concentration}{How much medication is in each millilitre of the syringe, for example 30\,\textmu g/ml. Together with the pump rate it decides the delivered dose.}
+\term{Dose}{The amount of medication a patient should receive. For perfusors it is usually a rate per body weight and time, for example 0.02\,\textmu g/kg/min.}
+\term{Four-eyes rule}{A protocol change counts only after a second, different person has reviewed and approved it.}
+\term{Handoff}{The moment the prescribed dose passes from the doctor to the nurse who prepares the syringe and sets the pump.}
+\term{Individual preparation}{A syringe prepared for one patient, with an amount of medication calculated from that patient's weight, so that a fixed pump rate gives the prescribed dose.}
+\term{Intermittent dose}{A single dose given at intervals, for example an antibiotic three times a day, as opposed to a continuous perfusor. Such doses are rounded to whole vials on purpose.}
+\term{IU (international unit)}{A unit of biological activity, used for insulin. It cannot be converted into milligrams, so the software treats it as its own kind of unit.}
+\term{MetaVision}{The clinical software (patient data management system) of the intensive care unit. It already calculates the standard perfusor case, but only doctors use it.}
+\term{Metamizole}{A pain and fever medication, sold in Germany as Novalgin. One of the few drugs given by perfusor on general wards.}
+\term{Oberarzt}{German for senior physician: a specialist who leads a team of doctors on a unit and is responsible for its medical standards.}
+\term{Perfusor}{A syringe pump that pushes a syringe forward at a set rate in millilitres per hour. ``Perfusor'' is a brand name commonly used in German-speaking hospitals for any such pump.}
+\term{Protocol}{The approved, hospital-specific rule for one medication and weight range: how to prepare the syringe and which limits apply.}
+\term{Standard concentration}{A syringe always prepared the same way, regardless of the patient. The pump rate then depends on the patient's weight.}
+\term{Vial}{The container a drug comes in, with a fixed amount, for example 250, 500, or 1000\,mg of an antibiotic. Rounding a dose to whole vials avoids drawing up part of one.}
+\end{terms}
+
+\section{Framework and design terms}
+\begin{terms}
+\term{Adapter}{A class that translates between two representations. Here, the web router translates web requests into the framework's own objects and back.}
+\term{Chain of Responsibility}{A pattern in which a request passes through a sequence of handlers. In Doseframe every result passes the unit check, the limit check, and any checks a hospital adds; a blocking finding stops the chain.}
+\term{Composition root}{The one place, run at startup, where the concrete parts are chosen and connected. In Doseframe this is \texttt{DoseframeContainer}.}
+\term{Default plug-in}{A hot-spot implementation that ships with the framework, such as the standard-concentration formula or \texttt{NoAutoRounding}. A hospital may use it as it is or replace it.}
+\term{Dependency injection}{A class receives the parts it works with from outside instead of creating them itself. This is what lets another hospital supply different parts without changing the framework.}
+\term{Domain-driven design}{Naming and structuring the code after the concepts of the medical field, so a clinician could recognize the ideas in the code.}
+\term{Facade}{A pattern that puts one simple interface in front of several classes. \texttt{CalculateRateUseCase.execute()} is the only call the web router needs.}
+\term{Factory method}{An operation that creates the right object for its owner. Each preparation scheme creates its own calculation strategy.}
+\term{Framework}{Reusable software with fixed parts and defined places to plug in custom parts. The framework calls the plugged-in code, not the other way round.}
+\term{Frozen spot}{A fixed part of the framework that is the same in every application built on it, for example the approval lifecycle.}
+\term{Hot-spot}{A defined place in a framework where an application plugs in its own behaviour. Doseframe's framework has three: calculation method, rounding rule, and preparation scheme.}
+\term{Instance}{A concrete application built on the framework. Doseframe is the instance for one hospital.}
+\term{Kernel}{The set of all frozen spots.}
+\term{Rounding rule}{The hot-spot that turns an exact value into one that is actually given: a pump setting, or a dose in whole vials. Implemented by \texttt{RoundingPolicy}; the framework default \texttt{NoAutoRounding} never rounds.}
+\term{Null Object}{An object that does nothing, used instead of ``no object''. \texttt{NoAutoRounding} is a rounding rule that never rounds, so the code never has to check for a missing rule.}
+\term{Prototype}{A pattern that creates new objects by copying an existing one. A protocol change starts as a copy of the published version.}
+\term{Repository}{A class that stores and finds objects behind an interface, so the rest of the code does not know which database is used.}
+\term{State pattern}{Each state of an object is its own class that decides which operations are allowed. It makes skipping a step in the protocol lifecycle impossible.}
+\term{Strategy pattern}{Interchangeable classes behind one interface, chosen at run time. Each calculation method and each rounding rule is a strategy.}
+\term{Use case}{In UML, a goal a user reaches with the system. In the code, an application-layer class that coordinates one such goal, such as \texttt{CalculateRateUseCase}.}
+\term{Value object}{An object defined only by its values that never changes after creation, such as a quantity of 0.096\,ml/h.}
+\end{terms}
+
+\section{Software and tooling terms}
+\begin{terms}
+\term{Clean Architecture}{Robert C.\ Martin's way of organizing code in four rings, entities, use cases, interface adapters, and frameworks and drivers, where code only depends on rings further in.}
+\term{FastAPI}{The Python web framework that exposes the backend to the frontend.}
+\term{Internationalization (i18n)}{Preparing an interface so its texts and number formats can be switched to another language without changing code. Doseframe uses the react-i18next library for this.}
+\term{Language server (LSP)}{A program that gives the editor live feedback, such as errors, types, and completions, while code is written. ty provides it for Doseframe.}
+\term{Linter}{A tool that finds likely mistakes and style problems in code without running it. Doseframe uses Ruff.}
+\term{Lock file}{A file, here \texttt{uv.lock}, that records the exact version of every dependency, so every installation is identical.}
+\term{Next.js}{A web framework built on React. The Doseframe interface and the live demo are built with it.}
+\term{Port}{An interface declared by an inner ring for something it needs from outside, such as storage. An adapter in an outer ring fulfils it.}
+\term{Ruff}{Astral's linter and code formatter for Python.}
+\term{SQLite}{A small database stored in a single file, used for protocol data in the first version.}
+\term{Type checker}{A tool that checks, without running the code, that every value is used according to its declared type.}
+\term{ty}{Astral's type checker and language server for Python. It checks that values are used according to their declared types, for example that a plain number is not passed where a quantity with a unit is expected.}
+\term{uv}{Astral's tool that installs Python, creates the project environment, manages dependencies, and runs commands in that environment.}
+\term{Vercel}{A hosting service for web applications, used to put the demo online with a shareable link.}
+\term{Wireframe}{A simplified drawing of a screen that shows what it contains and where, without final colours or details.}
+\end{terms}

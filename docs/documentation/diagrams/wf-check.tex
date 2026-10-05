@@ -1,0 +1,54 @@
+% Wireframe, flow 2: check a running perfusor (reverse check) and the cross-check view.
+% Spec example A reversed: 30 ug/ml, 0.10 ml/h, 2.4 kg -> 0.020833 ug/kg/min, +4.17 %.
+\begin{tikzpicture}[font=\sffamily\scriptsize]
+% ---- screen 1: reverse check ----
+\wfscreen{7.4}{9.4}{Doseframe \textperiodcentered{} \tr{Check a perfusor}{Perfusor pr\"ufen}}
+\node[wfhead] at (0.35,-1.15) {\tr{Check a running perfusor}{Laufenden Perfusor pr\"ufen}};
+\wfnote{(0.35,-1.65)}{6.7}{\tr{Enter what the syringe label and the pump show.}{Eingeben, was auf dem Spritzenetikett und an der Pumpe steht.}}
+\wffield{(0.35,-2.45)}{6.7}{\tr{Medication and protocol}{Medikament und Protokoll}}{Adrenalin \textperiodcentered{} \tr{standard concentration}{Standardkonzentration} \textperiodcentered{} v7}{$\vee$}
+\wffield{(0.35,-3.45)}{3.2}{\tr{Body weight}{K\"orpergewicht}}{\tr{2.4}{2,4}}{kg}
+\wffield{(3.85,-3.45)}{3.2}{\tr{Concentration on label}{Konzentration laut Etikett}}{30}{\textmu g/ml}
+\wffield{(0.35,-4.45)}{3.2}{\tr{Rate on the pump}{Laufrate an der Pumpe}}{\tr{0.10}{0,10}}{ml/h}
+\wffield{(3.85,-4.45)}{3.2}{\tr{Prescribed dose (optional)}{Verordnete Dosis (optional)}}{\tr{0.02}{0,02}}{\textmu g/kg/min}
+\wfmark{(-0.3,-3.7)}{1}
+\wfbutton{(0.35,-5.25)}{6.7}{\tr{Check}{Pr\"ufen}}
+\draw[wfwarn] (0.35,-6.0) rectangle (7.05,-8.15);
+\node[wftext, font=\sffamily\tiny, text=mutedColor] at (0.55,-6.15) {\tr{DELIVERED DOSE}{VERABREICHTE DOSIS}};
+\node[wftext, font=\sffamily\Large\bfseries, text=wfWarn!80!black] at (0.55,-6.4) {\tr{0.0208}{0,0208}\,\textmu g/kg/min};
+\node[wftext, text=wfWarn!80!black] at (0.55,-7.1) {\tr{+4.17\,\% above the prescribed dose}{+4,17\,\% \"uber der verordneten Dosis}};
+\node[wftext] at (0.55,-7.55) {$\checkmark$ \tr{Concentration matches protocol version 7.}{Konzentration passt zu Protokollversion 7.}};
+\wfmark{(-0.3,-7.0)}{2}
+\wfbuttonalt{(0.35,-8.55)}{6.7}{\tr{Open cross-check view}{Gegenkontrolle \"offnen}}
+\wfmark{(-0.3,-8.8)}{3}
+
+\draw[-{Latex[length=2.5mm]}, actColor, line width=1pt] (7.45,-5.5) -- (7.95,-5.5);
+
+% ---- screen 2: cross-check view ----
+\begin{scope}[xshift=8cm]
+\wfscreen{7.4}{9.4}{Doseframe \textperiodcentered{} \tr{Cross-check}{Gegenkontrolle}}
+\node[wfhead] at (0.35,-1.15) {\tr{Everything on one screen}{Alles auf einen Blick}};
+\foreach \k/\lab/\val [count=\i from 0] in {
+  0/{\tr{Medication}{Medikament}}/{Adrenalin},
+  1/{\tr{Protocol}{Protokoll}}/{\tr{version 7, published 01.09.2026}{Version 7, freigegeben 01.09.2026}},
+  2/{\tr{Body weight}{K\"orpergewicht}}/{\tr{2.4}{2,4}\,kg},
+  3/{\tr{Syringe}{Spritze}}/{30\,\textmu g/ml, \tr{final volume 50\,ml}{ad 50\,ml}},
+  4/{\tr{Prescribed dose}{Verordnete Dosis}}/{\tr{0.02}{0,02}\,\textmu g/kg/min},
+  5/{\tr{Exact rate}{Exakte Laufrate}}/{\tr{0.096}{0,096}\,ml/h},
+  6/{\tr{Pump setting}{Pumpeneinstellung}}/{\tr{0.10}{0,10}\,ml/h},
+  7/{\tr{Dose at setting}{Dosis bei Einstellung}}/{\tr{0.0208\,\textmu g/kg/min (+4.17\,\%)}{0,0208\,\textmu g/kg/min (+4,17\,\%)}}} {
+  \pgfmathsetmacro{\yy}{-1.75-0.5*\i}
+  \ifodd\i\fill[mutedColor!7] (0.35,\yy) rectangle (7.05,\yy-0.5);\fi
+  \node[anchor=west, font=\sffamily\tiny, text=mutedColor] at (0.45,\yy-0.25) {\lab};
+  \node[anchor=west, font=\sffamily\scriptsize] at (2.6,\yy-0.25) {\val};
+}
+\draw[wfLine] (0.35,-1.75) rectangle (7.05,-5.75);
+\wfmark{(-0.3,-3.5)}{4}
+\node[wftext, font=\sffamily\scriptsize\bfseries] at (0.35,-6.05) {\tr{Second person}{Zweite Person}};
+\wffield{(0.35,-6.85)}{3.2}{\tr{Rate you read on the pump}{Selbst abgelesene Laufrate}}{\tr{0.10}{0,10}}{ml/h}
+\draw[wfok] (3.85,-6.85) rectangle (7.05,-7.35);
+\node[anchor=west, font=\sffamily\scriptsize\bfseries, text=investigateColor!60!black] at (3.95,-7.1) {$\checkmark$ \tr{matches the entry}{stimmt \"uberein}};
+\wfmark{(-0.3,-7.1)}{5}
+\wfnote{(0.35,-7.6)}{6.7}{\tr{The second person types what they read themselves; the tool compares. Nothing is stored, and the existing four-eyes check stays as it is.}{Die zweite Person gibt selbst ein, was sie abliest; das Tool vergleicht. Es wird nichts gespeichert, das bestehende Vier-Augen-Prinzip bleibt unver\"andert.}}
+\wfbuttonalt{(0.35,-8.55)}{6.7}{\tr{Done, clear all values}{Fertig, alle Werte l\"oschen}}
+\end{scope}
+\end{tikzpicture}

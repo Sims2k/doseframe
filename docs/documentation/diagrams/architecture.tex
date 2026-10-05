@@ -1,0 +1,80 @@
+% Clean Architecture view (Robert C. Martin): four rings, dependencies point inward.
+% Class names as in the class diagrams; dark ink = framework, olive = Doseframe instance,
+% grey italic = planned. Ring titles and names follow the ring (text along path), so each
+% ring's band holds its own labels and nothing crosses a ring line.
+% \toparc{r}{text}: text on the top of the circle, baseline at radius r, extends outward.
+% \botarc{r}{text}: text on the bottom of the circle, baseline at radius r, extends inward.
+% Braces group a macro into one glyph, e.g. {\"A} or {\textperiodcentered}.
+\begin{tikzpicture}[font=\sffamily\scriptsize,
+  fw/.style={text=inkColor},
+  inst/.style={text=investigateColor!60!black, font=\sffamily\scriptsize\bfseries},
+  plan/.style={text=mutedColor, font=\sffamily\scriptsize\itshape}]
+\def\toparc#1#2{\path[decorate,decoration={text along path,text align=center,text={#2}}]
+  (170:#1) arc[start angle=170,end angle=10,radius=#1];}
+\def\botarc#1#2{\path[decorate,decoration={text along path,text align=center,text={#2}}]
+  (190:#1) arc[start angle=190,end angle=350,radius=#1];}
+\def\T{|\sffamily\scriptsize\bfseries\color{actColor!70!black}|}% ring title
+\def\F{|\sffamily\scriptsize\color{inkColor}|}% framework class
+\def\I{|\sffamily\scriptsize\bfseries\color{investigateColor!60!black}|}% instance class
+\def\P{|\sffamily\scriptsize\itshape\color{mutedColor}|}% planned
+\def\d{{\textperiodcentered}}
+\fill[actColor!4]  (0,0) circle (8.9);
+\fill[actColor!9]  (0,0) circle (7.1);
+\fill[actColor!15] (0,0) circle (5.3);
+\fill[actColor!24] (0,0) circle (3.4);
+\foreach \r in {3.4,5.3,7.1,8.9} \draw[actColor!60, line width=0.6pt] (0,0) circle (\r);
+\foreach \n/\r in {1/3.4,2/5.3,3/7.1,4/8.9} \node at (0,\r-0.3) {\stepno{\n}};
+
+% ring 4: frameworks and drivers
+\ifgerman
+  \toparc{8.05}{\T FRAMEWORKS UND TREIBER \d{} App: infrastructure/}
+  \toparc{7.4}{\F FastAPI \d{} SQLite \d{} Next.js mit shadcn/ui im Browser}
+  \botarc{8.3}{\F startet die App und verbindet die Ringe}
+\else
+  \toparc{8.05}{\T FRAMEWORKS AND DRIVERS \d{} app: infrastructure/}
+  \toparc{7.4}{\F FastAPI \d{} SQLite \d{} Next.js with shadcn/ui in the browser}
+  \botarc{8.3}{\F starts the app and connects the rings}
+\fi
+\botarc{7.75}{\I DoseframeContainer {\guillemotleft}main{\guillemotright}}
+
+% ring 3: interface adapters (hospital app: adapters/)
+\ifgerman
+  \toparc{6.25}{\T SCHNITTSTELLENADAPTER \d{} App: adapters/}
+  \botarc{6.5}{\P {\"U}bersetzungsdateien (EN, DE)}
+\else
+  \toparc{6.25}{\T INTERFACE ADAPTERS \d{} app: adapters/}
+  \botarc{6.5}{\P translation files (EN, DE)}
+\fi
+\toparc{5.6}{\I CalculationRouter \d{} CalculationRequest / CalculationResponse}
+\botarc{5.95}{\I SqliteProtocolRepository}
+
+% ring 2: use cases (doseframe.use_cases)
+\ifgerman
+  \toparc{4.45}{\T ANWENDUNGSF{\"A}LLE \d{} doseframe.use{\_}cases}
+  \botarc{4.65}{\P Anwendungsf{\"a}lle der Protokollpflege}
+\else
+  \toparc{4.45}{\T USE CASES \d{} doseframe.use{\_}cases}
+  \botarc{4.65}{\P protocol review use cases}
+\fi
+\toparc{3.8}{\F CalculateRateUseCase \d{} AvailabilityGate}
+\botarc{4.1}{\F RoundingPolicyRegistry \d{} ProtocolRepository {\guillemotleft}port{\guillemotright}}
+
+% ring 1: entities (library doseframe), a disk, so its names stay horizontal
+\ifgerman \toparc{2.55}{\T ENTIT{\"A}TEN \d{} doseframe} \else \toparc{2.55}{\T ENTITIES \d{} doseframe} \fi
+\node[fw] at (0,1.8) {Quantity \textperiodcentered{} Unit \textperiodcentered{} Finding};
+\node[fw] at (0,1.34) {ProtocolVersion \textperiodcentered{} LifecycleState};
+\node[fw] at (0,0.88) {PreparationScheme \textperiodcentered{} Limit};
+\node[fw] at (0,0.42) {CalculationStrategy \textperiodcentered{} RoundingPolicy};
+\node[fw] at (0,-0.04) {CheckChain \textperiodcentered{} UnitCheck \textperiodcentered{} LimitCheck};
+\node[fw] at (0,-0.5) {StandardConcentrationScheme};
+\node[fw] at (0,-0.95) {IndividualPreparationScheme};
+\node[fw] at (0,-1.4) {\tr{their strategies}{ihre Strategien} \textperiodcentered{} NoAutoRounding};
+\node[fw] at (0,-1.85) {NearestPumpStepRounding};
+\node[plan] at (0,-2.3) {TwoStepPreparationScheme};
+\node[plan] at (0,-2.75) {VialSizeRounding};
+
+% dependency rule
+\foreach \s in {1,-1} \draw[-{Latex[length=3mm]}, draw=inkColor, line width=1.1pt] (\s*10,0) -- (\s*3.6,0);
+\node[font=\sffamily\scriptsize\bfseries, text=inkColor, fill=white, inner sep=2pt, rounded corners=1pt] at (-8.0,0.45) {\tr{dependencies}{Abh\"angigkeiten}};
+\node[font=\sffamily\scriptsize\bfseries, text=inkColor, fill=white, inner sep=2pt, rounded corners=1pt] at (8.0,0.45) {\tr{point inward}{zeigen nach innen}};
+\end{tikzpicture}

@@ -1,0 +1,35 @@
+% Wireframe, flow 3c: reject a submitted draft and withdraw a published version (lifecycle steps 2 and 6).
+% All values are fictitious demo data.
+\begin{tikzpicture}[font=\sffamily\scriptsize]
+% ---- screen 1: reject with a reason ----
+\wfscreen{7.4}{9.4}{Doseframe \textperiodcentered{} \tr{Protocol office}{Protokollpflege}}
+\node[wfhead] at (0.35,-1.15) {\tr{Reject version 8}{Version 8 ablehnen}};
+\wfnote{(0.35,-1.65)}{6.7}{\tr{Drafted by person A. You are the reviewer.}{Erstellt von Person A. Sie pr\"ufen.}}
+\draw[wfLine, fill=white, rounded corners=1.5pt] (0.35,-2.4) rectangle (7.05,-4.0);
+\node[anchor=south west, inner sep=0pt, font=\sffamily\tiny, text=mutedColor] at (0.35,-2.34) {\tr{Reason (required, the author sees it)}{Grund (Pflicht, die Autorin sieht ihn)}};
+\node[wftext, text width=6.4cm] at (0.5,-2.55) {\tr{Warning limit 1.0\,\textmu g/kg/min is not covered by a reference case. Please add one at the limit.}{Warngrenze 1,0\,\textmu g/kg/min ist durch keinen Referenzfall abgedeckt. Bitte einen Fall an der Grenze erg\"anzen.}};
+\wfmark{(-0.3,-3.2)}{1}
+\draw[wfcard] (0.35,-4.4) rectangle (7.05,-5.6);
+\node[wftext, text width=6.4cm] at (0.5,-4.55) {\textbf{\tr{What happens}{Was passiert}}\\[2pt]\tr{v8 goes back to Draft, with your reason attached. v7 stays published and in use.}{v8 geht mit Ihrem Grund zur\"uck in den Entwurf. v7 bleibt ver\"offentlicht und in Gebrauch.}};
+\wfmark{(-0.3,-5.0)}{2}
+\wfbuttonalt{(0.35,-8.55)}{3.2}{\tr{Cancel}{Abbrechen}}
+\wfbutton{(3.85,-8.55)}{3.2}{\tr{Reject}{Ablehnen}}
+
+\draw[-{Latex[length=2.5mm]}, actColor, line width=1pt, dashed] (7.45,-7.6) -- (7.95,-7.6);
+
+% ---- screen 2: withdraw a published version ----
+\begin{scope}[xshift=8cm]
+\wfscreen{7.4}{9.4}{Doseframe \textperiodcentered{} \tr{Protocol office}{Protokollpflege}}
+\node[wfhead] at (0.35,-1.15) {\tr{Withdraw version 7}{Version 7 zur\"uckziehen}};
+\draw[wfwarn] (0.35,-1.75) rectangle (7.05,-3.6);
+\node[wftext, text width=6.4cm, text=wfWarn!80!black] at (0.5,-1.9) {\textbf{\tr{Takes effect immediately}{Gilt sofort}}\\[2pt]\tr{Calculations with v7 stop at once, also on screens that are already open. Until a new version is published, the calculator shows the fallback instead of numbers.}{Berechnungen mit v7 enden sofort, auch auf bereits ge\"offneten Bildschirmen. Bis eine neue Version ver\"offentlicht ist, zeigt das Werkzeug statt Zahlen das Ersatzverfahren.}};
+\wfmark{(-0.3,-2.65)}{3}
+\wffield{(0.35,-4.2)}{6.7}{\tr{Reason (required)}{Grund (Pflicht)}}{\tr{Concentration error found in reference case 2}{Fehler in der Konzentration bei Referenzfall 2}}{}
+\wffield{(0.35,-5.2)}{6.7}{\tr{Fallback shown to clinical staff}{Ersatzverfahren f\"ur das Klinikpersonal}}{\tr{Paper table, Adrenalin 1--10\,kg}{Papiertabelle Adrenalin 1--10\,kg}}{}
+\wfmark{(-0.3,-5.45)}{4}
+\wfnote{(0.35,-6.0)}{6.7}{\tr{A withdrawn version is never used again and stays visible in the history with its reason.}{Eine zur\"uckgezogene Version wird nie wieder verwendet und bleibt mit Grund im Verlauf sichtbar.}}
+\wfbuttonalt{(0.35,-8.55)}{3.2}{\tr{Cancel}{Abbrechen}}
+\draw[draw=wfWarn, fill=wfWarn, rounded corners=2pt] (3.85,-8.55) rectangle ++(3.2,-0.5);
+\node[font=\sffamily\scriptsize\bfseries, text=white] at (5.45,-8.8) {\tr{Withdraw now}{Jetzt zur\"uckziehen}};
+\end{scope}
+\end{tikzpicture}

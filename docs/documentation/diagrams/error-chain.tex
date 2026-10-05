@@ -1,0 +1,28 @@
+% The chain from prescription to delivered dose, with the error factors named by the
+% senior physician (email 26.08.2026 and his comments on the problem analysis).
+\begin{tikzpicture}[font=\sffamily\scriptsize,
+  st/.style={draw=inkColor, fill=white, rounded corners=2pt, minimum height=1.25cm, text width=2.15cm, align=center},
+  who/.style={font=\sffamily\tiny\bfseries, text=mutedColor},
+  err/.style={draw=wfWarn!70, fill=wfWarn!8, rounded corners=2pt, text width=2.15cm, align=center, font=\sffamily\tiny, text=wfWarn!80!black, inner sep=3pt},
+  go/.style={-{Latex[length=2mm]}, draw=inkColor, line width=0.8pt}]
+\foreach \n/\x/\t in {
+  a/0/{\tr{Prescribed dose}{Verordnete Dosis}\\[1pt]{\tiny \tr{0.02}{0,02}\,\textmu g/kg/min}},
+  b/2.65/{\tr{Weight and drug strength}{Gewicht und Wirkst\"arke}\\[1pt]{\tiny \tr{2.4}{2,4}\,kg, 1\,mg/ml}},
+  c/5.3/{\tr{Dilution to final volume}{Verd\"unnung auf Endvolumen}\\[1pt]{\tiny \tr{ad 50\,ml}{ad 50\,ml}}},
+  d/7.95/{\tr{Pump rate}{Laufrate}\\[1pt]{\tiny \tr{0.096}{0,096}\,ml/h}},
+  e/10.6/{\tr{Pump setting}{Einstellung an der Pumpe}\\[1pt]{\tiny \tr{0.10}{0,10}\,ml/h}},
+  f/13.25/{\tr{Dose delivered}{Verabreichte Dosis}\\[1pt]{\tiny \tr{+4.17\,\%}{+4,17\,\%}}}}
+  \node[st] (\n) at (\x,0) {\t};
+\foreach \p/\q in {a/b,b/c,c/d,d/e,e/f} \draw[go] (\p) -- (\q);
+\node[who] at (0,1.0) {\tr{DOCTOR}{ARZT/\"ARZTIN}};
+\draw[mutedColor, line width=0.5pt] (1.6,0.85) -- (1.6,1.0) -- (14.4,1.0) -- (14.4,0.85);
+\node[who, fill=white, inner sep=2pt] at (7.95,1.0) {\tr{NURSE}{PFLEGE}};
+\draw[wfWarn!80!black, dashed, line width=0.7pt] (1.325,-0.75) -- (1.325,1.35);
+\node[font=\sffamily\tiny\bfseries, text=wfWarn!80!black, anchor=south] at (1.325,1.35) {\tr{handoff}{\"Ubergabe}};
+\node[err, below=0.35cm of a] {\tr{mg vs.\ \textmu g: factor 1000}{mg statt \textmu g: Faktor 1000}\\\tr{/h vs.\ /min: factor 60}{/h statt /min: Faktor 60}};
+\node[err, below=0.35cm of b] {\tr{strengths differ, e.g.\ U40 or U100 insulin}{St\"arken unterscheiden sich, z.\,B.\ Insulin U40 oder U100}};
+\node[err, below=0.35cm of c] {\tr{``ad 50\,ml'' misread as 50\,ml plus drug}{\glqq ad 50\,ml\grqq{} als 50\,ml plus Wirkstoff gelesen}};
+\node[err, below=0.35cm of d] {\tr{decimal slip: factor 10}{Kommafehler: Faktor 10}};
+\node[err, below=0.35cm of e] {\tr{rounding at very small rates}{Rundung bei sehr kleinen Raten}};
+\node[err, below=0.35cm of f] {\tr{nobody checks the dose actually delivered}{niemand pr\"uft die tats\"achlich verabreichte Dosis}};
+\end{tikzpicture}
