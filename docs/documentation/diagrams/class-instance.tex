@@ -6,9 +6,10 @@
 \begin{tikzpicture}
 % --- top block: preparation schemes create their calculation strategies ---
 \umlabstract[x=3.4, y=0, fill=frameworkFill]{PreparationScheme}{}{}
-\umlclass[x=10.4, y=0, type=future, fill=white, draw=mutedColor, text=mutedColor]{TwoStepPreparationScheme}{
+\umlclass[x=10.4, y=0, fill=frameworkFill]{TwoStepPreparationScheme}{
   intermediate\_concentration : Quantity \\
-  intermediate\_shelf\_life : Duration}{}
+  intermediate\_shelf\_life : Duration}{
+  + create\_strategy() : CalculationStrategy}
 
 \umlclass[x=0, y=-3.4, fill=frameworkFill]{StandardConcentrationScheme}{
   final\_concentration : Quantity}{
