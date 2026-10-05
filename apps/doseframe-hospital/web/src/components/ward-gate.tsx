@@ -21,6 +21,9 @@ type WardStatus = { required: boolean; unlocked: boolean };
 export function WardGate({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const [locked, setLocked] = useState<boolean | null>(null);
+  // Set once the ward has been open; a later lock hides the page but keeps what was typed.
+  const [opened, setOpened] = useState(false);
+  if (locked === false && !opened) setOpened(true);
 
   useEffect(() => {
     let active = true;
@@ -50,7 +53,8 @@ export function WardGate({ children }: { children: ReactNode }) {
   return (
     <>
       {locked && <WardUnlock onUnlocked={() => setLocked(false)} />}
-      <div hidden={locked}>{children}</div>
+      {/* The page mounts only once the ward is open, so its first requests succeed. */}
+      {opened && <div hidden={locked}>{children}</div>}
     </>
   );
 }
