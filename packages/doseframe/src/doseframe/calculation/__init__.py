@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from doseframe.calculation.derivation import CalculationStep, Derivation
 from doseframe.calculation.errors import StructuralError
-from doseframe.calculation.relation import dose_to_rate, rate_to_dose
+from doseframe.calculation.relation import deviation_pct, dose_to_rate, rate_to_dose
 from doseframe.calculation.strategies import (
     IndividualPreparationStrategy,
     StandardConcentrationStrategy,
@@ -20,6 +20,7 @@ __all__ = [
     "StandardConcentrationStrategy",
     "StructuralError",
     "TwoStepPreparationStrategy",
+    "deviation_pct",
     "dose_to_rate",
     "rate_to_dose",
 ]

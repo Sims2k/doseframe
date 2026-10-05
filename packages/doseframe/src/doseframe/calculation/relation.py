@@ -9,9 +9,12 @@ medication name. Every step keeps its unit and is recorded for the calculation p
 
 from __future__ import annotations
 
+from decimal import Decimal
+
 from doseframe.calculation.derivation import CalculationStep, Derivation
 from doseframe.calculation.errors import StructuralError
 from doseframe.units import (
+    CONTEXT,
     IncompatibleUnitError,
     Quantity,
     Role,
@@ -88,3 +91,11 @@ def require_positive(q: Quantity, role: Role, name: str) -> None:
     require_role(q.unit, role)
     if not q.is_positive():
         raise StructuralError("not_positive", f"{name} must be greater than zero, got {q}")
+
+
+def deviation_pct(actual: Quantity, target: Quantity) -> Decimal:
+    """(actual − target) / target × 100. Undefined for a target of zero, which is refused."""
+    if not target.is_positive():
+        raise StructuralError("not_positive", f"deviation needs a positive target, got {target}")
+    difference = (actual - target).value
+    return CONTEXT.multiply(CONTEXT.divide(difference, target.value), Decimal(100))
