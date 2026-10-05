@@ -17,7 +17,8 @@
     "check_title": "Laufenden Perfusor prüfen",
     "check_text": "Eingeben, was Spritzenetikett und Pumpe zeigen, und sehen, welche Dosis das Kind bekommt.",
     "limits": "Das Werkzeug rechnet nur mit freigegebenen, veröffentlichten Protokollversionen. Im Zweifel zeigt es keine Zahl und nennt das Ersatzverfahren.",
-    "office_link": "Protokollpflege (Anmeldung nötig)"
+    "office_link": "Protokollpflege (Anmeldung nötig)",
+    "start": "Starten"
   },
   "medication": "Medikament",
   "weight": "Gewicht",
@@ -59,7 +60,7 @@
     "dose_title": "2. Verordnete Dosis",
     "stock": "Ausgangslösung (Wirkstärke)",
     "dose": "Verordnete Dosis",
-    "dose_hint": "Genau in dieser Einheit. Eine andere Einheit wird nicht umgerechnet, sondern abgelehnt.",
+    "dose_hint": "Genau in dieser Einheit; eine andere wird abgelehnt, nicht umgerechnet.",
     "setting": "Zu prüfende Pumpeneinstellung",
     "setting_hint": "Optional: die Einstellung, die Sie verwenden wollen.",
     "read_back": "Laut zurücklesen",
@@ -77,7 +78,16 @@
     "deviation": "Abweichung",
     "no_rounding_note": "Das Protokoll nennt keine Rundungsregel; deshalb schlägt das Werkzeug keine Einstellung vor, sondern zeigt, was Ihre Einstellung ergibt.",
     "disclaimer": "Ein rechnerischer Wert, keine Messung am Patienten. Die Gegenkontrolle erfolgt nach dem Stationsstandard.",
-    "open_cross_check": "Gegenkontrolle öffnen"
+    "open_cross_check": "Gegenkontrolle öffnen",
+    "syringe": "Spritze vorbereiten",
+    "pump": "Pumpe einstellen",
+    "for": "Für",
+    "change_dose": "Dosis ändern",
+    "path_title": "Rechenweg",
+    "details_title": "Details",
+    "setting_title": "Pumpeneinstellung prüfen",
+    "setting_hint": "wenn die Pumpe die genaue Rate nicht annimmt",
+    "setting_run": "Einstellung prüfen"
   },
   "preparation": {
     "draw": "Aufziehen aus {{substance}}",
@@ -88,7 +98,9 @@
     "final_volume": "Endvolumen",
     "final_concentration": "Endkonzentration",
     "stock": "Ausgangslösung",
-    "shelf_life": "Haltbarkeit"
+    "shelf_life": "Haltbarkeit",
+    "draw_from": "aus {{substance}} aufziehen",
+    "fill_up_to": "Mit {{substance}} auffüllen auf"
   },
   "steps": {
     "dose_for_weight": "Dosis für dieses Gewicht",
@@ -109,7 +121,7 @@
     "prescribed": "Verordnete Dosis",
     "label_amount": "Wirkstoffmenge laut Etikett",
     "label_volume": "Endvolumen laut Etikett",
-    "label_hint": "optional, beide oder keine",
+    "label_hint": "bei individuell zubereiteter Spritze",
     "run": "Verabreichte Dosis berechnen",
     "result_title": "Dosis bei der laufenden Rate",
     "delivered": "Rechnerische Dosis",
@@ -118,7 +130,8 @@
     "source_label": "laut Etikett",
     "source_protocol": "laut Protokoll",
     "protocol_concentration": "Protokollkonzentration für dieses Gewicht",
-    "prepared_for": "Spritze zubereitet für"
+    "prepared_for": "Spritze zubereitet für",
+    "label_title": "Werte vom Spritzenetikett"
   },
   "cross": {
     "title": "Gegenkontrolle",
@@ -338,5 +351,13 @@
     "fictitious": "Fiktive Daten",
     "value": "Wert",
     "unit": "Einheit"
+  },
+  "flow": {
+    "patient": "Patient",
+    "protocol": "Protokoll",
+    "dose": "Dosis",
+    "pump": "Pumpe",
+    "result": "Ergebnis",
+    "change": "Ändern"
   }
 }

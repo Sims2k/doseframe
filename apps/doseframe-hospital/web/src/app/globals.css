@@ -2,15 +2,15 @@
 
 /* Teal is the framework's colour in the documentation, olive the instance. */
 :root {
-  --background: #ffffff;
-  --foreground: #14201f;
+  --background: #f4f6f6;
+  --foreground: #101918;
   --card: #ffffff;
-  --card-foreground: #14201f;
-  --muted: #eef3f2;
-  --muted-foreground: #4b5d5b;
-  --border: #d3dedc;
-  --input: #b7c7c4;
-  --ring: #0f766e;
+  --card-foreground: #101918;
+  --muted: #eef2f1;
+  --muted-foreground: #5b6b69;
+  --border: #e2e8e7;
+  --input: #cfd9d7;
+  --ring: #0d9488;
   --primary: #0f766e;
   --primary-foreground: #ffffff;
   --destructive: #b42318;
@@ -43,18 +43,28 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-* {
-  border-color: var(--border);
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
 
 body {
   background: var(--background);
+  letter-spacing: -0.005em;
   color: var(--foreground);
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 
-:focus-visible {
-  outline: 3px solid var(--ring);
-  outline-offset: 2px;
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
 }

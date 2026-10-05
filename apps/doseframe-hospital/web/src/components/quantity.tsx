@@ -44,6 +44,7 @@ export function QuantityField({
   hint,
   autoFocus,
   name,
+  size = "default",
 }: {
   label: string;
   unit: string;
@@ -51,6 +52,7 @@ export function QuantityField({
   hint?: string;
   autoFocus?: boolean;
   name?: string;
+  size?: "default" | "lg";
 }) {
   const { t } = useTranslation();
   const id = useId();
@@ -60,7 +62,7 @@ export function QuantityField({
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <div className="flex items-stretch">
+      <div className="flex items-stretch rounded-xl focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
         <Input
           id={id}
           name={name}
@@ -70,7 +72,10 @@ export function QuantityField({
           value={text}
           aria-invalid={error ? true : undefined}
           aria-describedby={error || hint ? `${id}-help` : undefined}
-          className="rounded-r-none font-mono"
+          className={cn(
+            "rounded-r-none font-mono focus-visible:ring-0 focus-visible:outline-none",
+            size === "lg" && "h-20 text-4xl font-semibold tracking-tight",
+          )}
           onChange={(event) => {
             const next = event.target.value;
             setText(next);
@@ -78,7 +83,12 @@ export function QuantityField({
             onValue(result?.ok ? result.value : null);
           }}
         />
-        <span className="flex min-w-20 items-center justify-center rounded-r-md border border-l-0 border-input bg-muted px-3 font-mono text-sm">
+        <span
+          className={cn(
+            "flex min-w-20 items-center justify-center rounded-r-xl border border-l-0 border-input bg-muted px-4 font-mono text-sm",
+            size === "lg" && "min-w-32 text-lg",
+          )}
+        >
           {unit}
         </span>
       </div>

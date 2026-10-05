@@ -17,7 +17,8 @@
     "check_title": "Check a running perfusor",
     "check_text": "Enter what the syringe label and the pump show, and see the dose the child receives.",
     "limits": "The tool calculates only with approved, published protocol versions. When in doubt it shows no number and names the fallback.",
-    "office_link": "Protocol office (sign-in required)"
+    "office_link": "Protocol office (sign-in required)",
+    "start": "Start"
   },
   "medication": "Medication",
   "weight": "Weight",
@@ -59,7 +60,7 @@
     "dose_title": "2. Prescribed dose",
     "stock": "Stock solution (drug strength)",
     "dose": "Prescribed dose",
-    "dose_hint": "In exactly this unit. Another unit is not converted but refused.",
+    "dose_hint": "Exactly in this unit; another unit is refused, not converted.",
     "setting": "Pump setting to check",
     "setting_hint": "Optional: the setting you intend to use.",
     "read_back": "Read back aloud",
@@ -77,7 +78,16 @@
     "deviation": "Deviation",
     "no_rounding_note": "The protocol names no rounding rule, so the tool suggests no setting; it shows what your setting delivers.",
     "disclaimer": "A calculated value, not a measurement at the patient. The second-person check follows the ward's procedure.",
-    "open_cross_check": "Open cross-check"
+    "open_cross_check": "Open cross-check",
+    "syringe": "Prepare the syringe",
+    "pump": "Set the pump",
+    "for": "For",
+    "change_dose": "Change the dose",
+    "path_title": "How it was calculated",
+    "details_title": "Details",
+    "setting_title": "Check a pump setting",
+    "setting_hint": "if the pump cannot take the exact rate",
+    "setting_run": "Check setting"
   },
   "preparation": {
     "draw": "Draw from {{substance}}",
@@ -88,7 +98,9 @@
     "final_volume": "Final volume",
     "final_concentration": "Final concentration",
     "stock": "Stock solution",
-    "shelf_life": "Shelf life"
+    "shelf_life": "Shelf life",
+    "draw_from": "from {{substance}}",
+    "fill_up_to": "Fill up with {{substance}} to"
   },
   "steps": {
     "dose_for_weight": "Dose for this weight",
@@ -109,7 +121,7 @@
     "prescribed": "Prescribed dose",
     "label_amount": "Drug amount on the label",
     "label_volume": "Final volume on the label",
-    "label_hint": "optional, both or none",
+    "label_hint": "for an individually prepared syringe",
     "run": "Calculate delivered dose",
     "result_title": "Dose at the running rate",
     "delivered": "Delivered dose (calculated)",
@@ -118,7 +130,8 @@
     "source_label": "from the label",
     "source_protocol": "from the protocol",
     "protocol_concentration": "Protocol concentration for this weight",
-    "prepared_for": "Syringe prepared for"
+    "prepared_for": "Syringe prepared for",
+    "label_title": "Values from the syringe label"
   },
   "cross": {
     "title": "Cross-check",
@@ -338,5 +351,13 @@
     "fictitious": "Fictitious data",
     "value": "value",
     "unit": "unit"
+  },
+  "flow": {
+    "patient": "Patient",
+    "protocol": "Protocol",
+    "dose": "Dose",
+    "pump": "Pump",
+    "result": "Result",
+    "change": "Change"
   }
 }
