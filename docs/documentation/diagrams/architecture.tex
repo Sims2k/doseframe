@@ -27,11 +27,11 @@
 
 % ring 4: frameworks and drivers
 \ifgerman
-  \toparc{8.05}{\T FRAMEWORKS UND TREIBER \d{} App: infrastructure/}
+  \toparc{8.05}{\T FRAMEWORKS UND TREIBER \d{} App: infrastructure/, web/}
   \toparc{7.4}{\F FastAPI \d{} SQLite \d{} Next.js mit shadcn/ui im Browser}
   \botarc{8.3}{\F startet die App und verbindet die Ringe}
 \else
-  \toparc{8.05}{\T FRAMEWORKS AND DRIVERS \d{} app: infrastructure/}
+  \toparc{8.05}{\T FRAMEWORKS AND DRIVERS \d{} app: infrastructure/, web/}
   \toparc{7.4}{\F FastAPI \d{} SQLite \d{} Next.js with shadcn/ui in the browser}
   \botarc{8.3}{\F starts the app and connects the rings}
 \fi
@@ -40,21 +40,21 @@
 % ring 3: interface adapters (hospital app: adapters/)
 \ifgerman
   \toparc{6.25}{\T SCHNITTSTELLENADAPTER \d{} App: adapters/}
-  \botarc{6.5}{\P {\"U}bersetzungsdateien (EN, DE)}
+  \botarc{6.5}{\I {\"U}bersetzungsdateien (EN, DE)}
 \else
   \toparc{6.25}{\T INTERFACE ADAPTERS \d{} app: adapters/}
-  \botarc{6.5}{\P translation files (EN, DE)}
+  \botarc{6.5}{\I translation files (EN, DE)}
 \fi
 \toparc{5.6}{\I CalculationRouter \d{} CalculationRequest / CalculationResponse}
-\botarc{5.95}{\I SqliteProtocolRepository}
+\botarc{5.95}{\I SqlProtocolRepository}
 
 % ring 2: use cases (doseframe.use_cases)
 \ifgerman
   \toparc{4.45}{\T ANWENDUNGSF{\"A}LLE \d{} doseframe.use{\_}cases}
-  \botarc{4.65}{\P Anwendungsf{\"a}lle der Protokollpflege}
+  \botarc{4.65}{\F ProtocolOffice \d{} MatchProtocolsUseCase \d{} CheckRunningPerfusorUseCase}
 \else
   \toparc{4.45}{\T USE CASES \d{} doseframe.use{\_}cases}
-  \botarc{4.65}{\P protocol review use cases}
+  \botarc{4.65}{\F ProtocolOffice \d{} MatchProtocolsUseCase \d{} CheckRunningPerfusorUseCase}
 \fi
 \toparc{3.8}{\F CalculateRateUseCase \d{} AvailabilityGate}
 \botarc{4.1}{\F RoundingPolicyRegistry \d{} ProtocolRepository {\guillemotleft}port{\guillemotright}}

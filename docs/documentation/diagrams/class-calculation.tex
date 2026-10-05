@@ -4,15 +4,16 @@
 \begin{tikzpicture}
 \umlclass[x=-1, y=-5.5, fill=frameworkFill]{CalculateRateUseCase}{}{
   + execute(version\_id, weight : Quantity, \\
-  \quad dose : Quantity, setting : Quantity [0..1]) \\
-  \quad : CalculationResult}
+  \quad dose : Quantity, stock\_label : str, \\
+  \quad setting : Quantity [0..1]) : CalculationResult}
 
 % services the use case coordinates, one column
 \umlclass[x=6.5, y=0.4, fill=frameworkFill]{AvailabilityGate}{}{
   + ensure\_usable(version\_id) : ProtocolVersion}
 \umlinterface[x=6.5, y=-2.6, fill=frameworkFill]{CalculationStrategy}{}{
-  + dose\_to\_rate(dose, weight) : Quantity \\
-  + rate\_to\_dose(rate, weight) : Quantity}
+  + concentration\_for(weight) : Derivation \\
+  + dose\_to\_rate(dose, weight) : Derivation \\
+  + rate\_to\_dose(rate, weight, dose\_unit) : Derivation}
 \umlclass[x=6.5, y=-5.7, fill=frameworkFill]{RoundingPolicyRegistry}{}{
   + register(key : str, policy : RoundingPolicy) \\
   + get(key : str) : RoundingPolicy}
@@ -32,10 +33,9 @@
   value : Decimal \\ unit : Unit}{
   + to(unit : Unit) : Quantity}
 \umlclass[x=14, y=-2.9, fill=frameworkFill]{Unit}{
-  amount : AmountUnit \\
-  per\_weight : bool \\
-  per\_time : TimeUnit [0..1] \\
-  per\_volume : bool}{}
+  dimensions : Map[Dimension, int] \\
+  scale : exact fraction}{
+  + convert(value, target : Unit) : Decimal}
 \umlinterface[x=14, y=-5.7, fill=frameworkFill]{RoundingPolicy}{}{
   + round(value : Quantity, \\
   \quad device : DeviceProfile [0..1]) : Quantity [0..1]}
@@ -44,14 +44,14 @@
 
 % result, left column
 \umlclass[x=-1, y=-10.4, fill=frameworkFill]{CalculationResult}{
-  exact\_rate : Quantity \\
+  exact\_rate : Derivation \\
   setting : Quantity [0..1] \\
   dose\_at\_setting : Quantity [0..1] \\
   deviation\_pct : Decimal [0..1] \\
   version\_id : str}{
   + is\_usable() : bool}
 \umlclass[x=-1, y=-15, fill=frameworkFill]{Finding}{
-  severity : Severity \\ cause : str \\ check\_hint : str}{}
+  code : str \\ severity : Severity \\ message : str \\ params : Map}{}
 
 \umldep{CalculateRateUseCase}{AvailabilityGate}
 \umldep{CalculateRateUseCase}{CalculationStrategy}
@@ -68,7 +68,7 @@
 \umlcompo[mult=1, pos=0.85]{Quantity}{Unit}
 
 \umlnote[x=14, y=-12.6, width=4.8cm]{CheckChain}{Hot-spot \#4. UnitCheck and LimitCheck are mandatory and run first; an instance can only append() its own checks. run() stops at the first BLOCK finding.}
-\umlnote[x=15.2, y=-16.2, width=4.4cm]{LimitCheck}{Structural rules are fixed BLOCK findings: withdrawal volume above final volume, weight outside scope, concentration not positive.}
+\umlnote[x=15.2, y=-16.2, width=4.4cm]{LimitCheck}{Structural rules are fixed BLOCK findings: withdrawal volume above final volume, weight outside scope, concentration not positive. Also reads the device profile and the review date.}
 
 % design patterns (refactoring.guru)
 \ptag{CalculateRateUseCase}{Facade}

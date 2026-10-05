@@ -37,7 +37,7 @@ Terms are grouped by field and sorted alphabetically within each group. Each ent
 \term{Factory method}{An operation that creates the right object for its owner. Each preparation scheme creates its own calculation strategy.}
 \term{Framework}{Reusable software with fixed parts and defined places to plug in custom parts. The framework calls the plugged-in code, not the other way round.}
 \term{Frozen spot}{A fixed part of the framework that is the same in every application built on it, for example the approval lifecycle.}
-\term{Hot-spot}{A defined place in a framework where an application plugs in its own behaviour. Doseframe's framework has three: calculation method, rounding rule, and preparation scheme.}
+\term{Hot-spot}{A defined place in a framework where an application plugs in its own behaviour. Doseframe's framework has four: calculation method, rounding rule, preparation scheme, and additional checks.}
 \term{Instance}{A concrete application built on the framework. Doseframe is the instance for one hospital.}
 \term{Kernel}{The set of all frozen spots.}
 \term{Rounding rule}{The hot-spot that turns an exact value into one that is actually given: a pump setting, or a dose in whole vials. Implemented by \texttt{RoundingPolicy}; the framework default \texttt{NoAutoRounding} never rounds.}
@@ -58,13 +58,13 @@ Terms are grouped by field and sorted alphabetically within each group. Each ent
 \term{Language server (LSP)}{A program that gives the editor live feedback, such as errors, types, and completions, while code is written. ty provides it for Doseframe.}
 \term{Linter}{A tool that finds likely mistakes and style problems in code without running it. Doseframe uses Ruff.}
 \term{Lock file}{A file, here \texttt{uv.lock}, that records the exact version of every dependency, so every installation is identical.}
-\term{Next.js}{A web framework built on React. The Doseframe interface and the live demo are built with it.}
+\term{Next.js}{A web framework built on React. The Doseframe interface, which also serves as the demo, is built with it.}
 \term{Port}{An interface declared by an inner ring for something it needs from outside, such as storage. An adapter in an outer ring fulfils it.}
 \term{Ruff}{Astral's linter and code formatter for Python.}
 \term{SQLite}{A small database stored in a single file, used for protocol data in the first version.}
 \term{Type checker}{A tool that checks, without running the code, that every value is used according to its declared type.}
 \term{ty}{Astral's type checker and language server for Python. It checks that values are used according to their declared types, for example that a plain number is not passed where a quantity with a unit is expected.}
 \term{uv}{Astral's tool that installs Python, creates the project environment, manages dependencies, and runs commands in that environment.}
-\term{Vercel}{A hosting service for web applications, used to put the demo online with a shareable link.}
+\term{Vercel}{A hosting service for web applications, first planned for an online demo with a shareable link. No hosted demo exists yet; the demo runs locally.}
 \term{Wireframe}{A simplified drawing of a screen that shows what it contains and where, without final colours or details.}
 \end{terms}

@@ -7,8 +7,10 @@
 % --- top block: preparation schemes create their calculation strategies ---
 \umlabstract[x=3.4, y=0, fill=frameworkFill]{PreparationScheme}{}{}
 \umlclass[x=10.4, y=0, fill=frameworkFill]{TwoStepPreparationScheme}{
-  intermediate\_concentration : Quantity \\
-  intermediate\_shelf\_life : Duration}{
+  dilution\_product\_volume : Quantity \\
+  dilution\_diluent\_volume : Quantity \\
+  preparation\_factor : Quantity \\
+  shelf\_life\_note : str}{
   + create\_strategy() : CalculationStrategy}
 
 \umlclass[x=0, y=-3.4, fill=frameworkFill]{StandardConcentrationScheme}{
@@ -20,11 +22,11 @@
   + create\_strategy() : CalculationStrategy}
 
 \umlclass[x=0, y=-7.4, fill=frameworkFill]{StandardConcentrationStrategy}{}{
-  + dose\_to\_rate(dose, weight) : Quantity \\
-  + rate\_to\_dose(rate, weight) : Quantity}
+  + dose\_to\_rate(dose, weight) : Derivation \\
+  + rate\_to\_dose(rate, weight) : Derivation}
 \umlclass[x=6.8, y=-7.4, fill=frameworkFill]{IndividualPreparationStrategy}{}{
-  + dose\_to\_rate(dose, weight) : Quantity \\
-  + rate\_to\_dose(rate, weight) : Quantity}
+  + dose\_to\_rate(dose, weight) : Derivation \\
+  + rate\_to\_dose(rate, weight) : Derivation}
 
 \umlinterface[x=3.4, y=-10.6, fill=frameworkFill]{CalculationStrategy}{}{}
 
@@ -44,7 +46,7 @@
 \umlinterface[x=7.4, y=-13.8, fill=frameworkFill]{ProtocolRepository}{}{}
 \umlclass[x=0, y=-16.6, fill=frameworkFill]{NearestPumpStepRounding}{}{
   + round(value, device) : Quantity [0..1]}
-\umlclass[x=7.4, y=-16.8, fill=instanceFill]{SqliteProtocolRepository}{}{
+\umlclass[x=7.4, y=-16.8, fill=instanceFill]{SqlProtocolRepository}{}{
   + find\_published(medication, weight) \\
   + get\_version(id) \\
   + save(version)}
@@ -52,7 +54,7 @@
   + build() : App}
 \umlclass[x=3.7, y=-23.8, fill=frameworkFill]{CalculateRateUseCase}{}{}
 \umlclass[x=11.4, y=-23.8, fill=instanceFill]{CalculationRouter}{}{
-  + get\_protocols(medication, weight) \\
+  + post\_protocol\_matches(medication, weight) \\
   + post\_calculation(req : CalculationRequest) \\
   \quad : CalculationResponse}
 
@@ -61,16 +63,16 @@
   + round(value, device) : Quantity [0..1]}
 \umlimpl{NearestPumpStepRounding}{RoundingPolicy}
 \umlimpl[geometry=|-]{VialSizeRounding}{RoundingPolicy}
-\umlimpl{SqliteProtocolRepository}{ProtocolRepository}
+\umlimpl{SqlProtocolRepository}{ProtocolRepository}
 \umldep[geometry=-|]{DoseframeContainer}{NearestPumpStepRounding}
-\umldep[geometry=-|]{DoseframeContainer}{SqliteProtocolRepository}
+\umldep[geometry=-|]{DoseframeContainer}{SqlProtocolRepository}
 \umldep{DoseframeContainer}{CalculateRateUseCase}
 \umldep{CalculationRouter}{CalculateRateUseCase}
 % design patterns (refactoring.guru)
 \ptag{PreparationScheme}{Factory Method}
 \ptag{CalculationStrategy}{Strategy}
 \ptag{RoundingPolicy}{Strategy}
-\ptag{SqliteProtocolRepository}{Adapter}
+\ptag{SqlProtocolRepository}{Adapter}
 \ptag{CalculationRouter}{Adapter}
 % stereotypes beside their lines, never on them
 \begin{scope}[every node/.style={font=\sffamily\footnotesize, inner sep=1.5pt}]
@@ -89,7 +91,7 @@
 \rtag{NearestPumpStepRounding}{1}{domain service}
 \rtag{VialSizeRounding}{1}{domain service}
 \rtag{ProtocolRepository}{2}{gateway (port)}
-\rtag{SqliteProtocolRepository}{3}{gateway}
+\rtag{SqlProtocolRepository}{3}{gateway}
 \rtag{DoseframeContainer}{4}{main}
 \rtag{CalculateRateUseCase}{2}{interactor}
 \rtag{CalculationRouter}{3}{controller}

@@ -14,7 +14,7 @@
 
 % phase 1: match protocol by weight
 \begin{umlcall}[op={\lbl{\stepno{1} enter weight}}, return={\lbl{confirm version}}, dt=3]{user}{ui}
-  \begin{umlcall}[op={\lbl{\stepno{2} get\_protocols(medication, weight)}}, return={\lbl{matching versions}}, dt=3]{ui}{api}
+  \begin{umlcall}[op={\lbl{\stepno{2} post\_protocol\_matches(...)}}, return={\lbl{matching versions}}, dt=3]{ui}{api}
     \begin{umlcall}[op={\lbl{\stepno{3} find\_published(medication, weight)}}, return={\lbl{[v7]}}, dt=3]{api}{repo}
     \end{umlcall}
   \end{umlcall}
