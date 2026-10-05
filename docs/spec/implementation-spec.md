@@ -25,7 +25,7 @@ Nothing built from this specification is a medical device. All protocol data in 
 | D-10 | Review date | In-app only. Overdue versions are marked in the protocol office; a calculation on an overdue version carries a WARN finding. No email. |
 | D-11 | Two-step preparation | Step 1 dilutes the product into a stock solution at a fixed ratio. Step 2 draws a per-kg amount of that stock and fills up to the final volume. Shelf life is approved display text only. |
 | D-12 | Seed data | Fictitious only, every record flagged: adrenaline (standard concentration, first protocol), insulin (two-step), one individual-preparation example. Examples A–D are reference cases. |
-| D-13 | Access and frontend | Local user table with roles (editor, approver, admin) and password login for the protocol office only. The calculator uses shared ward access. No demo exists yet: the real Next.js frontend is built against the API; a demo deployment runs with the seed data. |
+| D-13 | Access and frontend | Local user table with roles (editor, approver, admin) and password login for the protocol office only. The calculator uses shared ward access. No demo existed before the implementation: the real Next.js frontend is built against the API, and a demo deployment runs with the seed data (hosting still open, Section 16). |
 
 Already decided in the design documents and kept: Clean Architecture rings, four hot-spots, default plug-ins, `NoAutoRounding` as default, half-open weight ranges (10.0 kg belongs to "from 10 kg"), no storage or logging of case data, shared ward access for calculating, physicians approve, paper table as fallback, interface in English and German, Python with uv, Ruff and ty.
 
@@ -62,11 +62,12 @@ doseframe/
 │       ├── src/doseframe_hospital/
 │       │   ├── adapters/
 │       │   │   ├── api/          # routers (controllers), request/response models
-│       │   │   └── persistence/  # SqliteProtocolRepository, SqliteUserDirectory, codecs
+│       │   │   └── persistence/  # SqlProtocolRepository, SqlUserDirectory, AccountAdministration, codec
 │       │   ├── infrastructure/
 │       │   │   ├── app.py        # FastAPI app factory
 │       │   │   ├── container.py  # DoseframeContainer (composition root)
-│       │   │   ├── database.py   # engine, schema, migrations bootstrap
+│       │   │   ├── cli.py        # serve, seed, create-user
+│       │   │   ├── database.py   # engine and schema
 │       │   │   └── settings.py   # environment configuration
 │       │   └── seed/             # fictitious protocol data (JSON) and loader
 │       ├── tests/
@@ -322,13 +323,13 @@ States: `Draft`, `InReview`, `Approved`, `Published`, `Superseded`, `Withdrawn`.
 
 ### 8.1 Ports
 
-- `ProtocolRepository`: `list_medications()`, `find_published(medication_id, weight)`, `get_version(id)`, `versions_of(protocol_id)`, `save(version)`, `create_protocol(...)`, `get_device_profile(id)`; `RepositoryUnavailable` when storage fails.
-- `UserDirectory`: `get(user_ref) -> UserInfo(roles)`.
+- `ProtocolRepository`: `transaction()` (unit of work), `new_id()`, `list_medications()`, `get_medication(id)`, `add_medication(m)`, `list_protocols(medication_id?)`, `get_protocol(id)`, `add_protocol(p)`, `versions_of(protocol_id)`, `get_version(id)`, `save_version(version)`, `get_device_profile(id)`, `list_device_profiles()`, `save_device_profile(change)`, `device_profile_history(id)`; `RepositoryUnavailableError` when storage fails. Matching by weight is done by the use case over the published versions, not by the repository.
+- `UserDirectory`: `get_actor(user_id) -> Actor(user_id, roles)`; an unknown or deactivated account raises `NotFoundError`.
 - `Clock`: `today()`, `now()` (injected, so activation and review dates are testable).
 
 ### 8.2 `AvailabilityGate`
 
-`ensure_usable(version_id) -> ProtocolVersion` reloads the version on every call, runs activation, and returns it only if it is `Published`. Otherwise it raises `VersionUnusable(reason, fallback_note, since)`, where `reason ∈ {WITHDRAWN, SUPERSEDED, NOT_PUBLISHED, NOT_FOUND, STORAGE_UNAVAILABLE}`. A superseded version is refused so that the user re-confirms the new one; the calculation never switches silently (DA-06).
+`ensure_usable(version_id) -> ProtocolVersion` reloads the version on every call, runs activation, and returns it only if it is `Published`. Otherwise it raises `VersionUnusableError` carrying an `Unavailable(reason, fallback_note, since)`, where `reason ∈ {WITHDRAWN, SUPERSEDED, NOT_PUBLISHED, NOT_FOUND, STORAGE_UNAVAILABLE}`. A superseded version is refused so that the user re-confirms the new one; the calculation never switches silently (DA-06).
 
 ### 8.3 Clinical interactors
 
@@ -346,7 +347,11 @@ States: `Draft`, `InReview`, `Approved`, `Published`, `Superseded`, `Withdrawn`.
 
 ### 8.4 Governance interactors
 
-Implemented as one class `ProtocolOffice` with one method per use case, because they share all collaborators: `create_medication`, `create_protocol`, `derive_draft` (refused while the protocol has a Draft, InReview or scheduled Approved version), `edit_draft`, `evaluate` (validation plus reference cases, no state change, for the live check while typing), `submit`, `reject`, `approve` (runs activation, so a start date of today publishes at once), `withdraw`, `diff` (against `based_on`, field by field), `list_protocols` (with state, published version and overdue flag), `get_version`, `save_device_profile`. Each resolves the actor's roles through `UserDirectory`; the domain enforces G1 a second time.
+Implemented as one class `ProtocolOffice` with one method per use case, because they share all collaborators: `create_medication`, `create_protocol`, `derive_draft` (refused while the protocol has a Draft, InReview or scheduled Approved version), `edit_draft`, `evaluate` (validation plus reference cases, no state change, for the live check while typing), `submit`, `reject`, `approve` (runs activation, so a start date of today publishes at once), `withdraw`, `diff` (against `based_on`, field by field), `list_protocols` (with state, published version and overdue flag), `get_version`, `version_detail`, `list_medications`, `list_device_profiles`, `save_device_profile`, `device_profile_history`. Each resolves the actor's roles through `UserDirectory`; the domain enforces G1 a second time.
+
+`version_detail` is the office's view of one version: content, the live evaluation, the operations the reader may perform now (`ProtocolVersion.permitted(actor)`, derived from the same state classes and role checks the operations use, minus `derive` while the protocol has an open change) and the reasons behind G1 for the approve button. The interface therefore never offers an action the domain would refuse. Overdue (`is_review_overdue`) only applies to the version in force.
+
+Device profiles are not versioned as protocol content in v1. Every save is kept as a `DeviceProfileChange(profile, at, actor)`, so a change to pump limits can be traced.
 
 ---
 
@@ -354,11 +359,11 @@ Implemented as one class `ProtocolOffice` with one method per use case, because 
 
 ### 9.1 Composition root
 
-`DoseframeContainer.build(settings) -> FastAPI` creates the engine and repositories, registers `NoAutoRounding` as `"none"` and `NearestPumpStepRounding` as `"nearest_pump_step"`, assembles the `CheckChain` with no extra checks, builds all interactors, and mounts the routers. It is the only module that imports concrete classes from all rings.
+`DoseframeContainer.build(settings) -> DoseframeContainer` creates the engine and repositories, registers `NoAutoRounding` as `"none"` and `NearestPumpStepRounding` as `"nearest_pump_step"`, assembles the `CheckChain` with no extra checks, and builds all interactors. `create_app(settings)` builds the container, hands the routers only the `ApiServices` they need (use cases, user directory, account administration, codec; no repository), and mounts them. The container is the only module that imports concrete classes from all rings.
 
 ### 9.2 Persistence
 
-SQLite through SQLAlchemy 2.0 Core (portable to PostgreSQL). Tables: `medications`, `protocols`, `protocol_versions` (indexed columns: protocol id, number, state, effective_from, review_due, scope bounds; `content` JSON for scheme, limits, cases and notes; `revision` for optimistic locking), `lifecycle_events`, `device_profiles`, `users`. Schemes are encoded through a `SchemeRegistry` (key → class) and a generic dataclass codec; `Quantity` is stored as `{"value": "0.096", "unit": "ml/h"}`. The adapter refuses to update `content` of a version that is not a Draft. Tables hold protocol content and accounts only, never case data.
+SQLite through SQLAlchemy 2.0 Core (portable to PostgreSQL). Tables: `medications`, `protocols`, `protocol_versions` (indexed columns: protocol id, state, effective_from, review_due; unique protocol id and number; `content` JSON for scheme, limits, cases and notes, including the weight scope; `revision` for optimistic locking: a version is saved only over the revision it was read at, otherwise 409 `changed_meanwhile`), `lifecycle_events`, `device_profiles`, `device_profile_changes`, `users`. Matching reads the versions of one protocol, so the scope bounds need no index. Schemes are encoded through a `SchemeRegistry` (key → class) and a generic dataclass codec; `Quantity` is stored as `{"value": "0.096", "unit": "ml/h"}`. The adapter refuses to update `content` of a version that is not a Draft. Tables hold protocol content and accounts only, never case data.
 
 ### 9.3 API
 
@@ -372,7 +377,8 @@ Calculator (shared ward access; optional `WARD_ACCESS_TOKEN`, see 9.5):
 | `POST /api/protocol-matches` | `{medication_id, weight}` → matching published versions with summary |
 | `POST /api/calculations` | flow 1 |
 | `POST /api/reverse-checks` | flow 2 and the cross-check entry |
-| `GET /api/health` | liveness and storage status |
+| `GET /api/health` | liveness and storage status (`ok`, or `degraded` with `storage: unavailable`) |
+| `GET /api/auth/ward`, `POST /api/auth/ward` | whether a ward code is needed and entered; enter it (kept in the session) |
 
 Responses of calculations and reverse checks are a tagged union: `{"status": "ok", ...numbers, findings}`, `{"status": "blocked", findings}` with no numeric fields, or `{"status": "unavailable", reason, since, fallback_note}` with no numeric fields. The schema makes "numbers despite a BLOCK" unrepresentable.
 
@@ -382,12 +388,17 @@ Protocol office (personal login; session cookie, `HttpOnly`, `SameSite=Strict`):
 |---|---|
 | `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` | any |
 | `GET /api/protocols`, `GET /api/versions/{id}`, `GET /api/versions/{id}/diff` | editor, approver |
+| `GET /api/office/medications` | editor, approver |
+| `POST /api/office/medications` (new medication) | editor |
 | `POST /api/protocols` (new protocol with first draft) | editor |
 | `POST /api/versions/{id}/derive-draft`, `PUT /api/versions/{id}`, `POST /api/versions/{id}/submit` | editor (author for edit and submit) |
-| `POST /api/versions/{id}/evaluate` | editor, approver |
-| `POST /api/versions/{id}/reject`, `POST /api/versions/{id}/approve`, `POST /api/versions/{id}/withdraw` | approver, not the author |
-| `GET/POST/PATCH /api/users` | admin (accounts only; admin alone grants no approval right) |
-| `GET/POST/PUT /api/device-profiles` | editor (changes are versioned as protocol content in a later version; v1: editable by editor, recorded in events) |
+| `POST /api/versions/evaluate` (content in the body, not yet saved) | editor, approver |
+| `POST /api/versions/{id}/reject`, `POST /api/versions/{id}/approve` | approver, not the author |
+| `POST /api/versions/{id}/withdraw` | approver (the author too, if an approver: withdrawing only stops a version) |
+| `GET/POST/PATCH /api/users` | admin (accounts only; admin alone grants no approval right; an admin cannot deactivate themselves or drop their own admin role) |
+| `GET/PUT /api/device-profiles`, `GET /api/device-profiles/{id}/history` | editor for changes, editor and approver for reading (v1: saved at once, each change recorded with person and time; versioning as protocol content comes later) |
+
+A version returned by the office carries `may` (edit, submit, review, withdraw, derive) and `approval_reasons`, and shows people by display name. Errors carry a stable `code` (for example `permission_denied`, `not_allowed`, `guard_failed`, `changed_meanwhile`, `own_account`); the interface translates the code and never shows the English message.
 
 ### 9.4 Number presentation contract
 
@@ -395,12 +406,12 @@ The backend serialises values with up to 12 significant digits, unrounded beyond
 
 ### 9.5 Access and accounts
 
-- Office: users with argon2 password hashes, roles `EDITOR`, `APPROVER`, `ADMIN` (a person may hold several). Session timeout configurable (default 30 minutes idle). A bootstrap command creates the first admin.
-- Calculator: open within the deployment by default; if `WARD_ACCESS_TOKEN` is set, a shared ward password is required (OF-09 is answered with "shared access").
+- Office: users with argon2 password hashes, roles `EDITOR`, `APPROVER`, `ADMIN` (a person may hold several). Session timeout configurable (default 30 minutes idle). `doseframe-hospital create-user --username … --display-name … --roles admin` creates the first admin (password from `DOSEFRAME_NEW_PASSWORD` or a prompt).
+- Calculator: open within the deployment by default; if `WARD_ACCESS_TOKEN` is set, a shared ward password is required (OF-09 is answered with "shared access"). The bedside screens then show a ward-code card first; the code is kept in the session cookie, and a `ward_locked` answer brings the card back without losing the typed values.
 
 ### 9.6 Privacy (BE-03, AT-11)
 
-- No request bodies in logs; uvicorn access logs contain method, path and status only.
+- No request bodies in logs. uvicorn's access log is switched off; the app logs method, path, status and duration only (no query string, no client address).
 - Exception handlers return generic errors and never echo inputs; no external error or analytics service.
 - No caching of calculation responses (`Cache-Control: no-store`).
 - Test AT-11: run every calculator endpoint with marker values (for example weight 2.4321 kg) under log capture, then assert that no marker appears in logs, in the database file, or in any URL.
@@ -414,7 +425,7 @@ Next.js (App Router, TypeScript), shadcn/ui, Tailwind CSS, react-i18next with `e
 **Rules (UX-01 to UX-12):**
 - The frontend never calculates. It parses input, calls the API and displays.
 - Number input: the locale's decimal separator and a point are both accepted as the decimal separator; any value with a grouping separator or more than one separator is rejected with an explanation (UX-03). Values are kept as strings; no JavaScript float is ever sent.
-- No case data in `localStorage`, `sessionStorage`, cookies or URLs. "New calculation" clears everything; a reload starts empty (UX-06).
+- No case data in `localStorage`, `sessionStorage`, cookies or URLs. "New calculation" clears everything; a reload starts empty (UX-06). `localStorage` holds only the interface language and, if the person opts in, their username.
 - Changing medication, version, weight, stock, dose or setting clears the result immediately (UX-05).
 - A banner on every screen: "Demo – nicht für die klinische Anwendung" / "Demo – not for clinical use".
 - Colour never carries meaning alone; findings show cause and what to check (UX-08); no green "safe" message (UX-09); keyboard operable with visible focus (UX-10).
@@ -451,16 +462,16 @@ Loaded by `make seed`. Every version has `fictitious = true`, a source text "Fic
 | Example drug, individual | individual | 0.3 mg/kg ad 50 ml, reference rate 1 ml/h, dose unit µg/kg/min | example B |
 | Insulin, two-step | two-step | 100 IU/ml, 1 ml + 9 ml → 10 IU/ml; 5 IU/kg ad 50 ml; dose unit IU/kg/h | example E |
 
-Plus one device profile "Demo syringe pump 50 ml" (step 0.01 ml/h, settable 0.01–999.99 ml/h, low-rate warning below 0.1 ml/h), fictitious limits with the justification "fictitious", users `editor`, `approver` and `admin` with development passwords, and adrenaline with a published v1 and a draft v2 to show the office flows.
+Plus one device profile "Demo syringe pump 50 ml" (step 0.01 ml/h, settable 0.01–999.99 ml/h, low-rate warning below 0.1 ml/h), fictitious limits with the justification "fictitious", users `editor`, `editor2`, `approver` and `admin` with development passwords (`editor2` lets the four-eyes cycle run with two authors), and adrenaline with a published v1 and a draft v2 to show the office flows.
 
 ---
 
 ## 12. Tooling, quality gates and CI
 
-- `make install` (`uv sync` and `pnpm install`), `make lint` (Ruff check and format check, ESLint), `make typecheck` (ty, `tsc --noEmit`), `make test` (pytest with coverage, Vitest), `make arch` (import-linter and the dispatch rule), `make run` (API and web), `make seed`, `make e2e` (Playwright).
+- `make install` (`uv sync` and `pnpm install`), `make lint` (Ruff check and format check, ESLint), `make typecheck` (ty, `tsc --noEmit`), `make test` (pytest with coverage, Vitest), `make format` (Ruff fixes), `make arch` (import-linter and the dispatch rule), `make check` (lint, typecheck, arch, test), `make run` (API on :8000), `make run-web` (web on :3000), `make seed`, `make e2e` (Playwright).
 - Ruff and ty with zero findings. ty is pinned in `uv.lock`.
 - Library line coverage at least 95 %; every strategy, rounding rule and check has a known-result test.
-- import-linter contracts: (1) the library layers, from top to bottom: `use_cases` → `checks` | `rounding` → `protocols` → `calculation` → `findings` → `units`; (2) the library never imports `doseframe_hospital`, `fastapi`, `sqlalchemy` or `sqlite3`; (3) the app imports only the public `doseframe` API.
+- import-linter contracts: (1) the library layers, from top to bottom: `use_cases` → `checks` | `rounding` → `protocols` → `calculation` → `findings` → `units`; (2) the library never imports `doseframe_hospital`, `fastapi`, `sqlalchemy` or `sqlite3`; (3) the app imports only the public `doseframe` API; (4) the app's rings: `infrastructure` → `seed` → `adapters`, never the reverse.
 - Dispatch rule: a test walks the AST of both packages and fails on `isinstance` checks against scheme, strategy or policy classes, and on comparisons with scheme or policy keys, outside the registry modules.
 - CI on every push and pull request: Python job, web job, and the e2e smoke test in English and German (the same case shows 0.096 and 0,096).
 
@@ -551,10 +562,10 @@ All milestones M0 to M9 are implemented on the branch `claude/hopeful-faraday-8d
 | M3 Rounding and checks | done | hot-spot 2 and 4 tests with second implementations; dose unit mismatch blocked |
 | M4 Governance | done | lifecycle, G1, G2, activation, diff, AT-04, AT-12 (domain) |
 | M5 Use cases | done | gate, calculation, reverse check, office; AT-05 (backend), AT-06, AT-08, DA-06 |
-| M6 Backend | done | SQLite repository, codec, API, accounts, seed; AT-11 privacy test, AT-12 over HTTP |
+| M6 Backend | done | SQLite repository, codec, API, accounts, seed; AT-11 privacy test, AT-12 over HTTP; the `0.1.0` tag is set when this branch is merged (until then `0.1.0.dev0`) |
 | M7 Bedside interface | done | flows 1 and 2, cross-check, blocked and unavailable states, EN and DE |
 | M8 Protocol office | done | list, editor with live reference cases, diff, review, approval, withdrawal, accounts |
-| M9 End to end | done except hosting | Playwright: example A in DE (0,096 ml/h, +4,17 %) and EN, blocked dose, ambiguous input, AT-05, AT-10, the four-eyes cycle |
+| M9 End to end | done except hosting | Playwright: example A in DE (0,096 ml/h, +4,17 %) and EN, blocked dose, ambiguous input, AT-05, AT-10, the four-eyes cycle, hints, the Enter/Esc keyboard flow, the remembered username, a new protocol from a template |
 
 Found during implementation and handled:
 - Units are scaled by exact fractions, because 1/1440 (per day in minutes) has no finite decimal; conversions divide once, at the end.
@@ -563,6 +574,7 @@ Found during implementation and handled:
 - SQLite drops time zones from timestamps; a UTC column type restores them.
 - Numbers inside warning texts are localized in the interface, so a German screen never shows 0.096 next to 0,096.
 - The shadcn/ui website was not reachable from the build environment; the official component sources were taken from the shadcn/ui repository instead.
+- A review before merging moved rules that had crept into the API routers back where they belong: what a person may do with a version (`ProtocolVersion.permitted`, `ProtocolOffice.version_detail`), account rules (`AccountAdministration`, which also stops an admin from locking themselves out), and name resolution (one query per response instead of one per person). It also added optimistic locking, the device-profile change history, the ward-code screen, and an access log without addresses.
 
 Not built in v1, by decision: `VialSizeRounding`, the Portuguese interface, email reminders, and offline operation.
 

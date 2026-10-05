@@ -38,11 +38,19 @@ make run-web          # interface on http://localhost:3000 (forwards /api to the
 Demo accounts for the protocol office (development only): `editor` / `dev-editor-password`,
 `editor2` / `dev-editor2-password`, `approver` / `dev-approver-password`,
 `admin` / `dev-admin-password`. Sign in at `/login`; `admin` manages accounts only and holds no
-protocol role.
+protocol role. Create real accounts with
+`uv run doseframe-hospital create-user --username … --display-name … --roles editor,approver`
+(the password comes from `DOSEFRAME_NEW_PASSWORD` or a prompt).
+
+There are no database migrations yet. After a schema change (this branch added optimistic
+locking and the device-profile history), delete the local `doseframe.sqlite3` and run
+`make seed` again.
 
 Configuration is by environment variables, all prefixed `DOSEFRAME_`: `DATABASE_URL`,
 `SECRET_KEY` (set it in any shared deployment), `WARD_ACCESS_TOKEN` (optional shared ward code for
-the calculator), `FALLBACK`, `SESSION_IDLE_MINUTES`, `SECURE_COOKIES`, `TIMEZONE`. The web app
+the calculator; the bedside screens then ask for it once per session), `FALLBACK`,
+`SESSION_IDLE_MINUTES`, `SECURE_COOKIES`, `TIMEZONE`, `CORS_ORIGINS` (comma-separated, only
+needed when the web app is served from another origin). The web app
 reads `DOSEFRAME_API_URL` **at build time**, because Next.js evaluates rewrites when it builds.
 
 ## Checks
@@ -54,4 +62,6 @@ make e2e              # Playwright on a fresh seeded database, in German and Eng
 
 Every change must pass these. The import contracts keep the rings: the library imports no web
 or database code, the app uses only the library's public API, and adapters never import the
-infrastructure. An AST test forbids choosing behaviour by the kind of a plug-in.
+infrastructure. An AST test forbids choosing behaviour by the kind of a plug-in. GitHub Actions
+(`.github/workflows/ci.yml`) runs the same checks in a Python, a web and an end-to-end job on every
+push and pull request.
