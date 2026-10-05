@@ -37,7 +37,8 @@ make run-web          # interface on http://localhost:3000 (forwards /api to the
 
 Demo accounts for the protocol office (development only): `editor` / `dev-editor-password`,
 `editor2` / `dev-editor2-password`, `approver` / `dev-approver-password`,
-`admin` / `dev-admin-password`.
+`admin` / `dev-admin-password`. Sign in at `/login`; `admin` manages accounts only and holds no
+protocol role.
 
 Configuration is by environment variables, all prefixed `DOSEFRAME_`: `DATABASE_URL`,
 `SECRET_KEY` (set it in any shared deployment), `WARD_ACCESS_TOKEN` (optional shared ward code for

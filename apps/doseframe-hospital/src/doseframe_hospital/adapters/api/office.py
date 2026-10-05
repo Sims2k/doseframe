@@ -9,6 +9,7 @@ from fastapi import APIRouter, Request
 
 from doseframe import (
     DeviceProfile,
+    NotFoundError,
     ProtocolVersion,
     StateName,
     UserRole,
@@ -79,6 +80,16 @@ def ward_unlock(body: WardUnlockIn, request: Request, container: Container) -> d
 # --- protocol office ------------------------------------------------------------------------
 
 
+def _person(container: ApiServices, user_id: str | None) -> str | None:
+    """Show people by name; an account that no longer exists keeps its id."""
+    if user_id is None:
+        return None
+    try:
+        return container.users.get(user_id).display_name
+    except NotFoundError:
+        return user_id
+
+
 @office.get("/protocols")
 def list_protocols(user_id: UserId, container: Container) -> list[dict[str, Any]]:
     return [
@@ -90,8 +101,8 @@ def list_protocols(user_id: UserId, container: Container) -> list[dict[str, Any]
                     "version_id": v.version_id,
                     "number": v.number,
                     "state": v.state.value,
-                    "author": v.author,
-                    "reviewer": v.reviewer,
+                    "author": _person(container, v.author),
+                    "reviewer": _person(container, v.reviewer),
                     "effective_from": v.effective_from.isoformat() if v.effective_from else None,
                     "review_due": v.review_due.isoformat() if v.review_due else None,
                     "review_overdue": v.review_overdue,
@@ -288,8 +299,8 @@ def _detail(container: ApiServices, user_id: str, version: ProtocolVersion) -> d
         "medication": {"id": medication.id, "name": medication.name},
         "number": version.number,
         "state": state.value,
-        "author": version.author,
-        "reviewer": version.reviewer,
+        "author": _person(container, version.author),
+        "reviewer": _person(container, version.reviewer),
         "based_on": version.based_on,
         "change_reason": version.change_reason,
         "effective_from": version.effective_from.isoformat() if version.effective_from else None,

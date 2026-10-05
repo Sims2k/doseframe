@@ -2,6 +2,8 @@
 
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
 import { I18nextProvider, useTranslation } from "react-i18next";
+import { SessionProvider } from "@/components/session";
+import { Toaster } from "@/components/ui/sonner";
 import type { CalculationOk } from "@/lib/api";
 import i18n from "@/lib/i18n";
 import type { Locale } from "@/lib/numbers";
@@ -60,7 +62,10 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <I18nextProvider i18n={i18n}>
-      <CaseContext.Provider value={value}>{children}</CaseContext.Provider>
+      <SessionProvider>
+        <CaseContext.Provider value={value}>{children}</CaseContext.Provider>
+        <Toaster position="top-center" richColors={false} />
+      </SessionProvider>
     </I18nextProvider>
   );
 }

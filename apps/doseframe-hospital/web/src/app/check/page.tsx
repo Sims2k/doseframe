@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type Medication, PatientStep, ProtocolStep } from "@/components/flows/steps";
+import { Hint } from "@/components/hint";
 import { Percent, Q, QuantityField } from "@/components/quantity";
 import { CalculationPath, Facts, Findings, UnavailablePanel } from "@/components/results";
-import { StepSummary, Stepper } from "@/components/stepper";
+import { KeyHints, StepSummary, Stepper, useEscapeBack } from "@/components/stepper";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +23,7 @@ export default function CheckPage() {
   const [patient, setPatient] = useState<Patient | null>(null);
   const [match, setMatch] = useState<Match | null>(null);
   const [result, setResult] = useState<ReverseCheckResponse | null>(null);
+  const [lastPatient, setLastPatient] = useState<Patient | null>(null);
   const restart = () => {
     setPatient(null);
     setMatch(null);
@@ -30,12 +32,22 @@ export default function CheckPage() {
   };
   const step = !patient ? 0 : !match ? 1 : !result ? 2 : 3;
   const steps = [t("flow.patient"), t("flow.protocol"), t("flow.pump"), t("flow.result")];
+  const back = useCallback(() => {
+    if (result) setResult(null);
+    else if (match) setMatch(null);
+    else if (patient) {
+      setLastPatient(patient);
+      setPatient(null);
+    }
+  }, [result, match, patient]);
+  useEscapeBack(step > 0 ? back : null);
 
   return (
     <div key={round} className="flex flex-col gap-6">
       <div className="flex flex-col gap-4">
         <Stepper steps={steps} current={step} label={t("flow.steps")} />
         <h1 className="text-3xl font-semibold sm:text-4xl">{t(`check.heading_${step}`)}</h1>
+        {step < 3 && <KeyHints back={step > 0} />}
       </div>
       {patient && (
         <StepSummary onChange={restart} changeLabel={t("flow.change")}>
@@ -52,7 +64,9 @@ export default function CheckPage() {
           )}
         </StepSummary>
       )}
-      {step === 0 && <PatientStep onNext={(medication, weight) => setPatient({ medication, weight })} />}
+      {step === 0 && (
+        <PatientStep initial={lastPatient} onNext={(medication, weight) => setPatient({ medication, weight })} />
+      )}
       {step === 1 && patient && (
         <ProtocolStep medication={patient.medication} weight={patient.weight} onConfirm={setMatch} />
       )}
@@ -86,7 +100,8 @@ function PumpStep({
     onResult(null);
   };
 
-  const run = async () => {
+  const run = async (event: React.FormEvent) => {
+    event.preventDefault();
     if (!rate) return;
     setError(null);
     try {
@@ -106,8 +121,16 @@ function PumpStep({
   };
 
   return (
-    <div className="flex flex-col gap-6">
-        <QuantityField label={t("check.rate")} unit="ml/h" name="rate" size="lg" autoFocus onValue={changed(setRate)} />
+    <form className="flex flex-col gap-6" onSubmit={run}>
+        <QuantityField
+          label={t("check.rate")}
+          unit="ml/h"
+          name="rate"
+          size="lg"
+          autoFocus
+          help="running_rate"
+          onValue={changed(setRate)}
+        />
         <div className="max-w-sm">
           <QuantityField
             label={`${t("check.prescribed")} (${t("optional")})`}
@@ -131,7 +154,7 @@ function PumpStep({
           </AccordionItem>
         </Accordion>
         <div>
-          <Button size="xl" onClick={run} disabled={!rate}>
+          <Button type="submit" size="xl" disabled={!rate}>
             {t("check.run")}
           </Button>
         </div>
@@ -140,7 +163,7 @@ function PumpStep({
             <AlertDescription>{t(`errors.${error}`, { defaultValue: t("errors.generic") })}</AlertDescription>
           </Alert>
         )}
-    </div>
+    </form>
   );
 }
 
@@ -151,7 +174,10 @@ function CheckResult({ result, onNew }: { result: ReverseCheckResponse; onNew: (
     return (
       <Card className="border-destructive/30">
         <CardContent className="flex flex-col gap-4">
-          <h2 className="text-xl font-semibold">{t("result.blocked_title")}</h2>
+          <h2 className="flex items-center gap-1 text-xl font-semibold">
+            {t("result.blocked_title")}
+            <Hint topic="unit_block" />
+          </h2>
           <Findings findings={result.findings} only={["block", "warn"]} />
         </CardContent>
       </Card>

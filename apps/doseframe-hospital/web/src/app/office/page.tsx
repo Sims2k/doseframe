@@ -1,94 +1,174 @@
 "use client";
 
+import { ChevronRightIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Hint } from "@/components/hint";
 import { useAccount } from "@/components/office/gate";
 import { StateBadge } from "@/components/office/state";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ApiError, api } from "@/lib/api";
+
+type Version = {
+  version_id: string;
+  number: number;
+  state: string;
+  author: string;
+  effective_from: string | null;
+  review_due: string | null;
+  review_overdue: boolean;
+  fictitious: boolean;
+};
 
 type Overview = {
   protocol: { id: string; name: string };
   medication: { id: string; name: string };
-  versions: {
-    version_id: string;
-    number: number;
-    state: string;
-    author: string;
-    effective_from: string | null;
-    review_due: string | null;
-    review_overdue: boolean;
-    fictitious: boolean;
-  }[];
+  versions: Version[];
 };
+
+type Row = { protocol: Overview["protocol"]; medication: Overview["medication"]; version: Version };
+
+/** Each tab answers one question: what is in use, what waits for me, what is being written. */
+const TABS = {
+  review: ["in_review"],
+  drafts: ["draft"],
+  active: ["published", "approved"],
+  all: ["draft", "in_review", "approved", "published", "superseded", "withdrawn"],
+} as const;
+type Tab = keyof typeof TABS;
 
 export default function OfficePage() {
   const { t } = useTranslation();
   const { account } = useAccount();
-  const [rows, setRows] = useState<Overview[] | null>(null);
+  const [overview, setOverview] = useState<Overview[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab | null>(null);
+
+  const mayWork = account.roles.some((r) => r === "editor" || r === "approver");
+
   useEffect(() => {
+    if (!mayWork) return;
     api<Overview[]>("/protocols")
-      .then(setRows)
+      .then(setOverview)
       .catch((e: unknown) => setError(e instanceof ApiError ? e.code : "network"));
-  }, []);
+  }, [mayWork]);
+
+  if (!mayWork) {
+    return (
+      <Empty className="border">
+        <EmptyHeader>
+          <EmptyTitle>{t("office.no_protocol_role_title")}</EmptyTitle>
+          <EmptyDescription>{t("office.no_protocol_role")}</EmptyDescription>
+        </EmptyHeader>
+        {account.roles.includes("admin") && (
+          <EmptyContent>
+            <Button asChild>
+              <Link href="/office/users">{t("office.users")}</Link>
+            </Button>
+          </EmptyContent>
+        )}
+      </Empty>
+    );
+  }
   if (error) return <Alert variant="destructive">{t(`errors.${error}`, { defaultValue: t("errors.generic") })}</Alert>;
-  if (!rows) return null;
-  const overdue = rows.flatMap((r) => r.versions.filter((v) => v.review_overdue).map((v) => ({ r, v })));
+  if (!overview) return null;
+
+  const rows: Row[] = overview.flatMap((o) =>
+    o.versions.map((version) => ({ protocol: o.protocol, medication: o.medication, version })),
+  );
+  const inTab = (name: Tab) => rows.filter((r) => (TABS[name] as readonly string[]).includes(r.version.state));
+  const overdue = rows.filter((r) => r.version.review_overdue);
+  const fallback: Tab =
+    account.roles.includes("approver") && inTab("review").length > 0
+      ? "review"
+      : account.roles.includes("editor") && inTab("drafts").length > 0
+        ? "drafts"
+        : "active";
+  const current = tab ?? fallback;
+
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <h1 className="text-3xl font-semibold">{t("office.protocols")}</h1>
       {account.roles.includes("approver") && overdue.length > 0 && (
         <Alert variant="warning">
-          <strong>{t("office.overdue_title")}</strong>
+          <strong className="flex items-center gap-1">
+            {t("office.overdue_title")}
+            <Hint topic="review_due" className="-my-1" />
+          </strong>
           <ul className="mt-1 list-disc pl-5">
-            {overdue.map(({ r, v }) => (
-              <li key={v.version_id}>
-                <Link className="underline" href={`/office/versions/${v.version_id}`}>
-                  {r.protocol.name} · {t("version_short", { number: v.number })}
+            {overdue.map(({ protocol, version }) => (
+              <li key={version.version_id}>
+                <Link className="underline" href={`/office/versions/${version.version_id}`}>
+                  {protocol.name} · {t("version_short", { number: version.number })}
                 </Link>{" "}
-                ({t("office.review_due")}: {v.review_due})
+                ({t("office.review_due")}: {version.review_due})
               </li>
             ))}
           </ul>
         </Alert>
       )}
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{t("medication")}</TableHead>
-            <TableHead>{t("cross.protocol")}</TableHead>
-            <TableHead>{t("office.versions")}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((row) => (
-            <TableRow key={row.protocol.id}>
-              <TableCell>{row.medication.name}</TableCell>
-              <TableCell className="font-medium">{row.protocol.name}</TableCell>
-              <TableCell>
-                <ul className="flex flex-wrap gap-2">
-                  {row.versions.map((v) => (
-                    <li key={v.version_id}>
-                      <Link
-                        href={`/office/versions/${v.version_id}`}
-                        className="inline-flex items-center gap-1.5 rounded-md border px-2 py-1 hover:bg-muted"
-                      >
-                        <span className="font-mono">v{v.number}</span>
-                        <StateBadge state={v.state} />
-                        {v.review_overdue && <Badge variant="warning">{t("review_overdue")}</Badge>}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </TableCell>
-            </TableRow>
+      <Tabs value={current} onValueChange={(v) => setTab(v as Tab)}>
+        <TabsList className="grid w-full grid-cols-2 group-data-[orientation=horizontal]/tabs:h-auto sm:flex sm:w-fit">
+          {(Object.keys(TABS) as Tab[]).map((name) => (
+            <TabsTrigger key={name} value={name} className="h-8 gap-2 px-3">
+              {t(`office.tab.${name}`)}
+              <span className="rounded-full bg-background/70 px-1.5 text-xs tabular-nums text-muted-foreground">
+                {inTab(name).length}
+              </span>
+            </TabsTrigger>
           ))}
-        </TableBody>
-      </Table>
+        </TabsList>
+        {(Object.keys(TABS) as Tab[]).map((name) => (
+          <TabsContent key={name} value={name} className="pt-2">
+            <VersionList rows={inTab(name)} empty={t(`office.tab_empty.${name}`)} />
+          </TabsContent>
+        ))}
+      </Tabs>
     </div>
+  );
+}
+
+function VersionList({ rows, empty }: { rows: Row[]; empty: string }) {
+  const { t } = useTranslation();
+  if (rows.length === 0) {
+    return (
+      <Empty className="border">
+        <EmptyHeader>
+          <EmptyTitle>{t("office.nothing_here")}</EmptyTitle>
+          <EmptyDescription>{empty}</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    );
+  }
+  return (
+    <ItemGroup className="gap-2">
+      {rows.map(({ protocol, medication, version }) => (
+        <Item key={version.version_id} variant="outline" asChild className="bg-card">
+          <Link href={`/office/versions/${version.version_id}`}>
+            <ItemContent>
+              <ItemTitle className="flex-wrap">
+                {protocol.name}
+                <span className="font-mono text-muted-foreground">v{version.number}</span>
+                <StateBadge state={version.state} />
+                {version.review_overdue && <Badge variant="warning">{t("review_overdue")}</Badge>}
+              </ItemTitle>
+              <ItemDescription>
+                {medication.name} · {t("office.author")}: {version.author}
+                {version.effective_from && ` · ${t("office.effective_from")}: ${version.effective_from}`}
+              </ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <ChevronRightIcon className="size-4 text-muted-foreground" />
+            </ItemActions>
+          </Link>
+        </Item>
+      ))}
+    </ItemGroup>
   );
 }

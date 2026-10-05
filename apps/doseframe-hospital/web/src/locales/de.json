@@ -92,7 +92,11 @@
     "details_title": "Details",
     "setting_title": "Pumpeneinstellung prüfen",
     "setting_hint": "wenn die Pumpe die genaue Rate nicht annimmt",
-    "setting_run": "Einstellung prüfen"
+    "setting_run": "Einstellung prüfen",
+    "copy": "Kopieren",
+    "copied": "Ergebnis für die Gegenkontrolle kopiert.",
+    "print": "Drucken",
+    "copy_failed": "Kopieren ist in diesem Browser nicht erlaubt."
   },
   "preparation": {
     "draw": "Aufziehen aus {{substance}}",
@@ -297,7 +301,25 @@
       "approver_role": "Sie haben die Freigaberolle",
       "complete": "Alle Pflichtfelder sind vollständig und stimmig",
       "cases_pass": "Alle Referenzfälle ergeben ihr erwartetes Ergebnis"
-    }
+    },
+    "tab": {
+      "review": "Zu prüfen",
+      "drafts": "Entwürfe",
+      "active": "In Gebrauch",
+      "all": "Alle"
+    },
+    "tab_empty": {
+      "review": "Keine Version wartet auf Prüfung.",
+      "drafts": "Es wird kein Entwurf bearbeitet.",
+      "active": "Keine Version ist veröffentlicht oder geplant.",
+      "all": "Es gibt noch keine Protokollversionen."
+    },
+    "nothing_here": "Hier ist nichts",
+    "user_updated": "{{name}} aktualisiert.",
+    "user_created": "Konto für {{name}} angelegt.",
+    "new_user_hint": "Das Passwort braucht mindestens 10 Zeichen. Rollen lassen sich später ändern.",
+    "no_protocol_role_title": "Keine Protokollrolle",
+    "no_protocol_role": "Dieses Konto verwaltet nur Konten. Protokolle bearbeiten und freigeben setzt die Rolle Bearbeitung oder Freigabe voraus, die eine Administration vergeben kann."
   },
   "states": {
     "draft": "Entwurf",
@@ -368,7 +390,104 @@
     "pump": "Pumpe",
     "result": "Ergebnis",
     "change": "Ändern",
-    "steps": "Schritte"
+    "steps": "Schritte",
+    "keys_next": "weiter",
+    "keys_back": "zurück"
   },
-  "demo_banner_short": "Demo · nicht klinisch verwenden"
+  "demo_banner_short": "Demo · nicht klinisch verwenden",
+  "hints": {
+    "open": "Erklärung: {{topic}}",
+    "weight": {
+      "title": "Warum das Gewicht zählt",
+      "body": "Die Protokolle gelten für Gewichtsbereiche. Das Gewicht entscheidet, welche Protokollversionen passen, und geht bei gewichtsbezogenen Dosen in die Rechnung ein. Verwenden Sie das aktuell dokumentierte Gewicht."
+    },
+    "version": {
+      "title": "Protokollversionen",
+      "body": "Angeboten werden nur veröffentlichte Versionen, deren Gewichtsbereich dieses Gewicht enthält. Mit der Bestätigung beruhen alle folgenden Zahlen auf genau dieser Version."
+    },
+    "dose_unit": {
+      "title": "Die Dosiseinheit",
+      "body": "Geben Sie die Dosis in der Einheit des Protokolls ein, zum Beispiel µg/kg/min. Eine Dosis in einer anderen Einheit (pro Stunde, pro Tag) wird abgelehnt statt umgerechnet, weil stille Umrechnungen eine bekannte Ursache sechzigfacher Fehler sind."
+    },
+    "stock": {
+      "title": "Ausgangslösung",
+      "body": "Die fertige Wirkstärke, aus der Sie aufziehen, etwa Ampulle oder Durchstechflasche. Sie bestimmt, wie viele Milliliter Sie aufziehen. Wählen Sie die, die tatsächlich auf Station vorliegt."
+    },
+    "pump_rate": {
+      "title": "Die Laufrate",
+      "body": "Die Rate in ml/h, mit der diese Spritze die verordnete Dosis abgibt. Sie wird mit allen berechneten Stellen gezeigt; das Werkzeug rundet sie nicht für Sie."
+    },
+    "final_concentration": {
+      "title": "Endkonzentration",
+      "body": "Wie viel Wirkstoff jeder Milliliter der fertigen Spritze enthält. Sie gehört auf das Etikett, und die Laufrate beruht auf ihr."
+    },
+    "setting": {
+      "title": "Pumpeneinstellung prüfen",
+      "body": "Nimmt die Pumpe die genaue Rate nicht an, geben Sie die geplante Einstellung ein. Das Werkzeug zeigt, welche Dosis sie wirklich abgibt und wie weit diese von der Verordnung abweicht."
+    },
+    "deviation": {
+      "title": "Abweichung",
+      "body": "Der Unterschied zwischen der Dosis einer Einstellung und der verordneten Dosis in Prozent. Ein positiver Wert bedeutet mehr Wirkstoff als verordnet."
+    },
+    "unit_block": {
+      "title": "Warum es kein Ergebnis gibt",
+      "body": "Das Werkzeug hält an, statt zu raten, wenn ein Wert gegen die Regeln des Protokolls verstößt oder die falsche Einheit hat. Korrigieren Sie die Eingabe oder nutzen Sie das Ausweichverfahren; ein blockiertes Ergebnis zeigt nie eine verwendbare Zahl."
+    },
+    "limits": {
+      "title": "Warnungen",
+      "body": "Warnungen erscheinen ohne Klick. Sie halten nicht an, verlangen aber eine bewusste Entscheidung, etwa bei einer Laufrate unter dem, was die Pumpe zuverlässig fördert."
+    },
+    "no_rounding": {
+      "title": "Keine automatische Rundung",
+      "body": "Eine gerundete Laufrate verändert die Dosis. Solange das Protokoll keine freigegebene Rundungsregel nennt, zeigt das Werkzeug die genaue Rate und lässt Sie Ihre Einstellung prüfen."
+    },
+    "cross_check": {
+      "title": "Die Gegenkontrolle",
+      "body": "Eine zweite Person prüft unabhängig: Sie liest die Pumpe selbst ab und gibt den Wert ein. Das Werkzeug vergleicht nur; gespeichert wird nichts."
+    },
+    "running_rate": {
+      "title": "Laufenden Perfusor prüfen",
+      "body": "Hier wird rückwärts gerechnet: von der Laufrate an der Pumpe und der Konzentration der Spritze zur Dosis, die gerade verabreicht wird. Bei einer individuell hergestellten Spritze gelten die Werte auf ihrem Etikett."
+    },
+    "lifecycle": {
+      "title": "Versionsstatus",
+      "body": "Entwurf → In Prüfung → Freigegeben → Veröffentlicht → Abgelöst. Nur veröffentlichte Versionen erreichen die Station. Eine zurückgezogene Version gilt sofort nicht mehr; das Personal sieht dann das Ausweichverfahren."
+    },
+    "four_eyes": {
+      "title": "Vier-Augen-Prinzip",
+      "body": "Eine Änderung gibt eine andere Person als die Autorin oder der Autor frei, und zwar mit Freigaberolle. Die Anwendung erzwingt das; umgehen lässt es sich nicht."
+    },
+    "effective_from": {
+      "title": "Gültig ab",
+      "body": "Das Datum, ab dem die freigegebene Version auf Station gilt. Bis dahin bleibt die bisherige Version in Gebrauch; an diesem Tag wird sie automatisch abgelöst."
+    },
+    "review_due": {
+      "title": "Prüfdatum",
+      "body": "Jede veröffentlichte Version wird regelmäßig geprüft. Nach dem Datum bleibt sie nutzbar, aber die Freigabe sieht eine Erinnerung und das Stationspersonal einen Hinweis."
+    },
+    "derive": {
+      "title": "Eine Änderung beginnen",
+      "body": "Veröffentlichte Versionen werden nie bearbeitet. Eine Änderung beginnt als Kopie in einem neuen Entwurf, durchläuft die Prüfung und löst die alte Version erst nach der Freigabe ab."
+    },
+    "reference_cases": {
+      "title": "Referenzfälle",
+      "body": "Rechenbeispiele mit bekanntem Ergebnis, mit den Werten des Entwurfs nachgerechnet. Einreichen lässt sich ein Entwurf erst, wenn jeder Fall sein erwartetes Ergebnis liefert."
+    },
+    "withdraw": {
+      "title": "Version zurückziehen",
+      "body": "Für eine Version, die nicht mehr verwendet werden darf. Sie verschwindet sofort von der Station, auch auf offenen Bildschirmen, und stattdessen erscheint der Hinweis zum Ausweichverfahren."
+    }
+  },
+  "login": {
+    "title": "Willkommen zurück",
+    "description": "Anmeldung zur Protokollpflege.",
+    "remember": "Benutzernamen auf diesem Gerät merken",
+    "show_password": "Passwort zeigen",
+    "hide_password": "Passwort verbergen",
+    "no_login_needed": "Für das Rechnen am Bett ist keine Anmeldung nötig.",
+    "to_calculator": "Zum Rechner"
+  },
+  "account": {
+    "menu": "Kontomenü für {{name}}"
+  }
 }

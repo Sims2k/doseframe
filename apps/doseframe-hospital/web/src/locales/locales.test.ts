@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { HINTS } from "../lib/hints";
 import de from "./de.json";
 import en from "./en.json";
 
@@ -30,6 +31,12 @@ describe("translations", () => {
       [...readFileSync(file, "utf8").matchAll(/\bt\(\s*"([a-z_]+(?:\.[a-z_]+)+|[a-z_]+)"/g)].map((m) => m[1]),
     );
     const missing = [...new Set(used)].filter((key) => !all.has(key));
+    expect(missing).toEqual([]);
+  });
+
+  it("every hint topic has a title and a body", () => {
+    const all = new Set(keys(en));
+    const missing = HINTS.flatMap((topic) => [`hints.${topic}.title`, `hints.${topic}.body`]).filter((k) => !all.has(k));
     expect(missing).toEqual([]);
   });
 });

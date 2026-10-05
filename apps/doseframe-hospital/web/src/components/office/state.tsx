@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
+import { Hint } from "@/components/hint";
 import { Badge } from "@/components/ui/badge";
 
 const VARIANT: Record<string, "default" | "secondary" | "warning" | "destructive" | "success" | "outline"> = {
@@ -34,6 +35,9 @@ export function LifecycleLine({ state }: { state: string }) {
           </span>
         </li>
       ))}
+      <li>
+        <Hint topic="lifecycle" />
+      </li>
       {state === "withdrawn" && (
         <li className="ml-2">
           <StateBadge state="withdrawn" />

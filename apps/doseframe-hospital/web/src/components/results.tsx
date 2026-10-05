@@ -2,11 +2,12 @@
 
 import { AlertTriangle, Ban, Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Hint } from "@/components/hint";
 import { useLocale } from "@/components/providers";
 import { Q } from "@/components/quantity";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import type { Derivation, Finding, Preparation, Unavailable } from "@/lib/api";
-import { localizeNumbers } from "@/lib/numbers";
+import type { Derivation, Finding, Preparation, Quantity, Unavailable } from "@/lib/api";
+import { formatDecimal, type Locale, localizeNumbers } from "@/lib/numbers";
 import { cn } from "@/lib/utils";
 
 const ALERT = { block: "destructive", warn: "warning", info: "default" } as const;
@@ -42,6 +43,9 @@ export function Findings({
                 <span>
                   <span className="sr-only">{t(`severity.${f.severity}`)}: </span>
                   {t(`findings.${f.code}`, params)}
+                  {f.severity !== "info" && (
+                    <Hint topic={f.severity === "block" ? "unit_block" : "limits"} className="-my-1 ml-1 print:hidden" />
+                  )}
                 </span>
                 {f.params.justification && (
                   <span className="text-xs opacity-75">
@@ -165,4 +169,25 @@ export function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
       ))}
     </dl>
   );
+}
+
+/**
+ * The preparation as plain lines, the same order and wording as on screen, for copying the result
+ * to the person doing the cross-check.
+ */
+export function preparationLines(
+  preparation: Preparation,
+  t: (key: string, options?: Record<string, string>) => string,
+  locale: Locale,
+): string[] {
+  const q = (value: Quantity | null) => (value ? `${formatDecimal(value.value, locale, 4)} ${value.unit}` : "—");
+  return preparation.steps.map((step, index) => {
+    const text =
+      step.kind === "fill_up"
+        ? `${t("preparation.fill_up_to", { substance: step.substance })} ${q(step.total_volume)} (+${q(step.volume)})`
+        : step.kind === "draw"
+          ? `${q(step.volume)} ${t("preparation.draw_from", { substance: step.substance })}`
+          : `${t("preparation.dilute", { substance: step.substance })} ${q(step.volume)}${step.concentration ? ` → ${q(step.concentration)}` : ""}`;
+    return `${index + 1}. ${text}`;
+  });
 }

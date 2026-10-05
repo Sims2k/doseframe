@@ -3,6 +3,7 @@
 import { ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Hint } from "@/components/hint";
 import { Q, QuantityField } from "@/components/quantity";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -25,11 +26,18 @@ function ErrorAlert({ code }: { code: string }) {
 }
 
 /** Step 1: which medication, and the weight. Nothing else. */
-export function PatientStep({ onNext }: { onNext: (medication: Medication, weight: string) => void }) {
+export function PatientStep({
+  onNext,
+  initial,
+}: {
+  onNext: (medication: Medication, weight: string) => void;
+  /** What was entered before stepping back. */
+  initial?: { medication: Medication; weight: string } | null;
+}) {
   const { t } = useTranslation();
   const [medications, setMedications] = useState<Medication[] | null>(null);
-  const [chosen, setChosen] = useState<string>("");
-  const [weight, setWeight] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<string>(initial?.medication.id ?? "");
+  const [weight, setWeight] = useState<string | null>(initial?.weight ?? null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -40,7 +48,13 @@ export function PatientStep({ onNext }: { onNext: (medication: Medication, weigh
 
   const medication = medications?.find((m) => m.id === chosen);
   return (
-    <div className="flex flex-col gap-8">
+    <form
+      className="flex flex-col gap-8"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (medication && weight) onNext(medication, weight);
+      }}
+    >
       {error && <ErrorAlert code={error} />}
       <FieldSet>
         <FieldLegend variant="label">{t("medication")}</FieldLegend>
@@ -59,15 +73,23 @@ export function PatientStep({ onNext }: { onNext: (medication: Medication, weigh
         </RadioGroup>
       </FieldSet>
       <div className="max-w-xs">
-        <QuantityField label={t("weight")} unit="kg" name="weight" onValue={setWeight} />
+        <QuantityField
+          label={t("weight")}
+          unit="kg"
+          name="weight"
+          help="weight"
+          initial={initial?.weight}
+          autoFocus={Boolean(initial)}
+          onValue={setWeight}
+        />
       </div>
       <div>
-        <Button size="xl" disabled={!medication || !weight} onClick={() => medication && weight && onNext(medication, weight)}>
+        <Button type="submit" size="xl" disabled={!medication || !weight}>
           {t("picker.find")}
           <ChevronRight aria-hidden />
         </Button>
       </div>
-    </div>
+    </form>
   );
 }
 
@@ -105,9 +127,12 @@ export function ProtocolStep({
   }
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-muted-foreground">{t("picker.text")}</p>
+      <p className="flex items-start gap-1 text-sm text-muted-foreground">
+        <span>{t("picker.text")}</span>
+        <Hint topic="version" className="-mt-0.5" />
+      </p>
       <ItemGroup className="gap-3">
-        {matches.map((m) => (
+        {matches.map((m, index) => (
           <Item key={m.version.version_id} variant="outline" className="bg-card p-5">
             <ItemContent>
               <ItemTitle className="font-serif text-lg">{m.version.protocol_name}</ItemTitle>
@@ -124,7 +149,7 @@ export function ProtocolStep({
               </div>
             )}
             <ItemActions className="w-full sm:w-auto">
-              <Button className="w-full sm:w-auto" onClick={() => onConfirm(m)}>
+              <Button className="w-full sm:w-auto" autoFocus={index === 0} onClick={() => onConfirm(m)}>
                 {t("picker.confirm")}
               </Button>
             </ItemActions>

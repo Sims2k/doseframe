@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCase } from "@/components/providers";
+import { Hint } from "@/components/hint";
 import { Percent, Q, QuantityField } from "@/components/quantity";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
@@ -42,7 +43,8 @@ export default function CrossCheckPage() {
 
   const c = calculation;
   const expected = c.setting ?? c.exact_rate.value;
-  const compare = async () => {
+  const compare = async (event: React.FormEvent) => {
+    event.preventDefault();
     if (!readRate) return;
     setCheck(
       await post<ReverseCheckResponse>("/reverse-checks", {
@@ -72,7 +74,10 @@ export default function CrossCheckPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-3xl font-semibold sm:text-4xl">{t("cross.title")}</h1>
+      <h1 className="flex items-center gap-1.5 text-3xl font-semibold sm:text-4xl">
+        {t("cross.title")}
+        <Hint topic="cross_check" className="size-8 [&_svg]:size-5" />
+      </h1>
       <Card>
         <CardHeader>
           <CardTitle>{t("cross.values")}</CardTitle>
@@ -98,6 +103,7 @@ export default function CrossCheckPage() {
           <CardDescription>{t("cross.second_text")}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
+          <form className="flex flex-col gap-4" onSubmit={compare}>
           <div className="max-w-sm">
             <QuantityField
               label={t("cross.read_rate")}
@@ -110,10 +116,11 @@ export default function CrossCheckPage() {
             />
           </div>
           <div>
-            <Button onClick={compare} disabled={!readRate}>
+            <Button type="submit" disabled={!readRate}>
               {t("cross.compare")}
             </Button>
           </div>
+          </form>
           {check && readRate && (
             <Alert variant={matches ? "success" : "warning"}>
               <AlertTitle>{matches ? t("cross.same") : t("cross.different")}</AlertTitle>

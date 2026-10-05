@@ -426,7 +426,14 @@ Next.js (App Router, TypeScript), shadcn/ui, Tailwind CSS, react-i18next with `e
 3. Check a running perfusor (flow 2): version, weight, rate, label values, optional prescribed dose → delivered dose, comparison, label check, implied preparation weight.
 4. Cross-check view: all values in checking order; the second person types the rate read from the pump; the tool compares.
 5. Protocol office (flow 3): protocol list with states and overdue marks; version view; derive draft; edit with highlighted changes and live reference cases; submit; review with diff, reference cases and "why you may approve"; approve with start date; reject; withdraw with reason and fallback.
-6. Login, and user administration for admins.
+6. Login on its own page (`/login`, based on the shadcn login-03 block): show/hide password, an optional "remember my username on this device" (the username only, never the password), and a return to the page that asked for it. The idle-timeout message replaces a silent bounce. User administration for admins.
+
+**Interface conventions (interview of 5 October 2026):**
+- Explanations sit behind a (?) next to the term and open as a popover on click, tap or keyboard, never on hover only, so they work on ward tablets. Topics: clinical terms, safety rules, and office/governance terms (`src/lib/hints.ts`; a test checks that every topic has text in both languages).
+- The signed-in person appears as an avatar with initials in the header; its menu holds name, roles, the office links and sign-out. Authentication stays in the backend (argon2, signed session cookie); no third-party auth service is introduced, because roles and the four-eyes rule are enforced there.
+- Confirmations ("saved", "approved", account changes) appear as toasts; errors and findings stay inline, because they must remain readable.
+- The office overview is split into tabs: to review, drafts, in use, all, with counts; the default tab follows the person's role.
+- Bedside flows: Enter moves to the next step, Esc steps back without losing the input. The result can be copied as plain text in checking order, or printed without navigation and details.
 
 ---
 
@@ -552,7 +559,7 @@ Found during implementation and handled:
 - FastAPI's default validation error echoes the submitted input; Doseframe's handler names fields only, and unexpected errors are logged by type only.
 - SQLite drops time zones from timestamps; a UTC column type restores them.
 - Numbers inside warning texts are localized in the interface, so a German screen never shows 0.096 next to 0,096.
-- The shadcn/ui registry was not reachable from the build environment; the few components used are written in the project in the same style.
+- The shadcn/ui website was not reachable from the build environment; the official component sources were taken from the shadcn/ui repository instead.
 
 Not built in v1, by decision: `VialSizeRounding`, the Portuguese interface, email reminders, creating a brand-new protocol from the interface (the API supports it; the office derives changes from published versions), and offline operation.
 

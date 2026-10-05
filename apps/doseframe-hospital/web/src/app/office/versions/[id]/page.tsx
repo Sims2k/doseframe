@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import { ContentEditor } from "@/components/office/content-editor";
+import { Hint } from "@/components/hint";
 import { LifecycleLine, StateBadge } from "@/components/office/state";
 import { Q } from "@/components/quantity";
 import { Findings } from "@/components/results";
@@ -117,7 +119,7 @@ export default function VersionPage() {
     try {
       await action();
       await load();
-      setMessage({ variant: "ok", text: t(done) });
+      toast.success(t(done));
     } catch (e) {
       const body = e instanceof ApiError ? e.body : null;
       setMessage({
@@ -179,7 +181,10 @@ export default function VersionPage() {
           >
             {t("office.derive")}
           </Button>
-          <p className="mt-1 text-sm text-muted-foreground">{t("office.derive_hint")}</p>
+          <p className="mt-1 flex items-start gap-1 text-sm text-muted-foreground">
+            <span>{t("office.derive_hint")}</span>
+            <Hint topic="derive" className="-mt-0.5" />
+          </p>
         </div>
       )}
 
@@ -215,7 +220,10 @@ export default function VersionPage() {
       {evaluation && (
         <Card>
           <CardHeader>
-            <CardTitle>{t("office.reference_cases")}</CardTitle>
+            <CardTitle className="flex items-center gap-1">
+            {t("office.reference_cases")}
+            <Hint topic="reference_cases" />
+          </CardTitle>
             <CardDescription>{t("office.reference_cases_text")}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
@@ -329,7 +337,10 @@ function ReviewPanel({ detail, act }: { detail: Detail; act: Act }) {
   return (
     <Card className="border-primary/50">
       <CardHeader>
-        <CardTitle>{t("office.review")}</CardTitle>
+        <CardTitle className="flex items-center gap-1">
+            {t("office.review")}
+            <Hint topic="four_eyes" />
+          </CardTitle>
         <CardDescription>{t("office.review_hint")}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -343,7 +354,10 @@ function ReviewPanel({ detail, act }: { detail: Detail; act: Act }) {
         {may && (
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="effective">{t("office.effective_from")}</Label>
+              <div className="flex items-center gap-1">
+                <Label htmlFor="effective">{t("office.effective_from")}</Label>
+                <Hint topic="effective_from" />
+              </div>
               <Input id="effective" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
             </div>
             <Button onClick={() => act(() => post(`/versions/${detail.id}/approve`, { effective_from: date }), "office.approved")}>
@@ -376,7 +390,10 @@ function WithdrawPanel({ detail, act }: { detail: Detail; act: Act }) {
   return (
     <Card className="border-destructive/50">
       <CardHeader>
-        <CardTitle>{t("office.withdraw")}</CardTitle>
+        <CardTitle className="flex items-center gap-1">
+            {t("office.withdraw")}
+            <Hint topic="withdraw" />
+          </CardTitle>
         <CardDescription>{t("office.withdraw_hint")}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">

@@ -116,6 +116,9 @@ export class ApiError extends Error {
   }
 }
 
+/** Fired when the server ends an idle session, so the screen can say so instead of failing. */
+export const SESSION_ENDED = "doseframe:session-ended";
+
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   let response: Response;
   try {
@@ -129,7 +132,13 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new ApiError(0, null);
   }
   const body = await response.json().catch(() => null);
-  if (!response.ok) throw new ApiError(response.status, body as ApiErrorBody | null);
+  if (!response.ok) {
+    const error = new ApiError(response.status, body as ApiErrorBody | null);
+    if (error.code === "session_expired" && typeof window !== "undefined") {
+      window.dispatchEvent(new Event(SESSION_ENDED));
+    }
+    throw error;
+  }
   return body as T;
 }
 

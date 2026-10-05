@@ -1,6 +1,9 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { Kbd } from "@/components/ui/kbd";
 import { cn } from "@/lib/utils";
 
 /** Where the person is in the flow. Only the current step's content is on the page. */
@@ -44,9 +47,40 @@ export function StepSummary({
   return (
     <div className="flex items-start gap-3 border-y border-dashed py-3 text-sm">
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">{children}</div>
-      <button type="button" onClick={onChange} className="shrink-0 font-medium text-primary underline-offset-4 hover:underline">
+      <button type="button" onClick={onChange} className="shrink-0 font-medium text-primary underline-offset-4 hover:underline print:hidden">
         {changeLabel}
       </button>
     </div>
+  );
+}
+
+/** Esc steps back one step, unless a menu, popover or dialog is open (that one closes first). */
+export function useEscapeBack(onBack: (() => void) | null) {
+  useEffect(() => {
+    if (!onBack) return;
+    const handler = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (document.querySelector("[data-radix-popper-content-wrapper], [role=dialog], [role=menu]")) return;
+      onBack();
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [onBack]);
+}
+
+/** A quiet reminder of the keys, for desk computers only. */
+export function KeyHints({ back }: { back: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <p className="hidden items-center gap-3 text-xs text-muted-foreground md:flex print:hidden" aria-hidden>
+      <span className="flex items-center gap-1.5">
+        <Kbd>↵</Kbd> {t("flow.keys_next")}
+      </span>
+      {back && (
+        <span className="flex items-center gap-1.5">
+          <Kbd>Esc</Kbd> {t("flow.keys_back")}
+        </span>
+      )}
+    </p>
   );
 }

@@ -115,8 +115,8 @@ test("protocol office: change, four-eyes review, publication", async ({ page }) 
   await page.goto("/office");
   await page.getByRole("radio", { name: "English" }).click();
   const signIn = async (user: string, password: string) => {
-    await page.getByLabel("Username").fill(user);
-    await page.getByLabel("Password").fill(password);
+    await page.getByLabel("Username", { exact: true }).fill(user);
+    await page.getByLabel("Password", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Sign in" }).click();
   };
   await signIn("editor", "dev-editor-password");
@@ -124,12 +124,54 @@ test("protocol office: change, four-eyes review, publication", async ({ page }) 
   await expect(page.getByRole("heading", { name: /Adrenalin < 10 kg · version 2/ })).toBeVisible();
   await page.getByRole("button", { name: "Submit for review" }).click();
   await expect(page.getByText("Submitted for review.")).toBeVisible();
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("button", { name: /Account menu/ }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
 
   // Signing in again keeps the page: the approver now reviews the same version.
   await signIn("approver", "dev-approver-password");
   await expect(page.getByText("You did not write this change")).toBeVisible();
-  await page.getByRole("button", { name: "Approve" }).click();
+  await page.getByRole("button", { name: "Approve", exact: true }).click();
   await expect(page.getByText("Approved.")).toBeVisible();
   await expect(page.getByText("Published").first()).toBeVisible();
+});
+
+test("a hint explains a concept on tap", async ({ page }) => {
+  await page.goto("/calculate");
+  await page.getByRole("radio", { name: "English" }).click();
+  await page.getByRole("button", { name: "Explain: Why the weight matters" }).click();
+  await expect(page.getByText(/Protocols are written for weight ranges/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByText(/Protocols are written for weight ranges/)).toBeHidden();
+  // Closing the hint does not step back or lose anything.
+  await expect(page.getByRole("heading", { name: "Who is it for?" })).toBeVisible();
+});
+
+test("keyboard: Enter moves on, Esc steps back and keeps the input", async ({ page }) => {
+  await page.goto("/calculate");
+  await page.getByRole("radio", { name: "English" }).click();
+  await page.getByRole("radio", { name: "Adrenalin (fictitious)" }).click();
+  await page.getByLabel(/^Weight$/).fill("2.4");
+  await page.getByLabel(/^Weight$/).press("Enter");
+  await expect(page.getByRole("heading", { name: "Which protocol?" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("heading", { name: "Who is it for?" })).toBeVisible();
+  await expect(page.getByLabel(/^Weight$/)).toHaveValue("2.4");
+});
+
+test("login page remembers the username, never the password", async ({ page }) => {
+  await page.goto("/office/users");
+  await page.getByRole("radio", { name: "English" }).click();
+  await expect(page).toHaveURL(/\/login\?next=%2Foffice%2Fusers/);
+  await page.getByLabel("Username", { exact: true }).fill("admin");
+  await page.getByLabel("Password", { exact: true }).fill("dev-admin-password");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute("type", "text");
+  await page.getByRole("checkbox", { name: /Remember my username/ }).check();
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "Accounts" })).toBeVisible();
+
+  await page.getByRole("button", { name: /Account menu/ }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(page.getByLabel("Username", { exact: true })).toHaveValue("admin");
+  await expect(page.getByLabel("Password", { exact: true })).toHaveValue("");
 });

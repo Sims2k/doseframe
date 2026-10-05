@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Hint, type HintTopic } from "@/components/hint";
 import { useLocale } from "@/components/providers";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
@@ -46,8 +47,14 @@ export function QuantityField({
   autoFocus,
   name,
   size = "default",
+  help,
+  initial = "",
 }: {
   label: string;
+  /** A (?) next to the label that explains the concept. */
+  help?: HintTopic;
+  /** The text the field starts with, e.g. when a person steps back. */
+  initial?: string;
   unit: string;
   onValue: (value: string | null) => void;
   hint?: string;
@@ -57,13 +64,20 @@ export function QuantityField({
 }) {
   const { t } = useTranslation();
   const id = useId();
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initial);
   const parsed = text.trim() === "" ? null : parseDecimal(text);
   const error = parsed && !parsed.ok ? t(`input.${parsed.reason}`) : null;
   const large = size === "lg";
   return (
     <Field data-invalid={error ? true : undefined}>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      {help ? (
+        <div className="flex items-center gap-1">
+          <FieldLabel htmlFor={id}>{label}</FieldLabel>
+          <Hint topic={help} />
+        </div>
+      ) : (
+        <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      )}
       <InputGroup className={cn("bg-card", large ? "h-20 rounded-xl" : "h-11")}>
         <InputGroupInput
           id={id}
