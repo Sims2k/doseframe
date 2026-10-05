@@ -30,6 +30,14 @@
   "notes": "Freigegebene Hinweise",
   "optional": "optional",
   "new_calculation": "Neue Berechnung",
+  "loading": "Wird geladen",
+  "close": "Schließen",
+  "ward": {
+    "title": "Stationszugang",
+    "description": "Diese Station schützt den Rechner mit einem gemeinsamen Zugangscode. Bitte einmal auf diesem Gerät eingeben.",
+    "code": "Stationscode",
+    "unlock": "Entsperren"
+  },
   "severity": {
     "info": "Hinweis",
     "warn": "Warnung",
@@ -48,34 +56,24 @@
     "negative": "Negative Werte sind nicht möglich."
   },
   "picker": {
-    "title": "1. Medikament und Gewicht",
     "text": "Das Werkzeug zeigt nur veröffentlichte Protokollversionen, deren Gewichtsbereich passt. Sie bestätigen die Version.",
-    "choose": "Bitte wählen …",
     "find": "Weiter",
     "none": "Kein veröffentlichtes Protokoll deckt dieses Gewicht ab. Bitte das Ersatzverfahren verwenden.",
-    "confirm": "Diese Version verwenden",
-    "reference": "Referenzdosis"
+    "confirm": "Diese Version verwenden"
   },
   "calculate": {
-    "title": "Neuen Perfusor vorbereiten",
-    "dose_title": "2. Verordnete Dosis",
     "stock": "Ausgangslösung (Wirkstärke)",
     "dose": "Verordnete Dosis",
     "dose_hint": "Genau in dieser Einheit; eine andere wird abgelehnt, nicht umgerechnet.",
     "setting": "Zu prüfende Pumpeneinstellung",
-    "setting_hint": "Optional: die Einstellung, die Sie verwenden wollen.",
-    "read_back": "Laut zurücklesen",
     "run": "Berechnen",
-    "change_protocol": "Anderes Protokoll wählen",
     "heading_0": "Für wen?",
     "heading_1": "Welches Protokoll?",
     "heading_2": "Welche Dosis ist verordnet?",
     "heading_3": "Vorbereiten und einstellen"
   },
   "result": {
-    "title": "Ergebnis",
     "blocked_title": "Kein Ergebnis: bitte prüfen",
-    "preparation": "Zubereitung",
     "exact_rate": "Genaue Laufrate",
     "suggested": "Vorgeschlagene Einstellung (freigegebene Rundungsregel)",
     "setting": "Pumpeneinstellung",
@@ -99,10 +97,7 @@
     "copy_failed": "Kopieren ist in diesem Browser nicht erlaubt."
   },
   "preparation": {
-    "draw": "Aufziehen aus {{substance}}",
-    "fill_up": "Auffüllen mit {{substance}}",
     "dilute": "Stammlösung: {{substance}}",
-    "ad": "auf ein Endvolumen von",
     "drug_amount": "Wirkstoffmenge",
     "final_volume": "Endvolumen",
     "final_concentration": "Endkonzentration",
@@ -123,16 +118,12 @@
     "final_concentration": "Endkonzentration"
   },
   "check": {
-    "title": "Laufenden Perfusor prüfen",
-    "values_title": "2. Werte von Pumpe und Etikett",
-    "values_text": "Bei einer individuell zubereiteten Spritze Wirkstoffmenge und Endvolumen vom Etikett eingeben.",
     "rate": "Laufrate an der Pumpe",
     "prescribed": "Verordnete Dosis",
     "label_amount": "Wirkstoffmenge laut Etikett",
     "label_volume": "Endvolumen laut Etikett",
     "label_hint": "bei individuell zubereiteter Spritze",
     "run": "Verabreichte Dosis berechnen",
-    "result_title": "Dosis bei der laufenden Rate",
     "delivered": "Rechnerische Dosis",
     "compared": "Verglichen mit",
     "concentration_used": "Verwendete Konzentration",
@@ -176,12 +167,24 @@
   "errors": {
     "generic": "Etwas ist schiefgegangen. Bitte erneut versuchen oder das Ersatzverfahren verwenden.",
     "network": "Der Server ist nicht erreichbar. Bitte das Ersatzverfahren verwenden, zum Beispiel die Papiertabelle.",
-    "ward_locked": "Diese Station braucht ihren Zugangscode.",
     "login_failed": "Benutzername oder Passwort ist falsch.",
+    "ward_code_wrong": "Der Stationscode ist falsch.",
+    "ward_locked": "Diese Station braucht ihren Zugangscode.",
     "not_signed_in": "Bitte anmelden.",
     "session_expired": "Die Sitzung ist abgelaufen. Bitte erneut anmelden.",
+    "permission_denied": "Ihrem Konto fehlt die Rolle, die dafür nötig ist.",
+    "not_found": "Das wurde nicht gefunden. Vielleicht wurde es entfernt.",
+    "guard_failed": "Dieser Schritt ist noch nicht möglich. Die Gründe stehen unten.",
+    "changed_meanwhile": "Jemand anderes hat diese Version inzwischen geändert. Bitte neu laden und erneut versuchen.",
+    "not_allowed": "Das ist nicht erlaubt.",
+    "own_account": "Sie können sich nicht selbst die Administratorrolle entziehen oder sich selbst deaktivieren.",
+    "invalid_content": "Der Protokollinhalt ist unvollständig oder ungültig.",
+    "invalid_account": "Die Kontodaten sind ungültig. Bitte Benutzername, Passwortregel und Rollen prüfen.",
+    "storage_unavailable": "Die Datenbank ist nicht erreichbar. Bitte später erneut versuchen oder das Ersatzverfahren verwenden.",
+    "invalid_input": "Eine Eingabe ist ungültig.",
+    "invalid_request": "Die Anfrage ist ungültig.",
     "invalid_quantity": "Ein Wert hat eine Einheit, die hier nicht erlaubt ist.",
-    "invalid_request": "Die Anfrage ist ungültig."
+    "internal_error": "Auf dem Server ist ein unerwarteter Fehler aufgetreten. Bitte das Ersatzverfahren verwenden."
   },
   "findings": {
     "dose_unit_mismatch": "Die Dosis wurde in {{entered}} eingegeben, das Protokoll erwartet {{expected}}. Bitte Zeit- und Masseneinheit der Verordnung prüfen.",
@@ -235,15 +238,12 @@
     "justification": "Begründung: {{text}}"
   },
   "office": {
-    "title": "Protokollpflege",
     "protocols": "Protokolle",
     "users": "Konten",
-    "login_title": "Anmeldung zur Protokollpflege",
     "username": "Benutzername",
     "password": "Passwort",
     "login": "Anmelden",
     "logout": "Abmelden",
-    "versions": "Versionen",
     "overdue_title": "Prüfdatum überschritten – bitte prüfen:",
     "review_due": "Prüfdatum",
     "author": "Autor/in",
@@ -258,12 +258,8 @@
     "field": "Feld",
     "before": "Vorher",
     "after": "Nachher",
-    "reference_cases": "Referenzfälle",
     "reference_cases_text": "Rechenbeispiele mit bekanntem Ergebnis, mit diesen Werten nachgerechnet.",
-    "case_input": "Eingabe",
-    "expected": "Erwartet",
     "computed": "Berechnet",
-    "result": "Ergebnis",
     "passed": "bestanden",
     "failed": "nicht bestanden",
     "edit": "Entwurf bearbeiten",
@@ -385,7 +381,6 @@
     "upper": "Obergrenze (ausgeschlossen)",
     "dose_unit": "Dosiseinheit",
     "scheme": "Zubereitung",
-    "kind": "Zubereitungsschema",
     "final_volume": "Endvolumen",
     "diluent": "Trägerlösung",
     "stock_solutions": "Ausgangslösungen",
@@ -563,11 +558,7 @@
       "rate_to_dose": "Laufrate → Dosis"
     },
     "label": {
-      "severity": "Bei Überschreitung",
-      "lower": "Untergrenze (eingeschlossen)",
-      "upper": "Obergrenze (ausgeschlossen)",
-      "label": "Bezeichnung",
-      "target": "Gilt für"
+      "severity": "Bei Überschreitung"
     }
   }
 }

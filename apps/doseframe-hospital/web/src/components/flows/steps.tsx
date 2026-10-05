@@ -1,27 +1,86 @@
 "use client";
 
 import { ChevronRight } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ErrorAlert } from "@/components/error-alert";
 import { Hint } from "@/components/hint";
 import { Q, QuantityField } from "@/components/quantity";
+import { Findings } from "@/components/results";
+import { KeyHints, StepSummary, Stepper } from "@/components/stepper";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { FieldContent, FieldLabel, FieldLegend, FieldSet, FieldTitle, Field } from "@/components/ui/field";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Spinner } from "@/components/ui/spinner";
-import { ApiError, api, type Match, post } from "@/lib/api";
+import { api, errorCode, type Finding, type Match, post } from "@/lib/api";
 
 export type Medication = { id: string; name: string };
+/** What the first step asks: the medication and the weight in kg. */
+export type Patient = { medication: Medication; weight: string };
 
-function ErrorAlert({ code }: { code: string }) {
+/** The stepper, the question of the current step, and the key reminder. */
+export function FlowHeader({ steps, step, heading }: { steps: string[]; step: number; heading: string }) {
   const { t } = useTranslation();
   return (
-    <Alert variant="destructive">
-      <AlertDescription>{t(`errors.${code}`, { defaultValue: t("errors.generic") })}</AlertDescription>
-    </Alert>
+    <div className="flex flex-col gap-4">
+      <div className="print:hidden">
+        <Stepper steps={steps} current={step} label={t("flow.steps")} />
+      </div>
+      <h1 className="text-3xl font-semibold sm:text-4xl">{heading}</h1>
+      {step < steps.length - 1 && <KeyHints back={step > 0} />}
+    </div>
+  );
+}
+
+/** The patient and the confirmed protocol, in one line with a way back to the start. */
+export function FlowSummary({
+  patient,
+  match,
+  showConcentration,
+  onChange,
+}: {
+  patient: Patient;
+  match: Match | null;
+  showConcentration?: boolean;
+  onChange: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <StepSummary onChange={onChange} changeLabel={t("flow.change")}>
+      <strong>{patient.medication.name}</strong>
+      <Q q={{ value: patient.weight, unit: "kg" }} />
+      {match && (
+        <>
+          <span className="text-muted-foreground">·</span>
+          <span>
+            {match.version.protocol_name} · {t("version_short", { number: match.version.number })}
+          </span>
+          {showConcentration && match.concentration && <Q q={match.concentration} />}
+          {match.version.fictitious && <Badge variant="soft">{t("fictitious")}</Badge>}
+        </>
+      )}
+    </StepSummary>
+  );
+}
+
+/** A blocked result: no numbers, only what to check. */
+export function BlockedCard({ findings, children }: { findings: Finding[]; children?: ReactNode }) {
+  const { t } = useTranslation();
+  return (
+    <Card className="border-destructive/30">
+      <CardContent className="flex flex-col gap-4">
+        <h2 className="flex items-center gap-1 text-xl font-semibold">
+          {t("result.blocked_title")}
+          <Hint topic="unit_block" />
+        </h2>
+        <Findings findings={findings} only={["block", "warn"]} />
+        {children}
+      </CardContent>
+    </Card>
   );
 }
 
@@ -43,7 +102,7 @@ export function PatientStep({
   useEffect(() => {
     api<Medication[]>("/medications")
       .then(setMedications)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.code : "network"));
+      .catch((e: unknown) => setError(errorCode(e)));
   }, []);
 
   const medication = medications?.find((m) => m.id === chosen);
@@ -58,7 +117,7 @@ export function PatientStep({
       {error && <ErrorAlert code={error} />}
       <FieldSet>
         <FieldLegend variant="label">{t("medication")}</FieldLegend>
-        {!medications && !error && <Spinner />}
+        {!medications && !error && <Spinner aria-label={t("loading")} />}
         <RadioGroup value={chosen} onValueChange={setChosen} className="grid gap-3 sm:grid-cols-2">
           {medications?.map((m) => (
             <FieldLabel key={m.id} htmlFor={`med-${m.id}`} className="bg-card">
@@ -113,11 +172,11 @@ export function ProtocolStep({
       weight: { value: weight, unit: "kg" },
     })
       .then((r) => setMatches(r.matches))
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.code : "network"));
+      .catch((e: unknown) => setError(errorCode(e)));
   }, [medication.id, weight]);
 
   if (error) return <ErrorAlert code={error} />;
-  if (!matches) return <Spinner />;
+  if (!matches) return <Spinner aria-label={t("loading")} />;
   if (matches.length === 0) {
     return (
       <Alert variant="warning">

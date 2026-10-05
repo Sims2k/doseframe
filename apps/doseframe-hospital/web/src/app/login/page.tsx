@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { rememberedUsername, rememberUsername, useSession } from "@/components/session";
+import { ErrorAlert } from "@/components/error-alert";
+import { canWorkOnProtocols, rememberedUsername, rememberUsername, useSession } from "@/components/session";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,7 +15,7 @@ import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui
 import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { Spinner } from "@/components/ui/spinner";
-import { ApiError } from "@/lib/api";
+import { errorCode } from "@/lib/api";
 
 /** Only same-site paths are followed after signing in. */
 function safeNext(next: string | null): string {
@@ -51,8 +52,7 @@ function LoginForm() {
   useEffect(() => {
     if (!account) return;
     // An administrator without a protocol role has nothing to do in the protocol list.
-    const onlyAdmin = !account.roles.some((r) => r === "editor" || r === "approver");
-    router.replace(onlyAdmin && next === "/office" ? "/office/users" : next);
+    router.replace(!canWorkOnProtocols(account) && next === "/office" ? "/office/users" : next);
   }, [account, next, router]);
 
   const submit = async (event: React.FormEvent) => {
@@ -63,7 +63,7 @@ function LoginForm() {
       await signIn(username.trim(), password);
       rememberUsername(remember ? username.trim() : null);
     } catch (e) {
-      setError(e instanceof ApiError ? e.code : "network");
+      setError(errorCode(e));
       setPassword("");
       setBusy(false);
     }
@@ -125,14 +125,10 @@ function LoginForm() {
                   {t("login.remember")}
                 </FieldLabel>
               </Field>
-              {error && (
-                <Alert variant="destructive">
-                  <AlertDescription>{t(`errors.${error}`, { defaultValue: t("errors.generic") })}</AlertDescription>
-                </Alert>
-              )}
+              {error && <ErrorAlert code={error} />}
               <Field>
                 <Button type="submit" size="lg" disabled={busy || !username || !password}>
-                  {busy && <Spinner />}
+                  {busy && <Spinner aria-label={t("loading")} />}
                   {t("office.login")}
                 </Button>
               </Field>

@@ -7,10 +7,21 @@ import { useLocale } from "@/components/providers";
 import { Q } from "@/components/quantity";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { Derivation, Finding, Preparation, Quantity, Unavailable } from "@/lib/api";
-import { formatDecimal, type Locale, localizeNumbers } from "@/lib/numbers";
+import { formatDateTime } from "@/lib/dates";
+import { formatQuantity, type Locale, localizeNumbers, localizeParams } from "@/lib/numbers";
 import { cn } from "@/lib/utils";
 
 const ALERT = { block: "destructive", warn: "warning", info: "default" } as const;
+
+type T = (key: string, options?: Record<string, string>) => string;
+
+/** A finding in the person's language, its numbers in the language's notation. */
+export function findingText(finding: Finding, t: T, locale: Locale): string {
+  return t(`findings.${finding.code}`, {
+    ...localizeParams(finding.params, locale),
+    defaultValue: localizeNumbers(finding.message, locale),
+  });
+}
 
 /**
  * Findings say what happened and what to check. `only` limits them by severity: the result shows
@@ -31,10 +42,6 @@ export function Findings({
     <ul className="flex flex-col gap-2" aria-label={t("findings.title")}>
       {shown.map((f, index) => {
         const Icon = f.severity === "block" ? Ban : f.severity === "warn" ? AlertTriangle : Info;
-        const localized = Object.fromEntries(
-          Object.entries(f.params).map(([k, v]) => [k, localizeNumbers(v, locale)]),
-        );
-        const params = { ...localized, defaultValue: localizeNumbers(f.message, locale) };
         return (
           <li key={`${f.code}-${index}`}>
             <Alert variant={ALERT[f.severity]}>
@@ -42,7 +49,7 @@ export function Findings({
               <AlertDescription>
                 <span>
                   <span className="sr-only">{t(`severity.${f.severity}`)}: </span>
-                  {t(`findings.${f.code}`, params)}
+                  {findingText(f, t, locale)}
                   {f.severity !== "info" && (
                     <Hint topic={f.severity === "block" ? "unit_block" : "limits"} className="-my-1 ml-1 print:hidden" />
                   )}
@@ -62,8 +69,9 @@ export function Findings({
 }
 
 export function UnavailablePanel({ result }: { result: Unavailable }) {
-  const { t, i18n } = useTranslation();
-  const since = result.since ? new Date(result.since).toLocaleString(i18n.language) : null;
+  const { t } = useTranslation();
+  const locale = useLocale();
+  const since = result.since ? formatDateTime(result.since, locale) : null;
   return (
     <Alert variant="destructive">
       <Ban aria-hidden />
@@ -177,10 +185,10 @@ export function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
  */
 export function preparationLines(
   preparation: Preparation,
-  t: (key: string, options?: Record<string, string>) => string,
+  t: T,
   locale: Locale,
 ): string[] {
-  const q = (value: Quantity | null) => (value ? `${formatDecimal(value.value, locale, 4)} ${value.unit}` : "—");
+  const q = (value: Quantity | null) => formatQuantity(value, locale);
   return preparation.steps.map((step, index) => {
     const text =
       step.kind === "fill_up"

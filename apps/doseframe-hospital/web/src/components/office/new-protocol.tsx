@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { ErrorAlert } from "@/components/error-alert";
 import { ResponsiveDialog } from "@/components/responsive-dialog";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ApiError, api, post } from "@/lib/api";
+import { api, errorCode, post } from "@/lib/api";
 
 const NEW = "__new";
 
@@ -65,7 +65,7 @@ export function NewProtocolDialog({ templates }: { templates: Template[] }) {
       setOpen(false);
       router.push(`/office/versions/${draft.id}`);
     } catch (e) {
-      setError(e instanceof ApiError && e.body ? e.body.error.message : t("errors.generic"));
+      setError(errorCode(e));
       setBusy(false);
     }
   };
@@ -156,11 +156,7 @@ export function NewProtocolDialog({ templates }: { templates: Template[] }) {
           </Select>
           <FieldDescription>{t("office.template_text")}</FieldDescription>
         </Field>
-        {error && (
-          <Alert variant="destructive">
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
+        {error && <ErrorAlert code={error} />}
       </FieldGroup>
     </ResponsiveDialog>
   );

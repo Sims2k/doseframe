@@ -4,18 +4,22 @@ import { ChevronRightIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ErrorAlert } from "@/components/error-alert";
 import { Hint } from "@/components/hint";
 import { useAccount } from "@/components/office/gate";
 import { NewProtocolDialog, type Template } from "@/components/office/new-protocol";
 import { StateBadge } from "@/components/office/state";
-import { Alert } from "@/components/ui/alert";
+import { useLocale } from "@/components/providers";
+import { canWorkOnProtocols, isAdmin } from "@/components/session";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ApiError, api } from "@/lib/api";
+import { api, errorCode } from "@/lib/api";
+import { formatDate } from "@/lib/dates";
 
 type Version = {
   version_id: string;
@@ -47,18 +51,19 @@ type Tab = keyof typeof TABS;
 
 export default function OfficePage() {
   const { t } = useTranslation();
+  const locale = useLocale();
   const { account } = useAccount();
   const [overview, setOverview] = useState<Overview[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab | null>(null);
 
-  const mayWork = account.roles.some((r) => r === "editor" || r === "approver");
+  const mayWork = canWorkOnProtocols(account);
 
   useEffect(() => {
     if (!mayWork) return;
     api<Overview[]>("/protocols")
       .then(setOverview)
-      .catch((e: unknown) => setError(e instanceof ApiError ? e.code : "network"));
+      .catch((e: unknown) => setError(errorCode(e)));
   }, [mayWork]);
 
   if (!mayWork) {
@@ -68,7 +73,7 @@ export default function OfficePage() {
           <EmptyTitle>{t("office.no_protocol_role_title")}</EmptyTitle>
           <EmptyDescription>{t("office.no_protocol_role")}</EmptyDescription>
         </EmptyHeader>
-        {account.roles.includes("admin") && (
+        {isAdmin(account) && (
           <EmptyContent>
             <Button asChild>
               <Link href="/office/users">{t("office.users")}</Link>
@@ -78,7 +83,7 @@ export default function OfficePage() {
       </Empty>
     );
   }
-  if (error) return <Alert variant="destructive">{t(`errors.${error}`, { defaultValue: t("errors.generic") })}</Alert>;
+  if (error) return <ErrorAlert code={error} />;
   if (!overview) {
     return (
       <div className="flex flex-col gap-6" aria-busy>
@@ -100,7 +105,7 @@ export default function OfficePage() {
   const templates: Template[] = overview.flatMap((o) => {
     const newest = [...o.versions].sort((a, b) => b.number - a.number)[0];
     return newest
-      ? [{ versionId: newest.version_id, label: `${o.protocol.name} · v${newest.number}`, medicationId: o.medication.id }]
+      ? [{ versionId: newest.version_id, label: `${o.protocol.name} · ${t("version_short", { number: newest.number })}`, medicationId: o.medication.id }]
       : [];
   });
   const fallback: Tab =
@@ -119,20 +124,22 @@ export default function OfficePage() {
       </div>
       {account.roles.includes("approver") && overdue.length > 0 && (
         <Alert variant="warning">
-          <strong className="flex items-center gap-1">
-            {t("office.overdue_title")}
-            <Hint topic="review_due" className="-my-1" />
-          </strong>
-          <ul className="mt-1 list-disc pl-5">
-            {overdue.map(({ protocol, version }) => (
-              <li key={version.version_id}>
-                <Link className="underline" href={`/office/versions/${version.version_id}`}>
-                  {protocol.name} · {t("version_short", { number: version.number })}
-                </Link>{" "}
-                ({t("office.review_due")}: {version.review_due})
-              </li>
-            ))}
-          </ul>
+          <AlertDescription>
+            <strong className="flex items-center gap-1">
+              {t("office.overdue_title")}
+              <Hint topic="review_due" className="-my-1" />
+            </strong>
+            <ul className="list-disc pl-5">
+              {overdue.map(({ protocol, version }) => (
+                <li key={version.version_id}>
+                  <Link className="underline" href={`/office/versions/${version.version_id}`}>
+                    {protocol.name} · {t("version_short", { number: version.number })}
+                  </Link>
+                  {version.review_due && ` (${t("office.review_due")}: ${formatDate(version.review_due, locale)})`}
+                </li>
+              ))}
+            </ul>
+          </AlertDescription>
         </Alert>
       )}
       <Tabs value={current} onValueChange={(v) => setTab(v as Tab)}>
@@ -158,6 +165,7 @@ export default function OfficePage() {
 
 function VersionList({ rows, empty }: { rows: Row[]; empty: string }) {
   const { t } = useTranslation();
+  const locale = useLocale();
   if (rows.length === 0) {
     return (
       <Empty className="border">
@@ -182,7 +190,7 @@ function VersionList({ rows, empty }: { rows: Row[]; empty: string }) {
               </ItemTitle>
               <ItemDescription>
                 {medication.name} · {t("office.author")}: {version.author}
-                {version.effective_from && ` · ${t("office.effective_from")}: ${version.effective_from}`}
+                {version.effective_from && ` · ${t("office.effective_from")}: ${formatDate(version.effective_from, locale)}`}
               </ItemDescription>
             </ItemContent>
             <ItemActions>

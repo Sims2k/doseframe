@@ -113,3 +113,17 @@ export function sameDecimal(a: string, b: string): boolean {
 export function localizeNumbers(text: string, locale: Locale): string {
   return text.replace(/\d+\.\d+/g, (n) => formatDecimal(n, locale, 12));
 }
+
+/** A quantity as plain text, e.g. "0,096 ml/h"; a missing one is a dash. */
+export function formatQuantity(
+  quantity: { value: string; unit: string } | null | undefined,
+  locale: Locale,
+  significant = 4,
+): string {
+  return quantity ? `${formatDecimal(quantity.value, locale, significant)} ${quantity.unit}` : "—";
+}
+
+/** Finding parameters in the language's notation, ready for the translated finding text. */
+export function localizeParams(params: Record<string, string>, locale: Locale): Record<string, string> {
+  return Object.fromEntries(Object.entries(params).map(([k, v]) => [k, localizeNumbers(v, locale)]));
+}

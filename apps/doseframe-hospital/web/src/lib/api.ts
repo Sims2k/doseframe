@@ -116,8 +116,18 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * The error code of a failed call, for `errors.<code>` in the translations. The backend's message
+ * text is English and meant for logs; the interface never shows it.
+ */
+export function errorCode(e: unknown): string {
+  return e instanceof ApiError ? e.code : "network";
+}
+
 /** Fired when the server ends an idle session, so the screen can say so instead of failing. */
 export const SESSION_ENDED = "doseframe:session-ended";
+/** Fired when a bedside request needs the ward access code, so the ward gate can ask for it. */
+export const WARD_LOCKED = "doseframe:ward-locked";
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   let response: Response;
@@ -136,6 +146,9 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     const error = new ApiError(response.status, body as ApiErrorBody | null);
     if (error.code === "session_expired" && typeof window !== "undefined") {
       window.dispatchEvent(new Event(SESSION_ENDED));
+    }
+    if (error.code === "ward_locked" && typeof window !== "undefined") {
+      window.dispatchEvent(new Event(WARD_LOCKED));
     }
     throw error;
   }

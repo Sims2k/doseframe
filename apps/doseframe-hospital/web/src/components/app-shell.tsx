@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { setLanguage, useLocale } from "@/components/providers";
-import { initials, useSession } from "@/components/session";
+import { canWorkOnProtocols, initials, isAdmin, useSession } from "@/components/session";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -109,7 +109,7 @@ function UserMenu() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          {account.roles.some((r) => r === "editor" || r === "approver") && (
+          {canWorkOnProtocols(account) && (
             <DropdownMenuItem asChild>
               <Link href="/office">
                 <FileTextIcon />
@@ -117,7 +117,7 @@ function UserMenu() {
               </Link>
             </DropdownMenuItem>
           )}
-          {account.roles.includes("admin") && (
+          {isAdmin(account) && (
             <DropdownMenuItem asChild>
               <Link href="/office/users">
                 <UsersIcon />
@@ -183,7 +183,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <MenuIcon />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-72">
+              <SheetContent side="right" className="w-72" closeLabel={t("close")}>
                 <SheetHeader>
                   <SheetTitle className="font-serif">Doseframe</SheetTitle>
                 </SheetHeader>

@@ -30,6 +30,14 @@
   "notes": "Approved notes",
   "optional": "optional",
   "new_calculation": "New calculation",
+  "loading": "Loading",
+  "close": "Close",
+  "ward": {
+    "title": "Ward access",
+    "description": "This ward uses a shared access code for the calculator. Enter it once on this device.",
+    "code": "Ward code",
+    "unlock": "Unlock"
+  },
   "severity": {
     "info": "Note",
     "warn": "Warning",
@@ -48,34 +56,24 @@
     "negative": "Negative values are not possible."
   },
   "picker": {
-    "title": "1. Medication and weight",
     "text": "The tool lists only published protocol versions whose weight range contains this weight. You confirm the version.",
-    "choose": "Choose …",
     "find": "Continue",
     "none": "No published protocol covers this weight. Use the fallback procedure.",
-    "confirm": "Use this version",
-    "reference": "Reference dose"
+    "confirm": "Use this version"
   },
   "calculate": {
-    "title": "Prepare a new perfusor",
-    "dose_title": "2. Prescribed dose",
     "stock": "Stock solution (drug strength)",
     "dose": "Prescribed dose",
     "dose_hint": "Exactly in this unit; another unit is refused, not converted.",
     "setting": "Pump setting to check",
-    "setting_hint": "Optional: the setting you intend to use.",
-    "read_back": "Read back aloud",
     "run": "Calculate",
-    "change_protocol": "Choose another protocol",
     "heading_0": "Who is it for?",
     "heading_1": "Which protocol?",
     "heading_2": "Which dose was prescribed?",
     "heading_3": "Prepare and set"
   },
   "result": {
-    "title": "Result",
     "blocked_title": "No result: please check",
-    "preparation": "Preparation",
     "exact_rate": "Exact rate",
     "suggested": "Suggested setting (approved rounding rule)",
     "setting": "Pump setting",
@@ -99,10 +97,7 @@
     "copy_failed": "Copying is not allowed in this browser."
   },
   "preparation": {
-    "draw": "Draw from {{substance}}",
-    "fill_up": "Fill up with {{substance}}",
     "dilute": "Stock solution: {{substance}}",
-    "ad": "to a final volume of",
     "drug_amount": "Drug amount",
     "final_volume": "Final volume",
     "final_concentration": "Final concentration",
@@ -123,16 +118,12 @@
     "final_concentration": "Final concentration"
   },
   "check": {
-    "title": "Check a running perfusor",
-    "values_title": "2. Values from the pump and the label",
-    "values_text": "For an individually prepared syringe, enter the drug amount and final volume from its label.",
     "rate": "Rate on the pump",
     "prescribed": "Prescribed dose",
     "label_amount": "Drug amount on the label",
     "label_volume": "Final volume on the label",
     "label_hint": "for an individually prepared syringe",
     "run": "Calculate delivered dose",
-    "result_title": "Dose at the running rate",
     "delivered": "Delivered dose (calculated)",
     "compared": "Compared with",
     "concentration_used": "Concentration used",
@@ -176,12 +167,24 @@
   "errors": {
     "generic": "Something went wrong. Please try again or use the fallback procedure.",
     "network": "The server cannot be reached. Use the fallback procedure, for example the paper table.",
-    "ward_locked": "This ward needs its access code.",
     "login_failed": "Username or password is wrong.",
+    "ward_code_wrong": "The ward code is wrong.",
+    "ward_locked": "This ward needs its access code.",
     "not_signed_in": "Please sign in.",
     "session_expired": "The session has ended. Please sign in again.",
+    "permission_denied": "Your account does not have the role this needs.",
+    "not_found": "This could not be found. It may have been removed.",
+    "guard_failed": "This step is not possible yet. The reasons are listed below.",
+    "changed_meanwhile": "Someone else changed this version meanwhile. Reload and try again.",
+    "not_allowed": "This is not allowed.",
+    "own_account": "You cannot remove your own admin access or deactivate yourself.",
+    "invalid_content": "The protocol content is not complete or not valid.",
+    "invalid_account": "The account details are not valid. Check the username, the password rule and the roles.",
+    "storage_unavailable": "The database cannot be reached. Please try again later or use the fallback procedure.",
+    "invalid_input": "An input is not valid.",
+    "invalid_request": "The request is not valid.",
     "invalid_quantity": "A value has a unit that is not allowed here.",
-    "invalid_request": "The request is not valid."
+    "internal_error": "An unexpected error occurred on the server. Please use the fallback procedure."
   },
   "findings": {
     "dose_unit_mismatch": "The dose was entered in {{entered}}, the protocol expects {{expected}}. Check the time unit and the mass unit of the prescription.",
@@ -235,15 +238,12 @@
     "justification": "Justification: {{text}}"
   },
   "office": {
-    "title": "Protocol office",
     "protocols": "Protocols",
     "users": "Accounts",
-    "login_title": "Sign in to the protocol office",
     "username": "Username",
     "password": "Password",
     "login": "Sign in",
     "logout": "Sign out",
-    "versions": "Versions",
     "overdue_title": "Review date passed – please review:",
     "review_due": "review due",
     "author": "Author",
@@ -258,12 +258,8 @@
     "field": "Field",
     "before": "Before",
     "after": "After",
-    "reference_cases": "Reference cases",
     "reference_cases_text": "Worked examples with known results, recalculated with these values.",
-    "case_input": "Input",
-    "expected": "Expected",
     "computed": "Calculated",
-    "result": "Result",
     "passed": "passed",
     "failed": "failed",
     "edit": "Edit draft",
@@ -385,7 +381,6 @@
     "upper": "Upper limit (excluded)",
     "dose_unit": "Dose unit",
     "scheme": "Preparation",
-    "kind": "Preparation scheme",
     "final_volume": "Final volume",
     "diluent": "Diluent",
     "stock_solutions": "Stock solutions",
@@ -563,11 +558,7 @@
       "rate_to_dose": "Rate → dose"
     },
     "label": {
-      "severity": "When exceeded",
-      "lower": "Lower limit (included)",
-      "upper": "Upper limit (excluded)",
-      "label": "Name",
-      "target": "Applies to"
+      "severity": "When exceeded"
     }
   }
 }

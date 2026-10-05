@@ -1,79 +1,41 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type Medication, PatientStep, ProtocolStep } from "@/components/flows/steps";
-import { Hint } from "@/components/hint";
+import { ErrorAlert } from "@/components/error-alert";
+import { BlockedCard, FlowHeader, FlowSummary, PatientStep, ProtocolStep } from "@/components/flows/steps";
+import { useStepFlow } from "@/components/flows/use-step-flow";
 import { Percent, Q, QuantityField } from "@/components/quantity";
 import { CalculationPath, Facts, Findings, UnavailablePanel } from "@/components/results";
-import { KeyHints, StepSummary, Stepper, useEscapeBack } from "@/components/stepper";
+import { useEscapeBack } from "@/components/stepper";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ApiError, type Match, post, type ReverseCheckResponse } from "@/lib/api";
-
-type Patient = { medication: Medication; weight: string };
+import { errorCode, type Match, post, type ReverseCheckResponse } from "@/lib/api";
 
 /** Check a running perfusor: which dose does the child receive at the rate on the pump? */
 export default function CheckPage() {
   const { t } = useTranslation();
-  const [round, setRound] = useState(0);
-  const [patient, setPatient] = useState<Patient | null>(null);
-  const [match, setMatch] = useState<Match | null>(null);
-  const [result, setResult] = useState<ReverseCheckResponse | null>(null);
-  const [lastPatient, setLastPatient] = useState<Patient | null>(null);
-  const restart = () => {
-    setPatient(null);
-    setMatch(null);
-    setResult(null);
-    setRound((r) => r + 1);
-  };
-  const step = !patient ? 0 : !match ? 1 : !result ? 2 : 3;
+  const flow = useStepFlow<ReverseCheckResponse>();
+  const { step, patient, match, result } = flow;
   const steps = [t("flow.patient"), t("flow.protocol"), t("flow.pump"), t("flow.result")];
-  const back = useCallback(() => {
-    if (result) setResult(null);
-    else if (match) setMatch(null);
-    else if (patient) {
-      setLastPatient(patient);
-      setPatient(null);
-    }
-  }, [result, match, patient]);
-  useEscapeBack(step > 0 ? back : null);
+  useEscapeBack(step > 0 ? flow.back : null);
 
   return (
-    <div key={round} className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4">
-        <Stepper steps={steps} current={step} label={t("flow.steps")} />
-        <h1 className="text-3xl font-semibold sm:text-4xl">{t(`check.heading_${step}`)}</h1>
-        {step < 3 && <KeyHints back={step > 0} />}
-      </div>
-      {patient && (
-        <StepSummary onChange={restart} changeLabel={t("flow.change")}>
-          <strong>{patient.medication.name}</strong>
-          <Q q={{ value: patient.weight, unit: "kg" }} />
-          {match && (
-            <>
-              <span className="text-muted-foreground">·</span>
-              <span>
-                {match.version.protocol_name} · {t("version_short", { number: match.version.number })}
-              </span>
-              {match.version.fictitious && <Badge variant="soft">{t("fictitious")}</Badge>}
-            </>
-          )}
-        </StepSummary>
-      )}
+    <div key={flow.round} className="flex flex-col gap-6">
+      <FlowHeader steps={steps} step={step} heading={t(`check.heading_${step}`)} />
+      {patient && <FlowSummary patient={patient} match={match} onChange={flow.restart} />}
       {step === 0 && (
-        <PatientStep initial={lastPatient} onNext={(medication, weight) => setPatient({ medication, weight })} />
+        <PatientStep
+          initial={flow.lastPatient}
+          onNext={(medication, weight) => flow.setPatient({ medication, weight })}
+        />
       )}
       {step === 1 && patient && (
-        <ProtocolStep medication={patient.medication} weight={patient.weight} onConfirm={setMatch} />
+        <ProtocolStep medication={patient.medication} weight={patient.weight} onConfirm={flow.setMatch} />
       )}
-      {step >= 2 && patient && match && (
-        <PumpStep match={match} weight={patient.weight} onResult={setResult} />
-      )}
-      {result && <CheckResult result={result} onNew={restart} />}
+      {step >= 2 && patient && match && <PumpStep match={match} weight={patient.weight} onResult={flow.setResult} />}
+      {result && <CheckResult result={result} onNew={flow.restart} />}
     </div>
   );
 }
@@ -95,6 +57,7 @@ function PumpStep({
   const [volume, setVolume] = useState<string | null>(null);
   const [prescribed, setPrescribed] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const changed = (set: (v: string | null) => void) => (v: string | null) => {
     set(v);
     onResult(null);
@@ -102,7 +65,8 @@ function PumpStep({
 
   const run = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!rate) return;
+    if (!rate || busy) return;
+    setBusy(true);
     setError(null);
     try {
       onResult(
@@ -116,7 +80,9 @@ function PumpStep({
         }),
       );
     } catch (e) {
-      setError(e instanceof ApiError ? e.code : "network");
+      setError(errorCode(e));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -154,15 +120,11 @@ function PumpStep({
           </AccordionItem>
         </Accordion>
         <div>
-          <Button type="submit" size="xl" disabled={!rate}>
+          <Button type="submit" size="xl" disabled={!rate || busy}>
             {t("check.run")}
           </Button>
         </div>
-        {error && (
-          <Alert variant="destructive">
-            <AlertDescription>{t(`errors.${error}`, { defaultValue: t("errors.generic") })}</AlertDescription>
-          </Alert>
-        )}
+        {error && <ErrorAlert code={error} />}
     </form>
   );
 }
@@ -171,17 +133,7 @@ function CheckResult({ result, onNew }: { result: ReverseCheckResponse; onNew: (
   const { t } = useTranslation();
   if (result.status === "unavailable") return <UnavailablePanel result={result} />;
   if (result.status === "blocked") {
-    return (
-      <Card className="border-destructive/30">
-        <CardContent className="flex flex-col gap-4">
-          <h2 className="flex items-center gap-1 text-xl font-semibold">
-            {t("result.blocked_title")}
-            <Hint topic="unit_block" />
-          </h2>
-          <Findings findings={result.findings} only={["block", "warn"]} />
-        </CardContent>
-      </Card>
-    );
+    return <BlockedCard findings={result.findings} />;
   }
   return (
     <div className="flex flex-col gap-4" aria-live="polite">

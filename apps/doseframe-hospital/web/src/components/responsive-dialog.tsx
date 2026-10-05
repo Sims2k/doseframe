@@ -1,6 +1,7 @@
 "use client";
 
 import type { FormEvent, ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Dialog,
   DialogContent,
@@ -44,6 +45,7 @@ export function ResponsiveDialog({
   footer: ReactNode;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
   const desktop = useMediaQuery("(min-width: 640px)");
   const Body = onSubmit ? "form" : "div";
 
@@ -51,7 +53,7 @@ export function ResponsiveDialog({
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="sm:max-w-lg" closeLabel={t("close")}>
           <Body className="flex flex-col gap-6" onSubmit={onSubmit}>
             <DialogHeader>
               <DialogTitle>{title}</DialogTitle>

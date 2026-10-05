@@ -3,11 +3,11 @@
 import { PlusIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
+import { ErrorAlert } from "@/components/error-alert";
 import { Hint } from "@/components/hint";
 import { type Account, useAccount } from "@/components/office/gate";
-import { initials } from "@/components/session";
-import { Alert } from "@/components/ui/alert";
+import { initials, isAdmin } from "@/components/session";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,7 +26,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
-import { ApiError, api, patch, post } from "@/lib/api";
+import { type Act, useAction } from "@/hooks/use-action";
+import { api, errorCode, patch, post } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const ROLES = ["editor", "approver", "admin"] as const;
@@ -83,30 +84,27 @@ function RoleChecks({
 export default function UsersPage() {
   const { t } = useTranslation();
   const { account } = useAccount();
+  if (!isAdmin(account)) {
+    return (
+      <Alert variant="destructive">
+        <AlertDescription>{t("office.admin_only")}</AlertDescription>
+      </Alert>
+    );
+  }
+  return <Accounts account={account} />;
+}
+
+/** The account list; only mounted for an administrator, so nobody else asks for /users. */
+function Accounts({ account }: { account: Account }) {
+  const { t } = useTranslation();
   const [users, setUsers] = useState<Account[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(() => api<Account[]>("/users").then(setUsers), []);
+  const { act: run, error, setError } = useAction(load);
 
-  const load = useCallback(() => {
-    api<Account[]>("/users")
-      .then(setUsers)
-      .catch((e: unknown) => setError(e instanceof ApiError && e.body ? e.body.error.message : t("errors.generic")));
-  }, [t]);
-  useEffect(load, [load]);
+  useEffect(() => {
+    load().catch((e: unknown) => setError({ code: errorCode(e) }));
+  }, [load, setError]);
 
-  const run = async (action: () => Promise<unknown>, done: string) => {
-    setError(null);
-    try {
-      await action();
-      load();
-      toast.success(done);
-      return true;
-    } catch (e) {
-      setError(e instanceof ApiError && e.body ? e.body.error.message : t("errors.generic"));
-      return false;
-    }
-  };
-
-  if (!account.roles.includes("admin")) return <Alert variant="destructive">{t("office.admin_only")}</Alert>;
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -119,7 +117,7 @@ export default function UsersPage() {
         </div>
         <NewAccountDialog run={run} />
       </div>
-      {error && <Alert variant="destructive">{error}</Alert>}
+      {error && <ErrorAlert code={error.code} />}
       <ul className="divide-y rounded-xl border bg-card" aria-label={t("office.users")}>
         {users === null &&
           [0, 1, 2].map((i) => (
@@ -173,7 +171,7 @@ function ActiveSwitch({
 }: {
   user: Account;
   self: boolean;
-  run: (action: () => Promise<unknown>, done: string) => Promise<boolean>;
+  run: Act;
   /** The switch sits beside the name on phones and at the end of the row on wider screens. */
   where: "phone" | "desk";
 }) {
@@ -201,7 +199,7 @@ function ActiveSwitch({
 
 const EMPTY = { username: "", display_name: "", password: "", roles: [] as string[] };
 
-function NewAccountDialog({ run }: { run: (action: () => Promise<unknown>, done: string) => Promise<boolean> }) {
+function NewAccountDialog({ run }: { run: Act }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(EMPTY);

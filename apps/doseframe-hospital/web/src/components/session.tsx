@@ -13,6 +13,12 @@ export type Account = {
   active: boolean;
 };
 
+/** Editors and approvers work on protocols; an administrator alone only manages accounts. */
+export const canWorkOnProtocols = (account: Account) =>
+  account.roles.some((r) => r === "editor" || r === "approver");
+
+export const isAdmin = (account: Account) => account.roles.includes("admin");
+
 /** undefined while the server is asked, null when nobody is signed in. */
 type SessionState = {
   account: Account | null | undefined;

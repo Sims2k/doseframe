@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useCase } from "@/components/providers";
+import { ErrorAlert } from "@/components/error-alert";
 import { Hint } from "@/components/hint";
+import { useCase } from "@/components/providers";
 import { Percent, Q, QuantityField } from "@/components/quantity";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
-import { post, type ReverseCheckResponse } from "@/lib/api";
+import { errorCode, post, type ReverseCheckResponse } from "@/lib/api";
 import { sameDecimal } from "@/lib/numbers";
 
 /**
@@ -24,6 +25,8 @@ export default function CrossCheckPage() {
   const { calculation } = useCase();
   const [readRate, setReadRate] = useState<string | null>(null);
   const [check, setCheck] = useState<ReverseCheckResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   if (!calculation) {
     return (
@@ -45,15 +48,23 @@ export default function CrossCheckPage() {
   const expected = c.setting ?? c.exact_rate.value;
   const compare = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!readRate) return;
-    setCheck(
-      await post<ReverseCheckResponse>("/reverse-checks", {
-        version_id: c.version.version_id,
-        weight: c.weight,
-        rate: { value: readRate, unit: "ml/h" },
-        prescribed_dose: c.dose,
-      }),
-    );
+    if (!readRate || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      setCheck(
+        await post<ReverseCheckResponse>("/reverse-checks", {
+          version_id: c.version.version_id,
+          weight: c.weight,
+          rate: { value: readRate, unit: "ml/h" },
+          prescribed_dose: c.dose,
+        }),
+      );
+    } catch (e) {
+      setError(errorCode(e));
+    } finally {
+      setBusy(false);
+    }
   };
   const matches = readRate !== null && sameDecimal(readRate, expected.value);
 
@@ -112,15 +123,17 @@ export default function CrossCheckPage() {
               onValue={(v) => {
                 setReadRate(v);
                 setCheck(null);
+                setError(null);
               }}
             />
           </div>
           <div>
-            <Button type="submit" disabled={!readRate}>
+            <Button type="submit" disabled={!readRate || busy}>
               {t("cross.compare")}
             </Button>
           </div>
           </form>
+          {error && <ErrorAlert code={error} />}
           {check && readRate && (
             <Alert variant={matches ? "success" : "warning"}>
               <AlertTitle>{matches ? t("cross.same") : t("cross.different")}</AlertTitle>

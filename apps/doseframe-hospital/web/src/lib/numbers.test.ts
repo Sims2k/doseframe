@@ -87,3 +87,19 @@ describe("localizeNumbers", () => {
     expect(localizeNumbers("2026-10-05", "de")).toBe("2026-10-05");
   });
 });
+
+describe("formatQuantity", () => {
+  it("formats value and unit together, and a dash for nothing", async () => {
+    const { formatQuantity } = await import("./numbers");
+    expect(formatQuantity({ value: "0.096", unit: "ml/h" }, "de")).toBe("0,096 ml/h");
+    expect(formatQuantity({ value: "0.0208333333", unit: "µg/kg/min" }, "en", 6)).toBe("0.0208333 µg/kg/min");
+    expect(formatQuantity(null, "en")).toBe("—");
+  });
+});
+
+describe("localizeParams", () => {
+  it("localizes every parameter", async () => {
+    const { localizeParams } = await import("./numbers");
+    expect(localizeParams({ rate: "0.096 ml/h", limit: "2" }, "de")).toEqual({ rate: "0,096 ml/h", limit: "2" });
+  });
+});

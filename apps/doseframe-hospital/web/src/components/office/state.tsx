@@ -20,7 +20,7 @@ export function StateBadge({ state }: { state: string }) {
   return <Badge variant={VARIANT[state] ?? "secondary"}>{t(`states.${state}`)}</Badge>;
 }
 
-export const LIFECYCLE = ["draft", "in_review", "approved", "published", "superseded"] as const;
+const LIFECYCLE = ["draft", "in_review", "approved", "published", "superseded"] as const;
 
 export function LifecycleLine({ state }: { state: string }) {
   const { t } = useTranslation();

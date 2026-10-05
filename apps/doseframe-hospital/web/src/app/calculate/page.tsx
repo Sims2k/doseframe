@@ -4,29 +4,36 @@ import { CopyIcon, PrinterIcon, RotateCcwIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type Medication, PatientStep, ProtocolStep } from "@/components/flows/steps";
+import { toast } from "sonner";
+import { ErrorAlert } from "@/components/error-alert";
+import { BlockedCard, FlowHeader, FlowSummary, PatientStep, ProtocolStep } from "@/components/flows/steps";
+import { useStepFlow } from "@/components/flows/use-step-flow";
 import { Hint } from "@/components/hint";
 import { useCase, useLocale } from "@/components/providers";
 import { Percent, Q, QuantityField } from "@/components/quantity";
 import {
   CalculationPath,
   Facts,
+  findingText,
   Findings,
   PreparationSteps,
   preparationLines,
   UnavailablePanel,
 } from "@/components/results";
-import { KeyHints, StepSummary, Stepper, useEscapeBack } from "@/components/stepper";
+import { useEscapeBack } from "@/components/stepper";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { ApiError, type CalculationOk, type CalculationResponse, type Match, post } from "@/lib/api";
-import { toast } from "sonner";
-import { formatDecimal, type Locale, localizeNumbers, sameDecimal } from "@/lib/numbers";
-
-type Patient = { medication: Medication; weight: string };
+import { Card } from "@/components/ui/card";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import {
+  type CalculationOk,
+  type CalculationResponse,
+  errorCode,
+  type Match,
+  post,
+  type Quantity,
+} from "@/lib/api";
+import { formatQuantity, type Locale, sameDecimal } from "@/lib/numbers";
 
 /**
  * Prepare a new perfusor, one step at a time: patient, protocol, dose, result. Only the current
@@ -35,90 +42,40 @@ type Patient = { medication: Medication; weight: string };
 export default function CalculatePage() {
   const { t } = useTranslation();
   const { setCalculation } = useCase();
-  const [round, setRound] = useState(0);
-  const [patient, setPatient] = useState<Patient | null>(null);
-  const [match, setMatch] = useState<Match | null>(null);
-  const [result, setResult] = useState<CalculationResponse | null>(null);
-  const [lastPatient, setLastPatient] = useState<Patient | null>(null);
-
-  const restart = () => {
-    setPatient(null);
-    setMatch(null);
-    setResult(null);
-    setCalculation(null);
-    setRound((r) => r + 1);
-  };
-  const step = !patient ? 0 : !match ? 1 : !result ? 2 : 3;
+  // The cross-check view shows the last usable result, and only while it is on screen.
+  const share = useCallback(
+    (r: CalculationResponse | null) => setCalculation(r?.status === "ok" ? r : null),
+    [setCalculation],
+  );
+  const flow = useStepFlow<CalculationResponse>(share);
+  const { step, patient, match, result } = flow;
   const steps = [t("flow.patient"), t("flow.protocol"), t("flow.dose"), t("flow.result")];
-  const back = useCallback(() => {
-    if (result) {
-      setResult(null);
-      setCalculation(null);
-    } else if (match) setMatch(null);
-    else if (patient) {
-      setLastPatient(patient);
-      setPatient(null);
-    }
-  }, [result, match, patient, setCalculation]);
-  useEscapeBack(step > 0 ? back : null);
+  useEscapeBack(step > 0 ? flow.back : null);
 
   return (
-    <div key={round} className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4">
-        <div className="print:hidden">
-          <Stepper steps={steps} current={step} label={t("flow.steps")} />
-        </div>
-        <h1 className="text-3xl font-semibold sm:text-4xl">{t(`calculate.heading_${step}`)}</h1>
-        {step < 3 && <KeyHints back={step > 0} />}
-      </div>
+    <div key={flow.round} className="flex flex-col gap-6">
+      <FlowHeader steps={steps} step={step} heading={t(`calculate.heading_${step}`)} />
 
-      {patient && (
-        <StepSummary onChange={restart} changeLabel={t("flow.change")}>
-          <strong>{patient.medication.name}</strong>
-          <Q q={{ value: patient.weight, unit: "kg" }} />
-          {match && (
-            <>
-              <span className="text-muted-foreground">·</span>
-              <span>
-                {match.version.protocol_name} · {t("version_short", { number: match.version.number })}
-              </span>
-              {match.concentration && <Q q={match.concentration} />}
-              {match.version.fictitious && <Badge variant="soft">{t("fictitious")}</Badge>}
-            </>
-          )}
-        </StepSummary>
-      )}
+      {patient && <FlowSummary patient={patient} match={match} showConcentration onChange={flow.restart} />}
 
       {step === 0 && (
-        <PatientStep initial={lastPatient} onNext={(medication, weight) => setPatient({ medication, weight })} />
-      )}
-      {step === 1 && patient && (
-        <ProtocolStep medication={patient.medication} weight={patient.weight} onConfirm={setMatch} />
-      )}
-      {step === 2 && patient && match && (
-        <DoseStep
-          match={match}
-          weight={patient.weight}
-          onResult={(r) => {
-            setResult(r);
-            setCalculation(r.status === "ok" ? r : null);
-          }}
+        <PatientStep
+          initial={flow.lastPatient}
+          onNext={(medication, weight) => flow.setPatient({ medication, weight })}
         />
       )}
+      {step === 1 && patient && (
+        <ProtocolStep medication={patient.medication} weight={patient.weight} onConfirm={flow.setMatch} />
+      )}
+      {step === 2 && patient && match && <DoseStep match={match} weight={patient.weight} onResult={flow.setResult} />}
       {step === 3 && patient && match && result && (
         <ResultStep
           result={result}
           match={match}
           weight={patient.weight}
-          onResult={(r) => {
-            setResult(r);
-            setCalculation(r.status === "ok" ? r : null);
-          }}
-          onChangeDose={() => {
-            setResult(null);
-            setCalculation(null);
-          }}
-          onNew={restart}
+          onResult={flow.setResult}
+          onChangeDose={() => flow.setResult(null)}
+          onNew={flow.restart}
         />
       )}
     </div>
@@ -157,7 +114,7 @@ function DoseStep({
         }),
       );
     } catch (e) {
-      setError(e instanceof ApiError ? e.code : "network");
+      setError(errorCode(e));
       setBusy(false);
     }
   };
@@ -170,24 +127,25 @@ function DoseStep({
             {t("calculate.stock")}
             <Hint topic="stock" />
           </div>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("calculate.stock")}>
+          <ToggleGroup
+            type="single"
+            spacing={2}
+            className="flex-wrap"
+            value={stock}
+            // A stock solution stays chosen; clicking it again does not clear it.
+            onValueChange={(v) => v && setStock(v)}
+            aria-label={t("calculate.stock")}
+          >
             {stocks.map((s) => (
-              <button
+              <ToggleGroupItem
                 key={s.label}
-                type="button"
-                role="radio"
-                aria-checked={stock === s.label}
-                onClick={() => setStock(s.label)}
-                className={
-                  stock === s.label
-                    ? "rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
-                    : "rounded-full border bg-card px-4 py-2 text-sm text-muted-foreground hover:text-foreground"
-                }
+                value={s.label}
+                className="h-auto rounded-full border bg-card px-4 py-2 font-normal text-muted-foreground hover:bg-card hover:text-foreground data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:font-medium data-[state=on]:text-primary-foreground"
               >
                 {s.label}
-              </button>
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
           </div>
         )}
         <QuantityField
@@ -205,11 +163,7 @@ function DoseStep({
             {t("calculate.run")}
           </Button>
         </div>
-        {error && (
-          <Alert variant="destructive">
-            <AlertDescription>{t(`errors.${error}`, { defaultValue: t("errors.generic") })}</AlertDescription>
-          </Alert>
-        )}
+        {error && <ErrorAlert code={error} />}
     </form>
   );
 }
@@ -247,20 +201,13 @@ function ResultStep({
   }
   if (result.status === "blocked") {
     return (
-      <Card className="border-destructive/30">
-        <CardContent className="flex flex-col gap-4">
-          <h2 className="flex items-center gap-1 text-xl font-semibold">
-            {t("result.blocked_title")}
-            <Hint topic="unit_block" />
-          </h2>
-          <Findings findings={result.findings} only={["block", "warn"]} />
-          <div>
-            <Button autoFocus onClick={onChangeDose}>
-              {t("result.change_dose")}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      <BlockedCard findings={result.findings}>
+        <div>
+          <Button autoFocus onClick={onChangeDose}>
+            {t("result.change_dose")}
+          </Button>
+        </div>
+      </BlockedCard>
     );
   }
 
@@ -283,6 +230,14 @@ function ResultStep({
             {t("result.for")} <Q q={r.dose} /> · <Q q={r.weight} />
           </div>
         </div>
+        {r.suggested_setting && (
+          <div className="flex flex-col gap-3 border-b px-6 py-5 sm:px-8">
+            <div className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+              {t("result.suggested")}
+            </div>
+            <SettingFigures setting={r.suggested_setting} dose={r.suggested_dose} deviation={r.suggested_deviation_pct} />
+          </div>
+        )}
         {r.preparation && (
           <div className="flex flex-col gap-4 px-6 py-6 sm:px-8">
             <div className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
@@ -373,18 +328,28 @@ function SettingCheck({
 }) {
   const { t } = useTranslation();
   const [setting, setSetting] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const check = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!setting) return;
-    onResult(
-      await post<CalculationResponse>("/calculations", {
-        version_id: match.version.version_id,
-        weight: { value: weight, unit: "kg" },
-        dose: result.dose,
-        stock_label: result.stock?.label ?? null,
-        setting: { value: setting, unit: "ml/h" },
-      }),
-    );
+    if (!setting || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      onResult(
+        await post<CalculationResponse>("/calculations", {
+          version_id: match.version.version_id,
+          weight: { value: weight, unit: "kg" },
+          dose: result.dose,
+          stock_label: result.stock?.label ?? null,
+          setting: { value: setting, unit: "ml/h" },
+        }),
+      );
+    } catch (e) {
+      setError(errorCode(e));
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <AccordionItem value="setting">
@@ -405,52 +370,72 @@ function SettingCheck({
               onValue={setSetting}
             />
           </div>
-          <Button type="submit" variant="secondary" size="lg" disabled={!setting}>
+          <Button type="submit" variant="secondary" size="lg" disabled={!setting || busy}>
             {t("result.setting_run")}
           </Button>
         </form>
+        {error && <ErrorAlert code={error} />}
         {result.setting && result.dose_at_setting && (setting === null || sameDecimal(setting, result.setting.value)) && (
-          <dl className="grid gap-4 rounded-lg bg-muted p-4 sm:grid-cols-3">
-            <div>
-              <dt className="text-xs text-muted-foreground">{t("result.setting")}</dt>
-              <dd className="text-xl">
-                <Q q={result.setting} />
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted-foreground">{t("result.dose_at_setting")}</dt>
-              <dd className="text-xl">
-                <Q q={result.dose_at_setting.value} />
-              </dd>
-            </div>
-            <div>
-              <dt className="flex items-center gap-0.5 text-xs text-muted-foreground">
-                {t("result.deviation")}
-                <Hint topic="deviation" className="-my-1" />
-              </dt>
-              <dd className="text-xl">
-                <Percent value={result.deviation_pct} />
-              </dd>
-            </div>
-          </dl>
+          <div className="rounded-lg bg-muted p-4">
+            <SettingFigures setting={result.setting} dose={result.dose_at_setting.value} deviation={result.deviation_pct} />
+          </div>
         )}
-        <p className="flex items-start gap-1 text-xs text-muted-foreground">
-          <span>{t("result.no_rounding_note")}</span>
-          <Hint topic="no_rounding" className="-mt-1" />
-        </p>
+        {!result.suggested_setting && (
+          <p className="flex items-start gap-1 text-xs text-muted-foreground">
+            <span>{t("result.no_rounding_note")}</span>
+            <Hint topic="no_rounding" className="-mt-1" />
+          </p>
+        )}
       </AccordionContent>
     </AccordionItem>
   );
 }
 
+/** A pump setting, the dose it really delivers, and how far that is from the prescription. */
+function SettingFigures({
+  setting,
+  dose,
+  deviation,
+}: {
+  setting: Quantity;
+  dose: Quantity | null;
+  deviation: string | null;
+}) {
+  const { t } = useTranslation();
+  return (
+    <dl className="grid gap-4 sm:grid-cols-3">
+      <div>
+        <dt className="text-xs text-muted-foreground">{t("result.setting")}</dt>
+        <dd className="text-xl">
+          <Q q={setting} />
+        </dd>
+      </div>
+      <div>
+        <dt className="text-xs text-muted-foreground">{t("result.dose_at_setting")}</dt>
+        <dd className="text-xl">
+          <Q q={dose} />
+        </dd>
+      </div>
+      <div>
+        <dt className="flex items-center gap-0.5 text-xs text-muted-foreground">
+          {t("result.deviation")}
+          <Hint topic="deviation" className="-my-1" />
+        </dt>
+        <dd className="text-xl">
+          <Percent value={deviation} />
+        </dd>
+      </div>
+    </dl>
+  );
+}
 /** The essentials as plain text, in the order the second person checks them. */
 async function copyResult(r: CalculationOk, t: (key: string, options?: Record<string, string>) => string, locale: Locale) {
-  const q = (value: { value: string; unit: string }, digits = 4) =>
-    `${formatDecimal(value.value, locale, digits)} ${value.unit}`;
+  const q = (value: Quantity, digits = 4) => formatQuantity(value, locale, digits);
   const lines = [
     `${r.version.protocol_name} · ${t("version_short", { number: String(r.version.number) })}${r.version.fictitious ? ` (${t("fictitious")})` : ""}`,
     `${t("calculate.dose")}: ${q(r.dose)} · ${t("weight")}: ${q(r.weight)}`,
     `${t("result.pump")}: ${q(r.exact_rate.value, 6)}`,
+    ...(r.suggested_setting ? [`${t("result.suggested")}: ${q(r.suggested_setting)}`] : []),
     ...(r.preparation
       ? [
           `${t("result.syringe")}:`,
@@ -460,10 +445,7 @@ async function copyResult(r: CalculationOk, t: (key: string, options?: Record<st
       : []),
     ...r.findings
       .filter((f) => f.severity !== "info")
-      .map((f) => {
-        const params = Object.fromEntries(Object.entries(f.params).map(([k, v]) => [k, localizeNumbers(v, locale)]));
-        return `! ${t(`findings.${f.code}`, { ...params, defaultValue: localizeNumbers(f.message, locale) })}`;
-      }),
+      .map((f) => `! ${findingText(f, t, locale)}`),
     t("result.disclaimer"),
   ];
   try {
