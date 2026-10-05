@@ -346,7 +346,7 @@ States: `Draft`, `InReview`, `Approved`, `Published`, `Superseded`, `Withdrawn`.
 
 ### 8.4 Governance interactors
 
-`CreateProtocol`, `DeriveDraft`, `EditDraft`, `EvaluateDraft` (validation plus reference cases, no state change, for the live check while typing), `SubmitVersion`, `RejectVersion`, `ApproveVersion`, `WithdrawVersion`, `DiffVersions` (draft against `based_on`, field by field), `ListProtocols` (with state, published version and overdue flag). Each checks the actor's roles through `UserDirectory`; the domain enforces G1 a second time.
+Implemented as one class `ProtocolOffice` with one method per use case, because they share all collaborators: `create_medication`, `create_protocol`, `derive_draft` (refused while the protocol has a Draft, InReview or scheduled Approved version), `edit_draft`, `evaluate` (validation plus reference cases, no state change, for the live check while typing), `submit`, `reject`, `approve` (runs activation, so a start date of today publishes at once), `withdraw`, `diff` (against `based_on`, field by field), `list_protocols` (with state, published version and overdue flag), `get_version`, `save_device_profile`. Each resolves the actor's roles through `UserDirectory`; the domain enforces G1 a second time.
 
 ---
 

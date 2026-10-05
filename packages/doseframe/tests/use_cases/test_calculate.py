@@ -1,0 +1,219 @@
+"""Calculating a new perfusor (flow 1) through the use case: spec Section 8.3."""
+
+from __future__ import annotations
+
+from decimal import Decimal
+
+import pytest
+from support import APPROVER, q
+from world import World, build_world
+
+from doseframe.findings import Severity
+from doseframe.use_cases import (
+    CalculationRequest,
+    CalculationResult,
+    Unavailable,
+    UnusableReason,
+)
+
+
+@pytest.fixture
+def world() -> World:
+    return build_world()
+
+
+def calculate(world: World, **changes: object) -> CalculationResult:
+    request = {
+        "version_id": world.adrenaline_low,
+        "weight": q("2.4", "kg"),
+        "dose": q("0.02", "µg/kg/min"),
+        "setting": q("0.10", "ml/h"),
+    } | changes
+    result = world.calculate.execute(CalculationRequest(**request))  # ty: ignore[invalid-argument-type]
+    assert isinstance(result, CalculationResult)
+    return result
+
+
+def codes(result: CalculationResult) -> list[str]:
+    return [f.code for f in result.findings]
+
+
+class TestExampleA:
+    def test_full_result(self, world: World) -> None:
+        result = calculate(world)
+        assert result.is_usable()
+        assert result.exact_rate is not None
+        assert str(result.exact_rate.value) == "0.096 ml/h"
+        assert result.setting == q("0.10", "ml/h")
+        assert result.dose_at_setting is not None
+        assert result.dose_at_setting.value.symbol == "µg/kg/min"
+        assert result.deviation_pct is not None
+        assert result.deviation_pct.quantize(Decimal("0.01")) == Decimal("4.17")
+        assert codes(result) == ["rate_below_low_rate_threshold"]
+
+    def test_preparation_and_context(self, world: World) -> None:
+        result = calculate(world)
+        assert result.preparation is not None
+        assert [str(s.volume) for s in result.preparation.steps] == ["1.5 ml", "48.5 ml"]
+        assert str(result.preparation.final_concentration) == "30 µg/ml"
+        assert result.stock is not None
+        assert result.stock.label == "Adrenalin 1 mg/ml (fictitious)"
+        ref = result.version
+        assert (ref.medication_name, ref.protocol_name, ref.number) == (
+            "Adrenalin",
+            "Adrenalin < 10 kg",
+            1,
+        )
+        assert ref.fictitious
+        assert ref.scheme_kind == "standard_concentration"
+
+    def test_no_rounding_suggestion_without_an_approved_rule(self, world: World) -> None:
+        result = calculate(world)
+        assert result.suggested_setting is None
+        assert result.suggested_dose is None
+
+    def test_without_a_setting(self, world: World) -> None:
+        result = calculate(world, setting=None)
+        assert result.is_usable()
+        assert result.dose_at_setting is None
+        assert result.deviation_pct is None
+
+
+class TestBlocked:
+    def test_per_hour_dose_is_blocked_not_converted(self, world: World) -> None:
+        result = calculate(world, dose=q("1.2", "µg/kg/h"))
+        assert not result.is_usable()
+        assert result.exact_rate is None
+        assert codes(result) == ["dose_unit_mismatch"]
+
+    def test_implausible_dose_hits_the_hard_limit(self, world: World) -> None:
+        """The wireframe: 20 µg/kg/min, probably 20 per hour."""
+        result = calculate(world, dose=q("20", "µg/kg/min"), setting=None)
+        assert not result.is_usable()
+        assert "dose_above_limit" in codes(result)
+        blocking = [f for f in result.findings if f.blocks]
+        assert blocking[0].params["limit"] == "2 µg/kg/min"
+
+    def test_weight_outside_the_range(self, world: World) -> None:
+        result = calculate(world, weight=q("10", "kg"))
+        assert not result.is_usable()
+        assert codes(result)[0] == "weight_out_of_scope"
+
+    def test_overdraw_blocks(self, world: World) -> None:
+        result = calculate(world, version_id=world.individual, weight=q("200", "kg"))
+        assert not result.is_usable()
+        assert "overdraw" in codes(result)
+
+    def test_unknown_stock(self, world: World) -> None:
+        result = calculate(world, stock_label="Adrenalin 10 mg/10 ml")
+        assert not result.is_usable()
+        assert "unknown_stock" in codes(result)
+
+    def test_setting_between_pump_steps(self, world: World) -> None:
+        result = calculate(world, setting=q("0.095", "ml/h"))
+        assert "setting_not_a_step" in codes(result)
+        assert not result.is_usable()
+
+    def test_setting_in_a_wrong_unit(self, world: World) -> None:
+        result = calculate(world, setting=q("0.1", "ml"))
+        assert codes(result) == ["unit_role"]
+
+    def test_zero_weight(self, world: World) -> None:
+        result = calculate(world, weight=q("0", "kg"))
+        assert not result.is_usable()
+        assert "not_positive" in codes(result)
+
+
+class TestRounding:
+    def test_a_protocol_with_an_approved_pump_step_rule(self, world: World) -> None:
+        version = world.repo.versions[world.adrenaline_low]
+        from dataclasses import replace  # noqa: PLC0415
+
+        version._content = replace(version.content, rounding_policy_key="nearest_pump_step")
+        result = calculate(world, setting=None)
+        assert result.suggested_setting == q("0.10", "ml/h")
+        assert result.suggested_deviation_pct is not None
+        assert result.suggested_deviation_pct.quantize(Decimal("0.01")) == Decimal("4.17")
+        assert result.setting is None
+
+    def test_an_unregistered_rule_blocks(self, world: World) -> None:
+        version = world.repo.versions[world.adrenaline_low]
+        from dataclasses import replace  # noqa: PLC0415
+
+        version._content = replace(version.content, rounding_policy_key="vial_size")
+        result = calculate(world)
+        assert codes(result)[0] == "unknown_rounding_policy"
+        assert not result.is_usable()
+
+
+class TestOtherSchemes:
+    def test_individual_example_b(self, world: World) -> None:
+        result = calculate(
+            world,
+            version_id=world.individual,
+            weight=q("3", "kg"),
+            dose=q("0.1", "µg/kg/min"),
+            setting=q("1", "ml/h"),
+        )
+        assert result.is_usable()
+        assert result.exact_rate is not None
+        assert result.exact_rate.value == q("1", "ml/h")
+        assert result.preparation is not None
+        assert str(result.preparation.drug_amount) == "0.9 mg"
+        assert result.deviation_pct == 0
+
+    def test_two_step_example_e(self, world: World) -> None:
+        result = calculate(
+            world,
+            version_id=world.insulin,
+            weight=q("3", "kg"),
+            dose=q("0.1", "IU/kg/h"),
+            setting=None,
+        )
+        assert result.is_usable()
+        assert result.exact_rate is not None
+        assert result.exact_rate.value == q("1", "ml/h")
+        assert result.preparation is not None
+        assert result.preparation.intermediate_concentration == q("10", "IU/ml")
+
+    def test_insulin_warning_limit_shows_numbers(self, world: World) -> None:
+        result = calculate(
+            world,
+            version_id=world.insulin,
+            weight=q("3", "kg"),
+            dose=q("0.2", "IU/kg/h"),
+            setting=None,
+        )
+        assert result.is_usable()
+        assert [f.severity for f in result.findings] == [Severity.WARN]
+
+
+class TestAvailability:
+    def test_withdrawn_version_gives_no_numbers(self, world: World) -> None:
+        """AT-08: withdrawn after the screen confirmed it."""
+        world.office.withdraw(
+            APPROVER.user_id, world.adrenaline_low, reason="error", fallback_note="Paper table B"
+        )
+        result = world.calculate.execute(
+            CalculationRequest(world.adrenaline_low, q("2.4", "kg"), q("0.02", "µg/kg/min"))
+        )
+        assert isinstance(result, Unavailable)
+        assert result.reason is UnusableReason.WITHDRAWN
+        assert result.fallback_note == "Paper table B"
+        assert result.since is not None
+
+    def test_storage_down_gives_no_numbers(self, world: World) -> None:
+        world.repo.unavailable = True
+        result = world.calculate.execute(
+            CalculationRequest(world.adrenaline_low, q("2.4", "kg"), q("0.02", "µg/kg/min"))
+        )
+        assert isinstance(result, Unavailable)
+        assert result.reason is UnusableReason.STORAGE_UNAVAILABLE
+        assert result.fallback_note == "Paper table and the doctor on duty"
+
+    def test_unknown_version(self, world: World) -> None:
+        result = world.calculate.execute(
+            CalculationRequest("nope", q("2.4", "kg"), q("0.02", "µg/kg/min"))
+        )
+        assert isinstance(result, Unavailable)
+        assert result.reason is UnusableReason.NOT_FOUND

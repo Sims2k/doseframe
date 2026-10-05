@@ -1,0 +1,106 @@
+"""What the clinical use cases return. Plain values: the adapters decide how to show them."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+from decimal import Decimal
+from enum import StrEnum
+
+from doseframe.calculation import Derivation
+from doseframe.findings import Finding, blocking
+from doseframe.protocols import Preparation, StockSolution, WeightScope
+from doseframe.units import Quantity, Unit
+
+
+@dataclass(frozen=True, slots=True)
+class VersionRef:
+    """The protocol version a result is based on, as shown in the context bar."""
+
+    version_id: str
+    protocol_id: str
+    protocol_name: str
+    medication_name: str
+    number: int
+    scheme_kind: str
+    dose_unit: Unit
+    weight_scope: WeightScope
+    stock_solutions: tuple[StockSolution, ...]
+    notes: tuple[str, ...]
+    fictitious: bool
+    review_overdue: bool
+
+
+@dataclass(frozen=True, slots=True)
+class ProtocolMatch:
+    """A published version whose weight range contains the weight; the user confirms one."""
+
+    version: VersionRef
+    concentration: Quantity | None
+    reference_dose: Quantity | None
+
+
+@dataclass(frozen=True, slots=True)
+class CalculationResult:
+    """A new perfusor: preparation, exact rate, and the effect of a pump setting."""
+
+    version: VersionRef
+    weight: Quantity
+    dose: Quantity
+    stock: StockSolution | None
+    preparation: Preparation | None
+    concentration: Derivation | None
+    exact_rate: Derivation | None
+    suggested_setting: Quantity | None
+    suggested_dose: Quantity | None
+    suggested_deviation_pct: Decimal | None
+    setting: Quantity | None
+    dose_at_setting: Derivation | None
+    deviation_pct: Decimal | None
+    findings: tuple[Finding, ...]
+
+    def is_usable(self) -> bool:
+        """False when any finding blocks; then no number may be shown."""
+        return not blocking(self.findings) and self.exact_rate is not None
+
+
+class ConcentrationSource(StrEnum):
+    LABEL = "label"
+    PROTOCOL = "protocol"
+
+
+@dataclass(frozen=True, slots=True)
+class ReverseCheckResult:
+    """A running perfusor: the dose it delivers at the rate read off the pump."""
+
+    version: VersionRef
+    weight: Quantity
+    rate: Quantity
+    concentration: Quantity | None
+    concentration_source: ConcentrationSource
+    protocol_concentration: Quantity | None
+    implied_preparation_weight: Quantity | None
+    delivered_dose: Derivation | None
+    prescribed_dose: Quantity | None
+    deviation_pct: Decimal | None
+    findings: tuple[Finding, ...]
+
+    def is_usable(self) -> bool:
+        return not blocking(self.findings) and self.delivered_dose is not None
+
+
+class UnusableReason(StrEnum):
+    WITHDRAWN = "withdrawn"
+    SUPERSEDED = "superseded"
+    NOT_PUBLISHED = "not_published"
+    NOT_FOUND = "not_found"
+    STORAGE_UNAVAILABLE = "storage_unavailable"
+
+
+@dataclass(frozen=True, slots=True)
+class Unavailable:
+    """No numbers at all: why, since when, and what to do instead (BE-06, AT-08)."""
+
+    reason: UnusableReason
+    fallback_note: str
+    since: datetime | None = None

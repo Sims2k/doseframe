@@ -1,0 +1,97 @@
+"""Matching protocols by weight (ST-03, AT-04) and activation through the read path."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+
+import pytest
+from support import APPROVER, EDITOR, EDITOR_2, q
+from world import World, build_world, medication_id
+
+from doseframe.protocols import StateName
+from doseframe.use_cases import CalculationRequest, Unavailable, UnusableReason
+
+
+@pytest.fixture
+def world() -> World:
+    return build_world()
+
+
+def names(world: World, weight: str) -> list[str]:
+    matches = world.match.execute(medication_id(world, "Adrenalin"), q(weight, "kg"))
+    return [m.version.protocol_name for m in matches]
+
+
+@pytest.mark.parametrize(
+    ("weight", "expected"),
+    [
+        ("9.99", ["Adrenalin < 10 kg"]),
+        ("10", ["Adrenalin ≥ 10 kg"]),
+        ("10.0", ["Adrenalin ≥ 10 kg"]),
+        ("10.01", ["Adrenalin ≥ 10 kg"]),
+        ("0.5", ["Adrenalin < 10 kg"]),
+    ],
+)
+def test_weight_boundaries(world: World, weight: str, expected: list[str]) -> None:
+    """AT-04: below, on and above the 10 kg boundary."""
+    assert names(world, weight) == expected
+
+
+def test_invalid_weight_matches_nothing(world: World) -> None:
+    assert names(world, "0") == []
+    assert world.match.execute(medication_id(world, "Adrenalin"), q("2400", "g")) == []
+
+
+def test_match_shows_concentration_and_reference_dose(world: World) -> None:
+    [low] = world.match.execute(medication_id(world, "Adrenalin"), q("2.4", "kg"))
+    assert low.concentration == q("30", "µg/ml")
+    assert low.reference_dose is None
+    [individual] = world.match.execute(medication_id(world, "Example drug B"), q("3", "kg"))
+    assert individual.concentration == q("18", "µg/ml")
+    reference = individual.reference_dose
+    assert reference is not None
+    assert reference == q("0.1", "µg/kg/min")
+    assert str(reference.unit) == "µg/kg/min"
+
+
+def test_only_published_versions_match(world: World) -> None:
+    draft = world.office.derive_draft(EDITOR_2.user_id, world.adrenaline_low)
+    assert draft.state is StateName.DRAFT
+    assert names(world, "2.4") == ["Adrenalin < 10 kg"]
+
+
+def test_scheduled_version_takes_over_on_its_date(world: World) -> None:
+    """D-07 and DA-06: a confirmed screen never switches silently to the new version."""
+    old = world.adrenaline_low
+    draft = world.office.derive_draft(EDITOR.user_id, old)
+    world.office.edit_draft(
+        EDITOR.user_id, draft.id, content=draft.content, change_reason="new review date"
+    )
+    world.office.submit(EDITOR.user_id, draft.id)
+    tomorrow = world.clock.today() + timedelta(days=1)
+    world.office.approve(APPROVER.user_id, draft.id, effective_from=tomorrow)
+
+    [match] = world.match.execute(medication_id(world, "Adrenalin"), q("2.4", "kg"))
+    assert match.version.version_id == old
+
+    world.clock.advance(1)
+    result = world.calculate.execute(
+        CalculationRequest(old, q("2.4", "kg"), q("0.02", "µg/kg/min"))
+    )
+    assert isinstance(result, Unavailable)
+    assert result.reason is UnusableReason.SUPERSEDED
+    [match] = world.match.execute(medication_id(world, "Adrenalin"), q("2.4", "kg"))
+    assert (match.version.version_id, match.version.number) == (draft.id, 2)
+
+
+def test_review_overdue_is_flagged_but_still_calculates(world: World) -> None:
+    """D-10: an overdue review is a warning, not a withdrawal."""
+    world.clock.advance(400)
+    [match] = world.match.execute(medication_id(world, "Adrenalin"), q("2.4", "kg"))
+    assert match.version.review_overdue
+    result = world.calculate.execute(
+        CalculationRequest(world.adrenaline_low, q("2.4", "kg"), q("0.02", "µg/kg/min"))
+    )
+    assert not isinstance(result, Unavailable)
+    assert result.is_usable()
+    assert "review_overdue" in [f.code for f in result.findings]

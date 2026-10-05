@@ -1,0 +1,398 @@
+"""The clinical use cases: match protocols, calculate a new perfusor, check a running one.
+
+Nothing here logs, stores or caches a weight, dose, rate or result (BE-03).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from decimal import Decimal
+
+from doseframe.calculation import Derivation, StructuralError, deviation_pct
+from doseframe.checks import CheckChain, CheckContext, CheckMode
+from doseframe.findings import Finding, Severity
+from doseframe.protocols import DeviceProfile, ProtocolVersion, StockSolution
+from doseframe.rounding import RoundingPolicyRegistry, UnknownRoundingPolicyError
+from doseframe.units import (
+    IncompatibleUnitError,
+    Quantity,
+    Role,
+    UnitError,
+    UnitRoleError,
+    is_allowed,
+)
+from doseframe.use_cases.gate import AvailabilityGate, VersionUnusableError, activate
+from doseframe.use_cases.ports import Clock, ProtocolRepository
+from doseframe.use_cases.results import (
+    CalculationResult,
+    ConcentrationSource,
+    ProtocolMatch,
+    ReverseCheckResult,
+    Unavailable,
+    VersionRef,
+)
+
+
+def version_ref(repo: ProtocolRepository, version: ProtocolVersion, clock: Clock) -> VersionRef:
+    protocol = repo.get_protocol(version.protocol_id)
+    medication = repo.get_medication(protocol.medication_id)
+    content = version.content
+    return VersionRef(
+        version_id=version.id,
+        protocol_id=protocol.id,
+        protocol_name=protocol.name,
+        medication_name=medication.name,
+        number=version.number,
+        scheme_kind=content.scheme.key,
+        dose_unit=content.dose_unit,
+        weight_scope=content.weight_scope,
+        stock_solutions=content.scheme.stock_solutions,
+        notes=content.notes,
+        fictitious=content.fictitious,
+        review_overdue=version.is_review_overdue(clock.today()),
+    )
+
+
+def problem(exc: Exception) -> Finding:
+    """Turn an error from the calculation into a BLOCK finding the checks will report."""
+    match exc:
+        case StructuralError():
+            return Finding(exc.code, Severity.BLOCK, str(exc))
+        case UnitRoleError():
+            return Finding("unit_role", Severity.BLOCK, str(exc))
+        case IncompatibleUnitError():
+            return Finding("incompatible_unit", Severity.BLOCK, str(exc))
+        case _:
+            return Finding("invalid_input", Severity.BLOCK, str(exc))
+
+
+class MatchProtocolsUseCase:
+    """Published versions whose weight range contains the weight. It never chooses (ST-03)."""
+
+    def __init__(self, repo: ProtocolRepository, clock: Clock) -> None:
+        self._repo = repo
+        self._clock = clock
+
+    def execute(self, medication_id: str, weight: Quantity) -> list[ProtocolMatch]:
+        if not is_allowed(weight.unit, Role.WEIGHT) or not weight.is_positive():
+            return []
+        matches: list[ProtocolMatch] = []
+        with self._repo.transaction():
+            for protocol in self._repo.list_protocols(medication_id):
+                for version in activate(self._repo, protocol.id, self._clock):
+                    content = version.content
+                    if version.is_usable() and content.weight_scope.contains(weight):
+                        matches.append(self._match(version, weight))
+        return sorted(matches, key=lambda m: (m.version.protocol_name, m.version.number))
+
+    def _match(self, version: ProtocolVersion, weight: Quantity) -> ProtocolMatch:
+        scheme = version.content.scheme
+        try:
+            concentration: Quantity | None = scheme.shown(
+                scheme.create_strategy().concentration_for(weight).value
+            )
+        except (UnitError, StructuralError):
+            concentration = None
+        reference = scheme.reference_dose()
+        if reference is not None and reference.unit.is_compatible(version.content.dose_unit):
+            reference = reference.to(version.content.dose_unit)
+        return ProtocolMatch(
+            version_ref(self._repo, version, self._clock), concentration, reference
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class CalculationRequest:
+    version_id: str
+    weight: Quantity
+    dose: Quantity
+    stock_label: str | None = None
+    setting: Quantity | None = None
+
+
+class CalculateRateUseCase:
+    """Facade: the one call that runs a calculation on a confirmed protocol version.
+
+    Order: availability gate, preparation, exact rate, rounding rule, dose at the setting,
+    deviation, check chain. It does no arithmetic itself.
+    """
+
+    def __init__(
+        self,
+        repo: ProtocolRepository,
+        gate: AvailabilityGate,
+        registry: RoundingPolicyRegistry,
+        chain: CheckChain,
+        clock: Clock,
+    ) -> None:
+        self._repo = repo
+        self._gate = gate
+        self._registry = registry
+        self._chain = chain
+        self._clock = clock
+
+    def execute(self, request: CalculationRequest) -> CalculationResult | Unavailable:
+        try:
+            version = self._gate.ensure_usable(request.version_id)
+        except VersionUnusableError as exc:
+            return exc.unavailable
+        content = version.content
+        scheme = content.scheme
+        problems: list[Finding] = []
+        weight, dose = request.weight, request.dose
+
+        stock = _choose_stock(scheme.stock_solutions, request.stock_label, problems)
+        preparation = None
+        if stock is not None:
+            try:
+                preparation = scheme.prepare(weight, stock)
+            except (StructuralError, UnitError) as exc:
+                problems.append(problem(exc))
+
+        strategy = scheme.create_strategy()
+        concentration = exact = None
+        if dose.unit == content.dose_unit:  # otherwise UnitCheck blocks; nothing is converted
+            try:
+                concentration = strategy.concentration_for(weight)
+                exact = strategy.dose_to_rate(dose, weight)
+            except (StructuralError, UnitError) as exc:
+                problems.append(problem(exc))
+
+        device = self._device(version)
+        suggested = suggested_dose = suggested_deviation = None
+        if exact is not None:
+            try:
+                policy = self._registry.get(content.rounding_policy_key)
+                suggested = policy.round(exact.value, device)
+            except UnknownRoundingPolicyError as exc:
+                problems.append(Finding("unknown_rounding_policy", Severity.BLOCK, str(exc)))
+            if suggested is not None:
+                suggested_dose, suggested_deviation = _dose_and_deviation(
+                    strategy.rate_to_dose(suggested, weight, content.dose_unit).value, dose
+                )
+
+        dose_at_setting: Derivation | None = None
+        deviation: Decimal | None = None
+        if request.setting is not None and exact is not None:
+            try:
+                dose_at_setting = strategy.rate_to_dose(request.setting, weight, content.dose_unit)
+                deviation = deviation_pct(dose_at_setting.value, dose)
+            except (StructuralError, UnitError) as exc:
+                problems.append(problem(exc))
+
+        ctx = CheckContext(
+            mode=CheckMode.CALCULATION,
+            today=self._clock.today(),
+            expected_dose_unit=content.dose_unit,
+            weight_scope=content.weight_scope,
+            weight=weight,
+            dose=dose,
+            rate=exact.value if exact else None,
+            setting=request.setting if dose_at_setting else None,
+            delivered_dose=dose_at_setting.value if dose_at_setting else None,
+            withdrawal_volume=preparation.drawn_volume if preparation else None,
+            limits=content.limits,
+            device=device,
+            review_due=content.review_due,
+            problems=tuple(problems),
+        )
+        findings = tuple(self._chain.run(ctx))
+        return CalculationResult(
+            version=version_ref(self._repo, version, self._clock),
+            weight=weight,
+            dose=dose,
+            stock=stock,
+            preparation=preparation,
+            concentration=concentration,
+            exact_rate=exact,
+            suggested_setting=suggested,
+            suggested_dose=suggested_dose,
+            suggested_deviation_pct=suggested_deviation,
+            setting=request.setting,
+            dose_at_setting=dose_at_setting,
+            deviation_pct=deviation,
+            findings=findings,
+        )
+
+    def _device(self, version: ProtocolVersion) -> DeviceProfile | None:
+        profile_id = version.content.device_profile_id
+        return self._repo.get_device_profile(profile_id) if profile_id else None
+
+
+@dataclass(frozen=True, slots=True)
+class ReverseCheckRequest:
+    version_id: str
+    weight: Quantity
+    rate: Quantity
+    label_drug_amount: Quantity | None = None
+    label_final_volume: Quantity | None = None
+    prescribed_dose: Quantity | None = None
+
+
+class CheckRunningPerfusorUseCase:
+    """The dose a running pump delivers, from the rate on the pump and the syringe label."""
+
+    def __init__(
+        self, repo: ProtocolRepository, gate: AvailabilityGate, chain: CheckChain, clock: Clock
+    ) -> None:
+        self._repo = repo
+        self._gate = gate
+        self._chain = chain
+        self._clock = clock
+
+    def execute(self, request: ReverseCheckRequest) -> ReverseCheckResult | Unavailable:
+        try:
+            version = self._gate.ensure_usable(request.version_id)
+        except VersionUnusableError as exc:
+            return exc.unavailable
+        content = version.content
+        scheme = content.scheme
+        strategy = scheme.create_strategy()
+        problems: list[Finding] = []
+        weight, rate = request.weight, request.rate
+
+        protocol_concentration = None
+        try:
+            protocol_concentration = scheme.shown(strategy.concentration_for(weight).value)
+        except (StructuralError, UnitError) as exc:
+            problems.append(problem(exc))
+
+        label = _label_concentration(request, problems)
+        implied_weight = None
+        if label is not None and request.label_drug_amount is not None:
+            try:
+                implied_weight = scheme.implied_preparation_weight(request.label_drug_amount)
+            except UnitError as exc:
+                problems.append(problem(exc))
+        notices = _label_notices(label, protocol_concentration, implied_weight, weight)
+
+        used = label if label is not None else protocol_concentration
+        source = ConcentrationSource.LABEL if label is not None else ConcentrationSource.PROTOCOL
+        delivered: Derivation | None = None
+        if used is not None and not problems:
+            try:
+                delivered = strategy.rate_to_dose(rate, weight, content.dose_unit, used)
+            except (StructuralError, UnitError) as exc:
+                problems.append(problem(exc))
+
+        prescribed = request.prescribed_dose
+        deviation = None
+        if (
+            delivered is not None
+            and prescribed is not None
+            and prescribed.unit == content.dose_unit
+        ):
+            try:
+                deviation = deviation_pct(delivered.value, prescribed)
+            except StructuralError as exc:
+                problems.append(problem(exc))
+
+        ctx = CheckContext(
+            mode=CheckMode.REVERSE_CHECK,
+            today=self._clock.today(),
+            expected_dose_unit=content.dose_unit,
+            weight_scope=content.weight_scope,
+            weight=weight,
+            dose=prescribed,
+            rate=rate if is_allowed(rate.unit, Role.RATE) else None,
+            delivered_dose=delivered.value if delivered else None,
+            limits=content.limits,
+            device=self._device(version),
+            review_due=content.review_due,
+            problems=tuple(problems),
+        )
+        findings = tuple(notices + self._chain.run(ctx))
+        return ReverseCheckResult(
+            version=version_ref(self._repo, version, self._clock),
+            weight=weight,
+            rate=rate,
+            concentration=used,
+            concentration_source=source,
+            protocol_concentration=protocol_concentration,
+            implied_preparation_weight=implied_weight,
+            delivered_dose=delivered,
+            prescribed_dose=prescribed,
+            deviation_pct=deviation,
+            findings=findings,
+        )
+
+    def _device(self, version: ProtocolVersion) -> DeviceProfile | None:
+        profile_id = version.content.device_profile_id
+        return self._repo.get_device_profile(profile_id) if profile_id else None
+
+
+# --- helpers ----------------------------------------------------------------------------------
+
+
+def _choose_stock(
+    stocks: tuple[StockSolution, ...], label: str | None, problems: list[Finding]
+) -> StockSolution | None:
+    if label is None:
+        return stocks[0] if stocks else None
+    for stock in stocks:
+        if stock.label == label:
+            return stock
+    problems.append(
+        Finding(
+            "unknown_stock",
+            Severity.BLOCK,
+            f"{label!r} is not an approved stock solution",
+            {"stock": label},
+        )
+    )
+    return None
+
+
+def _dose_and_deviation(dose_at: Quantity, prescribed: Quantity) -> tuple[Quantity, Decimal]:
+    return dose_at, deviation_pct(dose_at, prescribed)
+
+
+def _label_concentration(request: ReverseCheckRequest, problems: list[Finding]) -> Quantity | None:
+    amount, volume = request.label_drug_amount, request.label_final_volume
+    if amount is None and volume is None:
+        return None
+    if amount is None or volume is None:
+        problems.append(
+            Finding("label_incomplete", Severity.BLOCK, "drug amount and final volume are needed")
+        )
+        return None
+    if not (is_allowed(amount.unit, Role.DRUG_AMOUNT) and is_allowed(volume.unit, Role.VOLUME)):
+        problems.append(Finding("unit_role", Severity.BLOCK, "label values need mg/IU and ml"))
+        return None
+    if not (amount.is_positive() and volume.is_positive()):
+        problems.append(Finding("not_positive", Severity.BLOCK, "label values must be positive"))
+        return None
+    concentration = amount / volume
+    return concentration.to(f"{amount.unit.symbol}/ml")
+
+
+def _label_notices(
+    label: Quantity | None,
+    protocol: Quantity | None,
+    implied_weight: Quantity | None,
+    weight: Quantity,
+) -> list[Finding]:
+    """Compare the label with the protocol: a factor of ten shows here (RP-02, AT-06)."""
+    if label is None or protocol is None or not label.unit.is_compatible(protocol.unit):
+        return []
+    if implied_weight is not None:
+        if implied_weight == weight:
+            return []
+        return [
+            Finding(
+                "prepared_for_other_weight",
+                Severity.WARN,
+                f"the syringe was prepared for {implied_weight}, the patient weighs {weight}",
+                {"implied_weight": str(implied_weight), "weight": str(weight)},
+            )
+        ]
+    if label == protocol:
+        return []
+    return [
+        Finding(
+            "label_concentration_differs",
+            Severity.WARN,
+            f"label {label.to(protocol.unit)} differs from the protocol's {protocol}",
+            {"label": str(label.to(protocol.unit)), "protocol": str(protocol)},
+        )
+    ]

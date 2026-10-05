@@ -131,6 +131,17 @@ class PreparationScheme(ABC):
                 return stock
         raise StructuralError("unknown_stock", f"{label!r} is not an approved stock solution")
 
+    def reference_dose(self) -> Quantity | None:
+        """The dose per kg at the reference rate, for schemes that have one."""
+        return None
+
+    def implied_preparation_weight(self, drug_amount: Quantity) -> Quantity | None:
+        """The weight a syringe with this drug amount was prepared for, if the amount scales.
+
+        For a standard concentration the amount does not depend on weight, so there is none.
+        """
+        return None
+
     def shown(self, concentration: Quantity) -> Quantity:
         """A concentration in the approved display unit, or in drug unit per ml."""
         if self.concentration_unit is not None:
@@ -202,6 +213,9 @@ class IndividualPreparationScheme(PreparationScheme):
         if self.reference_rate is None:
             return None
         return self.preparation_factor * self.reference_rate / self.final_volume
+
+    def implied_preparation_weight(self, drug_amount: Quantity) -> Quantity | None:
+        return (drug_amount / self.preparation_factor).to("kg")
 
     def validate(self) -> list[Finding]:
         findings = super().validate()
@@ -290,6 +304,9 @@ class TwoStepPreparationScheme(PreparationScheme):
         if self.reference_rate is None:
             return None
         return self.preparation_factor * self.reference_rate / self.final_volume
+
+    def implied_preparation_weight(self, drug_amount: Quantity) -> Quantity | None:
+        return (drug_amount / self.preparation_factor).to("kg")
 
     def validate(self) -> list[Finding]:
         findings = super().validate()

@@ -1,0 +1,138 @@
+"""The protocol office (flow 3): spec Section 8.4, AT-12."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+
+import pytest
+from support import ADMIN, APPROVER, EDITOR, EDITOR_2, adrenaline_content, q
+from world import PUMP, World, build_world, medication_id
+
+from doseframe.protocols import (
+    GovernanceError,
+    GuardFailedError,
+    IllegalTransitionError,
+    PermissionDeniedError,
+    StateName,
+    WeightScope,
+)
+from doseframe.use_cases import NotFoundError, OpenChangeExistsError
+
+
+@pytest.fixture
+def world() -> World:
+    return build_world()
+
+
+def test_list_protocols(world: World) -> None:
+    overview = world.office.list_protocols(APPROVER.user_id)
+    assert [o.protocol.name for o in overview] == [
+        "Adrenalin < 10 kg",
+        "Adrenalin ≥ 10 kg",
+        "Example B, individual",
+        "Insulin, two-step",
+    ]
+    first = overview[0]
+    assert first.published is not None
+    assert first.published.number == 1
+    assert first.published.reviewer == "anna"
+    assert first.published.fictitious
+
+
+def test_admin_and_strangers_cannot_read_the_office(world: World) -> None:
+    """AT-12: account administration grants no right over medical content."""
+    with pytest.raises(PermissionDeniedError):
+        world.office.list_protocols(ADMIN.user_id)
+    with pytest.raises(PermissionDeniedError):
+        world.office.list_protocols("mallory")
+
+
+def test_change_review_publish_cycle(world: World) -> None:
+    draft = world.office.derive_draft(EDITOR_2.user_id, world.adrenaline_low)
+    assert draft.number == 2
+    assert draft.based_on == world.adrenaline_low
+    new_content = adrenaline_content(weight_scope=WeightScope(None, q("12", "kg")))
+    world.office.edit_draft(EDITOR_2.user_id, draft.id, content=new_content, change_reason="range")
+    changes = {c.path: (c.before, c.after) for c in world.office.diff(APPROVER.user_id, draft.id)}
+    assert changes == {"weight_scope.upper": ("10 kg", "12 kg")}
+    world.office.submit(EDITOR_2.user_id, draft.id)
+    world.office.reject(APPROVER.user_id, draft.id, reason="add a case at 12 kg")
+    world.office.submit(EDITOR_2.user_id, draft.id)
+    approved = world.office.approve(APPROVER.user_id, draft.id, effective_from=world.clock.today())
+    assert approved.state is StateName.PUBLISHED
+    old = world.office.get_version(APPROVER.user_id, world.adrenaline_low)
+    assert old.state is StateName.SUPERSEDED
+
+
+def test_one_change_at_a_time(world: World) -> None:
+    world.office.derive_draft(EDITOR.user_id, world.adrenaline_low)
+    with pytest.raises(OpenChangeExistsError):
+        world.office.derive_draft(EDITOR_2.user_id, world.adrenaline_low)
+
+
+def test_failed_transition_changes_nothing(world: World) -> None:
+    draft = world.office.derive_draft(EDITOR.user_id, world.adrenaline_low)
+    with pytest.raises(GuardFailedError):
+        world.office.submit(EDITOR.user_id, draft.id)  # no change reason yet
+    assert world.repo.get_version(draft.id).state is StateName.DRAFT
+
+
+def test_author_cannot_approve(world: World) -> None:
+    draft = world.office.derive_draft(EDITOR.user_id, world.adrenaline_low)
+    world.office.edit_draft(EDITOR.user_id, draft.id, content=draft.content, change_reason="x")
+    world.office.submit(EDITOR.user_id, draft.id)
+    with pytest.raises(PermissionDeniedError):
+        world.office.approve(EDITOR.user_id, draft.id, effective_from=world.clock.today())
+    with pytest.raises(PermissionDeniedError):
+        world.office.approve(ADMIN.user_id, draft.id, effective_from=world.clock.today())
+
+
+def test_withdraw_takes_effect_immediately(world: World) -> None:
+    version = world.office.withdraw(
+        APPROVER.user_id, world.adrenaline_low, reason="error found", fallback_note="paper"
+    )
+    assert version.state is StateName.WITHDRAWN
+    assert world.match.execute(medication_id(world, "Adrenalin"), q("2.4", "kg")) == []
+    with pytest.raises(IllegalTransitionError):
+        world.office.derive_draft(EDITOR.user_id, world.adrenaline_low)
+
+
+def test_evaluate_while_typing(world: World) -> None:
+    good = world.office.evaluate(adrenaline_content())
+    assert good.submittable
+    assert [c.passed for c in good.cases] == [True, True]
+    scheme = replace(adrenaline_content().scheme, drug_amount=q("1.6", "mg"))
+    bad = world.office.evaluate(adrenaline_content(scheme=scheme))
+    assert not bad.submittable
+    assert {f.code for f in bad.findings} == {"reference_case_failed"}
+
+
+def test_create_protocol_validation(world: World) -> None:
+    with pytest.raises(GovernanceError):
+        world.office.create_medication(EDITOR.user_id, name=" ", active_ingredient="x")
+    med = world.office.create_medication(EDITOR.user_id, name="Noradrenalin", active_ingredient="x")
+    with pytest.raises(GovernanceError):
+        world.office.create_protocol(
+            EDITOR.user_id, medication_id=med.id, name="", content=adrenaline_content()
+        )
+    with pytest.raises(NotFoundError):
+        world.office.create_protocol(
+            EDITOR.user_id, medication_id="nope", name="x", content=adrenaline_content()
+        )
+    with pytest.raises(PermissionDeniedError):
+        world.office.create_medication(APPROVER.user_id, name="x", active_ingredient="x")
+
+
+def test_first_version_diff_lists_everything(world: World) -> None:
+    changes = world.office.diff(APPROVER.user_id, world.insulin)
+    assert any(c.path == "scheme.kind" and c.after == "two_step_preparation" for c in changes)
+
+
+def test_device_profiles(world: World) -> None:
+    updated = replace(PUMP, low_rate_warning_below=q("0.05", "ml/h"))
+    world.office.save_device_profile(EDITOR.user_id, updated)
+    assert world.repo.get_device_profile("demo-pump") == updated
+    with pytest.raises(GovernanceError):
+        world.office.save_device_profile(EDITOR.user_id, replace(PUMP, name=""))
+    with pytest.raises(PermissionDeniedError):
+        world.office.save_device_profile(ADMIN.user_id, PUMP)
