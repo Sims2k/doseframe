@@ -7,7 +7,7 @@ import getpass
 import os
 import sys
 
-from doseframe import UserRole
+from doseframe_hospital.adapters.persistence.users import AccountError, parse_roles
 from doseframe_hospital.infrastructure.container import DoseframeContainer
 from doseframe_hospital.infrastructure.settings import Settings
 
@@ -35,6 +35,7 @@ def main(argv: list[str] | None = None) -> int:
             host=args.host,
             port=args.port,
             reload=args.reload,
+            access_log=False,  # the app logs method, path and status itself
         )
         return 0
 
@@ -42,14 +43,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "seed":
         from doseframe_hospital.seed.loader import load_seed  # noqa: PLC0415
 
-        print(load_seed(container.services()))
+        print(load_seed(container))
         return 0
 
     password = os.environ.get("DOSEFRAME_NEW_PASSWORD") or getpass.getpass("Password: ")
-    roles = frozenset(UserRole(r.strip()) for r in args.roles.split(",") if r.strip())
-    account = container.users.create(
-        username=args.username, display_name=args.display_name, password=password, roles=roles
-    )
+    try:
+        roles = parse_roles(args.roles.split(","))
+        account = container.users.create(
+            username=args.username, display_name=args.display_name, password=password, roles=roles
+        )
+    except AccountError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     print(f"created {account.username} with roles {sorted(r.value for r in roles)}")
     return 0
 

@@ -9,6 +9,7 @@ import pytest
 from sqlalchemy import create_engine
 
 from doseframe import (
+    DeviceProfileChange,
     EventKind,
     Medication,
     NotFoundError,
@@ -17,6 +18,7 @@ from doseframe import (
     StateName,
 )
 from doseframe_hospital.adapters.persistence.repository import (
+    ConcurrentChangeError,
     ImmutableContentError,
     SqlProtocolRepository,
 )
@@ -52,6 +54,22 @@ def test_content_of_a_published_version_is_never_rewritten(container: DoseframeC
     with pytest.raises(ImmutableContentError):
         container.repo.save_version(version)
     assert container.repo.get_version(version.id).content.notes != ("tampered",)
+
+
+def test_a_stale_copy_cannot_overwrite_a_newer_save(container: DoseframeContainer) -> None:
+    """Optimistic locking: two people read the same version, the second save is refused."""
+    mine = container.repo.get_version(published(container))
+    theirs = container.repo.get_version(mine.id)
+    container.repo.save_version(theirs)
+    with pytest.raises(ConcurrentChangeError):
+        container.repo.save_version(mine)
+    container.repo.save_version(theirs)  # the newest copy goes on saving
+
+
+def test_names_for_display(container: DoseframeContainer) -> None:
+    editor = next(a for a in container.users.all() if a.username == "editor")
+    assert container.users.display_names([editor.id, "gone"]) == {editor.id: "Demo editor"}
+    assert container.users.display_names([]) == {}
 
 
 def test_a_failed_transaction_leaves_nothing(container: DoseframeContainer) -> None:
@@ -95,5 +113,10 @@ def test_protocols_by_medication(container: DoseframeContainer) -> None:
 
 def test_device_profiles_are_updated_in_place(container: DoseframeContainer) -> None:
     [profile] = container.repo.list_device_profiles()
-    container.repo.save_device_profile(replace(profile, name="Renamed pump"))
-    assert [p.name for p in container.repo.list_device_profiles()] == ["Renamed pump"]
+    renamed = replace(profile, name="Renamed pump")
+    at = container.clock.now()
+    container.repo.save_device_profile(DeviceProfileChange(renamed, at, "someone"))
+    assert container.repo.list_device_profiles() == [renamed]
+    history = container.repo.device_profile_history(profile.id)
+    assert [(c.profile.name, c.actor) for c in history][-1] == ("Renamed pump", "someone")
+    assert len(history) == 2  # the seed saved it first

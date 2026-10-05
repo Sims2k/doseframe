@@ -34,7 +34,7 @@ def settings(db_path: Path) -> Settings:
 @pytest.fixture
 def app(settings: Settings, clock: FakeClock) -> FastAPI:
     app = create_app(settings, clock)
-    load_seed(app.state.services)
+    load_seed(app.state.container)
     return app
 
 

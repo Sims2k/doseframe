@@ -10,13 +10,13 @@ accident. Content can only change while the version is a Draft. Every transition
 
 from __future__ import annotations
 
-from collections.abc import Collection
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from datetime import date, datetime
 from enum import StrEnum
 from typing import ClassVar
 
-from doseframe.findings import Finding, Severity
+from doseframe.findings import UNIT_ROLE, Finding, Severity
 from doseframe.protocols.errors import (
     GuardFailedError,
     IllegalTransitionError,
@@ -76,7 +76,7 @@ class VersionContent:
         if not is_allowed(self.dose_unit, Role.DOSE):
             return [
                 _block(
-                    "unit_role",
+                    UNIT_ROLE,
                     f"{self.dose_unit.symbol} is not a dose unit",
                     field="dose_unit",
                     unit=self.dose_unit.symbol,
@@ -195,11 +195,25 @@ class StateName(StrEnum):
     WITHDRAWN = "withdrawn"
 
 
+class Operation(StrEnum):
+    """What a person can do with a version; reviewing means approving or rejecting."""
+
+    EDIT = "edit"
+    SUBMIT = "submit"
+    REVIEW = "review"
+    WITHDRAW = "withdraw"
+    DERIVE = "derive"
+
+
 class LifecycleState:
     """Base state: every operation is illegal unless a subclass allows it."""
 
     name: ClassVar[StateName]
     editable: ClassVar[bool] = False
+
+    def allows(self, transition: str) -> bool:
+        """True when this state overrides the base refusal for the transition."""
+        return getattr(type(self), transition) is not getattr(LifecycleState, transition)
 
     def submit(self, v: ProtocolVersion) -> LifecycleState:
         raise self._illegal("submit")
@@ -381,8 +395,34 @@ class ProtocolVersion:
         return self._state.name is StateName.PUBLISHED
 
     def is_review_overdue(self, today: date) -> bool:
+        """Only a version in force can be overdue; a flag, not an expiry (DA-04)."""
         due = self._content.review_due
-        return due is not None and due < today
+        return self.is_usable() and due is not None and due < today
+
+    def permitted(self, actor: Actor) -> frozenset[Operation]:
+        """What this person may do now. The operations themselves enforce the same rules."""
+        checks = {
+            Operation.EDIT: (self._state.editable, lambda: self._require_author(actor, "edit")),
+            Operation.SUBMIT: (
+                self._state.allows("submit"),
+                lambda: self._require_author(actor, "submit"),
+            ),
+            Operation.REVIEW: (
+                self._state.allows("approve"),
+                lambda: self._require_reviewer(actor, "review"),
+            ),
+            Operation.WITHDRAW: (
+                self._state.allows("withdraw"),
+                lambda: _require_role(actor, UserRole.APPROVER, "withdraw a version"),
+            ),
+            Operation.DERIVE: (
+                self._state.allows("derive"),
+                lambda: _require_role(actor, UserRole.EDITOR, "start a change"),
+            ),
+        }
+        return frozenset(
+            op for op, (state_allows, check) in checks.items() if state_allows and _passes(check)
+        )
 
     def last_event(self, kind: EventKind) -> LifecycleEvent | None:
         return next((e for e in reversed(self._events) if e.kind is kind), None)
@@ -517,6 +557,14 @@ class ProtocolVersion:
 def _require_role(actor: Actor, role: UserRole, action: str) -> None:
     if not actor.has(role):
         raise PermissionDeniedError(f"the {role.value} role is needed to {action}")
+
+
+def _passes(check: Callable[[], None]) -> bool:
+    try:
+        check()
+    except PermissionDeniedError:
+        return False
+    return True
 
 
 def _block(code: str, message: str, **params: str) -> Finding:

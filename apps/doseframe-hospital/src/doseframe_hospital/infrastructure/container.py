@@ -26,7 +26,7 @@ from doseframe import (
 from doseframe_hospital.adapters.api.services import ApiServices
 from doseframe_hospital.adapters.persistence.codec import ContentCodec
 from doseframe_hospital.adapters.persistence.repository import SqlProtocolRepository
-from doseframe_hospital.adapters.persistence.users import SqlUserDirectory
+from doseframe_hospital.adapters.persistence.users import AccountAdministration, SqlUserDirectory
 from doseframe_hospital.infrastructure.database import create_database
 from doseframe_hospital.infrastructure.settings import Settings, SystemClock
 
@@ -52,8 +52,8 @@ class DoseframeContainer:
             calculate=self.calculate,
             check=self.check,
             office=self.office,
-            repo=self.repo,
             users=self.users,
+            accounts=AccountAdministration(self.users),
             codec=self.codec,
             clock=self.clock,
             ward_access_token=self.settings.ward_access_token,

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 
 from doseframe.units import Quantity
 
@@ -35,3 +36,13 @@ class DeviceProfile:
     settable_range: Range | None = None
     approved_range: Range | None = None
     low_rate_warning_below: Quantity | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class DeviceProfileChange:
+    """One saved state of a device profile: who saved it and when. Profiles are not versioned
+    like protocol content yet, so this record is how a change to pump limits can be traced."""
+
+    profile: DeviceProfile
+    at: datetime
+    actor: str

@@ -10,7 +10,7 @@ from decimal import Decimal
 
 from doseframe.calculation import Derivation, StructuralError, deviation_pct
 from doseframe.checks import CheckChain, CheckContext, CheckMode
-from doseframe.findings import Finding, Severity
+from doseframe.findings import INCOMPATIBLE_UNIT, UNIT_ROLE, Finding, Severity
 from doseframe.protocols import DeviceProfile, Medication, ProtocolVersion, StockSolution
 from doseframe.rounding import RoundingPolicyRegistry, UnknownRoundingPolicyError
 from doseframe.units import (
@@ -53,15 +53,21 @@ def version_ref(repo: ProtocolRepository, version: ProtocolVersion, clock: Clock
     )
 
 
+def device_of(repo: ProtocolRepository, version: ProtocolVersion) -> DeviceProfile | None:
+    """The pump profile a version names, if any."""
+    profile_id = version.content.device_profile_id
+    return repo.get_device_profile(profile_id) if profile_id else None
+
+
 def problem(exc: Exception) -> Finding:
     """Turn an error from the calculation into a BLOCK finding the checks will report."""
     match exc:
         case StructuralError():
             return Finding(exc.code, Severity.BLOCK, str(exc))
         case UnitRoleError():
-            return Finding("unit_role", Severity.BLOCK, str(exc))
+            return Finding(UNIT_ROLE, Severity.BLOCK, str(exc))
         case IncompatibleUnitError():
-            return Finding("incompatible_unit", Severity.BLOCK, str(exc))
+            return Finding(INCOMPATIBLE_UNIT, Severity.BLOCK, str(exc))
         case _:
             return Finding("invalid_input", Severity.BLOCK, str(exc))
 
@@ -172,7 +178,7 @@ class CalculateRateUseCase:
             except (StructuralError, UnitError) as exc:
                 problems.append(problem(exc))
 
-        device = self._device(version)
+        device = device_of(self._repo, version)
         suggested = suggested_dose = suggested_deviation = None
         if exact is not None:
             try:
@@ -227,10 +233,6 @@ class CalculateRateUseCase:
             deviation_pct=deviation,
             findings=findings,
         )
-
-    def _device(self, version: ProtocolVersion) -> DeviceProfile | None:
-        profile_id = version.content.device_profile_id
-        return self._repo.get_device_profile(profile_id) if profile_id else None
 
 
 @dataclass(frozen=True, slots=True)
@@ -311,7 +313,7 @@ class CheckRunningPerfusorUseCase:
             rate=rate if is_allowed(rate.unit, Role.RATE) else None,
             delivered_dose=delivered.value if delivered else None,
             limits=content.limits,
-            device=self._device(version),
+            device=device_of(self._repo, version),
             review_due=content.review_due,
             problems=tuple(problems),
         )
@@ -329,10 +331,6 @@ class CheckRunningPerfusorUseCase:
             deviation_pct=deviation,
             findings=findings,
         )
-
-    def _device(self, version: ProtocolVersion) -> DeviceProfile | None:
-        profile_id = version.content.device_profile_id
-        return self._repo.get_device_profile(profile_id) if profile_id else None
 
 
 # --- helpers ----------------------------------------------------------------------------------
@@ -371,7 +369,7 @@ def _label_concentration(request: ReverseCheckRequest, problems: list[Finding]) 
         )
         return None
     if not (is_allowed(amount.unit, Role.DRUG_AMOUNT) and is_allowed(volume.unit, Role.VOLUME)):
-        problems.append(Finding("unit_role", Severity.BLOCK, "label values need mg/IU and ml"))
+        problems.append(Finding(UNIT_ROLE, Severity.BLOCK, "label values need mg/IU and ml"))
         return None
     if not (amount.is_positive() and volume.is_positive()):
         problems.append(Finding("not_positive", Severity.BLOCK, "label values must be positive"))

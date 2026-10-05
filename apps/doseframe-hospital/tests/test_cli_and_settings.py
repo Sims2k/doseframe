@@ -36,7 +36,7 @@ def test_system_clock() -> None:
 
 
 def test_seed_runs_once(container: DoseframeContainer) -> None:
-    assert load_seed(container.services()).startswith("the database already holds")
+    assert load_seed(container).startswith("the database already holds")
 
 
 def test_cli_seed_and_create_user(
@@ -53,6 +53,9 @@ def test_cli_seed_and_create_user(
         == 0
     )
     assert "created lead" in capsys.readouterr().out
+    unknown = ["create-user", "--username", "x", "--display-name", "X", "--roles", "god"]
+    assert cli.main(unknown) == 2
+    assert "unknown role" in capsys.readouterr().err
 
 
 def test_cli_serve(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -63,3 +66,4 @@ def test_cli_serve(monkeypatch: pytest.MonkeyPatch) -> None:
     assert cli.main(["serve", "--port", "8123"]) == 0
     assert calls[0]["port"] == 8123
     assert calls[0]["factory"] is True
+    assert calls[0]["access_log"] is False  # the app's own log leaves out address and query

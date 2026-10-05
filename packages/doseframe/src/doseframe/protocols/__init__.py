@@ -7,7 +7,7 @@ limits, reference cases and lifecycle state change only through its operations.
 from __future__ import annotations
 
 from doseframe.protocols.activation import activate_due
-from doseframe.protocols.device import DeviceProfile, Range
+from doseframe.protocols.device import DeviceProfile, DeviceProfileChange, Range
 from doseframe.protocols.diff import FieldChange, diff_contents, flatten
 from doseframe.protocols.errors import (
     GovernanceError,
@@ -34,6 +34,7 @@ from doseframe.protocols.version import (
     EventKind,
     LifecycleEvent,
     LifecycleState,
+    Operation,
     ProtocolVersion,
     StateName,
     VersionContent,
@@ -44,6 +45,7 @@ __all__ = [
     "CaseDirection",
     "CaseResult",
     "DeviceProfile",
+    "DeviceProfileChange",
     "EventKind",
     "FieldChange",
     "GovernanceError",
@@ -55,6 +57,7 @@ __all__ = [
     "Limit",
     "LimitTarget",
     "Medication",
+    "Operation",
     "PermissionDeniedError",
     "Preparation",
     "PreparationScheme",

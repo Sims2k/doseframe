@@ -163,6 +163,9 @@ class TestProtocolOffice:
         profile["low_rate_warning_below"] = qty("0.05", "ml/h")
         saved = client.put("/api/device-profiles", json={"profile": profile}).json()
         assert saved["low_rate_warning_below"] == qty("0.05", "ml/h")
+        history = client.get(f"/api/device-profiles/{profile['id']}/history").json()
+        assert [h["actor"] for h in history] == ["Demo editor", "Demo editor"]
+        assert history[-1]["profile"]["low_rate_warning_below"] == qty("0.05", "ml/h")
 
 
 class TestRestrictedRoles:
@@ -251,8 +254,13 @@ class TestAccounts:
             },
         )
         assert bad_role.status_code == 422
+        assert bad_role.json()["error"]["code"] == "invalid_account"
         own = client.patch(f"/api/users/{me['id']}", json={"active": False})
         assert own.status_code == 409
+        assert own.json()["error"]["code"] == "own_account"
+        demoted = client.patch(f"/api/users/{me['id']}", json={"roles": ["editor"]})
+        assert demoted.status_code == 409
+        assert client.get("/api/auth/me").json()["roles"] == ["admin"]
 
     def test_only_admins(self, client: TestClient) -> None:
         login(client, "approver")
@@ -265,7 +273,7 @@ class TestWardAccess:
         from dataclasses import replace  # noqa: PLC0415
 
         app = create_app(replace(settings, ward_access_token="ward-7-code"), clock)
-        load_seed(app.state.services)
+        load_seed(app.state.container)
         return app
 
     def test_calculator_needs_the_ward_code(self, locked: FastAPI) -> None:

@@ -15,9 +15,11 @@ from doseframe.protocols import (
     Actor,
     CaseResult,
     DeviceProfile,
+    DeviceProfileChange,
     FieldChange,
     GovernanceError,
     Medication,
+    Operation,
     PermissionDeniedError,
     Protocol,
     ProtocolVersion,
@@ -73,6 +75,29 @@ class ProtocolOverview:
         return next((v for v in self.versions if v.state is StateName.PUBLISHED), None)
 
 
+@dataclass(frozen=True, slots=True)
+class ApprovalReasons:
+    """Why an approver may approve (guard G1), shown next to the approve button."""
+
+    not_author: bool
+    approver_role: bool
+    complete: bool
+    cases_pass: bool
+
+
+@dataclass(frozen=True, slots=True)
+class VersionDetail:
+    """One version as the office shows it: content, live check, and what the reader may do."""
+
+    version: ProtocolVersion
+    protocol: Protocol
+    medication: Medication
+    evaluation: Evaluation
+    permitted: frozenset[Operation]
+    approval: ApprovalReasons
+    review_overdue: bool
+
+
 class ProtocolOffice:
     """All governance interactors share these collaborators; each method is one use case."""
 
@@ -109,16 +134,52 @@ class ProtocolOffice:
             activate(self._repo, version.protocol_id, self._clock)
             return self._repo.get_version(version_id)
 
+    def version_detail(self, user_id: str, version_id: str) -> VersionDetail:
+        actor = self._actor(user_id, UserRole.EDITOR, UserRole.APPROVER)
+        with self._repo.transaction():
+            protocol_id = self._repo.get_version(version_id).protocol_id
+            versions = activate(self._repo, protocol_id, self._clock)
+            version = self._repo.get_version(version_id)
+            protocol = self._repo.get_protocol(protocol_id)
+            medication = self._repo.get_medication(protocol.medication_id)
+        evaluation = self._evaluate(version.content)
+        permitted = version.permitted(actor)
+        if any(v.state in OPEN_STATES for v in versions):
+            permitted -= {Operation.DERIVE}  # one change at a time (derive_draft refuses it)
+        approval = ApprovalReasons(
+            not_author=actor.user_id != version.author,
+            approver_role=actor.has(UserRole.APPROVER),
+            complete=evaluation.submittable,
+            cases_pass=bool(evaluation.cases) and all(c.passed for c in evaluation.cases),
+        )
+        return VersionDetail(
+            version=version,
+            protocol=protocol,
+            medication=medication,
+            evaluation=evaluation,
+            permitted=permitted,
+            approval=approval,
+            review_overdue=version.is_review_overdue(self._clock.today()),
+        )
+
     def diff(self, user_id: str, version_id: str) -> list[FieldChange]:
         """The version against the one it is based on; everything for a first version."""
         version = self.get_version(user_id, version_id)
         base = self._repo.get_version(version.based_on) if version.based_on else None
         return diff_contents(base.content if base else None, version.content)
 
-    def evaluate(self, content: VersionContent) -> Evaluation:
+    def evaluate(self, user_id: str, content: VersionContent) -> Evaluation:
         """Validation and reference cases for content being edited; changes nothing."""
-        findings = content.validate(self._registry.keys())
-        return Evaluation(tuple(findings), tuple(content.evaluate_cases()))
+        self._actor(user_id, UserRole.EDITOR, UserRole.APPROVER)
+        return self._evaluate(content)
+
+    def list_medications(self, user_id: str) -> list[Medication]:
+        self._actor(user_id, UserRole.EDITOR, UserRole.APPROVER)
+        return self._repo.list_medications()
+
+    def list_device_profiles(self, user_id: str) -> list[DeviceProfile]:
+        self._actor(user_id, UserRole.EDITOR, UserRole.APPROVER)
+        return self._repo.list_device_profiles()
 
     # --- content ----------------------------------------------------------------------------
 
@@ -227,14 +288,25 @@ class ProtocolOffice:
     # --- device profiles --------------------------------------------------------------------
 
     def save_device_profile(self, user_id: str, profile: DeviceProfile) -> DeviceProfile:
-        self._actor(user_id, UserRole.EDITOR)
+        """Saved at once, with who and when kept in the profile's history."""
+        actor = self._actor(user_id, UserRole.EDITOR)
         if not profile.name.strip():
             raise GovernanceError("a device profile needs a name")
         with self._repo.transaction():
-            self._repo.save_device_profile(profile)
+            self._repo.save_device_profile(
+                DeviceProfileChange(profile, self._clock.now(), actor.user_id)
+            )
         return profile
 
+    def device_profile_history(self, user_id: str, profile_id: str) -> list[DeviceProfileChange]:
+        self._actor(user_id, UserRole.EDITOR, UserRole.APPROVER)
+        return self._repo.device_profile_history(profile_id)
+
     # --- helpers ----------------------------------------------------------------------------
+
+    def _evaluate(self, content: VersionContent) -> Evaluation:
+        findings = content.validate(self._registry.keys())
+        return Evaluation(tuple(findings), tuple(content.evaluate_cases()))
 
     def _transition(self, user_id: str, version_id: str, action: _Action) -> ProtocolVersion:
         actor = self._actor(user_id)
@@ -267,6 +339,6 @@ def _overview(version: ProtocolVersion, today: date) -> VersionOverview:
         reviewer=version.reviewer,
         effective_from=version.effective_from,
         review_due=version.content.review_due,
-        review_overdue=version.state is StateName.PUBLISHED and version.is_review_overdue(today),
+        review_overdue=version.is_review_overdue(today),
         fictitious=version.content.fictitious,
     )

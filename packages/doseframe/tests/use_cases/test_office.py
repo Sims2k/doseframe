@@ -12,11 +12,12 @@ from doseframe.protocols import (
     GovernanceError,
     GuardFailedError,
     IllegalTransitionError,
+    Operation,
     PermissionDeniedError,
     StateName,
     WeightScope,
 )
-from doseframe.use_cases import NotFoundError, OpenChangeExistsError
+from doseframe.use_cases import ApprovalReasons, NotFoundError, OpenChangeExistsError
 
 
 @pytest.fixture
@@ -98,13 +99,50 @@ def test_withdraw_takes_effect_immediately(world: World) -> None:
 
 
 def test_evaluate_while_typing(world: World) -> None:
-    good = world.office.evaluate(adrenaline_content())
+    good = world.office.evaluate(EDITOR.user_id, adrenaline_content())
     assert good.submittable
     assert [c.passed for c in good.cases] == [True, True]
     scheme = replace(adrenaline_content().scheme, drug_amount=q("1.6", "mg"))
-    bad = world.office.evaluate(adrenaline_content(scheme=scheme))
+    bad = world.office.evaluate(EDITOR.user_id, adrenaline_content(scheme=scheme))
     assert not bad.submittable
     assert {f.code for f in bad.findings} == {"reference_case_failed"}
+
+
+def test_evaluate_needs_an_office_role(world: World) -> None:
+    with pytest.raises(PermissionDeniedError):
+        world.office.evaluate(ADMIN.user_id, adrenaline_content())
+
+
+def test_version_detail(world: World) -> None:
+    detail = world.office.version_detail(APPROVER.user_id, world.adrenaline_low)
+    assert detail.protocol.name == "Adrenalin < 10 kg"
+    assert detail.medication.name == "Adrenalin"
+    assert detail.permitted == {Operation.WITHDRAW}
+    assert detail.evaluation.submittable
+    assert detail.approval == ApprovalReasons(
+        not_author=True, approver_role=True, complete=True, cases_pass=True
+    )
+    assert world.office.version_detail(EDITOR_2.user_id, world.adrenaline_low).permitted == {
+        Operation.DERIVE
+    }
+
+
+def test_version_detail_offers_no_second_change(world: World) -> None:
+    draft = world.office.derive_draft(EDITOR.user_id, world.adrenaline_low)
+    published = world.office.version_detail(EDITOR_2.user_id, world.adrenaline_low)
+    assert Operation.DERIVE not in published.permitted
+    mine = world.office.version_detail(EDITOR.user_id, draft.id)
+    assert mine.permitted == {Operation.EDIT, Operation.SUBMIT}
+    assert not mine.approval.not_author
+
+
+def test_lists_for_the_office(world: World) -> None:
+    assert {m.name for m in world.office.list_medications(APPROVER.user_id)} >= {"Adrenalin"}
+    assert world.office.list_device_profiles(EDITOR.user_id) == [PUMP]
+    with pytest.raises(PermissionDeniedError):
+        world.office.list_medications(ADMIN.user_id)
+    with pytest.raises(PermissionDeniedError):
+        world.office.list_device_profiles(ADMIN.user_id)
 
 
 def test_create_protocol_validation(world: World) -> None:
@@ -132,6 +170,12 @@ def test_device_profiles(world: World) -> None:
     updated = replace(PUMP, low_rate_warning_below=q("0.05", "ml/h"))
     world.office.save_device_profile(EDITOR.user_id, updated)
     assert world.repo.get_device_profile("demo-pump") == updated
+    history = world.office.device_profile_history(APPROVER.user_id, "demo-pump")
+    assert [(c.profile, c.actor) for c in history] == [
+        (PUMP, EDITOR.user_id),
+        (updated, EDITOR.user_id),
+    ]
+    assert history[-1].at == world.clock.now()
     with pytest.raises(GovernanceError):
         world.office.save_device_profile(EDITOR.user_id, replace(PUMP, name=""))
     with pytest.raises(PermissionDeniedError):

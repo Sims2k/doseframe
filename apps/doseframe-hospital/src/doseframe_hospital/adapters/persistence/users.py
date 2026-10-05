@@ -7,6 +7,7 @@ can no longer act, but its name stays in the history of the versions it touched.
 from __future__ import annotations
 
 import uuid
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
@@ -15,7 +16,7 @@ from argon2.exceptions import InvalidHashError, VerificationError
 from sqlalchemy import Engine, Row, insert, select, update
 from sqlalchemy.exc import IntegrityError
 
-from doseframe import Actor, DoseframeError, NotFoundError, UserRole
+from doseframe import Actor, DoseframeError, NotFoundError, PermissionDeniedError, UserRole
 from doseframe_hospital.adapters.persistence.tables import users
 
 MIN_PASSWORD_LENGTH = 10
@@ -23,6 +24,17 @@ MIN_PASSWORD_LENGTH = 10
 
 class AccountError(DoseframeError):
     """An account could not be created or changed."""
+
+
+class SelfLockoutError(AccountError):
+    """An admin cannot deactivate their own account or take away their own admin role."""
+
+
+def parse_roles(values: Iterable[str]) -> frozenset[UserRole]:
+    try:
+        return frozenset(UserRole(v.strip()) for v in values if v.strip())
+    except ValueError:
+        raise AccountError("unknown role") from None
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,6 +82,15 @@ class SqlUserDirectory:
         if row is None:
             raise NotFoundError(f"user {user_id}")
         return _account(row)
+
+    def display_names(self, user_ids: Iterable[str]) -> dict[str, str]:
+        """Names for showing people in one query; unknown ids are left out."""
+        wanted = set(user_ids)
+        if not wanted:
+            return {}
+        query = select(users.c.id, users.c.display_name).where(users.c.id.in_(wanted))
+        with self._engine.connect() as c:
+            return {r.id: r.display_name for r in c.execute(query)}
 
     def all(self) -> list[Account]:
         with self._engine.connect() as c:
@@ -119,6 +140,55 @@ class SqlUserDirectory:
             with self._engine.begin() as c:
                 c.execute(update(users).where(users.c.id == user_id).values(**values))
         return self.get(user_id)
+
+
+class AccountAdministration:
+    """What an admin may do with accounts. The admin role grants no right over protocols."""
+
+    def __init__(self, directory: SqlUserDirectory) -> None:
+        self._directory = directory
+
+    def all(self, admin_id: str) -> list[Account]:
+        self._require_admin(admin_id)
+        return self._directory.all()
+
+    def create(
+        self,
+        admin_id: str,
+        *,
+        username: str,
+        display_name: str,
+        password: str,
+        roles: Iterable[str],
+    ) -> Account:
+        self._require_admin(admin_id)
+        return self._directory.create(
+            username=username,
+            display_name=display_name,
+            password=password,
+            roles=parse_roles(roles),
+        )
+
+    def change(
+        self,
+        admin_id: str,
+        account_id: str,
+        *,
+        roles: Iterable[str] | None = None,
+        active: bool | None = None,
+        password: str | None = None,
+    ) -> Account:
+        self._require_admin(admin_id)
+        parsed = parse_roles(roles) if roles is not None else None
+        if account_id == admin_id and (
+            active is False or (parsed is not None and UserRole.ADMIN not in parsed)
+        ):
+            raise SelfLockoutError("you cannot lock yourself out of account administration")
+        return self._directory.change(account_id, roles=parsed, active=active, password=password)
+
+    def _require_admin(self, admin_id: str) -> None:
+        if not self._directory.get_actor(admin_id).has(UserRole.ADMIN):
+            raise PermissionDeniedError("the admin role is needed")
 
 
 def _check_password(password: str) -> None:

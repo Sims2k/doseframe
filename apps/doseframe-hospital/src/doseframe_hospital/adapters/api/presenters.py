@@ -6,6 +6,8 @@ for display. A result with a blocking finding carries no number at all.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from datetime import date, datetime
 from decimal import ROUND_HALF_EVEN, Context, Decimal
 from typing import Any
 
@@ -13,14 +15,18 @@ from doseframe import (
     CalculationResult,
     CaseResult,
     Derivation,
+    Evaluation,
     Finding,
+    Operation,
     Preparation,
     ProtocolMatch,
+    ProtocolOverview,
     ProtocolVersion,
     Quantity,
     ReverseCheckResult,
     StockSolution,
     Unavailable,
+    VersionDetail,
     VersionRef,
     format_decimal,
 )
@@ -130,7 +136,7 @@ def unavailable(u: Unavailable) -> JsonObj:
         "status": "unavailable",
         "reason": u.reason.value,
         "fallback_note": u.fallback_note,
-        "since": u.since.isoformat() if u.since else None,
+        "since": iso(u.since),
     }
 
 
@@ -200,18 +206,99 @@ def case_result(r: CaseResult) -> JsonObj:
     }
 
 
-def events(version: ProtocolVersion) -> list[JsonObj]:
+# --- the protocol office --------------------------------------------------------------------
+# People are shown by name: `names` maps account ids to display names. An id missing from it
+# (an account that no longer exists) is shown as it is.
+
+
+def iso(d: date | datetime | None) -> str | None:
+    return d.isoformat() if d is not None else None
+
+
+def evaluation(e: Evaluation) -> JsonObj:
+    return {
+        "submittable": e.submittable,
+        "findings": [finding(f) for f in e.findings],
+        "cases": [case_result(c) for c in e.cases],
+    }
+
+
+def events(version: ProtocolVersion, names: Mapping[str, str]) -> list[JsonObj]:
     return [
         {
             "kind": e.kind.value,
             "at": e.at.isoformat(),
-            "actor": e.actor,
+            "actor": _person(e.actor, names),
             "reason": e.reason,
-            "effective_from": e.effective_from.isoformat() if e.effective_from else None,
+            "effective_from": iso(e.effective_from),
             "fallback_note": e.fallback_note,
         }
         for e in version.events
     ]
+
+
+def protocol_overview(o: ProtocolOverview, names: Mapping[str, str]) -> JsonObj:
+    return {
+        "protocol": {"id": o.protocol.id, "name": o.protocol.name},
+        "medication": {"id": o.medication.id, "name": o.medication.name},
+        "versions": [
+            {
+                "version_id": v.version_id,
+                "number": v.number,
+                "state": v.state.value,
+                "author": _person(v.author, names),
+                "reviewer": _person(v.reviewer, names),
+                "effective_from": iso(v.effective_from),
+                "review_due": iso(v.review_due),
+                "review_overdue": v.review_overdue,
+                "fictitious": v.fictitious,
+            }
+            for v in o.versions
+        ],
+    }
+
+
+def version_detail(d: VersionDetail, content: Any, names: Mapping[str, str]) -> JsonObj:
+    """`content` is the version content as the codec encodes it."""
+    v = d.version
+    return {
+        "id": v.id,
+        "protocol": {"id": d.protocol.id, "name": d.protocol.name},
+        "medication": {"id": d.medication.id, "name": d.medication.name},
+        "number": v.number,
+        "state": v.state.value,
+        "author": _person(v.author, names),
+        "reviewer": _person(v.reviewer, names),
+        "based_on": v.based_on,
+        "change_reason": v.change_reason,
+        "effective_from": iso(v.effective_from),
+        "review_overdue": d.review_overdue,
+        "content": content,
+        "events": events(v, names),
+        "evaluation": evaluation(d.evaluation),
+        "may": {op.value: op in d.permitted for op in Operation},
+        "approval_reasons": {
+            "not_author": d.approval.not_author,
+            "approver_role": d.approval.approver_role,
+            "complete": d.approval.complete,
+            "cases_pass": d.approval.cases_pass,
+        },
+    }
+
+
+def people(*details: VersionDetail | ProtocolOverview) -> set[str]:
+    """Every account id the given office views mention."""
+    ids: list[str | None] = []
+    for d in details:
+        if isinstance(d, VersionDetail):
+            ids += [d.version.author, d.version.reviewer, *(e.actor for e in d.version.events)]
+        else:
+            ids += [p for v in d.versions for p in (v.author, v.reviewer)]
+    return {i for i in ids if i is not None}
+
+
+def _person(user_id: str | None, names: Mapping[str, str]) -> str | None:
+    return names.get(user_id, user_id) if user_id is not None else None
 
 
 def _maybe(value: Decimal | None) -> str | None:

@@ -24,6 +24,7 @@ from doseframe.protocols import (
     EventKind,
     GuardFailedError,
     IllegalTransitionError,
+    Operation,
     PermissionDeniedError,
     ProtocolVersion,
     StateName,
@@ -275,6 +276,32 @@ def test_review_overdue_flag() -> None:
     )
     assert not no_date.is_review_overdue(TODAY)
     assert repr(no_date) == "<ProtocolVersion x #1 draft>"
+
+
+def test_review_overdue_only_when_in_force() -> None:
+    assert not draft().is_review_overdue(date(2027, 10, 2))
+
+
+class TestPermitted:
+    """What the office offers matches what the operations allow."""
+
+    def test_draft(self) -> None:
+        assert draft().permitted(EDITOR) == {Operation.EDIT, Operation.SUBMIT}
+        assert draft().permitted(EDITOR_2) == frozenset()
+        assert draft().permitted(APPROVER) == frozenset()
+
+    def test_in_review(self) -> None:
+        assert in_review().permitted(APPROVER) == {Operation.REVIEW}
+        assert in_review().permitted(APPROVING_EDITOR) == frozenset()  # the author (G1)
+        assert in_review().permitted(ADMIN) == frozenset()
+
+    def test_published(self) -> None:
+        assert published().permitted(APPROVER) == {Operation.WITHDRAW}
+        assert published().permitted(EDITOR_2) == {Operation.DERIVE}
+        assert published().permitted(APPROVING_EDITOR) == {Operation.WITHDRAW, Operation.DERIVE}
+
+    def test_approved_can_only_be_withdrawn(self) -> None:
+        assert approved(TODAY + timedelta(days=3)).permitted(APPROVER) == {Operation.WITHDRAW}
 
 
 def test_actor_roles() -> None:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -16,6 +17,12 @@ from doseframe import (
     PermissionDeniedError,
     RepositoryUnavailableError,
 )
+from doseframe_hospital.adapters.api.presenters import finding
+from doseframe_hospital.adapters.persistence.codec import CodecError
+from doseframe_hospital.adapters.persistence.repository import ConcurrentChangeError
+from doseframe_hospital.adapters.persistence.users import AccountError, SelfLockoutError
+
+log = logging.getLogger("doseframe_hospital")
 
 
 class ApiError(Exception):
@@ -31,11 +38,13 @@ def _body(code: str, message: str, **extra: Any) -> dict[str, Any]:
     return {"error": {"code": code, "message": message, **extra}}
 
 
-def install_error_handlers(app: FastAPI) -> None:
-    from doseframe_hospital.adapters.api.presenters import finding  # noqa: PLC0415
-    from doseframe_hospital.adapters.persistence.codec import CodecError  # noqa: PLC0415
-    from doseframe_hospital.adapters.persistence.users import AccountError  # noqa: PLC0415
+def unexpected_error(request: Request, exc: Exception) -> JSONResponse:
+    """A plain 500. The log names the error type and route only, never data."""
+    log.error("unexpected %s on %s %s", type(exc).__name__, request.method, request.url.path)
+    return JSONResponse(_body("internal_error", "unexpected error"), status_code=500)
 
+
+def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def _api(_: Request, exc: ApiError) -> JSONResponse:
         return JSONResponse(_body(exc.code, exc.message, **exc.extra), status_code=exc.status)
@@ -61,6 +70,10 @@ def install_error_handlers(app: FastAPI) -> None:
         findings = [finding(f) for f in exc.findings]
         return JSONResponse(_body("guard_failed", str(exc), findings=findings), status_code=409)
 
+    @app.exception_handler(ConcurrentChangeError)
+    async def _changed(_: Request, exc: ConcurrentChangeError) -> JSONResponse:
+        return JSONResponse(_body("changed_meanwhile", str(exc)), status_code=409)
+
     @app.exception_handler(GovernanceError)
     async def _conflict(_: Request, exc: GovernanceError) -> JSONResponse:
         return JSONResponse(_body("not_allowed", str(exc)), status_code=409)
@@ -68,6 +81,10 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(CodecError)
     async def _codec(_: Request, exc: CodecError) -> JSONResponse:
         return JSONResponse(_body("invalid_content", str(exc)), status_code=422)
+
+    @app.exception_handler(SelfLockoutError)
+    async def _own_account(_: Request, exc: SelfLockoutError) -> JSONResponse:
+        return JSONResponse(_body("own_account", str(exc)), status_code=409)
 
     @app.exception_handler(AccountError)
     async def _account(_: Request, exc: AccountError) -> JSONResponse:
@@ -82,5 +99,5 @@ def install_error_handlers(app: FastAPI) -> None:
         return JSONResponse(_body("invalid_input", type(exc).__name__), status_code=422)
 
     @app.exception_handler(Exception)
-    async def _unexpected(_: Request, exc: Exception) -> JSONResponse:
-        return JSONResponse(_body("internal_error", "unexpected error"), status_code=500)
+    async def _unexpected(request: Request, exc: Exception) -> JSONResponse:
+        return unexpected_error(request, exc)

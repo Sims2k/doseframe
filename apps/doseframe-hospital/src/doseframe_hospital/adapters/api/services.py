@@ -12,8 +12,7 @@ from doseframe import (
     ProtocolOffice,
 )
 from doseframe_hospital.adapters.persistence.codec import ContentCodec
-from doseframe_hospital.adapters.persistence.repository import SqlProtocolRepository
-from doseframe_hospital.adapters.persistence.users import SqlUserDirectory
+from doseframe_hospital.adapters.persistence.users import AccountAdministration, SqlUserDirectory
 
 
 @dataclass(frozen=True, slots=True)
@@ -22,8 +21,8 @@ class ApiServices:
     calculate: CalculateRateUseCase
     check: CheckRunningPerfusorUseCase
     office: ProtocolOffice
-    repo: SqlProtocolRepository
     users: SqlUserDirectory
+    accounts: AccountAdministration
     codec: ContentCodec
     clock: Clock
     ward_access_token: str | None

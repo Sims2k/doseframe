@@ -12,6 +12,13 @@ from dataclasses import dataclass, field
 from enum import IntEnum
 from types import MappingProxyType
 
+# Codes of unit problems. They are raised in several modules but must all reach UnitCheck, so
+# they are named once here instead of spelled out at each place.
+UNIT_ROLE = "unit_role"
+INCOMPATIBLE_UNIT = "incompatible_unit"
+DOSE_UNIT_MISMATCH = "dose_unit_mismatch"
+UNIT_PROBLEM_CODES = frozenset({UNIT_ROLE, INCOMPATIBLE_UNIT, DOSE_UNIT_MISMATCH})
+
 
 class Severity(IntEnum):
     """INFO is shown, WARN is shown next to the numbers, BLOCK suppresses all numbers."""
@@ -40,4 +47,12 @@ def blocking(findings: list[Finding] | tuple[Finding, ...]) -> bool:
     return any(f.blocks for f in findings)
 
 
-__all__ = ["Finding", "Severity", "blocking"]
+__all__ = [
+    "DOSE_UNIT_MISMATCH",
+    "INCOMPATIBLE_UNIT",
+    "UNIT_PROBLEM_CODES",
+    "UNIT_ROLE",
+    "Finding",
+    "Severity",
+    "blocking",
+]

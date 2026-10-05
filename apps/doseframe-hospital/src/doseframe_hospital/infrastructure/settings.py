@@ -34,7 +34,9 @@ class Settings:
             secret_key=e.get("DOSEFRAME_SECRET_KEY", defaults.secret_key),
             ward_access_token=e.get("DOSEFRAME_WARD_ACCESS_TOKEN") or None,
             default_fallback=e.get("DOSEFRAME_FALLBACK", defaults.default_fallback),
-            session_idle_minutes=int(e.get("DOSEFRAME_SESSION_IDLE_MINUTES", "30")),
+            session_idle_minutes=int(
+                e.get("DOSEFRAME_SESSION_IDLE_MINUTES", defaults.session_idle_minutes)
+            ),
             cors_origins=tuple(o.strip() for o in origins.split(",") if o.strip())
             if origins
             else defaults.cors_origins,

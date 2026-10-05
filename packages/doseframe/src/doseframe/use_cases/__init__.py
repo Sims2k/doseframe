@@ -11,10 +11,12 @@ from doseframe.use_cases.clinical import (
 )
 from doseframe.use_cases.gate import AvailabilityGate, VersionUnusableError, activate
 from doseframe.use_cases.governance import (
+    ApprovalReasons,
     Evaluation,
     OpenChangeExistsError,
     ProtocolOffice,
     ProtocolOverview,
+    VersionDetail,
     VersionOverview,
 )
 from doseframe.use_cases.ports import (
@@ -35,6 +37,7 @@ from doseframe.use_cases.results import (
 )
 
 __all__ = [
+    "ApprovalReasons",
     "AvailabilityGate",
     "CalculateRateUseCase",
     "CalculationRequest",
@@ -56,6 +59,7 @@ __all__ = [
     "Unavailable",
     "UnusableReason",
     "UserDirectory",
+    "VersionDetail",
     "VersionOverview",
     "VersionRef",
     "VersionUnusableError",

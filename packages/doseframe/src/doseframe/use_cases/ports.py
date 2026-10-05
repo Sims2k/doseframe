@@ -6,7 +6,7 @@ from contextlib import AbstractContextManager
 from datetime import date, datetime
 from typing import Protocol
 
-from doseframe.protocols import DeviceProfile, Medication, ProtocolVersion
+from doseframe.protocols import DeviceProfile, DeviceProfileChange, Medication, ProtocolVersion
 from doseframe.protocols import Protocol as ClinicalProtocol
 from doseframe.protocols.model import Actor
 from doseframe.units import DoseframeError
@@ -54,7 +54,11 @@ class ProtocolRepository(Protocol):
 
     def list_device_profiles(self) -> list[DeviceProfile]: ...
 
-    def save_device_profile(self, profile: DeviceProfile) -> None: ...
+    def save_device_profile(self, change: DeviceProfileChange) -> None:
+        """Stores the profile and keeps the change in its history."""
+        ...
+
+    def device_profile_history(self, profile_id: str) -> list[DeviceProfileChange]: ...
 
 
 class UserDirectory(Protocol):

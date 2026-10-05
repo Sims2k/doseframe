@@ -94,7 +94,7 @@ def build_world(today: date = TODAY) -> World:
         check=CheckRunningPerfusorUseCase(repo, gate, chain, clock),
         chain=chain,
     )
-    repo.save_device_profile(PUMP)
+    world.office.save_device_profile(EDITOR.user_id, PUMP)
     adrenaline = world.office.create_medication(
         EDITOR.user_id, name="Adrenalin", active_ingredient="Epinephrin"
     )

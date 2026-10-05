@@ -21,7 +21,7 @@ from doseframe.calculation import (
     StructuralError,
     TwoStepPreparationStrategy,
 )
-from doseframe.findings import Finding, Severity
+from doseframe.findings import UNIT_ROLE, Finding, Severity
 from doseframe.units import Quantity, Role, Unit, UnitError, is_allowed
 
 
@@ -107,7 +107,7 @@ class PreparationScheme(ABC):
         ):
             findings.append(
                 Finding(
-                    "unit_role",
+                    UNIT_ROLE,
                     Severity.BLOCK,
                     f"{self.concentration_unit.symbol} is not a concentration unit",
                     {"field": "concentration_unit", "unit": self.concentration_unit.symbol},
@@ -371,7 +371,7 @@ def _single_step(
 
 def _require_weight(weight: Quantity) -> None:
     if not is_allowed(weight.unit, Role.WEIGHT):
-        raise StructuralError("unit_role", f"{weight.unit.symbol} is not a weight")
+        raise StructuralError(UNIT_ROLE, f"{weight.unit.symbol} is not a weight")
     if not weight.is_positive():
         raise StructuralError("not_positive", f"weight must be greater than zero, got {weight}")
 
@@ -388,7 +388,7 @@ def _check_quantity(q: Quantity, role: Role, name: str) -> list[Finding]:
     if not is_allowed(q.unit, role):
         return [
             Finding(
-                "unit_role",
+                UNIT_ROLE,
                 Severity.BLOCK,
                 f"{name}: {q.unit.symbol} is not allowed as {role.value}",
                 {"field": name, "unit": q.unit.symbol},

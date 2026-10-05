@@ -9,10 +9,26 @@ from __future__ import annotations
 
 import json
 from importlib.resources import files
-from typing import Any
+from typing import Any, Protocol
 
-from doseframe import DeviceProfile, UserRole
-from doseframe_hospital.adapters.api.services import ApiServices
+from doseframe import Clock, DeviceProfile, ProtocolOffice, ProtocolRepository
+from doseframe_hospital.adapters.persistence.codec import ContentCodec
+from doseframe_hospital.adapters.persistence.users import SqlUserDirectory, parse_roles
+
+
+class SeedTarget(Protocol):
+    """What loading needs from the composition root."""
+
+    @property
+    def repo(self) -> ProtocolRepository: ...
+    @property
+    def office(self) -> ProtocolOffice: ...
+    @property
+    def users(self) -> SqlUserDirectory: ...
+    @property
+    def codec(self) -> ContentCodec: ...
+    @property
+    def clock(self) -> Clock: ...
 
 
 def seed_data() -> dict[str, Any]:
@@ -20,7 +36,7 @@ def seed_data() -> dict[str, Any]:
     return json.loads(text)
 
 
-def load_seed(container: ApiServices) -> str:
+def load_seed(container: SeedTarget) -> str:
     if container.repo.list_medications():
         return "the database already holds protocols; nothing loaded"
     data = seed_data()
@@ -30,7 +46,7 @@ def load_seed(container: ApiServices) -> str:
             username=user["username"],
             display_name=user["display_name"],
             password=user["password"],
-            roles=frozenset(UserRole(r) for r in user["roles"]),
+            roles=parse_roles(user["roles"]),
         )
     editor, approver = accounts["editor"].id, accounts["approver"].id
     office = container.office

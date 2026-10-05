@@ -10,13 +10,10 @@ from collections.abc import Sequence
 from typing import Protocol, runtime_checkable
 
 from doseframe.checks.context import CheckContext, CheckMode
-from doseframe.findings import Finding, Severity
+from doseframe.findings import DOSE_UNIT_MISMATCH, UNIT_PROBLEM_CODES, Finding, Severity
 from doseframe.protocols.device import Range
 from doseframe.protocols.limits import Limit, LimitTarget
 from doseframe.units import IncompatibleUnitError, Quantity
-
-# Codes of calculation problems that are about units; UnitCheck reports them.
-UNIT_PROBLEM_CODES = frozenset({"unit_role", "incompatible_unit", "dose_unit_mismatch"})
 
 
 @runtime_checkable
@@ -36,7 +33,7 @@ class UnitCheck:
         if ctx.dose is not None and ctx.dose.unit != ctx.expected_dose_unit:
             findings.append(
                 Finding(
-                    "dose_unit_mismatch",
+                    DOSE_UNIT_MISMATCH,
                     Severity.BLOCK,
                     f"dose entered in {ctx.dose.unit.symbol}, protocol expects "
                     f"{ctx.expected_dose_unit.symbol}",

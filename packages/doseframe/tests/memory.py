@@ -12,7 +12,14 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time, timedelta
 
-from doseframe.protocols import Actor, DeviceProfile, Medication, Protocol, ProtocolVersion
+from doseframe.protocols import (
+    Actor,
+    DeviceProfile,
+    DeviceProfileChange,
+    Medication,
+    Protocol,
+    ProtocolVersion,
+)
 from doseframe.use_cases import NotFoundError, RepositoryUnavailableError
 
 
@@ -22,17 +29,26 @@ class MemoryRepository:
         self.protocols: dict[str, Protocol] = {}
         self.versions: dict[str, ProtocolVersion] = {}
         self.devices: dict[str, DeviceProfile] = {}
+        self.device_changes: list[DeviceProfileChange] = []
         self.unavailable = False
         self._ids = itertools.count(100)
 
     @contextmanager
     def transaction(self) -> Iterator[None]:
         self._check()
-        snapshot = copy.deepcopy((self.medications, self.protocols, self.versions, self.devices))
+        snapshot = copy.deepcopy(
+            (self.medications, self.protocols, self.versions, self.devices, self.device_changes)
+        )
         try:
             yield
         except BaseException:
-            self.medications, self.protocols, self.versions, self.devices = snapshot
+            (
+                self.medications,
+                self.protocols,
+                self.versions,
+                self.devices,
+                self.device_changes,
+            ) = snapshot
             raise
 
     def new_id(self) -> str:
@@ -76,8 +92,12 @@ class MemoryRepository:
     def list_device_profiles(self) -> list[DeviceProfile]:
         return list(self.devices.values())
 
-    def save_device_profile(self, profile: DeviceProfile) -> None:
-        self.devices[profile.id] = profile
+    def save_device_profile(self, change: DeviceProfileChange) -> None:
+        self.devices[change.profile.id] = change.profile
+        self.device_changes.append(change)
+
+    def device_profile_history(self, profile_id: str) -> list[DeviceProfileChange]:
+        return [c for c in self.device_changes if c.profile.id == profile_id]
 
     def _get[T](self, table: dict[str, T], key: str) -> T:
         self._check()

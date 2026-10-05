@@ -1,7 +1,8 @@
 """`SqlProtocolRepository`: the ProtocolRepository port on SQLite (Adapter, ring 3).
 
 The current connection lives in a context variable, so concurrent requests in different threads
-each have their own transaction. Content of a version that has left Draft is never rewritten.
+each have their own transaction. Content of a version that has left Draft is never rewritten, and
+a version is only saved over the revision it was read at (optimistic locking).
 """
 
 from __future__ import annotations
@@ -11,14 +12,16 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import Any
+from weakref import WeakKeyDictionary
 
-from sqlalchemy import Connection, Engine, Row, insert, select, update
+from sqlalchemy import Connection, Engine, Row, func, insert, select, update
 from sqlalchemy.exc import SQLAlchemyError
 
 from doseframe import (
     DeviceProfile,
-    DoseframeError,
+    DeviceProfileChange,
     EventKind,
+    GovernanceError,
     LifecycleEvent,
     Medication,
     NotFoundError,
@@ -29,6 +32,7 @@ from doseframe import (
 )
 from doseframe_hospital.adapters.persistence.codec import ContentCodec
 from doseframe_hospital.adapters.persistence.tables import (
+    device_profile_changes,
     device_profiles,
     lifecycle_events,
     medications,
@@ -37,8 +41,12 @@ from doseframe_hospital.adapters.persistence.tables import (
 )
 
 
-class ImmutableContentError(DoseframeError):
+class ImmutableContentError(GovernanceError):
     """An attempt to change the content of a version that is no longer a Draft."""
+
+
+class ConcurrentChangeError(GovernanceError):
+    """The version was saved by someone else since it was read."""
 
 
 class SqlProtocolRepository:
@@ -48,6 +56,8 @@ class SqlProtocolRepository:
         self._connection: ContextVar[Connection | None] = ContextVar(
             f"doseframe_connection_{id(self)}", default=None
         )
+        # The revision each loaded version was read at; new versions have none.
+        self._revisions: WeakKeyDictionary[ProtocolVersion, int] = WeakKeyDictionary()
 
     # --- unit of work -----------------------------------------------------------------------
 
@@ -163,21 +173,32 @@ class SqlProtocolRepository:
         }
         with self._conn() as c:
             row = c.execute(
-                select(protocol_versions.c.state, protocol_versions.c.content).where(
-                    protocol_versions.c.id == version.id
-                )
+                select(
+                    protocol_versions.c.state,
+                    protocol_versions.c.content,
+                    protocol_versions.c.revision,
+                ).where(protocol_versions.c.id == version.id)
             ).first()
             if row is None:
-                c.execute(insert(protocol_versions).values(id=version.id, **values))
+                c.execute(insert(protocol_versions).values(id=version.id, revision=1, **values))
+                revision = 1
             else:
                 if row.state != StateName.DRAFT.value and row.content != content:
                     raise ImmutableContentError(f"version {version.id} is {row.state}")
-                c.execute(
+                read_at = self._revisions.get(version, row.revision)
+                updated = c.execute(
                     update(protocol_versions)
-                    .where(protocol_versions.c.id == version.id)
-                    .values(**values)
+                    .where(
+                        protocol_versions.c.id == version.id,
+                        protocol_versions.c.revision == read_at,
+                    )
+                    .values(revision=read_at + 1, **values)
                 )
+                if updated.rowcount != 1:
+                    raise ConcurrentChangeError(f"version {version.id} was changed meanwhile")
+                revision = read_at + 1
             self._append_events(c, version)
+        self._revisions[version] = revision
 
     def _append_events(self, c: Connection, version: ProtocolVersion) -> None:
         stored = c.execute(
@@ -205,7 +226,7 @@ class SqlProtocolRepository:
             .where(lifecycle_events.c.version_id == row.id)
             .order_by(lifecycle_events.c.seq)
         ).all()
-        return ProtocolVersion(
+        version = ProtocolVersion(
             id=row.id,
             protocol_id=row.protocol_id,
             number=row.number,
@@ -228,6 +249,8 @@ class SqlProtocolRepository:
                 for e in events
             ),
         )
+        self._revisions[version] = row.revision
+        return version
 
     # --- device profiles --------------------------------------------------------------------
 
@@ -243,7 +266,8 @@ class SqlProtocolRepository:
             rows = c.execute(select(device_profiles).order_by(device_profiles.c.name)).all()
         return [self._codec.decode(DeviceProfile, r.content, "device") for r in rows]
 
-    def save_device_profile(self, profile: DeviceProfile) -> None:
+    def save_device_profile(self, change: DeviceProfileChange) -> None:
+        profile = change.profile
         values = {"name": profile.name, "content": self._codec.encode(profile)}
         with self._conn() as c:
             exists = c.execute(
@@ -257,6 +281,32 @@ class SqlProtocolRepository:
                 )
             else:
                 c.execute(insert(device_profiles).values(id=profile.id, **values))
+            seq = c.execute(
+                select(func.count()).where(device_profile_changes.c.profile_id == profile.id)
+            ).scalar_one()
+            c.execute(
+                insert(device_profile_changes).values(
+                    profile_id=profile.id,
+                    seq=seq,
+                    at=change.at,
+                    actor=change.actor,
+                    content=values["content"],
+                )
+            )
+
+    def device_profile_history(self, profile_id: str) -> list[DeviceProfileChange]:
+        with self._conn() as c:
+            rows = c.execute(
+                select(device_profile_changes)
+                .where(device_profile_changes.c.profile_id == profile_id)
+                .order_by(device_profile_changes.c.seq)
+            ).all()
+        return [
+            DeviceProfileChange(
+                self._codec.decode(DeviceProfile, r.content, "device"), r.at, r.actor
+            )
+            for r in rows
+        ]
 
 
 def _medication(row: Row[Any]) -> Medication:

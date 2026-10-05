@@ -29,6 +29,7 @@ from doseframe.protocols import (
     CaseDirection,
     CaseResult,
     DeviceProfile,
+    DeviceProfileChange,
     EventKind,
     FieldChange,
     GovernanceError,
@@ -39,6 +40,7 @@ from doseframe.protocols import (
     Limit,
     LimitTarget,
     Medication,
+    Operation,
     PermissionDeniedError,
     Preparation,
     PreparationScheme,
@@ -81,6 +83,7 @@ from doseframe.units import (
     unit,
 )
 from doseframe.use_cases import (
+    ApprovalReasons,
     AvailabilityGate,
     CalculateRateUseCase,
     CalculationRequest,
@@ -102,6 +105,7 @@ from doseframe.use_cases import (
     Unavailable,
     UnusableReason,
     UserDirectory,
+    VersionDetail,
     VersionOverview,
     VersionRef,
 )
@@ -110,6 +114,7 @@ __version__ = "0.1.0.dev0"
 
 __all__ = [
     "Actor",
+    "ApprovalReasons",
     "AvailabilityGate",
     "CalculateRateUseCase",
     "CalculationRequest",
@@ -127,6 +132,7 @@ __all__ = [
     "ConcentrationSource",
     "Derivation",
     "DeviceProfile",
+    "DeviceProfileChange",
     "DoseframeError",
     "Evaluation",
     "EventKind",
@@ -148,6 +154,7 @@ __all__ = [
     "NoAutoRounding",
     "NotFoundError",
     "OpenChangeExistsError",
+    "Operation",
     "PermissionDeniedError",
     "Preparation",
     "PreparationScheme",
@@ -188,6 +195,7 @@ __all__ = [
     "UserDirectory",
     "UserRole",
     "VersionContent",
+    "VersionDetail",
     "VersionOverview",
     "VersionRef",
     "WeightScope",

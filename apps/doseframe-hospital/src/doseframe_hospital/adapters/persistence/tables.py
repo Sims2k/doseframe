@@ -69,9 +69,11 @@ protocol_versions = Table(
     Column("reviewer", String),
     Column("based_on", String),
     Column("change_reason", Text, nullable=False),
-    Column("effective_from", Date),
-    Column("review_due", Date),
+    Column("effective_from", Date, index=True),
+    Column("review_due", Date, index=True),
     Column("content", JSON, nullable=False),
+    # Optimistic locking: a save only succeeds on the revision that was read.
+    Column("revision", Integer, nullable=False, default=1),
     UniqueConstraint("protocol_id", "number"),
 )
 
@@ -93,6 +95,17 @@ device_profiles = Table(
     metadata,
     Column("id", String, primary_key=True),
     Column("name", String, nullable=False),
+    Column("content", JSON, nullable=False),
+)
+
+# Every saved state of a device profile, with who saved it and when.
+device_profile_changes = Table(
+    "device_profile_changes",
+    metadata,
+    Column("profile_id", String, ForeignKey("device_profiles.id"), primary_key=True),
+    Column("seq", Integer, primary_key=True),
+    Column("at", UtcDateTime(), nullable=False),
+    Column("actor", String, nullable=False),
     Column("content", JSON, nullable=False),
 )
 
