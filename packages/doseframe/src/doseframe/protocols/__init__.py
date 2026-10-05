@@ -23,10 +23,12 @@ from doseframe.protocols.schemes import (
     Preparation,
     PreparationScheme,
     PreparationStep,
+    SchemeRegistry,
     StandardConcentrationScheme,
     StepKind,
     StockSolution,
     TwoStepPreparationScheme,
+    default_schemes,
 )
 from doseframe.protocols.version import (
     EventKind,
@@ -61,6 +63,7 @@ __all__ = [
     "ProtocolVersion",
     "Range",
     "ReferenceCase",
+    "SchemeRegistry",
     "StandardConcentrationScheme",
     "StateName",
     "StepKind",
@@ -70,6 +73,7 @@ __all__ = [
     "VersionContent",
     "WeightScope",
     "activate_due",
+    "default_schemes",
     "diff_contents",
     "flatten",
 ]

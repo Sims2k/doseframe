@@ -1,5 +1,7 @@
 [importlinter]
-root_package = doseframe
+root_packages =
+    doseframe
+    doseframe_hospital
 include_external_packages = True
 
 [importlinter:contract:layers]
@@ -25,3 +27,26 @@ forbidden_modules =
     sqlite3
     pydantic
     doseframe_hospital
+
+[importlinter:contract:public-api]
+name = The hospital app uses only the library's public API
+allow_indirect_imports = True
+type = forbidden
+source_modules =
+    doseframe_hospital
+forbidden_modules =
+    doseframe.units
+    doseframe.calculation
+    doseframe.findings
+    doseframe.protocols
+    doseframe.rounding
+    doseframe.checks
+    doseframe.use_cases
+
+[importlinter:contract:app-rings]
+name = Hospital app rings: infrastructure may use adapters, never the reverse
+type = layers
+layers =
+    doseframe_hospital.infrastructure
+    doseframe_hospital.seed
+    doseframe_hospital.adapters

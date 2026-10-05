@@ -47,6 +47,7 @@ from doseframe.protocols import (
     ProtocolVersion,
     Range,
     ReferenceCase,
+    SchemeRegistry,
     StandardConcentrationScheme,
     StateName,
     StepKind,
@@ -55,6 +56,7 @@ from doseframe.protocols import (
     UserRole,
     VersionContent,
     WeightScope,
+    default_schemes,
 )
 from doseframe.rounding import (
     NearestPumpStepRounding,
@@ -165,6 +167,7 @@ __all__ = [
     "Role",
     "RoundingPolicy",
     "RoundingPolicyRegistry",
+    "SchemeRegistry",
     "Severity",
     "StandardConcentrationScheme",
     "StandardConcentrationStrategy",
@@ -190,6 +193,7 @@ __all__ = [
     "WeightScope",
     "blocking",
     "default_registry",
+    "default_schemes",
     "deviation_pct",
     "format_decimal",
     "is_allowed",

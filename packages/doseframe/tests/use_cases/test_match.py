@@ -95,3 +95,13 @@ def test_review_overdue_is_flagged_but_still_calculates(world: World) -> None:
     assert not isinstance(result, Unavailable)
     assert result.is_usable()
     assert "review_overdue" in [f.code for f in result.findings]
+
+
+def test_medications_in_use(world: World) -> None:
+    assert [m.name for m in world.match.medications_in_use()] == [
+        "Adrenalin",
+        "Example drug B",
+        "Insulin",
+    ]
+    world.office.withdraw(APPROVER.user_id, world.insulin, reason="x", fallback_note="")
+    assert "Insulin" not in [m.name for m in world.match.medications_in_use()]

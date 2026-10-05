@@ -11,7 +11,7 @@ from decimal import Decimal
 from doseframe.calculation import Derivation, StructuralError, deviation_pct
 from doseframe.checks import CheckChain, CheckContext, CheckMode
 from doseframe.findings import Finding, Severity
-from doseframe.protocols import DeviceProfile, ProtocolVersion, StockSolution
+from doseframe.protocols import DeviceProfile, Medication, ProtocolVersion, StockSolution
 from doseframe.rounding import RoundingPolicyRegistry, UnknownRoundingPolicyError
 from doseframe.units import (
     IncompatibleUnitError,
@@ -72,6 +72,20 @@ class MatchProtocolsUseCase:
     def __init__(self, repo: ProtocolRepository, clock: Clock) -> None:
         self._repo = repo
         self._clock = clock
+
+    def medications_in_use(self) -> list[Medication]:
+        """Medications with at least one published version, for the first screen."""
+        result: list[Medication] = []
+        with self._repo.transaction():
+            for medication in self._repo.list_medications():
+                protocols = self._repo.list_protocols(medication.id)
+                if any(
+                    v.is_usable()
+                    for p in protocols
+                    for v in activate(self._repo, p.id, self._clock)
+                ):
+                    result.append(medication)
+        return sorted(result, key=lambda m: m.name)
 
     def execute(self, medication_id: str, weight: Quantity) -> list[ProtocolMatch]:
         if not is_allowed(weight.unit, Role.WEIGHT) or not weight.is_positive():

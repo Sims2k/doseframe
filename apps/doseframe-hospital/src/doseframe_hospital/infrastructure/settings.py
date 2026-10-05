@@ -1,0 +1,56 @@
+"""Configuration from environment variables. Hospital facts live here or in protocol data."""
+
+from __future__ import annotations
+
+import os
+import secrets
+from dataclasses import dataclass, field
+from datetime import UTC, date, datetime
+from zoneinfo import ZoneInfo
+
+DEFAULT_FALLBACK = (
+    "Use the approved paper table and ask the doctor on duty. Doseframe gives no numbers now."
+)
+
+
+@dataclass(frozen=True, slots=True)
+class Settings:
+    database_url: str = "sqlite:///./doseframe.sqlite3"
+    secret_key: str = field(default_factory=lambda: secrets.token_urlsafe(32))
+    ward_access_token: str | None = None
+    default_fallback: str = DEFAULT_FALLBACK
+    session_idle_minutes: int = 30
+    cors_origins: tuple[str, ...] = ("http://localhost:3000",)
+    secure_cookies: bool = False
+    timezone: str = "Europe/Berlin"
+
+    @classmethod
+    def from_env(cls, env: dict[str, str] | None = None) -> Settings:
+        e = os.environ if env is None else env
+        defaults = cls()
+        origins = e.get("DOSEFRAME_CORS_ORIGINS")
+        return cls(
+            database_url=e.get("DOSEFRAME_DATABASE_URL", defaults.database_url),
+            secret_key=e.get("DOSEFRAME_SECRET_KEY", defaults.secret_key),
+            ward_access_token=e.get("DOSEFRAME_WARD_ACCESS_TOKEN") or None,
+            default_fallback=e.get("DOSEFRAME_FALLBACK", defaults.default_fallback),
+            session_idle_minutes=int(e.get("DOSEFRAME_SESSION_IDLE_MINUTES", "30")),
+            cors_origins=tuple(o.strip() for o in origins.split(",") if o.strip())
+            if origins
+            else defaults.cors_origins,
+            secure_cookies=e.get("DOSEFRAME_SECURE_COOKIES", "false").lower() == "true",
+            timezone=e.get("DOSEFRAME_TIMEZONE", defaults.timezone),
+        )
+
+
+class SystemClock:
+    """Today in the hospital's time zone, so a start date begins at local midnight."""
+
+    def __init__(self, timezone: str) -> None:
+        self._zone = ZoneInfo(timezone)
+
+    def today(self) -> date:
+        return datetime.now(self._zone).date()
+
+    def now(self) -> datetime:
+        return datetime.now(UTC)

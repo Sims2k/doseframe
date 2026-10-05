@@ -239,3 +239,20 @@ def test_scheme_keys_are_unique() -> None:
         TwoStepPreparationScheme.key,
     ]
     assert len(set(keys)) == 3
+
+
+def test_scheme_registry() -> None:
+    from doseframe.protocols import SchemeRegistry, default_schemes  # noqa: PLC0415
+
+    registry = default_schemes()
+    assert registry.get("two_step_preparation") is TwoStepPreparationScheme
+    assert registry.keys() == {
+        "standard_concentration",
+        "individual_preparation",
+        "two_step_preparation",
+    }
+    with pytest.raises(StructuralError):
+        registry.get("bsa")
+    with pytest.raises(ValueError, match="already"):
+        registry.register(StandardConcentrationScheme)
+    assert SchemeRegistry().keys() == frozenset()

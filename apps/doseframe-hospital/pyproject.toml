@@ -1,0 +1,26 @@
+[project]
+name = "doseframe-hospital"
+version = "0.1.0.dev0"
+description = "Doseframe for one hospital: API, storage and protocol data built on the doseframe library. Not a medical device."
+requires-python = ">=3.13"
+dependencies = [
+    "doseframe",
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "sqlalchemy>=2.0.36",
+    "argon2-cffi>=23.1",
+    "itsdangerous>=2.2",
+]
+
+[project.scripts]
+doseframe-hospital = "doseframe_hospital.infrastructure.cli:main"
+
+[tool.uv.sources]
+doseframe = { workspace = true }
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/doseframe_hospital"]

@@ -3,11 +3,12 @@ name = "doseframe-workspace"
 version = "0.0.0"
 description = "Workspace root for the doseframe library and the Doseframe hospital app"
 requires-python = ">=3.13"
-dependencies = ["doseframe"]
+dependencies = ["doseframe", "doseframe-hospital"]
 
 [dependency-groups]
 dev = [
     "coverage[toml]>=7.6",
+    "httpx2",
     "hypothesis>=6.112",
     "import-linter>=2.1",
     "pytest>=8.3",
@@ -20,9 +21,10 @@ package = false
 
 [tool.uv.sources]
 doseframe = { workspace = true }
+doseframe-hospital = { workspace = true }
 
 [tool.uv.workspace]
-members = ["packages/doseframe"]
+members = ["packages/doseframe", "apps/doseframe-hospital"]
 
 [tool.ruff]
 line-length = 100
@@ -49,15 +51,15 @@ required-imports = ["from __future__ import annotations"]
 ban-relative-imports = "all"
 
 [tool.pytest.ini_options]
-testpaths = ["packages/doseframe/tests"]
-pythonpath = ["packages/doseframe/tests"]
+testpaths = ["packages/doseframe/tests", "apps/doseframe-hospital/tests"]
+pythonpath = ["packages/doseframe/tests", "apps/doseframe-hospital/tests"]
 addopts = ["--import-mode=importlib", "-ra", "--strict-markers"]
 
 [tool.ty.environment]
-extra-paths = ["packages/doseframe/tests"]
+extra-paths = ["packages/doseframe/tests", "apps/doseframe-hospital/tests"]
 
 [tool.coverage.run]
-source = ["doseframe"]
+source = ["doseframe", "doseframe_hospital"]
 branch = true
 
 [tool.coverage.report]

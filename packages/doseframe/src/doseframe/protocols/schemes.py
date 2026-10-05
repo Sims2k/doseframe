@@ -441,3 +441,39 @@ def _check_amount_matches(amount: Quantity, stock: StockSolution) -> list[Findin
 
 def _missing(name: str) -> Finding:
     return Finding("missing_field", Severity.BLOCK, f"{name} is required", {"field": name})
+
+
+class SchemeRegistry:
+    """Maps a scheme's `key` to its class, so stored protocol data can name its scheme.
+
+    A hospital that brings its own scheme registers it here; no code branches on the kind.
+    """
+
+    def __init__(self) -> None:
+        self._schemes: dict[str, type[PreparationScheme]] = {}
+
+    def register(self, scheme: type[PreparationScheme]) -> None:
+        if scheme.key in self._schemes:
+            raise ValueError(f"scheme {scheme.key!r} is already registered")
+        self._schemes[scheme.key] = scheme
+
+    def get(self, key: str) -> type[PreparationScheme]:
+        try:
+            return self._schemes[key]
+        except KeyError:
+            raise StructuralError("unknown_scheme", f"no preparation scheme {key!r}") from None
+
+    def keys(self) -> frozenset[str]:
+        return frozenset(self._schemes)
+
+
+def default_schemes() -> SchemeRegistry:
+    """The three schemes shipped with the framework."""
+    registry = SchemeRegistry()
+    for scheme in (
+        StandardConcentrationScheme,
+        IndividualPreparationScheme,
+        TwoStepPreparationScheme,
+    ):
+        registry.register(scheme)
+    return registry
