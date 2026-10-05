@@ -4,10 +4,12 @@ import { AlertTriangle, Ban, Info } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLocale } from "@/components/providers";
 import { Q } from "@/components/quantity";
-import { Alert } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { Derivation, Finding, Preparation, Unavailable } from "@/lib/api";
 import { localizeNumbers } from "@/lib/numbers";
 import { cn } from "@/lib/utils";
+
+const ALERT = { block: "destructive", warn: "warning", info: "default" } as const;
 
 /**
  * Findings say what happened and what to check. `only` limits them by severity: the result shows
@@ -34,19 +36,19 @@ export function Findings({
         const params = { ...localized, defaultValue: localizeNumbers(f.message, locale) };
         return (
           <li key={`${f.code}-${index}`}>
-            <Alert variant={f.severity}>
-              <div className="flex gap-3">
-                <Icon aria-hidden className="mt-0.5 size-4 shrink-0" />
-                <div>
+            <Alert variant={ALERT[f.severity]}>
+              <Icon aria-hidden />
+              <AlertDescription>
+                <span>
                   <span className="sr-only">{t(`severity.${f.severity}`)}: </span>
                   {t(`findings.${f.code}`, params)}
-                  {f.params.justification && (
-                    <span className="block text-xs opacity-75">
-                      {t("findings.justification", { text: f.params.justification })}
-                    </span>
-                  )}
-                </div>
-              </div>
+                </span>
+                {f.params.justification && (
+                  <span className="text-xs opacity-75">
+                    {t("findings.justification", { text: f.params.justification })}
+                  </span>
+                )}
+              </AlertDescription>
             </Alert>
           </li>
         );
@@ -59,20 +61,16 @@ export function UnavailablePanel({ result }: { result: Unavailable }) {
   const { t, i18n } = useTranslation();
   const since = result.since ? new Date(result.since).toLocaleString(i18n.language) : null;
   return (
-    <Alert variant="block" className="p-5">
-      <div className="flex gap-3">
-        <Ban aria-hidden className="mt-0.5 size-5 shrink-0" />
-        <div className="flex flex-col gap-1">
-          <strong className="text-base">
-            {t(`unavailable.${result.reason}`, { defaultValue: t("unavailable.title") })}
-          </strong>
-          {since && <span>{t("unavailable.since", { since })}</span>}
-          <span>
-            {t("unavailable.fallback")}: {result.fallback_note}
-          </span>
-          <span className="text-xs">{t("unavailable.no_numbers")}</span>
-        </div>
-      </div>
+    <Alert variant="destructive">
+      <Ban aria-hidden />
+      <AlertTitle>{t(`unavailable.${result.reason}`, { defaultValue: t("unavailable.title") })}</AlertTitle>
+      <AlertDescription>
+        {since && <span>{t("unavailable.since", { since })}</span>}
+        <span>
+          {t("unavailable.fallback")}: {result.fallback_note}
+        </span>
+        <span className="text-xs">{t("unavailable.no_numbers")}</span>
+      </AlertDescription>
     </Alert>
   );
 }
@@ -113,7 +111,7 @@ export function PreparationSteps({ preparation, large }: { preparation: Preparat
     <ol className={cn("flex flex-col gap-3", large && "text-lg")}>
       {preparation.steps.map((step, index) => (
         <li key={`${step.kind}-${index}`} className="flex items-baseline gap-3">
-          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent font-mono text-xs font-semibold text-accent-foreground">
             {index + 1}
           </span>
           <span>

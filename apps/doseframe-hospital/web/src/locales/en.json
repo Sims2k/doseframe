@@ -7,7 +7,8 @@
     "calculate": "New perfusor",
     "check": "Check running perfusor",
     "cross_check": "Cross-check",
-    "office": "Protocol office"
+    "office": "Protocol office",
+    "open": "Open menu"
   },
   "home": {
     "title": "Perfusor calculation",
@@ -50,7 +51,7 @@
     "title": "1. Medication and weight",
     "text": "The tool lists only published protocol versions whose weight range contains this weight. You confirm the version.",
     "choose": "Choose …",
-    "find": "Show protocols",
+    "find": "Continue",
     "none": "No published protocol covers this weight. Use the fallback procedure.",
     "confirm": "Use this version",
     "reference": "Reference dose"
@@ -65,7 +66,11 @@
     "setting_hint": "Optional: the setting you intend to use.",
     "read_back": "Read back aloud",
     "run": "Calculate",
-    "change_protocol": "Choose another protocol"
+    "change_protocol": "Choose another protocol",
+    "heading_0": "Who is it for?",
+    "heading_1": "Which protocol?",
+    "heading_2": "Which dose was prescribed?",
+    "heading_3": "Prepare and set"
   },
   "result": {
     "title": "Result",
@@ -131,7 +136,11 @@
     "source_protocol": "from the protocol",
     "protocol_concentration": "Protocol concentration for this weight",
     "prepared_for": "Syringe prepared for",
-    "label_title": "Values from the syringe label"
+    "label_title": "Values from the syringe label",
+    "heading_0": "Which pump do you check?",
+    "heading_1": "Which protocol?",
+    "heading_2": "What does the pump show?",
+    "heading_3": "What does the pump show?"
   },
   "cross": {
     "title": "Cross-check",
@@ -358,6 +367,8 @@
     "dose": "Dose",
     "pump": "Pump",
     "result": "Result",
-    "change": "Change"
-  }
+    "change": "Change",
+    "steps": "Steps"
+  },
+  "demo_banner_short": "Demo · not for clinical use"
 }

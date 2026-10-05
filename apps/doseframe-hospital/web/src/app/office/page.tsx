@@ -35,14 +35,14 @@ export default function OfficePage() {
       .then(setRows)
       .catch((e: unknown) => setError(e instanceof ApiError ? e.code : "network"));
   }, []);
-  if (error) return <Alert variant="block">{t(`errors.${error}`, { defaultValue: t("errors.generic") })}</Alert>;
+  if (error) return <Alert variant="destructive">{t(`errors.${error}`, { defaultValue: t("errors.generic") })}</Alert>;
   if (!rows) return null;
   const overdue = rows.flatMap((r) => r.versions.filter((v) => v.review_overdue).map((v) => ({ r, v })));
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-2xl font-bold">{t("office.protocols")}</h1>
+      <h1 className="text-3xl font-semibold">{t("office.protocols")}</h1>
       {account.roles.includes("approver") && overdue.length > 0 && (
-        <Alert variant="warn">
+        <Alert variant="warning">
           <strong>{t("office.overdue_title")}</strong>
           <ul className="mt-1 list-disc pl-5">
             {overdue.map(({ r, v }) => (
@@ -79,7 +79,7 @@ export default function OfficePage() {
                       >
                         <span className="font-mono">v{v.number}</span>
                         <StateBadge state={v.state} />
-                        {v.review_overdue && <Badge variant="warn">{t("review_overdue")}</Badge>}
+                        {v.review_overdue && <Badge variant="warning">{t("review_overdue")}</Badge>}
                       </Link>
                     </li>
                   ))}

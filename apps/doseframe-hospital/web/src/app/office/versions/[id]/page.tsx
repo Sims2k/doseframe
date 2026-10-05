@@ -12,7 +12,9 @@ import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input, Label, Textarea } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ApiError, api, type Finding, post, put, type Quantity } from "@/lib/api";
 
@@ -126,7 +128,7 @@ export default function VersionPage() {
     }
   };
 
-  if (!detail) return message ? <Alert variant={message.variant}>{message.text}</Alert> : null;
+  if (!detail) return message ? <Alert variant={message.variant === "ok" ? "success" : "destructive"}>{message.text}</Alert> : null;
   const editing = detail.may.edit;
 
   return (
@@ -135,10 +137,10 @@ export default function VersionPage() {
         <Link href="/office" className="text-sm text-primary">
           ← {t("office.protocols")}
         </Link>
-        <h1 className="flex flex-wrap items-center gap-3 text-2xl font-bold">
+        <h1 className="flex flex-wrap items-center gap-3 text-3xl font-semibold">
           {detail.protocol.name} · {t("version_short", { number: detail.number })}
           <StateBadge state={detail.state} />
-          {detail.review_overdue && <Badge variant="warn">{t("review_overdue")}</Badge>}
+          {detail.review_overdue && <Badge variant="warning">{t("review_overdue")}</Badge>}
         </h1>
         <p className="text-sm text-muted-foreground">
           {detail.medication.name} · {t("office.author")}: {detail.author}
@@ -157,7 +159,7 @@ export default function VersionPage() {
       </div>
 
       {message && (
-        <Alert variant={message.variant}>
+        <Alert variant={message.variant === "ok" ? "success" : "destructive"}>
           {message.text}
           {message.findings && <div className="mt-2"><Findings findings={message.findings} /></div>}
         </Alert>
@@ -235,7 +237,7 @@ export default function VersionPage() {
                     <TableCell><Q q={c.expected} digits={8} /></TableCell>
                     <TableCell><Q q={c.computed} digits={8} /></TableCell>
                     <TableCell>
-                      <Badge variant={c.passed ? "ok" : "block"}>{c.passed ? t("office.passed") : t("office.failed")}</Badge>
+                      <Badge variant={c.passed ? "success" : "destructive"}>{c.passed ? t("office.passed") : t("office.failed")}</Badge>
                     </TableCell>
                   </TableRow>
                 ))}

@@ -5,7 +5,8 @@ import { useTranslation } from "react-i18next";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input, Label } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { ApiError, api, post } from "@/lib/api";
 
 export type Account = {
@@ -78,7 +79,7 @@ function LoginForm({ onLogin }: { onLogin: (account: Account) => void }) {
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
-          {error && <Alert variant="block">{t(`errors.${error}`, { defaultValue: t("errors.generic") })}</Alert>}
+          {error && <Alert variant="destructive">{t(`errors.${error}`, { defaultValue: t("errors.generic") })}</Alert>}
           <Button type="submit">{t("office.login")}</Button>
         </form>
       </CardContent>

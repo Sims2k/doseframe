@@ -7,14 +7,14 @@ import { expect, type Page, test } from "@playwright/test";
 type Labels = { weight: RegExp; find: RegExp; use: RegExp; dose: string; run: string };
 const DE: Labels = {
   weight: /^Gewicht$/,
-  find: /Protokolle anzeigen/,
+  find: /Weiter/,
   use: /Diese Version verwenden/,
   dose: "Verordnete Dosis",
   run: "Berechnen",
 };
 const EN: Labels = {
   weight: /^Weight$/,
-  find: /Show protocols/,
+  find: /Continue/,
   use: /Use this version/,
   dose: "Prescribed dose",
   run: "Calculate",
@@ -22,11 +22,11 @@ const EN: Labels = {
 
 async function start(page: Page, language: "de" | "en") {
   await page.goto("/calculate");
-  await page.getByRole("button", { name: language, exact: true }).click();
+  await page.getByRole("radio", { name: language === "de" ? "Deutsch" : "English" }).click();
 }
 
 async function calculate(page: Page, labels: Labels, weight: string, dose: string) {
-  await page.getByRole("button", { name: "Adrenalin (fictitious)" }).click();
+  await page.getByRole("radio", { name: "Adrenalin (fictitious)" }).click();
   await page.getByLabel(labels.weight).fill(weight);
   await page.getByRole("button", { name: labels.find }).click();
   await page.getByRole("button", { name: labels.use }).first().click();
@@ -37,7 +37,7 @@ async function calculate(page: Page, labels: Labels, weight: string, dose: strin
 test("example A in German: decimal comma, exact rate and deviation", async ({ page }) => {
   await start(page, "de");
   await calculate(page, DE, "2,4", "0,02");
-  await expect(page.getByText("Adrenalin < 10 kg · Version 1")).toBeVisible();
+  await expect(page.getByText("Adrenalin < 10 kg · Version 1").first()).toBeVisible();
   await expect(page.getByText("0,096 ml/h").first()).toBeVisible();
   await expect(page.getByText("48,5 ml")).toBeVisible();
   // Numbers inside warnings follow the language too: never "0.096" next to "0,096".
@@ -47,7 +47,7 @@ test("example A in German: decimal comma, exact rate and deviation", async ({ pa
 
   await page.getByText("Pumpeneinstellung prüfen").click();
   await page.getByLabel("Zu prüfende Pumpeneinstellung").fill("0,10");
-  await page.getByRole("button", { name: "Einstellung prüfen" }).click();
+  await page.getByRole("button", { name: "Einstellung prüfen", exact: true }).click();
   await expect(page.getByText("+4,17 %")).toBeVisible();
 
   await page.getByRole("button", { name: "Gegenkontrolle öffnen" }).click();
@@ -63,7 +63,7 @@ test("example A in English: the same number with a decimal point", async ({ page
   await expect(page.getByText("0.096 ml/h").first()).toBeVisible();
   await page.getByText("Check a pump setting").click();
   await page.getByLabel("Pump setting to check").fill("0.10");
-  await page.getByRole("button", { name: "Check setting" }).click();
+  await page.getByRole("button", { name: "Check setting", exact: true }).click();
   await expect(page.getByText("+4.17 %")).toBeVisible();
 });
 
@@ -79,10 +79,10 @@ test("a per-hour mistake is blocked and shows no rate", async ({ page }) => {
 
 test("ambiguous input is refused before anything is sent", async ({ page }) => {
   await start(page, "en");
-  await page.getByRole("button", { name: "Adrenalin (fictitious)" }).click();
+  await page.getByRole("radio", { name: "Adrenalin (fictitious)" }).click();
   await page.getByLabel(/^Weight$/).fill("2.400");
   await expect(page.getByText(/Ambiguous/)).toBeVisible();
-  await expect(page.getByRole("button", { name: /Show protocols/ })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /Continue/ })).toBeDisabled();
 });
 
 test("a changed setting hides the old deviation, and a reload keeps no case (AT-05, AT-10)", async ({ page }) => {
@@ -90,7 +90,7 @@ test("a changed setting hides the old deviation, and a reload keeps no case (AT-
   await calculate(page, EN, "2.4", "0.02");
   await page.getByText("Check a pump setting").click();
   await page.getByLabel("Pump setting to check").fill("0.10");
-  await page.getByRole("button", { name: "Check setting" }).click();
+  await page.getByRole("button", { name: "Check setting", exact: true }).click();
   await expect(page.getByText("+4.17 %")).toBeVisible();
   await page.getByLabel("Pump setting to check").fill("0.09");
   await expect(page.getByText("+4.17 %")).toHaveCount(0);
@@ -101,10 +101,10 @@ test("a changed setting hides the old deviation, and a reload keeps no case (AT-
 
 test("check a running perfusor", async ({ page }) => {
   await page.goto("/check");
-  await page.getByRole("button", { name: "en", exact: true }).click();
-  await page.getByRole("button", { name: "Adrenalin (fictitious)" }).click();
+  await page.getByRole("radio", { name: "English" }).click();
+  await page.getByRole("radio", { name: "Adrenalin (fictitious)" }).click();
   await page.getByLabel(/^Weight$/).fill("2.4");
-  await page.getByRole("button", { name: /Show protocols/ }).click();
+  await page.getByRole("button", { name: /Continue/ }).click();
   await page.getByRole("button", { name: /Use this version/ }).first().click();
   await page.getByLabel("Rate on the pump").fill("0.10");
   await page.getByRole("button", { name: "Calculate delivered dose" }).click();
@@ -113,7 +113,7 @@ test("check a running perfusor", async ({ page }) => {
 
 test("protocol office: change, four-eyes review, publication", async ({ page }) => {
   await page.goto("/office");
-  await page.getByRole("button", { name: "en", exact: true }).click();
+  await page.getByRole("radio", { name: "English" }).click();
   const signIn = async (user: string, password: string) => {
     await page.getByLabel("Username").fill(user);
     await page.getByLabel("Password").fill(password);

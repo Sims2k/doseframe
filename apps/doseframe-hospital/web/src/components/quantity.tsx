@@ -3,12 +3,13 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocale } from "@/components/providers";
-import { Input, Label } from "@/components/ui/input";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
 import type { Quantity } from "@/lib/api";
 import { formatDecimal, formatPercent, parseDecimal } from "@/lib/numbers";
 import { cn } from "@/lib/utils";
 
-/** A number shown with its unit, always together (UX-01). */
+/** A number shown with its unit, always together (UX-01). Numbers are set in a monospace face. */
 export function Q({
   q,
   digits = 4,
@@ -21,8 +22,8 @@ export function Q({
   const locale = useLocale();
   if (!q) return <span className="text-muted-foreground">—</span>;
   return (
-    <span className={cn("whitespace-nowrap font-mono", className)}>
-      {formatDecimal(q.value, locale, digits)}&nbsp;{q.unit}
+    <span className={cn("whitespace-nowrap font-mono tabular-nums", className)}>
+      {formatDecimal(q.value, locale, digits)} <span className="opacity-70">{q.unit}</span>
     </span>
   );
 }
@@ -30,11 +31,11 @@ export function Q({
 export function Percent({ value }: { value: string | null | undefined }) {
   const locale = useLocale();
   if (value == null) return <span className="text-muted-foreground">—</span>;
-  return <span className="whitespace-nowrap font-mono">{formatPercent(value, locale)}</span>;
+  return <span className="whitespace-nowrap font-mono tabular-nums">{formatPercent(value, locale)}</span>;
 }
 
 /**
- * A number input with its unit fixed next to it. The text is parsed into a decimal string;
+ * A number input with its unit fixed beside it. The text is parsed into a decimal string;
  * nothing is pre-filled from earlier cases (UX-02).
  */
 export function QuantityField({
@@ -59,11 +60,12 @@ export function QuantityField({
   const [text, setText] = useState("");
   const parsed = text.trim() === "" ? null : parseDecimal(text);
   const error = parsed && !parsed.ok ? t(`input.${parsed.reason}`) : null;
+  const large = size === "lg";
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      <div className="flex items-stretch rounded-xl focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
-        <Input
+    <Field data-invalid={error ? true : undefined}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <InputGroup className={cn("bg-card", large ? "h-20 rounded-xl" : "h-11")}>
+        <InputGroupInput
           id={id}
           name={name}
           inputMode="decimal"
@@ -71,11 +73,7 @@ export function QuantityField({
           autoFocus={autoFocus}
           value={text}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error || hint ? `${id}-help` : undefined}
-          className={cn(
-            "rounded-r-none font-mono focus-visible:ring-0 focus-visible:outline-none",
-            size === "lg" && "h-20 text-4xl font-semibold tracking-tight",
-          )}
+          className={cn("font-mono tabular-nums", large ? "text-4xl font-medium md:text-4xl" : "text-base")}
           onChange={(event) => {
             const next = event.target.value;
             setText(next);
@@ -83,20 +81,11 @@ export function QuantityField({
             onValue(result?.ok ? result.value : null);
           }}
         />
-        <span
-          className={cn(
-            "flex min-w-20 items-center justify-center rounded-r-xl border border-l-0 border-input bg-muted px-4 font-mono text-sm",
-            size === "lg" && "min-w-32 text-lg",
-          )}
-        >
-          {unit}
-        </span>
-      </div>
-      {(error || hint) && (
-        <p id={`${id}-help`} className={cn("text-sm", error ? "text-destructive" : "text-muted-foreground")}>
-          {error ?? hint}
-        </p>
-      )}
-    </div>
+        <InputGroupAddon align="inline-end">
+          <InputGroupText className={cn("font-mono", large && "text-lg")}>{unit}</InputGroupText>
+        </InputGroupAddon>
+      </InputGroup>
+      {error ? <FieldError>{error}</FieldError> : hint ? <FieldDescription>{hint}</FieldDescription> : null}
+    </Field>
   );
 }

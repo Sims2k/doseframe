@@ -7,7 +7,8 @@
     "calculate": "Neuer Perfusor",
     "check": "Laufenden Perfusor prüfen",
     "cross_check": "Gegenkontrolle",
-    "office": "Protokollpflege"
+    "office": "Protokollpflege",
+    "open": "Menü öffnen"
   },
   "home": {
     "title": "Perfusorberechnung",
@@ -50,7 +51,7 @@
     "title": "1. Medikament und Gewicht",
     "text": "Das Werkzeug zeigt nur veröffentlichte Protokollversionen, deren Gewichtsbereich passt. Sie bestätigen die Version.",
     "choose": "Bitte wählen …",
-    "find": "Protokolle anzeigen",
+    "find": "Weiter",
     "none": "Kein veröffentlichtes Protokoll deckt dieses Gewicht ab. Bitte das Ersatzverfahren verwenden.",
     "confirm": "Diese Version verwenden",
     "reference": "Referenzdosis"
@@ -65,7 +66,11 @@
     "setting_hint": "Optional: die Einstellung, die Sie verwenden wollen.",
     "read_back": "Laut zurücklesen",
     "run": "Berechnen",
-    "change_protocol": "Anderes Protokoll wählen"
+    "change_protocol": "Anderes Protokoll wählen",
+    "heading_0": "Für wen?",
+    "heading_1": "Welches Protokoll?",
+    "heading_2": "Welche Dosis ist verordnet?",
+    "heading_3": "Vorbereiten und einstellen"
   },
   "result": {
     "title": "Ergebnis",
@@ -131,7 +136,11 @@
     "source_protocol": "laut Protokoll",
     "protocol_concentration": "Protokollkonzentration für dieses Gewicht",
     "prepared_for": "Spritze zubereitet für",
-    "label_title": "Werte vom Spritzenetikett"
+    "label_title": "Werte vom Spritzenetikett",
+    "heading_0": "Welche Pumpe prüfen Sie?",
+    "heading_1": "Welches Protokoll?",
+    "heading_2": "Was zeigt die Pumpe?",
+    "heading_3": "Was zeigt die Pumpe?"
   },
   "cross": {
     "title": "Gegenkontrolle",
@@ -358,6 +367,8 @@
     "dose": "Dosis",
     "pump": "Pumpe",
     "result": "Ergebnis",
-    "change": "Ändern"
-  }
+    "change": "Ändern",
+    "steps": "Schritte"
+  },
+  "demo_banner_short": "Demo · nicht klinisch verwenden"
 }

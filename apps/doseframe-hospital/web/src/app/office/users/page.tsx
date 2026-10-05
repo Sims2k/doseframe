@@ -6,7 +6,8 @@ import { type Account, useAccount } from "@/components/office/gate";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input, Label } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ApiError, api, patch, post } from "@/lib/api";
 
@@ -36,12 +37,12 @@ export default function UsersPage() {
     }
   };
 
-  if (!account.roles.includes("admin")) return <Alert variant="block">{t("office.admin_only")}</Alert>;
+  if (!account.roles.includes("admin")) return <Alert variant="destructive">{t("office.admin_only")}</Alert>;
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-2xl font-bold">{t("office.users")}</h1>
+      <h1 className="text-3xl font-semibold">{t("office.users")}</h1>
       <p className="text-sm text-muted-foreground">{t("office.users_hint")}</p>
-      {error && <Alert variant="block">{error}</Alert>}
+      {error && <Alert variant="destructive">{error}</Alert>}
       <Table>
         <TableHeader>
           <TableRow>

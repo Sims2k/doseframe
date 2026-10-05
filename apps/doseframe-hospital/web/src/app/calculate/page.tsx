@@ -14,11 +14,11 @@ import {
   UnavailablePanel,
 } from "@/components/results";
 import { StepSummary, Stepper } from "@/components/stepper";
-import { Alert } from "@/components/ui/alert";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Disclosure } from "@/components/ui/disclosure";
 import { ApiError, type CalculationOk, type CalculationResponse, type Match, post } from "@/lib/api";
 import { sameDecimal } from "@/lib/numbers";
 
@@ -48,9 +48,9 @@ export default function CalculatePage() {
 
   return (
     <div key={round} className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("calculate.title")}</h1>
-        <Stepper steps={steps} current={step} />
+      <div className="flex flex-col gap-4">
+        <Stepper steps={steps} current={step} label={t("flow.steps")} />
+        <h1 className="text-3xl font-semibold sm:text-4xl">{t(`calculate.heading_${step}`)}</h1>
       </div>
 
       {patient && (
@@ -64,7 +64,7 @@ export default function CalculatePage() {
                 {match.version.protocol_name} · {t("version_short", { number: match.version.number })}
               </span>
               {match.concentration && <Q q={match.concentration} />}
-              {match.version.fictitious && <Badge variant="block">{t("fictitious")}</Badge>}
+              {match.version.fictitious && <Badge variant="soft">{t("fictitious")}</Badge>}
             </>
           )}
         </StepSummary>
@@ -141,8 +141,7 @@ function DoseStep({
   };
 
   return (
-    <Card>
-      <CardContent className="flex flex-col gap-5 pt-6">
+    <div className="flex flex-col gap-6">
         {stocks.length > 1 && (
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("calculate.stock")}>
             {stocks.map((s) => (
@@ -154,8 +153,8 @@ function DoseStep({
                 onClick={() => setStock(s.label)}
                 className={
                   stock === s.label
-                    ? "rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background"
-                    : "rounded-full bg-muted px-4 py-2 text-sm text-muted-foreground hover:text-foreground"
+                    ? "rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+                    : "rounded-full border bg-card px-4 py-2 text-sm text-muted-foreground hover:text-foreground"
                 }
               >
                 {s.label}
@@ -173,13 +172,16 @@ function DoseStep({
           onValue={setDose}
         />
         <div>
-          <Button size="lg" onClick={calculate} disabled={!dose || busy}>
+          <Button size="xl" onClick={calculate} disabled={!dose || busy}>
             {t("calculate.run")}
           </Button>
         </div>
-        {error && <Alert variant="block">{t(`errors.${error}`, { defaultValue: t("errors.generic") })}</Alert>}
-      </CardContent>
-    </Card>
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{t(`errors.${error}`, { defaultValue: t("errors.generic") })}</AlertDescription>
+          </Alert>
+        )}
+    </div>
   );
 }
 
@@ -206,7 +208,7 @@ function ResultStep({
       <div className="flex flex-col gap-4">
         <UnavailablePanel result={result} />
         <div>
-          <Button variant="outline" onClick={onNew}>
+          <Button variant="outline" size="lg" onClick={onNew}>
             {t("new_calculation")}
           </Button>
         </div>
@@ -215,9 +217,9 @@ function ResultStep({
   }
   if (result.status === "blocked") {
     return (
-      <Card className="border-destructive/40">
-        <CardContent className="flex flex-col gap-4 pt-6">
-          <h2 className="text-lg font-semibold tracking-tight">{t("result.blocked_title")}</h2>
+      <Card className="border-destructive/30">
+        <CardContent className="flex flex-col gap-4">
+          <h2 className="text-xl font-semibold">{t("result.blocked_title")}</h2>
           <Findings findings={result.findings} only={["block", "warn"]} />
           <div>
             <Button onClick={onChangeDose}>{t("result.change_dose")}</Button>
@@ -230,65 +232,65 @@ function ResultStep({
   const r = result;
   return (
     <div className="flex flex-col gap-4" aria-live="polite">
-      <p className="text-sm text-muted-foreground">
-        {t("result.for")} <Q q={r.dose} /> · <Q q={r.weight} />
-      </p>
-
-      <div className="grid gap-4 md:grid-cols-5">
+      <Card className="gap-0 overflow-hidden py-0">
+        <div className="bg-primary px-6 py-6 text-primary-foreground sm:px-8">
+          <div className="text-xs font-medium uppercase tracking-[0.14em] opacity-75">{t("result.pump")}</div>
+          <div className="mt-1 font-mono text-5xl font-medium tracking-tight sm:text-6xl">
+            <Q q={r.exact_rate.value} digits={6} />
+          </div>
+          <div className="mt-2 text-sm opacity-75">
+            {t("result.for")} <Q q={r.dose} /> · <Q q={r.weight} />
+          </div>
+        </div>
         {r.preparation && (
-          <Card className="md:col-span-3">
-            <CardContent className="flex flex-col gap-4 pt-6">
-              <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
-                {t("result.syringe")}
-              </h2>
-              <PreparationSteps preparation={r.preparation} large />
-              <p className="text-sm text-muted-foreground">
-                {t("preparation.final_concentration")}: <Q q={r.preparation.final_concentration} />
-              </p>
-            </CardContent>
-          </Card>
-        )}
-        <Card className="bg-primary text-primary-foreground md:col-span-2">
-          <CardContent className="flex h-full flex-col justify-center gap-1 pt-6">
-            <h2 className="text-sm font-medium uppercase tracking-wide opacity-80">{t("result.pump")}</h2>
-            <div className="text-5xl font-semibold tracking-tight">
-              <Q q={r.exact_rate.value} digits={6} />
+          <div className="flex flex-col gap-4 px-6 py-6 sm:px-8">
+            <div className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+              {t("result.syringe")}
             </div>
-            <p className="text-sm opacity-80">{t("result.exact_rate")}</p>
-          </CardContent>
-        </Card>
-      </div>
+            <PreparationSteps preparation={r.preparation} large />
+            <p className="text-sm text-muted-foreground">
+              {t("preparation.final_concentration")} <Q q={r.preparation.final_concentration} />
+            </p>
+          </div>
+        )}
+      </Card>
 
       <Findings findings={r.findings} only={["block", "warn"]} />
 
-      <SettingCheck result={r} match={match} weight={weight} onResult={onResult} />
-      <Disclosure title={t("result.path_title")}>
-        <CalculationPath derivation={r.exact_rate} />
-      </Disclosure>
-      <Disclosure title={t("result.details_title")}>
-        <div className="flex flex-col gap-4">
-          <Facts
-            rows={[
-              [t("cross.protocol"), `${r.version.protocol_name} · ${t("version_short", { number: r.version.number })}`],
-              [t("preparation.stock"), r.stock?.label ?? "—"],
-              [t("preparation.drug_amount"), <Q key="a" q={r.preparation?.drug_amount} />],
-              [t("preparation.final_volume"), <Q key="v" q={r.preparation?.final_volume} />],
-              ...(r.preparation?.shelf_life_note
-                ? [[t("preparation.shelf_life"), r.preparation.shelf_life_note] as [string, string]]
-                : []),
-              ...r.version.notes.map((n, i) => [i === 0 ? t("notes") : "", n] as [string, string]),
-            ]}
-          />
-          <Findings findings={r.findings} only={["info"]} />
-          <p className="text-xs text-muted-foreground">{t("result.disclaimer")}</p>
-        </div>
-      </Disclosure>
+      <Accordion type="multiple" className="rounded-xl border bg-card px-5">
+        <SettingCheck result={r} match={match} weight={weight} onResult={onResult} />
+        <AccordionItem value="path">
+          <AccordionTrigger>{t("result.path_title")}</AccordionTrigger>
+          <AccordionContent>
+            <CalculationPath derivation={r.exact_rate} />
+          </AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="details">
+          <AccordionTrigger>{t("result.details_title")}</AccordionTrigger>
+          <AccordionContent className="flex flex-col gap-4">
+            <Facts
+              rows={[
+                [t("cross.protocol"), `${r.version.protocol_name} · ${t("version_short", { number: r.version.number })}`],
+                [t("preparation.stock"), r.stock?.label ?? "—"],
+                [t("preparation.drug_amount"), <Q key="a" q={r.preparation?.drug_amount} />],
+                [t("preparation.final_volume"), <Q key="v" q={r.preparation?.final_volume} />],
+                ...(r.preparation?.shelf_life_note
+                  ? [[t("preparation.shelf_life"), r.preparation.shelf_life_note] as [string, string]]
+                  : []),
+                ...r.version.notes.map((n, i) => [i === 0 ? t("notes") : "", n] as [string, string]),
+              ]}
+            />
+            <Findings findings={r.findings} only={["info"]} />
+            <p className="text-xs text-muted-foreground">{t("result.disclaimer")}</p>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
 
-      <div className="flex flex-wrap gap-2 pt-2">
-        <Button variant="outline" onClick={() => router.push("/cross-check")}>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" size="lg" onClick={() => router.push("/cross-check")}>
           {t("result.open_cross_check")}
         </Button>
-        <Button variant="ghost" onClick={onNew}>
+        <Button variant="ghost" size="lg" onClick={onNew}>
           {t("new_calculation")}
         </Button>
       </div>
@@ -326,44 +328,46 @@ function SettingCheck({
     );
   };
   return (
-    <Disclosure
-      title={t("result.setting_title")}
-      hint={result.setting ? undefined : t("result.setting_hint")}
-      defaultOpen={result.setting !== null}
-    >
-      <div className="flex flex-col gap-4">
+    <AccordionItem value="setting">
+      <AccordionTrigger>
+        <span className="flex flex-col gap-0.5">
+          {t("result.setting_title")}
+          <span className="text-xs font-normal text-muted-foreground">{t("result.setting_hint")}</span>
+        </span>
+      </AccordionTrigger>
+      <AccordionContent className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end gap-3">
           <div className="w-56">
             <QuantityField label={t("calculate.setting")} unit="ml/h" name="setting" onValue={setSetting} />
           </div>
-          <Button variant="soft" onClick={check} disabled={!setting}>
+          <Button variant="secondary" size="lg" onClick={check} disabled={!setting}>
             {t("result.setting_run")}
           </Button>
         </div>
         {result.setting && result.dose_at_setting && (setting === null || sameDecimal(setting, result.setting.value)) && (
-          <div className="grid gap-3 rounded-xl bg-muted/60 p-4 sm:grid-cols-3">
+          <dl className="grid gap-4 rounded-lg bg-muted p-4 sm:grid-cols-3">
             <div>
-              <div className="text-xs text-muted-foreground">{t("result.setting")}</div>
-              <div className="text-xl font-semibold">
+              <dt className="text-xs text-muted-foreground">{t("result.setting")}</dt>
+              <dd className="text-xl">
                 <Q q={result.setting} />
-              </div>
+              </dd>
             </div>
             <div>
-              <div className="text-xs text-muted-foreground">{t("result.dose_at_setting")}</div>
-              <div className="text-xl font-semibold">
+              <dt className="text-xs text-muted-foreground">{t("result.dose_at_setting")}</dt>
+              <dd className="text-xl">
                 <Q q={result.dose_at_setting.value} />
-              </div>
+              </dd>
             </div>
             <div>
-              <div className="text-xs text-muted-foreground">{t("result.deviation")}</div>
-              <div className="text-xl font-semibold">
+              <dt className="text-xs text-muted-foreground">{t("result.deviation")}</dt>
+              <dd className="text-xl">
                 <Percent value={result.deviation_pct} />
-              </div>
+              </dd>
             </div>
-          </div>
+          </dl>
         )}
         <p className="text-xs text-muted-foreground">{t("result.no_rounding_note")}</p>
-      </div>
-    </Disclosure>
+      </AccordionContent>
+    </AccordionItem>
   );
 }

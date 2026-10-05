@@ -4,26 +4,26 @@ import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Where the person is in the flow. Only the current step's content is on the page. */
-export function Stepper({ steps, current }: { steps: string[]; current: number }) {
+export function Stepper({ steps, current, label }: { steps: string[]; current: number; label: string }) {
   return (
-    <ol className="flex items-center gap-2 text-sm" aria-label="steps">
-      {steps.map((label, index) => {
+    <ol className="flex items-center gap-1.5" aria-label={label}>
+      {steps.map((name, index) => {
         const done = index < current;
         const active = index === current;
         return (
-          <li key={label} className="flex items-center gap-2" aria-current={active ? "step" : undefined}>
-            {index > 0 && <span aria-hidden className={cn("h-px w-6 bg-border sm:w-10", done && "bg-primary")} />}
+          <li key={name} className="flex items-center gap-1.5" aria-current={active ? "step" : undefined}>
+            {index > 0 && <span aria-hidden className={cn("h-px w-4 bg-border sm:w-6", done && "bg-primary/60")} />}
             <span
               className={cn(
-                "grid size-6 place-items-center rounded-full text-xs font-semibold",
-                done && "bg-primary text-primary-foreground",
-                active && "bg-foreground text-background",
-                !done && !active && "bg-muted text-muted-foreground",
+                "flex h-7 items-center gap-1.5 rounded-full text-xs font-medium",
+                active ? "bg-primary px-3 text-primary-foreground" : "px-1",
+                done && "text-primary",
+                !done && !active && "text-muted-foreground",
               )}
             >
-              {done ? <Check className="size-3.5" aria-hidden /> : index + 1}
+              {done ? <Check aria-hidden className="size-3.5" /> : <span className="font-mono">{index + 1}</span>}
+              <span className={cn(active ? "inline" : "hidden sm:inline")}>{name}</span>
             </span>
-            <span className={cn("hidden sm:inline", active ? "font-semibold" : "text-muted-foreground")}>{label}</span>
           </li>
         );
       })}
@@ -42,9 +42,9 @@ export function StepSummary({
   changeLabel: string;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-card px-4 py-3 text-sm shadow-[0_1px_3px_rgba(16,25,24,0.06)]">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">{children}</div>
-      <button type="button" onClick={onChange} className="ml-auto font-medium text-primary hover:underline">
+    <div className="flex items-start gap-3 border-y border-dashed py-3 text-sm">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">{children}</div>
+      <button type="button" onClick={onChange} className="shrink-0 font-medium text-primary underline-offset-4 hover:underline">
         {changeLabel}
       </button>
     </div>

@@ -11,32 +11,31 @@ export default function Home() {
     { href: "/check", icon: Gauge, title: t("home.check_title"), text: t("home.check_text") },
   ];
   return (
-    <div className="flex flex-col gap-8">
-      <div className="max-w-2xl">
-        <h1 className="text-3xl font-semibold tracking-tight">{t("home.title")}</h1>
-        <p className="mt-2 text-muted-foreground">{t("home.lead")}</p>
+    <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-3">
+        <h1 className="text-4xl font-semibold sm:text-5xl">{t("home.title")}</h1>
+        <p className="max-w-xl text-lg text-muted-foreground">{t("home.lead")}</p>
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         {tiles.map(({ href, icon: Icon, title, text }) => (
           <Link
             key={href}
             href={href}
-            className="group flex flex-col gap-4 rounded-2xl border border-border/70 bg-card p-6 shadow-[0_1px_3px_rgba(16,25,24,0.06)] transition hover:border-primary/40 hover:shadow-md"
+            className="group flex flex-col gap-3 rounded-xl border bg-card p-6 shadow-xs transition-colors hover:border-primary/50"
           >
-            <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary">
-              <Icon aria-hidden className="size-5" />
-            </span>
-            <span className="text-lg font-semibold tracking-tight">{title}</span>
-            <span className="text-sm text-muted-foreground">{text}</span>
-            <span className="mt-auto flex items-center gap-1 text-sm font-semibold text-primary">
-              {t("home.start")} <ArrowRight aria-hidden className="size-4 transition group-hover:translate-x-0.5" />
+            <Icon aria-hidden className="size-6 text-primary" strokeWidth={1.75} />
+            <span className="font-serif text-xl font-semibold">{title}</span>
+            <span className="text-sm leading-relaxed text-muted-foreground">{text}</span>
+            <span className="mt-2 flex items-center gap-1 text-sm font-medium text-primary">
+              {t("home.start")}
+              <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
             </span>
           </Link>
         ))}
       </div>
-      <p className="text-sm text-muted-foreground">
+      <p className="border-t pt-6 text-sm leading-relaxed text-muted-foreground">
         {t("home.limits")}{" "}
-        <Link href="/office" className="font-medium text-primary hover:underline">
+        <Link href="/office" className="font-medium text-primary underline-offset-4 hover:underline">
           {t("home.office_link")}
         </Link>
       </p>

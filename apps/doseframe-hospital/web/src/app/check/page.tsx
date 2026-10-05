@@ -6,11 +6,11 @@ import { type Medication, PatientStep, ProtocolStep } from "@/components/flows/s
 import { Percent, Q, QuantityField } from "@/components/quantity";
 import { CalculationPath, Facts, Findings, UnavailablePanel } from "@/components/results";
 import { StepSummary, Stepper } from "@/components/stepper";
-import { Alert } from "@/components/ui/alert";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Disclosure } from "@/components/ui/disclosure";
 import { ApiError, type Match, post, type ReverseCheckResponse } from "@/lib/api";
 
 type Patient = { medication: Medication; weight: string };
@@ -33,9 +33,9 @@ export default function CheckPage() {
 
   return (
     <div key={round} className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("check.title")}</h1>
-        <Stepper steps={steps} current={step} />
+      <div className="flex flex-col gap-4">
+        <Stepper steps={steps} current={step} label={t("flow.steps")} />
+        <h1 className="text-3xl font-semibold sm:text-4xl">{t(`check.heading_${step}`)}</h1>
       </div>
       {patient && (
         <StepSummary onChange={restart} changeLabel={t("flow.change")}>
@@ -47,7 +47,7 @@ export default function CheckPage() {
               <span>
                 {match.version.protocol_name} · {t("version_short", { number: match.version.number })}
               </span>
-              {match.version.fictitious && <Badge variant="block">{t("fictitious")}</Badge>}
+              {match.version.fictitious && <Badge variant="soft">{t("fictitious")}</Badge>}
             </>
           )}
         </StepSummary>
@@ -106,8 +106,7 @@ function PumpStep({
   };
 
   return (
-    <Card>
-      <CardContent className="flex flex-col gap-5 pt-6">
+    <div className="flex flex-col gap-6">
         <QuantityField label={t("check.rate")} unit="ml/h" name="rate" size="lg" autoFocus onValue={changed(setRate)} />
         <div className="max-w-sm">
           <QuantityField
@@ -117,20 +116,31 @@ function PumpStep({
             onValue={changed(setPrescribed)}
           />
         </div>
-        <Disclosure title={t("check.label_title")} hint={t("check.label_hint")}>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <QuantityField label={t("check.label_amount")} unit={amountUnit} name="label_amount" onValue={changed(setAmount)} />
-            <QuantityField label={t("check.label_volume")} unit="ml" name="label_volume" onValue={changed(setVolume)} />
-          </div>
-        </Disclosure>
+        <Accordion type="single" collapsible className="rounded-xl border bg-card px-5">
+          <AccordionItem value="label">
+            <AccordionTrigger>
+              <span className="flex flex-col gap-0.5">
+                {t("check.label_title")}
+                <span className="text-xs font-normal text-muted-foreground">{t("check.label_hint")}</span>
+              </span>
+            </AccordionTrigger>
+            <AccordionContent className="grid gap-4 sm:grid-cols-2">
+              <QuantityField label={t("check.label_amount")} unit={amountUnit} name="label_amount" onValue={changed(setAmount)} />
+              <QuantityField label={t("check.label_volume")} unit="ml" name="label_volume" onValue={changed(setVolume)} />
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
         <div>
-          <Button size="lg" onClick={run} disabled={!rate}>
+          <Button size="xl" onClick={run} disabled={!rate}>
             {t("check.run")}
           </Button>
         </div>
-        {error && <Alert variant="block">{t(`errors.${error}`, { defaultValue: t("errors.generic") })}</Alert>}
-      </CardContent>
-    </Card>
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{t(`errors.${error}`, { defaultValue: t("errors.generic") })}</AlertDescription>
+          </Alert>
+        )}
+    </div>
   );
 }
 
@@ -139,9 +149,9 @@ function CheckResult({ result, onNew }: { result: ReverseCheckResponse; onNew: (
   if (result.status === "unavailable") return <UnavailablePanel result={result} />;
   if (result.status === "blocked") {
     return (
-      <Card className="border-destructive/40">
-        <CardContent className="flex flex-col gap-4 pt-6">
-          <h2 className="text-lg font-semibold tracking-tight">{t("result.blocked_title")}</h2>
+      <Card className="border-destructive/30">
+        <CardContent className="flex flex-col gap-4">
+          <h2 className="text-xl font-semibold">{t("result.blocked_title")}</h2>
           <Findings findings={result.findings} only={["block", "warn"]} />
         </CardContent>
       </Card>
@@ -149,11 +159,11 @@ function CheckResult({ result, onNew }: { result: ReverseCheckResponse; onNew: (
   }
   return (
     <div className="flex flex-col gap-4" aria-live="polite">
-      <Card className="bg-primary text-primary-foreground">
-        <CardContent className="flex flex-wrap items-end justify-between gap-4 pt-6">
+      <Card className="border-primary bg-primary text-primary-foreground">
+        <CardContent className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="text-sm font-medium uppercase tracking-wide opacity-80">{t("check.delivered")}</h2>
-            <div className="text-5xl font-semibold tracking-tight">
+            <h2 className="font-sans text-xs font-medium uppercase tracking-[0.14em] opacity-75">{t("check.delivered")}</h2>
+            <div className="mt-1 font-mono text-5xl font-medium tracking-tight">
               <Q q={result.delivered_dose.value} digits={6} />
             </div>
           </div>
@@ -170,31 +180,37 @@ function CheckResult({ result, onNew }: { result: ReverseCheckResponse; onNew: (
         </CardContent>
       </Card>
       <Findings findings={result.findings} only={["block", "warn"]} />
-      <Disclosure title={t("result.path_title")}>
-        <CalculationPath derivation={result.delivered_dose} />
-      </Disclosure>
-      <Disclosure title={t("result.details_title")}>
-        <div className="flex flex-col gap-4">
-          <Facts
-            rows={[
-              [
-                t("check.concentration_used"),
-                <span key="c">
-                  <Q q={result.concentration} /> ({t(`check.source_${result.concentration_source}`)})
-                </span>,
-              ],
-              [t("check.protocol_concentration"), <Q key="p" q={result.protocol_concentration} />],
-              ...(result.implied_preparation_weight
-                ? [[t("check.prepared_for"), <Q key="w" q={result.implied_preparation_weight} />] as [string, React.ReactNode]]
-                : []),
-            ]}
-          />
-          <Findings findings={result.findings} only={["info"]} />
-          <p className="text-xs text-muted-foreground">{t("result.disclaimer")}</p>
-        </div>
-      </Disclosure>
+      <Accordion type="multiple" className="rounded-xl border bg-card px-5">
+        <AccordionItem value="path">
+          <AccordionTrigger>{t("result.path_title")}</AccordionTrigger>
+          <AccordionContent>
+            <CalculationPath derivation={result.delivered_dose} />
+          </AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="details">
+          <AccordionTrigger>{t("result.details_title")}</AccordionTrigger>
+          <AccordionContent className="flex flex-col gap-4">
+            <Facts
+              rows={[
+                [
+                  t("check.concentration_used"),
+                  <span key="c">
+                    <Q q={result.concentration} /> ({t(`check.source_${result.concentration_source}`)})
+                  </span>,
+                ],
+                [t("check.protocol_concentration"), <Q key="p" q={result.protocol_concentration} />],
+                ...(result.implied_preparation_weight
+                  ? [[t("check.prepared_for"), <Q key="w" q={result.implied_preparation_weight} />] as [string, React.ReactNode]]
+                  : []),
+              ]}
+            />
+            <Findings findings={result.findings} only={["info"]} />
+            <p className="text-xs text-muted-foreground">{t("result.disclaimer")}</p>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
       <div>
-        <Button variant="ghost" onClick={onNew}>
+        <Button variant="ghost" size="lg" onClick={onNew}>
           {t("new_calculation")}
         </Button>
       </div>

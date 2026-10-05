@@ -5,7 +5,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCase } from "@/components/providers";
 import { Percent, Q, QuantityField } from "@/components/quantity";
-import { Alert } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
@@ -25,13 +26,17 @@ export default function CrossCheckPage() {
 
   if (!calculation) {
     return (
-      <div className="flex flex-col gap-4">
-        <h1 className="text-2xl font-bold">{t("cross.title")}</h1>
-        <Alert>{t("cross.empty")}</Alert>
-        <Link href="/calculate" className={buttonVariants()}>
-          {t("nav.calculate")}
-        </Link>
-      </div>
+      <Empty className="border border-dashed bg-card">
+        <EmptyHeader>
+          <EmptyTitle className="font-serif text-2xl">{t("cross.title")}</EmptyTitle>
+          <EmptyDescription>{t("cross.empty")}</EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Link href="/calculate" className={buttonVariants({ size: "lg" })}>
+            {t("nav.calculate")}
+          </Link>
+        </EmptyContent>
+      </Empty>
     );
   }
 
@@ -67,7 +72,7 @@ export default function CrossCheckPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-2xl font-bold">{t("cross.title")}</h1>
+      <h1 className="text-3xl font-semibold sm:text-4xl">{t("cross.title")}</h1>
       <Card>
         <CardHeader>
           <CardTitle>{t("cross.values")}</CardTitle>
@@ -110,14 +115,18 @@ export default function CrossCheckPage() {
             </Button>
           </div>
           {check && readRate && (
-            <Alert variant={matches ? "ok" : "warn"}>
-              <strong>{matches ? t("cross.same") : t("cross.different")}</strong>{" "}
-              {t("cross.expected")} <Q q={expected} />.{" "}
-              {check.status === "ok" && (
-                <>
-                  {t("check.delivered")}: <Q q={check.delivered_dose.value} /> (<Percent value={check.deviation_pct} />)
-                </>
-              )}
+            <Alert variant={matches ? "success" : "warning"}>
+              <AlertTitle>{matches ? t("cross.same") : t("cross.different")}</AlertTitle>
+              <AlertDescription>
+                <span>
+                  {t("cross.expected")} <Q q={expected} />
+                </span>
+                {check.status === "ok" && (
+                  <span>
+                    {t("check.delivered")}: <Q q={check.delivered_dose.value} /> (<Percent value={check.deviation_pct} />)
+                  </span>
+                )}
+              </AlertDescription>
             </Alert>
           )}
           <p className="text-xs text-muted-foreground">{t("cross.not_stored")}</p>

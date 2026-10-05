@@ -3,18 +3,18 @@
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 
-const VARIANT: Record<string, "default" | "muted" | "warn" | "block" | "ok" | "outline"> = {
-  draft: "muted",
-  in_review: "warn",
+const VARIANT: Record<string, "default" | "secondary" | "warning" | "destructive" | "success" | "outline"> = {
+  draft: "secondary",
+  in_review: "warning",
   approved: "default",
-  published: "ok",
+  published: "success",
   superseded: "outline",
-  withdrawn: "block",
+  withdrawn: "destructive",
 };
 
 export function StateBadge({ state }: { state: string }) {
   const { t } = useTranslation();
-  return <Badge variant={VARIANT[state] ?? "muted"}>{t(`states.${state}`)}</Badge>;
+  return <Badge variant={VARIANT[state] ?? "secondary"}>{t(`states.${state}`)}</Badge>;
 }
 
 export const LIFECYCLE = ["draft", "in_review", "approved", "published", "superseded"] as const;
