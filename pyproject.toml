@@ -43,13 +43,18 @@ ignore = [
 
 [tool.ruff.lint.isort]
 known-first-party = ["doseframe", "doseframe_hospital"]
+required-imports = ["from __future__ import annotations"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
 
 [tool.pytest.ini_options]
 testpaths = ["packages/doseframe/tests"]
+pythonpath = ["packages/doseframe/tests"]
 addopts = ["--import-mode=importlib", "-ra", "--strict-markers"]
+
+[tool.ty.environment]
+extra-paths = ["packages/doseframe/tests"]
 
 [tool.coverage.run]
 source = ["doseframe"]

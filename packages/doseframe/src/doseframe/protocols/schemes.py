@@ -1,0 +1,426 @@
+"""Hot-spot 3: preparation schemes (Factory Method), stock solutions, and the preparation.
+
+A scheme holds the approved preparation data of one protocol version. It knows which formula
+belongs to it (`create_strategy`, the factory method), how the syringe is drawn up for a weight
+(`prepare`), and whether its own data is complete and consistent (`validate`).
+
+"ad 50 ml" means: fill up *to* a final volume of 50 ml, not 50 ml plus the drug.
+"""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import ClassVar
+
+from doseframe.calculation import (
+    CalculationStrategy,
+    IndividualPreparationStrategy,
+    StandardConcentrationStrategy,
+    StructuralError,
+    TwoStepPreparationStrategy,
+)
+from doseframe.findings import Finding, Severity
+from doseframe.units import Quantity, Role, Unit, UnitError, is_allowed
+
+
+@dataclass(frozen=True, slots=True)
+class StockSolution:
+    """An approved product or solution the drug is drawn from, such as "Suprarenin 1 mg/ml".
+
+    Several strengths of one drug exist (Midazolam 1 or 5 mg/ml, insulin U40 or U100); the chosen
+    one stays visible in every result, and the withdrawal volume follows from it.
+    """
+
+    label: str
+    strength: Quantity
+
+
+class StepKind(StrEnum):
+    DRAW = "draw"  # draw a volume of a solution into the syringe
+    FILL_UP = "fill_up"  # fill up with diluent to the final volume
+    DILUTE = "dilute"  # prepare an intermediate stock solution
+
+
+@dataclass(frozen=True, slots=True)
+class PreparationStep:
+    kind: StepKind
+    substance: str
+    volume: Quantity
+    amount: Quantity | None = None
+    total_volume: Quantity | None = None
+    concentration: Quantity | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Preparation:
+    """How one syringe is drawn up, with every value carrying its unit."""
+
+    stock: StockSolution
+    drug_amount: Quantity
+    final_volume: Quantity
+    final_concentration: Quantity
+    steps: tuple[PreparationStep, ...]
+    intermediate_concentration: Quantity | None = None
+    shelf_life_note: str | None = None
+
+    @property
+    def drawn_volume(self) -> Quantity:
+        """The volume of drug solution in the syringe (everything except the fill-up)."""
+        draws = [s.volume for s in self.steps if s.kind is StepKind.DRAW]
+        total = draws[0]
+        for volume in draws[1:]:
+            total = total + volume
+        return total
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class PreparationScheme(ABC):
+    """Abstract base of all preparation schemes. Subclasses declare their own fields."""
+
+    key: ClassVar[str]
+
+    final_volume: Quantity
+    diluent: str
+    stock_solutions: tuple[StockSolution, ...]
+    concentration_unit: Unit | None = None
+    """The approved unit for showing the final concentration, such as µg/ml for 1.5 mg in 50 ml."""
+
+    @abstractmethod
+    def create_strategy(self) -> CalculationStrategy:
+        """Factory method: the calculation strategy that belongs to this scheme."""
+
+    @abstractmethod
+    def prepare(self, weight: Quantity, stock: StockSolution) -> Preparation:
+        """How the syringe is drawn up for this weight, from the chosen stock solution."""
+
+    def validate(self) -> list[Finding]:
+        """Findings about the scheme's own data. A BLOCK here prevents approval (guard G1)."""
+        findings = _check_quantity(self.final_volume, Role.VOLUME, "final_volume")
+        if not self.diluent.strip():
+            findings.append(_missing("diluent"))
+        if not self.stock_solutions:
+            findings.append(_missing("stock_solutions"))
+        if self.concentration_unit is not None and not is_allowed(
+            self.concentration_unit, Role.CONCENTRATION
+        ):
+            findings.append(
+                Finding(
+                    "unit_role",
+                    Severity.BLOCK,
+                    f"{self.concentration_unit.symbol} is not a concentration unit",
+                    {"field": "concentration_unit", "unit": self.concentration_unit.symbol},
+                )
+            )
+        labels = [s.label for s in self.stock_solutions]
+        if len(set(labels)) != len(labels):
+            findings.append(
+                Finding("duplicate_stock", Severity.BLOCK, "stock solution labels must be unique")
+            )
+        for stock in self.stock_solutions:
+            if not stock.label.strip():
+                findings.append(_missing("stock_solutions.label"))
+            findings += _check_quantity(stock.strength, Role.CONCENTRATION, "stock.strength")
+        return findings
+
+    def stock(self, label: str) -> StockSolution:
+        """The approved stock solution with this label."""
+        for stock in self.stock_solutions:
+            if stock.label == label:
+                return stock
+        raise StructuralError("unknown_stock", f"{label!r} is not an approved stock solution")
+
+    def shown(self, concentration: Quantity) -> Quantity:
+        """A concentration in the approved display unit, or in drug unit per ml."""
+        if self.concentration_unit is not None:
+            return concentration.to(self.concentration_unit)
+        return concentration.to(f"{concentration.unit.terms[0][0].symbol}/ml")
+
+    def _require_known(self, stock: StockSolution) -> None:
+        if stock not in self.stock_solutions:
+            raise StructuralError(
+                "unknown_stock", f"{stock.label!r} is not an approved stock solution"
+            )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class StandardConcentrationScheme(PreparationScheme):
+    """A fixed drug amount made up to the final volume: the same syringe for every patient."""
+
+    key: ClassVar[str] = "standard_concentration"
+
+    drug_amount: Quantity
+
+    @property
+    def final_concentration(self) -> Quantity:
+        return self.shown(self.drug_amount / self.final_volume)
+
+    def create_strategy(self) -> CalculationStrategy:
+        return StandardConcentrationStrategy(self.final_concentration)
+
+    def prepare(self, weight: Quantity, stock: StockSolution) -> Preparation:
+        _require_weight(weight)
+        self._require_known(stock)
+        return _single_step(self, stock, self.drug_amount, self.final_concentration)
+
+    def validate(self) -> list[Finding]:
+        findings = super().validate()
+        findings += _check_quantity(self.drug_amount, Role.DRUG_AMOUNT, "drug_amount")
+        if findings:
+            return findings
+        for stock in self.stock_solutions:
+            findings += _check_draw(self.drug_amount, stock, self.final_volume)
+        return findings
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class IndividualPreparationScheme(PreparationScheme):
+    """A drug amount per kg of body weight made up to the final volume.
+
+    With the same factor and final volume, the reference rate (often 1 ml/h) gives the same dose
+    per kg for every weight. The factor is stored; the reference dose is derived from it, so the
+    two can never contradict each other (IN-03).
+    """
+
+    key: ClassVar[str] = "individual_preparation"
+
+    preparation_factor: Quantity
+    reference_rate: Quantity | None = None
+
+    def create_strategy(self) -> CalculationStrategy:
+        return IndividualPreparationStrategy(self.preparation_factor, self.final_volume)
+
+    def prepare(self, weight: Quantity, stock: StockSolution) -> Preparation:
+        _require_weight(weight)
+        self._require_known(stock)
+        amount = self.preparation_factor * weight
+        return _single_step(self, stock, amount, amount / self.final_volume)
+
+    def reference_dose(self) -> Quantity | None:
+        """The dose per kg delivered at the reference rate, the same for every weight."""
+        if self.reference_rate is None:
+            return None
+        return self.preparation_factor * self.reference_rate / self.final_volume
+
+    def validate(self) -> list[Finding]:
+        findings = super().validate()
+        findings += _check_quantity(
+            self.preparation_factor, Role.PREPARATION_FACTOR, "preparation_factor"
+        )
+        if self.reference_rate is not None:
+            findings += _check_quantity(self.reference_rate, Role.RATE, "reference_rate")
+        if findings:
+            return findings
+        for stock in self.stock_solutions:
+            findings += _check_amount_matches(self.preparation_factor, stock)
+        return findings
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class TwoStepPreparationScheme(PreparationScheme):
+    """A stock solution is diluted first, then a per-kg amount of it is made up to the final volume.
+
+    Step 1: `dilution_product_volume` of the product + `dilution_diluent_volume` of
+    `intermediate_diluent` gives the intermediate solution (for example U100 insulin 1 ml + 9 ml
+    = 10 IU/ml). Step 2: `preparation_factor` × weight is drawn from the intermediate solution and
+    filled up to the final volume. The shelf life is approved display text only.
+    """
+
+    key: ClassVar[str] = "two_step_preparation"
+
+    dilution_product_volume: Quantity
+    dilution_diluent_volume: Quantity
+    intermediate_diluent: str
+    preparation_factor: Quantity
+    shelf_life_note: str = ""
+    reference_rate: Quantity | None = None
+
+    def intermediate_concentration(self, stock: StockSolution) -> Quantity:
+        total = self.dilution_product_volume + self.dilution_diluent_volume
+        return stock.strength * self.dilution_product_volume / total
+
+    def create_strategy(self) -> CalculationStrategy:
+        return TwoStepPreparationStrategy(
+            self.preparation_factor,
+            self.final_volume,
+            self.intermediate_concentration(self.stock_solutions[0]),
+        )
+
+    def prepare(self, weight: Quantity, stock: StockSolution) -> Preparation:
+        _require_weight(weight)
+        self._require_known(stock)
+        intermediate = self.intermediate_concentration(stock)
+        intermediate_volume = self.dilution_product_volume + self.dilution_diluent_volume
+        amount = self.preparation_factor * weight
+        draw = amount / intermediate
+        _require_fits(draw, self.final_volume)
+        dilution = PreparationStep(
+            StepKind.DILUTE,
+            stock.label,
+            self.dilution_product_volume,
+            amount=stock.strength * self.dilution_product_volume,
+            total_volume=intermediate_volume,
+            concentration=intermediate,
+        )
+        diluent_step = PreparationStep(
+            StepKind.DILUTE, self.intermediate_diluent, self.dilution_diluent_volume
+        )
+        return Preparation(
+            stock=stock,
+            drug_amount=amount,
+            final_volume=self.final_volume,
+            final_concentration=self.shown(amount / self.final_volume),
+            steps=(
+                dilution,
+                diluent_step,
+                PreparationStep(StepKind.DRAW, "intermediate", draw, amount=amount),
+                PreparationStep(
+                    StepKind.FILL_UP,
+                    self.diluent,
+                    self.final_volume - draw,
+                    total_volume=self.final_volume,
+                ),
+            ),
+            intermediate_concentration=intermediate,
+            shelf_life_note=self.shelf_life_note or None,
+        )
+
+    def reference_dose(self) -> Quantity | None:
+        if self.reference_rate is None:
+            return None
+        return self.preparation_factor * self.reference_rate / self.final_volume
+
+    def validate(self) -> list[Finding]:
+        findings = super().validate()
+        findings += _check_quantity(
+            self.dilution_product_volume, Role.VOLUME, "dilution_product_volume"
+        )
+        findings += _check_quantity(
+            self.dilution_diluent_volume, Role.VOLUME, "dilution_diluent_volume"
+        )
+        findings += _check_quantity(
+            self.preparation_factor, Role.PREPARATION_FACTOR, "preparation_factor"
+        )
+        if self.reference_rate is not None:
+            findings += _check_quantity(self.reference_rate, Role.RATE, "reference_rate")
+        if not self.intermediate_diluent.strip():
+            findings.append(_missing("intermediate_diluent"))
+        if findings:
+            return findings
+        if len(self.stock_solutions) != 1:
+            findings.append(
+                Finding(
+                    "two_step_single_stock",
+                    Severity.BLOCK,
+                    "a two-step preparation names exactly one product for its stock solution",
+                )
+            )
+        for stock in self.stock_solutions:
+            findings += _check_amount_matches(self.preparation_factor, stock)
+        return findings
+
+
+# --- helpers --------------------------------------------------------------------------------
+
+
+def _single_step(
+    scheme: PreparationScheme, stock: StockSolution, amount: Quantity, concentration: Quantity
+) -> Preparation:
+    try:
+        draw = amount / stock.strength
+        volume = draw.to("ml")
+    except UnitError as exc:
+        raise StructuralError(
+            "stock_does_not_match", f"{stock.strength} does not fit a drug amount of {amount}"
+        ) from exc
+    _require_fits(volume, scheme.final_volume)
+    steps = [PreparationStep(StepKind.DRAW, stock.label, volume, amount=amount)]
+    fill = scheme.final_volume - volume
+    if fill.is_positive():
+        steps.append(
+            PreparationStep(
+                StepKind.FILL_UP, scheme.diluent, fill, total_volume=scheme.final_volume
+            )
+        )
+    return Preparation(
+        stock=stock,
+        drug_amount=amount,
+        final_volume=scheme.final_volume,
+        final_concentration=scheme.shown(concentration),
+        steps=tuple(steps),
+    )
+
+
+def _require_weight(weight: Quantity) -> None:
+    if not is_allowed(weight.unit, Role.WEIGHT):
+        raise StructuralError("unit_role", f"{weight.unit.symbol} is not a weight")
+    if not weight.is_positive():
+        raise StructuralError("not_positive", f"weight must be greater than zero, got {weight}")
+
+
+def _require_fits(drawn: Quantity, final_volume: Quantity) -> None:
+    """Drawing more than the final volume is impossible; drawing exactly all of it is "pur"."""
+    if drawn > final_volume:
+        raise StructuralError(
+            "overdraw", f"drawn volume {drawn} is larger than the final volume {final_volume}"
+        )
+
+
+def _check_quantity(q: Quantity, role: Role, name: str) -> list[Finding]:
+    if not is_allowed(q.unit, role):
+        return [
+            Finding(
+                "unit_role",
+                Severity.BLOCK,
+                f"{name}: {q.unit.symbol} is not allowed as {role.value}",
+                {"field": name, "unit": q.unit.symbol},
+            )
+        ]
+    if not q.is_positive():
+        return [
+            Finding(
+                "not_positive",
+                Severity.BLOCK,
+                f"{name} must be greater than zero",
+                {"field": name, "value": str(q)},
+            )
+        ]
+    return []
+
+
+def _check_draw(amount: Quantity, stock: StockSolution, final_volume: Quantity) -> list[Finding]:
+    found = _check_amount_matches(amount, stock)
+    if found:
+        return found
+    drawn = (amount / stock.strength).to("ml")
+    if drawn > final_volume:
+        return [
+            Finding(
+                "overdraw",
+                Severity.BLOCK,
+                f"{stock.label}: drawn volume {drawn} is larger than the final volume",
+                {"stock": stock.label, "drawn": str(drawn), "final_volume": str(final_volume)},
+            )
+        ]
+    return []
+
+
+def _check_amount_matches(amount: Quantity, stock: StockSolution) -> list[Finding]:
+    """The stock's drug unit must fit the drug amount: IU never with mg (AT-03)."""
+    amount_dimension = amount.unit.terms[0][0].dimension
+    stock_dimension = stock.strength.unit.terms[0][0].dimension
+    if amount_dimension is stock_dimension:
+        return []
+    return [
+        Finding(
+            "stock_does_not_match",
+            Severity.BLOCK,
+            f"{stock.label} ({stock.strength.unit.symbol}) does not fit {amount.unit.symbol}",
+            {"stock": stock.label},
+        )
+    ]
+
+
+def _missing(name: str) -> Finding:
+    return Finding("missing_field", Severity.BLOCK, f"{name} is required", {"field": name})

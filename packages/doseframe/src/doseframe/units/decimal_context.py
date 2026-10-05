@@ -6,6 +6,8 @@ context is used explicitly, never installed globally, so code that imports the l
 own decimal settings.
 """
 
+from __future__ import annotations
+
 from decimal import ROUND_HALF_EVEN, Context, DivisionByZero, InvalidOperation, Overflow
 
 CONTEXT = Context(

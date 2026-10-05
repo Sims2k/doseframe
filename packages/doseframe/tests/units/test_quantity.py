@@ -1,5 +1,7 @@
 """Units and quantities (spec Section 3, acceptance tests AT-02 and AT-03)."""
 
+from __future__ import annotations
+
 from decimal import Decimal
 
 import pytest

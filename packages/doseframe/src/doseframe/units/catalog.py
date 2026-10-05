@@ -4,6 +4,8 @@ Units are only ever parsed from this catalog, never from free text. `kg` always 
 patient's body mass; drug amounts are never written in kilograms.
 """
 
+from __future__ import annotations
+
 from collections.abc import Callable
 from decimal import Decimal
 from enum import StrEnum

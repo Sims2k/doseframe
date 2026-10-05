@@ -4,6 +4,8 @@
 library can rely on it: a calculation either returns a value with a unit or raises one of these.
 """
 
+from __future__ import annotations
+
 
 class DoseframeError(Exception):
     """Base class for every error the framework raises on purpose."""

@@ -1,5 +1,7 @@
 """Values with explicit units: `Quantity`, `Unit`, the unit catalog, and unit errors."""
 
+from __future__ import annotations
+
 from doseframe.units.catalog import (
     Role,
     is_absolute_dose,

@@ -52,7 +52,8 @@ doseframe/
 │       │   ├── calculation/  # CalculationStrategy, default strategies, Derivation, CalculationResult
 │       │   ├── protocols/    # Medication, Protocol, ProtocolVersion, lifecycle, schemes, limits, device, reference cases
 │       │   ├── rounding/     # RoundingPolicy, NoAutoRounding, NearestPumpStepRounding, RoundingPolicyRegistry
-│       │   ├── checks/       # Check, CheckChain, CheckContext, UnitCheck, LimitCheck, Finding
+│       │   ├── findings/     # Finding, Severity (below protocols, so schemes can report findings)
+│       │   ├── checks/       # Check, CheckChain, CheckContext, UnitCheck, LimitCheck
 │       │   └── use_cases/    # interactors, AvailabilityGate, ports
 │       └── tests/            # mirrors src/doseframe/
 ├── apps/
@@ -160,7 +161,7 @@ class CalculationStrategy(Protocol):
     def concentration_for(self, weight: Quantity) -> Derivation: ...
     def dose_to_rate(self, dose: Quantity, weight: Quantity,
                      concentration: Quantity | None = None) -> Derivation: ...
-    def rate_to_dose(self, rate: Quantity, weight: Quantity,
+    def rate_to_dose(self, rate: Quantity, weight: Quantity, dose_unit: Unit,
                      concentration: Quantity | None = None) -> Derivation: ...
 ```
 
@@ -172,7 +173,7 @@ class CalculationStrategy(Protocol):
 ### 4.3 Default schemes and strategies (hot-spot 3, Factory Method)
 
 `PreparationScheme` is an abstract frozen dataclass with:
-- `final_volume: Quantity`, `diluent: str` (approved text, for example "G 5 %"), `stock_solutions: tuple[StockSolution, ...]` (at least one);
+- `final_volume: Quantity`, `diluent: str` (approved text, for example "G 5 %"), `stock_solutions: tuple[StockSolution, ...]` (at least one), `concentration_unit` (optional approved display unit, for example µg/ml for 1.5 mg in 50 ml);
 - `create_strategy() -> CalculationStrategy` (factory method);
 - `prepare(weight: Quantity, stock: StockSolution) -> Preparation`;
 - `validate() -> list[Finding]` (required fields and structural consistency, used by guard G1 and by the live check in the editor).
@@ -192,7 +193,7 @@ Withdrawal from a stock: `volume = drug_amount / strength`; fill-up `= final_vol
 ### 4.4 Structural rules (always BLOCK, never configurable)
 
 Raised as `StructuralError` by `prepare()` or the strategy and turned into BLOCK findings by the use case:
-- drawn volume(s) greater than or equal to the final volume;
+- drawn volume(s) greater than the final volume (exactly equal is an undiluted, "pur" syringe and allowed);
 - concentration, strength, final volume, factor, weight, dose, rate or setting not strictly positive;
 - a quantity whose unit is not allowed for its role (Section 3.2).
 
@@ -449,7 +450,7 @@ Plus one device profile "Demo syringe pump 50 ml" (step 0.01 ml/h, settable 0.01
 - `make install` (`uv sync` and `pnpm install`), `make lint` (Ruff check and format check, ESLint), `make typecheck` (ty, `tsc --noEmit`), `make test` (pytest with coverage, Vitest), `make arch` (import-linter and the dispatch rule), `make run` (API and web), `make seed`, `make e2e` (Playwright).
 - Ruff and ty with zero findings. ty is pinned in `uv.lock`.
 - Library line coverage at least 95 %; every strategy, rounding rule and check has a known-result test.
-- import-linter contracts: (1) the library layers, from top to bottom: `use_cases` → `checks` | `rounding` → `protocols` → `calculation` → `units`; (2) the library never imports `doseframe_hospital`, `fastapi`, `sqlalchemy` or `sqlite3`; (3) the app imports only the public `doseframe` API.
+- import-linter contracts: (1) the library layers, from top to bottom: `use_cases` → `checks` | `rounding` → `protocols` → `calculation` → `findings` → `units`; (2) the library never imports `doseframe_hospital`, `fastapi`, `sqlalchemy` or `sqlite3`; (3) the app imports only the public `doseframe` API.
 - Dispatch rule: a test walks the AST of both packages and fails on `isinstance` checks against scheme, strategy or policy classes, and on comparisons with scheme or policy keys, outside the registry modules.
 - CI on every push and pull request: Python job, web job, and the e2e smoke test in English and German (the same case shows 0.096 and 0,096).
 

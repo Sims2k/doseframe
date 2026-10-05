@@ -109,7 +109,9 @@ class Unit:
                 order.append(atom.dimension)
         combined = [terms[d] for d in order if terms[d][1] != 0]
         positives = [t for t in combined if t[1] > 0]
-        negatives = [t for t in combined if t[1] < 0]
+        negatives = sorted(
+            (t for t in combined if t[1] < 0), key=lambda t: _DENOMINATOR_ORDER[t[0].dimension]
+        )
         return Unit(tuple(positives + negatives)), numerator, denominator
 
     def inverse(self) -> Unit:
@@ -120,6 +122,15 @@ class Unit:
 
 
 DIMENSIONLESS = Unit(())
+
+# Clinical reading order of a denominator: per kg, per ml, per time (µg/kg/min, not µg/min/kg).
+_DENOMINATOR_ORDER = {
+    Dimension.BODY_MASS: 0,
+    Dimension.VOLUME: 1,
+    Dimension.DRUG_MASS: 2,
+    Dimension.DRUG_ACTIVITY: 3,
+    Dimension.TIME: 4,
+}
 
 
 def _term_symbol(atom: Atom, exp: int) -> str:
