@@ -4,6 +4,7 @@
 |---|---|---|
 | `documentation/` | Three PDFs from one LaTeX source (see below). New diagrams go in `diagrams/`. | Yes |
 | `presentations/` | Talks derived from the documentation: `design-review/` (HTML deck) and `clinical-interview/` (EN and DE interview slides). | Yes |
+| `spec/` | `implementation-spec.md`: the agreed basis for the implementation (decisions, domain model, API, milestones). | Yes |
 | `research/` | Inputs the project is based on: `specification/` (clinical specification and interview guide, German), `hospital-sources/` (the hospital's original tables, read-only). | Specification only |
 | `course/` | Lecture material from the course (PDF, Portuguese). | No |
 
