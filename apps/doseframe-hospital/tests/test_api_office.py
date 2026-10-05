@@ -107,6 +107,10 @@ class TestProtocolOffice:
         # People are shown by name, not by account id.
         assert approved["author"] == "Demo editor"
         assert approved["reviewer"] == "Demo approver (physician)"
+        assert {e["actor"] for e in approved["events"]} >= {
+            "Demo editor",
+            "Demo approver (physician)",
+        }
         old = client.get(f"/api/versions/{base_id}").json()
         assert old["state"] == "superseded"
         assert [e["kind"] for e in old["events"]][-1] == "superseded"

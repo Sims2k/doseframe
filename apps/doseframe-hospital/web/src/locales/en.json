@@ -317,9 +317,43 @@
     "nothing_here": "Nothing here",
     "user_updated": "{{name}} updated.",
     "user_created": "Account for {{name}} created.",
-    "new_user_hint": "The password must have at least 10 characters. Roles can be changed later.",
+    "new_user_hint": "The person signs in with this username and password.",
     "no_protocol_role_title": "No protocol role",
-    "no_protocol_role": "This account manages accounts only. Editing and approving protocols needs the editor or approver role, which an administrator can grant."
+    "no_protocol_role": "This account manages accounts only. Editing and approving protocols needs the editor or approver role, which an administrator can grant.",
+    "you": "You",
+    "user_activated": "{{name}} can sign in again.",
+    "user_deactivated": "{{name}} can no longer sign in.",
+    "active_hint": "An inactive account cannot sign in; its name stays in the history of the versions it worked on. You cannot deactivate your own account.",
+    "password_rule": "At least 10 characters.",
+    "role_text": {
+      "editor": "Writes drafts and submits them for review.",
+      "approver": "Reviews and approves changes written by others.",
+      "admin": "Manages accounts; no rights over medical content."
+    },
+    "more_actions": "More actions",
+    "previous_version": "Previous version",
+    "ready_to_submit": "Complete, all reference cases pass",
+    "not_ready": "Not ready to submit yet: see the reference cases",
+    "unsaved": "Unsaved changes",
+    "reject_text": "The draft goes back to its author with your reason.",
+    "fallback_text": "What staff should do instead, e.g. the paper table.",
+    "cancel": "Cancel",
+    "no_changes": "No changes yet",
+    "no_changes_text": "This draft still matches the version it is based on.",
+    "new_protocol": "New protocol",
+    "new_protocol_text": "A new protocol starts as a draft copied from an existing one. Adapt the values and reference cases, then submit it for review.",
+    "create_draft": "Create draft",
+    "choose": "Choose …",
+    "new_medication": "New medication …",
+    "medication_name": "Medication name",
+    "active_ingredient": "Active ingredient",
+    "protocol_name": "Protocol name",
+    "protocol_name_text": "As staff will see it, e.g. \"Adrenalin < 10 kg\".",
+    "template": "Start from",
+    "template_text": "All values are copied into the draft; nothing is published until approved.",
+    "protocol_created": "Draft for {{name}} created.",
+    "save_short": "Save",
+    "submit_short": "Submit"
   },
   "states": {
     "draft": "Draft",
@@ -476,6 +510,10 @@
     "withdraw": {
       "title": "Withdrawing a version",
       "body": "For a version that must not be used any more. It disappears from the ward at once, also on open screens, and the fallback note is shown instead."
+    },
+    "roles": {
+      "title": "Roles",
+      "body": "Editing writes drafts, approval reviews them (never one's own), administration manages accounts. One person can hold several roles; the four-eyes rule still applies."
     }
   },
   "login": {
@@ -489,5 +527,47 @@
   },
   "account": {
     "menu": "Account menu for {{name}}"
+  },
+  "form": {
+    "scope": "Scope",
+    "scope_text": "Which patients this protocol covers, and the unit the dose is prescribed in.",
+    "preparation": "Preparation",
+    "preparation_text": "How the syringe is prepared.",
+    "limits_text": "Values outside a limit warn or block, as set here.",
+    "no_limits": "No limits set.",
+    "pump": "Pump and rounding",
+    "pump_text": "The pump profile sets the step size and the low-rate warning.",
+    "notes": "Notes and source",
+    "notes_text": "Shown with the result; the source documents where the values come from.",
+    "no_notes": "No notes.",
+    "changed": "changed",
+    "yes": "Yes",
+    "no": "No",
+    "cases_passed": "{{passed}} of {{all}} pass",
+    "target": {
+      "dose": "Dose",
+      "rate": "Rate",
+      "withdrawal_volume": "Volume drawn",
+      "setting": "Pump setting"
+    },
+    "severity": {
+      "2": "Warn",
+      "3": "Block"
+    },
+    "rounding": {
+      "none": "No rounding (show exact rate)",
+      "nearest_pump_step": "Nearest pump step"
+    },
+    "direction": {
+      "dose_to_rate": "Dose → rate",
+      "rate_to_dose": "Rate → dose"
+    },
+    "label": {
+      "severity": "When exceeded",
+      "lower": "Lower limit (included)",
+      "upper": "Upper limit (excluded)",
+      "label": "Name",
+      "target": "Applies to"
+    }
   }
 }

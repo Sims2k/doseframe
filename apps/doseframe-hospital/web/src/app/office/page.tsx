@@ -6,12 +6,14 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Hint } from "@/components/hint";
 import { useAccount } from "@/components/office/gate";
+import { NewProtocolDialog, type Template } from "@/components/office/new-protocol";
 import { StateBadge } from "@/components/office/state";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ApiError, api } from "@/lib/api";
 
@@ -77,13 +79,30 @@ export default function OfficePage() {
     );
   }
   if (error) return <Alert variant="destructive">{t(`errors.${error}`, { defaultValue: t("errors.generic") })}</Alert>;
-  if (!overview) return null;
+  if (!overview) {
+    return (
+      <div className="flex flex-col gap-6" aria-busy>
+        <Skeleton className="h-9 w-48" />
+        <Skeleton className="h-9 w-80 max-w-full" />
+        {[0, 1, 2].map((i) => (
+          <Skeleton key={i} className="h-20 w-full rounded-xl" />
+        ))}
+      </div>
+    );
+  }
 
   const rows: Row[] = overview.flatMap((o) =>
     o.versions.map((version) => ({ protocol: o.protocol, medication: o.medication, version })),
   );
   const inTab = (name: Tab) => rows.filter((r) => (TABS[name] as readonly string[]).includes(r.version.state));
   const overdue = rows.filter((r) => r.version.review_overdue);
+  // Each protocol's newest version can serve as the starting point for a new protocol.
+  const templates: Template[] = overview.flatMap((o) => {
+    const newest = [...o.versions].sort((a, b) => b.number - a.number)[0];
+    return newest
+      ? [{ versionId: newest.version_id, label: `${o.protocol.name} · v${newest.number}`, medicationId: o.medication.id }]
+      : [];
+  });
   const fallback: Tab =
     account.roles.includes("approver") && inTab("review").length > 0
       ? "review"
@@ -94,7 +113,10 @@ export default function OfficePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-3xl font-semibold">{t("office.protocols")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-3xl font-semibold">{t("office.protocols")}</h1>
+        {account.roles.includes("editor") && <NewProtocolDialog templates={templates} />}
+      </div>
       {account.roles.includes("approver") && overdue.length > 0 && (
         <Alert variant="warning">
           <strong className="flex items-center gap-1">

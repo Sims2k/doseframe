@@ -306,7 +306,9 @@ def _detail(container: ApiServices, user_id: str, version: ProtocolVersion) -> d
         "effective_from": version.effective_from.isoformat() if version.effective_from else None,
         "review_overdue": version.is_review_overdue(container.clock.today()),
         "content": container.codec.encode(version.content),
-        "events": presenters.events(version),
+        "events": [
+            {**e, "actor": _person(container, e["actor"])} for e in presenters.events(version)
+        ],
         "evaluation": {
             "submittable": evaluation.submittable,
             "findings": [presenters.finding(f) for f in evaluation.findings],

@@ -175,3 +175,20 @@ test("login page remembers the username, never the password", async ({ page }) =
   await expect(page.getByLabel("Username", { exact: true })).toHaveValue("admin");
   await expect(page.getByLabel("Password", { exact: true })).toHaveValue("");
 });
+
+test("protocol office: a new protocol starts as a draft copied from a template", async ({ page }) => {
+  await page.goto("/login?next=/office");
+  await page.getByRole("radio", { name: "English" }).click();
+  await page.getByLabel("Username", { exact: true }).fill("editor2");
+  await page.getByLabel("Password", { exact: true }).fill("dev-editor2-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "New protocol" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("combobox", { name: "Medication" }).click();
+  await page.getByRole("option", { name: "Adrenalin (fictitious)" }).click();
+  await dialog.getByLabel("Protocol name").fill("Adrenalin test protocol");
+  await dialog.getByRole("button", { name: "Create draft" }).click();
+  await expect(page.getByRole("heading", { name: /Adrenalin test protocol · version 1/ })).toBeVisible();
+  await expect(page.getByText("Draft", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/of \d+ pass/)).toBeVisible();
+});

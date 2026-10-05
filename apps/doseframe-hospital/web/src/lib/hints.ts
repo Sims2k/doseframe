@@ -20,5 +20,6 @@ export const HINTS = [
   "derive",
   "reference_cases",
   "withdraw",
+  "roles",
 ] as const;
 export type HintTopic = (typeof HINTS)[number];

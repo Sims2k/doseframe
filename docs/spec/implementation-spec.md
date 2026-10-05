@@ -434,6 +434,9 @@ Next.js (App Router, TypeScript), shadcn/ui, Tailwind CSS, react-i18next with `e
 - Confirmations ("saved", "approved", account changes) appear as toasts; errors and findings stay inline, because they must remain readable.
 - The office overview is split into tabs: to review, drafts, in use, all, with counts; the default tab follows the person's role.
 - Bedside flows: Enter moves to the next step, Esc steps back without losing the input. The result can be copied as plain text in checking order, or printed without navigation and details.
+- Dialogs are responsive: a centred dialog on wider screens, a bottom sheet (shadcn Drawer) on phones. Withdrawing a version asks for confirmation (AlertDialog). Loading states use skeletons.
+- The version page has a breadcrumb, the people involved, the lifecycle, and tabs for content, changes and history. Content is shown in sections (scope, preparation, limits, reference cases with their live result, pump and rounding, notes and source); a published version reads as values, a draft shows typed controls (selects for direction, severity, pump profile and rounding rule; a date field; a switch). While editing, save and submit stay in a bar at the bottom with the submit status.
+- A new protocol is created in the office as a draft copied from an existing protocol (optionally with a new medication); it then follows the normal review. History and versions show people by name.
 
 ---
 
@@ -561,5 +564,5 @@ Found during implementation and handled:
 - Numbers inside warning texts are localized in the interface, so a German screen never shows 0.096 next to 0,096.
 - The shadcn/ui website was not reachable from the build environment; the official component sources were taken from the shadcn/ui repository instead.
 
-Not built in v1, by decision: `VialSizeRounding`, the Portuguese interface, email reminders, creating a brand-new protocol from the interface (the API supports it; the office derives changes from published versions), and offline operation.
+Not built in v1, by decision: `VialSizeRounding`, the Portuguese interface, email reminders, and offline operation.
 

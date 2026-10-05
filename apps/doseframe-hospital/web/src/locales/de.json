@@ -317,9 +317,43 @@
     "nothing_here": "Hier ist nichts",
     "user_updated": "{{name}} aktualisiert.",
     "user_created": "Konto für {{name}} angelegt.",
-    "new_user_hint": "Das Passwort braucht mindestens 10 Zeichen. Rollen lassen sich später ändern.",
+    "new_user_hint": "Die Person meldet sich mit diesem Benutzernamen und Passwort an.",
     "no_protocol_role_title": "Keine Protokollrolle",
-    "no_protocol_role": "Dieses Konto verwaltet nur Konten. Protokolle bearbeiten und freigeben setzt die Rolle Bearbeitung oder Freigabe voraus, die eine Administration vergeben kann."
+    "no_protocol_role": "Dieses Konto verwaltet nur Konten. Protokolle bearbeiten und freigeben setzt die Rolle Bearbeitung oder Freigabe voraus, die eine Administration vergeben kann.",
+    "you": "Sie",
+    "user_activated": "{{name}} kann sich wieder anmelden.",
+    "user_deactivated": "{{name}} kann sich nicht mehr anmelden.",
+    "active_hint": "Ein inaktives Konto kann sich nicht anmelden; sein Name bleibt im Verlauf der Versionen erhalten. Das eigene Konto lässt sich nicht deaktivieren.",
+    "password_rule": "Mindestens 10 Zeichen.",
+    "role_text": {
+      "editor": "Schreibt Entwürfe und reicht sie zur Prüfung ein.",
+      "approver": "Prüft Änderungen anderer und gibt sie frei.",
+      "admin": "Verwaltet Konten; keine Rechte an medizinischen Inhalten."
+    },
+    "more_actions": "Weitere Aktionen",
+    "previous_version": "Vorherige Version",
+    "ready_to_submit": "Vollständig, alle Referenzfälle bestanden",
+    "not_ready": "Noch nicht einreichbar: siehe Referenzfälle",
+    "unsaved": "Nicht gespeichert",
+    "reject_text": "Der Entwurf geht mit Ihrer Begründung an die Autorin oder den Autor zurück.",
+    "fallback_text": "Was das Personal stattdessen tun soll, z. B. die Papiertabelle.",
+    "cancel": "Abbrechen",
+    "no_changes": "Noch keine Änderungen",
+    "no_changes_text": "Dieser Entwurf entspricht noch der Version, auf der er beruht.",
+    "new_protocol": "Neues Protokoll",
+    "new_protocol_text": "Ein neues Protokoll beginnt als Entwurf, kopiert aus einem bestehenden. Werte und Referenzfälle anpassen, dann zur Prüfung einreichen.",
+    "create_draft": "Entwurf anlegen",
+    "choose": "Auswählen …",
+    "new_medication": "Neues Medikament …",
+    "medication_name": "Name des Medikaments",
+    "active_ingredient": "Wirkstoff",
+    "protocol_name": "Name des Protokolls",
+    "protocol_name_text": "So, wie das Personal es sieht, z. B. „Adrenalin < 10 kg“.",
+    "template": "Ausgehend von",
+    "template_text": "Alle Werte werden in den Entwurf kopiert; veröffentlicht wird erst nach der Freigabe.",
+    "protocol_created": "Entwurf für {{name}} angelegt.",
+    "save_short": "Speichern",
+    "submit_short": "Einreichen"
   },
   "states": {
     "draft": "Entwurf",
@@ -476,6 +510,10 @@
     "withdraw": {
       "title": "Version zurückziehen",
       "body": "Für eine Version, die nicht mehr verwendet werden darf. Sie verschwindet sofort von der Station, auch auf offenen Bildschirmen, und stattdessen erscheint der Hinweis zum Ausweichverfahren."
+    },
+    "roles": {
+      "title": "Rollen",
+      "body": "Bearbeitung schreibt Entwürfe, Freigabe prüft sie (nie die eigenen), Administration verwaltet Konten. Eine Person kann mehrere Rollen haben; das Vier-Augen-Prinzip gilt trotzdem."
     }
   },
   "login": {
@@ -489,5 +527,47 @@
   },
   "account": {
     "menu": "Kontomenü für {{name}}"
+  },
+  "form": {
+    "scope": "Geltungsbereich",
+    "scope_text": "Für welche Patientinnen und Patienten das Protokoll gilt und in welcher Einheit die Dosis verordnet wird.",
+    "preparation": "Zubereitung",
+    "preparation_text": "Wie die Spritze vorbereitet wird.",
+    "limits_text": "Werte außerhalb einer Grenze warnen oder sperren, wie hier festgelegt.",
+    "no_limits": "Keine Grenzen festgelegt.",
+    "pump": "Pumpe und Rundung",
+    "pump_text": "Das Pumpenprofil bestimmt Schrittweite und Warnung bei niedriger Laufrate.",
+    "notes": "Hinweise und Quelle",
+    "notes_text": "Hinweise erscheinen beim Ergebnis; die Quelle belegt die Herkunft der Werte.",
+    "no_notes": "Keine Hinweise.",
+    "changed": "geändert",
+    "yes": "Ja",
+    "no": "Nein",
+    "cases_passed": "{{passed}} von {{all}} bestanden",
+    "target": {
+      "dose": "Dosis",
+      "rate": "Laufrate",
+      "withdrawal_volume": "Aufzuziehendes Volumen",
+      "setting": "Pumpeneinstellung"
+    },
+    "severity": {
+      "2": "Warnen",
+      "3": "Sperren"
+    },
+    "rounding": {
+      "none": "Keine Rundung (genaue Rate zeigen)",
+      "nearest_pump_step": "Nächster Pumpenschritt"
+    },
+    "direction": {
+      "dose_to_rate": "Dosis → Laufrate",
+      "rate_to_dose": "Laufrate → Dosis"
+    },
+    "label": {
+      "severity": "Bei Überschreitung",
+      "lower": "Untergrenze (eingeschlossen)",
+      "upper": "Obergrenze (ausgeschlossen)",
+      "label": "Bezeichnung",
+      "target": "Gilt für"
+    }
   }
 }
