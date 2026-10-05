@@ -1,0 +1,27 @@
+[importlinter]
+root_package = doseframe
+include_external_packages = True
+
+[importlinter:contract:layers]
+name = Library layers: dependencies point inward
+type = layers
+layers =
+    doseframe.use_cases
+    doseframe.checks | doseframe.rounding
+    doseframe.protocols
+    doseframe.calculation
+    doseframe.findings
+    doseframe.units
+
+[importlinter:contract:no-frameworks]
+name = The library imports no web, database or hospital code
+type = forbidden
+source_modules =
+    doseframe
+forbidden_modules =
+    fastapi
+    starlette
+    sqlalchemy
+    sqlite3
+    pydantic
+    doseframe_hospital

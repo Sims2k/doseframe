@@ -8,3 +8,20 @@
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+dist/
+*.egg-info/
+
+# Local databases
+*.sqlite3
+*.db
