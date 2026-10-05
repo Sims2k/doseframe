@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+/* Teal is the framework's colour in the documentation, olive the instance. */
+:root {
+  --background: #ffffff;
+  --foreground: #14201f;
+  --card: #ffffff;
+  --card-foreground: #14201f;
+  --muted: #eef3f2;
+  --muted-foreground: #4b5d5b;
+  --border: #d3dedc;
+  --input: #b7c7c4;
+  --ring: #0f766e;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --destructive: #b42318;
+  --warn: #b45309;
+  --warn-foreground: #7a3a06;
+  --ok: #15803d;
+  --ok-foreground: #14532d;
+  --demo: #b42318;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-destructive: var(--destructive);
+  --color-warn: var(--warn);
+  --color-warn-foreground: var(--warn-foreground);
+  --color-ok: var(--ok);
+  --color-ok-foreground: var(--ok-foreground);
+  --color-demo: var(--demo);
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* {
+  border-color: var(--border);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}

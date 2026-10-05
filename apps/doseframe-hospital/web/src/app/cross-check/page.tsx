@@ -1,0 +1,128 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useCase } from "@/components/providers";
+import { Percent, Q, QuantityField } from "@/components/quantity";
+import { Alert } from "@/components/ui/alert";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { post, type ReverseCheckResponse } from "@/lib/api";
+import { sameDecimal } from "@/lib/numbers";
+
+/**
+ * Everything on one screen, in the order a second person checks it (GK-01). The second person
+ * types the rate they read on the pump themselves; a "confirm" button would not be an independent
+ * check (GK-03). Nothing here is stored.
+ */
+export default function CrossCheckPage() {
+  const { t } = useTranslation();
+  const { calculation } = useCase();
+  const [readRate, setReadRate] = useState<string | null>(null);
+  const [check, setCheck] = useState<ReverseCheckResponse | null>(null);
+
+  if (!calculation) {
+    return (
+      <div className="flex flex-col gap-4">
+        <h1 className="text-2xl font-bold">{t("cross.title")}</h1>
+        <Alert>{t("cross.empty")}</Alert>
+        <Link href="/calculate" className={buttonVariants()}>
+          {t("nav.calculate")}
+        </Link>
+      </div>
+    );
+  }
+
+  const c = calculation;
+  const expected = c.setting ?? c.exact_rate.value;
+  const compare = async () => {
+    if (!readRate) return;
+    setCheck(
+      await post<ReverseCheckResponse>("/reverse-checks", {
+        version_id: c.version.version_id,
+        weight: c.weight,
+        rate: { value: readRate, unit: "ml/h" },
+        prescribed_dose: c.dose,
+      }),
+    );
+  };
+  const matches = readRate !== null && sameDecimal(readRate, expected.value);
+
+  const rows: [string, React.ReactNode][] = [
+    [t("medication"), c.version.medication_name],
+    [t("cross.protocol"), `${c.version.protocol_name} · ${t("version_short", { number: c.version.number })}`],
+    [t("weight"), <Q key="w" q={c.weight} />],
+    [t("cross.stock"), c.stock?.label ?? "—"],
+    [t("preparation.drug_amount"), <Q key="a" q={c.preparation?.drug_amount} />],
+    [t("preparation.final_volume"), <Q key="v" q={c.preparation?.final_volume} />],
+    [t("preparation.final_concentration"), <Q key="c" q={c.preparation?.final_concentration} />],
+    [t("calculate.dose"), <Q key="d" q={c.dose} />],
+    [t("result.exact_rate"), <Q key="r" q={c.exact_rate.value} digits={6} />],
+    [t("result.setting"), <Q key="s" q={c.setting} />],
+    [t("result.dose_at_setting"), <Q key="ds" q={c.dose_at_setting?.value} />],
+    [t("result.deviation"), <Percent key="p" value={c.deviation_pct} />],
+  ];
+
+  return (
+    <div className="flex flex-col gap-5">
+      <h1 className="text-2xl font-bold">{t("cross.title")}</h1>
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("cross.values")}</CardTitle>
+          <CardDescription>{t("cross.values_text")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableBody>
+              {rows.map(([label, value], index) => (
+                <TableRow key={label}>
+                  <TableCell className="w-8 text-muted-foreground">{index + 1}</TableCell>
+                  <TableCell className="font-medium">{label}</TableCell>
+                  <TableCell>{value}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("cross.second_title")}</CardTitle>
+          <CardDescription>{t("cross.second_text")}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <div className="max-w-sm">
+            <QuantityField
+              label={t("cross.read_rate")}
+              unit="ml/h"
+              name="read_rate"
+              onValue={(v) => {
+                setReadRate(v);
+                setCheck(null);
+              }}
+            />
+          </div>
+          <div>
+            <Button onClick={compare} disabled={!readRate}>
+              {t("cross.compare")}
+            </Button>
+          </div>
+          {check && readRate && (
+            <Alert variant={matches ? "ok" : "warn"}>
+              <strong>{matches ? t("cross.same") : t("cross.different")}</strong>{" "}
+              {t("cross.expected")} <Q q={expected} />.{" "}
+              {check.status === "ok" && (
+                <>
+                  {t("check.delivered")}: <Q q={check.delivered_dose.value} /> (<Percent value={check.deviation_pct} />)
+                </>
+              )}
+            </Alert>
+          )}
+          <p className="text-xs text-muted-foreground">{t("cross.not_stored")}</p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
