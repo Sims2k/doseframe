@@ -1,7 +1,23 @@
-"""Protocols: preparation schemes (hot-spot 3) and, from M4, the governed protocol versions."""
+"""Protocols: governed protocol versions and their content.
+
+`ProtocolVersion` is the aggregate root: its preparation scheme (hot-spot 3), weight range,
+limits, reference cases and lifecycle state change only through its operations.
+"""
 
 from __future__ import annotations
 
+from doseframe.protocols.activation import activate_due
+from doseframe.protocols.device import DeviceProfile, Range
+from doseframe.protocols.diff import FieldChange, diff_contents, flatten
+from doseframe.protocols.errors import (
+    GovernanceError,
+    GuardFailedError,
+    IllegalTransitionError,
+    PermissionDeniedError,
+)
+from doseframe.protocols.limits import Limit, LimitTarget, WeightScope
+from doseframe.protocols.model import Actor, Medication, Protocol, UserRole
+from doseframe.protocols.reference import CaseDirection, CaseResult, ReferenceCase
 from doseframe.protocols.schemes import (
     IndividualPreparationScheme,
     Preparation,
@@ -12,14 +28,48 @@ from doseframe.protocols.schemes import (
     StockSolution,
     TwoStepPreparationScheme,
 )
+from doseframe.protocols.version import (
+    EventKind,
+    LifecycleEvent,
+    LifecycleState,
+    ProtocolVersion,
+    StateName,
+    VersionContent,
+)
 
 __all__ = [
+    "Actor",
+    "CaseDirection",
+    "CaseResult",
+    "DeviceProfile",
+    "EventKind",
+    "FieldChange",
+    "GovernanceError",
+    "GuardFailedError",
+    "IllegalTransitionError",
     "IndividualPreparationScheme",
+    "LifecycleEvent",
+    "LifecycleState",
+    "Limit",
+    "LimitTarget",
+    "Medication",
+    "PermissionDeniedError",
     "Preparation",
     "PreparationScheme",
     "PreparationStep",
+    "Protocol",
+    "ProtocolVersion",
+    "Range",
+    "ReferenceCase",
     "StandardConcentrationScheme",
+    "StateName",
     "StepKind",
     "StockSolution",
     "TwoStepPreparationScheme",
+    "UserRole",
+    "VersionContent",
+    "WeightScope",
+    "activate_due",
+    "diff_contents",
+    "flatten",
 ]
