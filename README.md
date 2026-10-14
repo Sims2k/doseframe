@@ -42,9 +42,13 @@ protocol role. Create real accounts with
 `uv run doseframe-hospital create-user --username … --display-name … --roles editor,approver`
 (the password comes from `DOSEFRAME_NEW_PASSWORD` or a prompt).
 
-There are no database migrations yet. After a schema change (this branch added optimistic
-locking and the device-profile history), delete the local `doseframe.sqlite3` and run
-`make seed` again.
+There are no database migrations yet. The database file records its schema version, and the app
+refuses to start on a file from an older version. Then delete the local `doseframe.sqlite3` and
+run `make seed` again.
+
+Sign-in and the ward code allow five failed attempts per address within 15 minutes. Signing out
+ends the session for every copy of the cookie. Live sessions are held in memory, so a restart
+signs everyone out.
 
 Configuration is by environment variables, all prefixed `DOSEFRAME_`: `DATABASE_URL`,
 `SECRET_KEY` (set it in any shared deployment), `WARD_ACCESS_TOKEN` (optional shared ward code for

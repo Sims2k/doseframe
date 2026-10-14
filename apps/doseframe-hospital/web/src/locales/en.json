@@ -169,6 +169,7 @@
     "network": "The server cannot be reached. Use the fallback procedure, for example the paper table.",
     "login_failed": "Username or password is wrong.",
     "ward_code_wrong": "The ward code is wrong.",
+    "too_many_attempts": "Too many failed attempts. Please try again in 15 minutes.",
     "ward_locked": "This ward needs its access code.",
     "not_signed_in": "Please sign in.",
     "session_expired": "The session has ended. Please sign in again.",

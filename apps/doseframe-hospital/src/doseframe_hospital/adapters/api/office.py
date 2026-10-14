@@ -16,6 +16,7 @@ from doseframe_hospital.adapters.api.deps import (
     Container,
     UserId,
     check_ward_token,
+    client_key,
     end_session,
     start_session,
     unlock_ward,
@@ -48,16 +49,20 @@ admin = APIRouter(prefix="/api/users", tags=["accounts"])
 
 @auth.post("/login")
 def login(body: LoginIn, request: Request, container: Container) -> dict[str, Any]:
+    key = client_key(request, "login")
+    container.attempts.check(key)
     account = container.users.authenticate(body.username, body.password)
     if account is None:
+        container.attempts.fail(key)
         raise ApiError(401, "login_failed", "username or password is wrong")
-    start_session(request, account.id)
+    container.attempts.clear(key)
+    start_session(request, container, account.id)
     return _account(account)
 
 
 @auth.post("/logout")
-def logout(request: Request) -> dict[str, bool]:
-    end_session(request)
+def logout(request: Request, container: Container) -> dict[str, bool]:
+    end_session(request, container)
     return {"ok": True}
 
 
@@ -74,8 +79,12 @@ def ward_status(request: Request, container: Container) -> dict[str, bool]:
 
 @auth.post("/ward")
 def ward_unlock(body: WardUnlockIn, request: Request, container: Container) -> dict[str, bool]:
+    key = client_key(request, "ward")
+    container.attempts.check(key)
     if not check_ward_token(container, body.token):
+        container.attempts.fail(key)
         raise ApiError(401, "ward_code_wrong", "the ward access code is wrong")
+    container.attempts.clear(key)
     unlock_ward(request)
     return {"required": True, "unlocked": True}
 

@@ -96,7 +96,11 @@ class PreparationScheme(ABC):
         """How the syringe is drawn up for this weight, from the chosen stock solution."""
 
     def validate(self) -> list[Finding]:
-        """Findings about the scheme's own data. A BLOCK here prevents approval (guard G1)."""
+        """Findings about the scheme's own data. A BLOCK here prevents approval (guard G1).
+
+        Subclasses call this as `PreparationScheme.validate(self)`: a zero-argument `super()`
+        fails inside slotted dataclasses on early Python 3.13 patch releases.
+        """
         findings = _check_quantity(self.final_volume, Role.VOLUME, "final_volume")
         if not self.diluent.strip():
             findings.append(_missing("diluent"))
@@ -176,7 +180,7 @@ class StandardConcentrationScheme(PreparationScheme):
         return _single_step(self, stock, self.drug_amount, self.final_concentration)
 
     def validate(self) -> list[Finding]:
-        findings = super().validate()
+        findings = PreparationScheme.validate(self)  # not super(): see PreparationScheme.validate
         findings += _check_quantity(self.drug_amount, Role.DRUG_AMOUNT, "drug_amount")
         if findings:
             return findings
@@ -218,7 +222,7 @@ class IndividualPreparationScheme(PreparationScheme):
         return (drug_amount / self.preparation_factor).to("kg")
 
     def validate(self) -> list[Finding]:
-        findings = super().validate()
+        findings = PreparationScheme.validate(self)  # not super(): see PreparationScheme.validate
         findings += _check_quantity(
             self.preparation_factor, Role.PREPARATION_FACTOR, "preparation_factor"
         )
@@ -309,7 +313,7 @@ class TwoStepPreparationScheme(PreparationScheme):
         return (drug_amount / self.preparation_factor).to("kg")
 
     def validate(self) -> list[Finding]:
-        findings = super().validate()
+        findings = PreparationScheme.validate(self)  # not super(): see PreparationScheme.validate
         findings += _check_quantity(
             self.dilution_product_volume, Role.VOLUME, "dilution_product_volume"
         )

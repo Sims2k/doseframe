@@ -63,6 +63,31 @@ class TestSignIn:
         assert "httponly" in cookie
         assert "samesite=strict" in cookie
 
+    def test_failed_logins_are_limited(self, client: TestClient) -> None:
+        for _ in range(5):
+            wrong = {"username": "editor", "password": "nope"}
+            assert client.post("/api/auth/login", json=wrong).status_code == 401
+        right = {"username": "editor", "password": "dev-editor-password"}
+        response = client.post("/api/auth/login", json=right)
+        assert response.status_code == 429
+        assert response.json()["error"]["code"] == "too_many_attempts"
+
+    def test_a_good_login_resets_the_count(self, client: TestClient) -> None:
+        for _ in range(4):
+            client.post("/api/auth/login", json={"username": "editor", "password": "nope"})
+        login(client, "editor")
+        for _ in range(4):
+            client.post("/api/auth/login", json={"username": "editor", "password": "nope"})
+        login(client, "editor")
+
+    def test_logout_ends_every_copy_of_the_cookie(self, app: FastAPI) -> None:
+        with TestClient(app) as browser, TestClient(app) as thief:
+            login(browser, "editor")
+            thief.cookies.update(browser.cookies)
+            assert thief.get("/api/auth/me").status_code == 200
+            browser.post("/api/auth/logout")
+            assert thief.get("/api/auth/me").status_code == 401
+
 
 class TestProtocolOffice:
     def test_overview(self, client: TestClient) -> None:
@@ -284,6 +309,13 @@ class TestWardAccess:
             assert wrong.status_code == 401
             assert client.post("/api/auth/ward", json={"token": "ward-7-code"}).status_code == 200
             assert client.get("/api/medications").status_code == 200
+
+    def test_wrong_ward_codes_are_limited(self, locked: FastAPI) -> None:
+        with TestClient(locked) as client:
+            for _ in range(5):
+                assert client.post("/api/auth/ward", json={"token": "guess"}).status_code == 401
+            response = client.post("/api/auth/ward", json={"token": "ward-7-code"})
+            assert response.status_code == 429
 
     def test_open_by_default(self, client: TestClient) -> None:
         assert client.get("/api/auth/ward").json() == {"required": False, "unlocked": True}

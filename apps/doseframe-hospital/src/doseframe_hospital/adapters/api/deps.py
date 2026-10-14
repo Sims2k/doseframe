@@ -1,6 +1,6 @@
 """Request dependencies: the container, the signed-in person, and ward access.
 
-The session cookie holds three keys, read and written only through the helpers below.
+The session cookie holds four keys, read and written only through the helpers below.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from doseframe_hospital.adapters.api.services import ApiServices
 _USER = "user_id"
 _SEEN = "seen"
 _WARD = "ward"
+_SID = "sid"
 
 
 def get_services(request: Request) -> ApiServices:
@@ -30,15 +31,24 @@ Container = Annotated[ApiServices, Depends(get_services)]
 # --- the session ----------------------------------------------------------------------------
 
 
-def start_session(request: Request, user_id: str) -> None:
+def start_session(request: Request, container: ApiServices, user_id: str) -> None:
+    container.sessions.close(request.session.get(_SID))
+    request.session[_SID] = container.sessions.open(user_id)
     request.session[_USER] = user_id
     request.session[_SEEN] = time.time()
 
 
-def end_session(request: Request) -> None:
-    """Signs the person out. Ward access is the ward's, so it stays."""
+def end_session(request: Request, container: ApiServices) -> None:
+    """Signs the person out, also in every copy of the cookie. Ward access stays."""
+    container.sessions.close(request.session.pop(_SID, None))
     request.session.pop(_USER, None)
     request.session.pop(_SEEN, None)
+
+
+def client_key(request: Request, scope: str) -> str:
+    """What the attempt limit counts under: what was tried, and from which address."""
+    host = request.client.host if request.client else "unknown"
+    return f"{scope}:{host}"
 
 
 def unlock_ward(request: Request) -> None:
@@ -72,13 +82,16 @@ def current_user(request: Request, container: Container) -> str:
     idle = container.session_idle_minutes * 60
     if not isinstance(user_id, str) or not isinstance(seen, (int, float)):
         raise ApiError(401, "not_signed_in", "please sign in")
+    if not container.sessions.is_live(request.session.get(_SID), user_id):
+        end_session(request, container)
+        raise ApiError(401, "not_signed_in", "please sign in")
     if time.time() - seen > idle:
-        end_session(request)
+        end_session(request, container)
         raise ApiError(401, "session_expired", "the session has ended, please sign in again")
     try:
         container.users.get_actor(user_id)
     except NotFoundError:
-        end_session(request)
+        end_session(request, container)
         raise ApiError(401, "not_signed_in", "please sign in") from None
     request.session[_SEEN] = time.time()
     return user_id

@@ -23,6 +23,7 @@ from doseframe import (
     default_registry,
     default_schemes,
 )
+from doseframe_hospital.adapters.api.guards import AttemptLimiter, SessionRegistry
 from doseframe_hospital.adapters.api.services import ApiServices
 from doseframe_hospital.adapters.persistence.codec import ContentCodec
 from doseframe_hospital.adapters.persistence.repository import SqlProtocolRepository
@@ -58,6 +59,8 @@ class DoseframeContainer:
             clock=self.clock,
             ward_access_token=self.settings.ward_access_token,
             session_idle_minutes=self.settings.session_idle_minutes,
+            sessions=SessionRegistry(),
+            attempts=AttemptLimiter(),
         )
 
     @classmethod

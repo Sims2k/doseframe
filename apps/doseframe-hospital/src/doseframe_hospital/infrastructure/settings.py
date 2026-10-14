@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import secrets
 from dataclasses import dataclass, field
@@ -29,6 +30,11 @@ class Settings:
         e = os.environ if env is None else env
         defaults = cls()
         origins = e.get("DOSEFRAME_CORS_ORIGINS")
+        if "DOSEFRAME_SECRET_KEY" not in e:
+            logging.getLogger("doseframe_hospital").warning(
+                "DOSEFRAME_SECRET_KEY is not set: a random key is used, so a restart ends "
+                "every session and ward unlock"
+            )
         return cls(
             database_url=e.get("DOSEFRAME_DATABASE_URL", defaults.database_url),
             secret_key=e.get("DOSEFRAME_SECRET_KEY", defaults.secret_key),

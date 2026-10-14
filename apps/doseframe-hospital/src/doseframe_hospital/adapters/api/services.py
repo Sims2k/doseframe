@@ -11,6 +11,7 @@ from doseframe import (
     MatchProtocolsUseCase,
     ProtocolOffice,
 )
+from doseframe_hospital.adapters.api.guards import AttemptLimiter, SessionRegistry
 from doseframe_hospital.adapters.persistence.codec import ContentCodec
 from doseframe_hospital.adapters.persistence.users import AccountAdministration, SqlUserDirectory
 
@@ -27,3 +28,5 @@ class ApiServices:
     clock: Clock
     ward_access_token: str | None
     session_idle_minutes: int
+    sessions: SessionRegistry
+    attempts: AttemptLimiter

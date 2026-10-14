@@ -169,6 +169,7 @@
     "network": "Der Server ist nicht erreichbar. Bitte das Ersatzverfahren verwenden, zum Beispiel die Papiertabelle.",
     "login_failed": "Benutzername oder Passwort ist falsch.",
     "ward_code_wrong": "Der Stationscode ist falsch.",
+    "too_many_attempts": "Zu viele Fehlversuche. Bitte in 15 Minuten erneut versuchen.",
     "ward_locked": "Diese Station braucht ihren Zugangscode.",
     "not_signed_in": "Bitte anmelden.",
     "session_expired": "Die Sitzung ist abgelaufen. Bitte erneut anmelden.",

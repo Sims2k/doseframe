@@ -8,6 +8,7 @@ import pytest
 
 from doseframe_hospital.infrastructure import cli
 from doseframe_hospital.infrastructure.container import DoseframeContainer
+from doseframe_hospital.infrastructure.database import SchemaMismatchError, create_database
 from doseframe_hospital.infrastructure.settings import Settings, SystemClock
 from doseframe_hospital.seed.loader import load_seed
 
@@ -67,3 +68,16 @@ def test_cli_serve(monkeypatch: pytest.MonkeyPatch) -> None:
     assert calls[0]["port"] == 8123
     assert calls[0]["factory"] is True
     assert calls[0]["access_log"] is False  # the app's own log leaves out address and query
+
+
+def test_an_old_database_is_refused(tmp_path: Path) -> None:
+    url = f"sqlite:///{tmp_path / 'old.sqlite3'}"
+    engine = create_database(url)
+    with engine.connect() as conn:
+        assert conn.exec_driver_sql("PRAGMA user_version").scalar() == 1
+        conn.exec_driver_sql("PRAGMA user_version = 0")
+        conn.commit()
+    engine.dispose()
+    with pytest.raises(SchemaMismatchError, match="seed"):
+        create_database(url)
+    assert create_database(f"sqlite:///{tmp_path / 'new.sqlite3'}") is not None
