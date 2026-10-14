@@ -1,0 +1,565 @@
+{
+  "demo_banner": "Demo – nicht für die klinische Anwendung. Nur fiktive Daten.",
+  "footer": "Doseframe ist ein Studienprojekt und kein Medizinprodukt. Es wählt keine Therapie, steuert keine Pumpe und speichert nichts über Patientinnen und Patienten.",
+  "language": "Sprache",
+  "nav": {
+    "label": "Hauptnavigation",
+    "calculate": "Neuer Perfusor",
+    "check": "Laufenden Perfusor prüfen",
+    "cross_check": "Gegenkontrolle",
+    "office": "Protokollpflege",
+    "open": "Menü öffnen"
+  },
+  "home": {
+    "title": "Perfusorberechnung",
+    "lead": "Übersetzt eine verordnete Dosis in Spritzenzubereitung und Laufrate, mit jedem Schritt und jeder Einheit sichtbar, und prüft eine laufende Pumpe rückwärts.",
+    "calculate_title": "Neuen Perfusor vorbereiten",
+    "calculate_text": "Protokoll nach Gewicht wählen, verordnete Dosis eingeben, Zubereitung und genaue Laufrate erhalten.",
+    "check_title": "Laufenden Perfusor prüfen",
+    "check_text": "Eingeben, was Spritzenetikett und Pumpe zeigen, und sehen, welche Dosis das Kind bekommt.",
+    "limits": "Das Werkzeug rechnet nur mit freigegebenen, veröffentlichten Protokollversionen. Im Zweifel zeigt es keine Zahl und nennt das Ersatzverfahren.",
+    "office_link": "Protokollpflege (Anmeldung nötig)",
+    "start": "Starten"
+  },
+  "medication": "Medikament",
+  "weight": "Gewicht",
+  "concentration": "Konzentration",
+  "version_short": "Version {{number}}",
+  "fictitious": "fiktiv",
+  "review_overdue": "Prüfdatum überschritten",
+  "notes": "Freigegebene Hinweise",
+  "optional": "optional",
+  "new_calculation": "Neue Berechnung",
+  "loading": "Wird geladen",
+  "close": "Schließen",
+  "ward": {
+    "title": "Stationszugang",
+    "description": "Diese Station schützt den Rechner mit einem gemeinsamen Zugangscode. Bitte einmal auf diesem Gerät eingeben.",
+    "code": "Stationscode",
+    "unlock": "Entsperren"
+  },
+  "severity": {
+    "info": "Hinweis",
+    "warn": "Warnung",
+    "block": "Gesperrt"
+  },
+  "scheme": {
+    "standard_concentration": "Standardkonzentration",
+    "individual_preparation": "Individuelle Zubereitung",
+    "two_step_preparation": "Zweistufige Zubereitung (Stammlösung)"
+  },
+  "input": {
+    "empty": "Bitte einen Wert eingeben.",
+    "not_a_number": "Keine Zahl. Bitte Ziffern und ein Dezimalkomma oder einen Punkt verwenden.",
+    "ambiguous": "Mehrdeutig: könnte als Tausendertrennzeichen gelesen werden. Bitte 1000 oder 1,0 schreiben.",
+    "leading_zero": "Bitte mit führender Null schreiben, zum Beispiel 0,05.",
+    "negative": "Negative Werte sind nicht möglich."
+  },
+  "picker": {
+    "text": "Das Werkzeug zeigt nur veröffentlichte Protokollversionen, deren Gewichtsbereich passt. Sie bestätigen die Version.",
+    "find": "Weiter",
+    "none": "Kein veröffentlichtes Protokoll deckt dieses Gewicht ab. Bitte das Ersatzverfahren verwenden.",
+    "confirm": "Diese Version verwenden"
+  },
+  "calculate": {
+    "stock": "Ausgangslösung (Wirkstärke)",
+    "dose": "Verordnete Dosis",
+    "dose_hint": "Genau in dieser Einheit; eine andere wird abgelehnt, nicht umgerechnet.",
+    "setting": "Zu prüfende Pumpeneinstellung",
+    "run": "Berechnen",
+    "heading_0": "Für wen?",
+    "heading_1": "Welches Protokoll?",
+    "heading_2": "Welche Dosis ist verordnet?",
+    "heading_3": "Vorbereiten und einstellen"
+  },
+  "result": {
+    "blocked_title": "Kein Ergebnis: bitte prüfen",
+    "exact_rate": "Genaue Laufrate",
+    "suggested": "Vorgeschlagene Einstellung (freigegebene Rundungsregel)",
+    "setting": "Pumpeneinstellung",
+    "dose_at_setting": "Rechnerische Dosis bei dieser Einstellung",
+    "deviation": "Abweichung",
+    "no_rounding_note": "Das Protokoll nennt keine Rundungsregel; deshalb schlägt das Werkzeug keine Einstellung vor, sondern zeigt, was Ihre Einstellung ergibt.",
+    "disclaimer": "Ein rechnerischer Wert, keine Messung am Patienten. Die Gegenkontrolle erfolgt nach dem Stationsstandard.",
+    "open_cross_check": "Gegenkontrolle öffnen",
+    "syringe": "Spritze vorbereiten",
+    "pump": "Pumpe einstellen",
+    "for": "Für",
+    "change_dose": "Dosis ändern",
+    "path_title": "Rechenweg",
+    "details_title": "Details",
+    "setting_title": "Pumpeneinstellung prüfen",
+    "setting_hint": "wenn die Pumpe die genaue Rate nicht annimmt",
+    "setting_run": "Einstellung prüfen",
+    "copy": "Kopieren",
+    "copied": "Ergebnis für die Gegenkontrolle kopiert.",
+    "print": "Drucken",
+    "copy_failed": "Kopieren ist in diesem Browser nicht erlaubt."
+  },
+  "preparation": {
+    "dilute": "Stammlösung: {{substance}}",
+    "drug_amount": "Wirkstoffmenge",
+    "final_volume": "Endvolumen",
+    "final_concentration": "Endkonzentration",
+    "stock": "Ausgangslösung",
+    "shelf_life": "Haltbarkeit",
+    "draw_from": "aus {{substance}} aufziehen",
+    "fill_up_to": "Mit {{substance}} auffüllen auf"
+  },
+  "steps": {
+    "dose_for_weight": "Dosis für dieses Gewicht",
+    "per_hour": "Pro Stunde statt pro Minute oder Tag",
+    "to_volume": "Milliliter statt Wirkstoffmenge",
+    "to_amount": "Wirkstoffmenge pro Stunde",
+    "per_weight": "Pro Kilogramm Körpergewicht",
+    "to_dose_unit": "In der verordneten Einheit",
+    "drug_amount": "Wirkstoffmenge in der Spritze",
+    "stock_volume": "Volumen der Stammlösung",
+    "final_concentration": "Endkonzentration"
+  },
+  "check": {
+    "rate": "Laufrate an der Pumpe",
+    "prescribed": "Verordnete Dosis",
+    "label_amount": "Wirkstoffmenge laut Etikett",
+    "label_volume": "Endvolumen laut Etikett",
+    "label_hint": "bei individuell zubereiteter Spritze",
+    "run": "Verabreichte Dosis berechnen",
+    "delivered": "Rechnerische Dosis",
+    "compared": "Verglichen mit",
+    "concentration_used": "Verwendete Konzentration",
+    "source_label": "laut Etikett",
+    "source_protocol": "laut Protokoll",
+    "protocol_concentration": "Protokollkonzentration für dieses Gewicht",
+    "prepared_for": "Spritze zubereitet für",
+    "label_title": "Werte vom Spritzenetikett",
+    "heading_0": "Welche Pumpe prüfen Sie?",
+    "heading_1": "Welches Protokoll?",
+    "heading_2": "Was zeigt die Pumpe?",
+    "heading_3": "Was zeigt die Pumpe?"
+  },
+  "cross": {
+    "title": "Gegenkontrolle",
+    "empty": "In diesem Fenster gibt es keine Berechnung. Bitte zuerst einen Perfusor berechnen; nach einem Neuladen bleibt nichts erhalten.",
+    "values": "Alle Werte in Prüfreihenfolge",
+    "values_text": "Jede Zeile mit Verordnung, Ampulle und Spritze vergleichen.",
+    "protocol": "Protokoll",
+    "stock": "Ausgangslösung",
+    "second_title": "Zweite Person: an der Pumpe abgelesenen Wert eingeben",
+    "second_text": "Lesen Sie die Laufrate selbst ab und geben Sie sie ein. Das Werkzeug vergleicht; ein Bestätigen-Knopf wäre keine unabhängige Kontrolle.",
+    "read_rate": "An der Pumpe abgelesene Laufrate",
+    "compare": "Vergleichen",
+    "same": "Stimmt mit der Berechnung überein.",
+    "different": "Weicht von der Berechnung ab.",
+    "expected": "Erwartete Einstellung:",
+    "not_stored": "Es wird nichts gespeichert. Die bestehende Dokumentation des Vier-Augen-Prinzips bleibt, wie sie ist."
+  },
+  "unavailable": {
+    "title": "Keine Berechnung möglich",
+    "withdrawn": "Diese Protokollversion wurde zurückgezogen.",
+    "superseded": "Eine neuere Version dieses Protokolls gilt. Bitte das Protokoll erneut wählen.",
+    "not_published": "Diese Version ist nicht veröffentlicht.",
+    "not_found": "Diese Protokollversion gibt es nicht.",
+    "storage_unavailable": "Der Protokollstatus kann gerade nicht bestätigt werden.",
+    "since": "Seit {{since}}",
+    "fallback": "Stattdessen",
+    "no_numbers": "Es werden keine Zahlen angezeigt, damit keine falsche Rate eingestellt werden kann."
+  },
+  "errors": {
+    "generic": "Etwas ist schiefgegangen. Bitte erneut versuchen oder das Ersatzverfahren verwenden.",
+    "network": "Der Server ist nicht erreichbar. Bitte das Ersatzverfahren verwenden, zum Beispiel die Papiertabelle.",
+    "login_failed": "Benutzername oder Passwort ist falsch.",
+    "ward_code_wrong": "Der Stationscode ist falsch.",
+    "too_many_attempts": "Zu viele Fehlversuche. Bitte in 15 Minuten erneut versuchen.",
+    "ward_locked": "Diese Station braucht ihren Zugangscode.",
+    "not_signed_in": "Bitte anmelden.",
+    "session_expired": "Die Sitzung ist abgelaufen. Bitte erneut anmelden.",
+    "permission_denied": "Ihrem Konto fehlt die Rolle, die dafür nötig ist.",
+    "not_found": "Das wurde nicht gefunden. Vielleicht wurde es entfernt.",
+    "guard_failed": "Dieser Schritt ist noch nicht möglich. Die Gründe stehen unten.",
+    "changed_meanwhile": "Jemand anderes hat diese Version inzwischen geändert. Bitte neu laden und erneut versuchen.",
+    "not_allowed": "Das ist nicht erlaubt.",
+    "own_account": "Sie können sich nicht selbst die Administratorrolle entziehen oder sich selbst deaktivieren.",
+    "invalid_content": "Der Protokollinhalt ist unvollständig oder ungültig.",
+    "invalid_account": "Die Kontodaten sind ungültig. Bitte Benutzername, Passwortregel und Rollen prüfen.",
+    "storage_unavailable": "Die Datenbank ist nicht erreichbar. Bitte später erneut versuchen oder das Ersatzverfahren verwenden.",
+    "invalid_input": "Eine Eingabe ist ungültig.",
+    "invalid_request": "Die Anfrage ist ungültig.",
+    "invalid_quantity": "Ein Wert hat eine Einheit, die hier nicht erlaubt ist.",
+    "internal_error": "Auf dem Server ist ein unerwarteter Fehler aufgetreten. Bitte das Ersatzverfahren verwenden."
+  },
+  "findings": {
+    "dose_unit_mismatch": "Die Dosis wurde in {{entered}} eingegeben, das Protokoll erwartet {{expected}}. Bitte Zeit- und Masseneinheit der Verordnung prüfen.",
+    "unit_role": "Ein Wert hat eine Einheit, die hier nicht passt.",
+    "incompatible_unit": "Die Einheiten passen nicht zusammen, zum Beispiel IE und mg.",
+    "invalid_input": "Eine Eingabe ist ungültig.",
+    "not_positive": "Werte müssen größer als null sein.",
+    "overdraw": "Das Entnahmevolumen wäre größer als das Endvolumen. Bitte Wirkstärke und Gewicht prüfen.",
+    "unknown_stock": "Diese Ausgangslösung ist für das Protokoll nicht freigegeben.",
+    "stock_does_not_match": "Die Ausgangslösung passt nicht zur Wirkstoffeinheit.",
+    "weight_out_of_scope": "{{weight}} liegt außerhalb des Bereichs {{scope}} dieses Protokolls. Bitte das passende Protokoll wählen.",
+    "dose_above_limit": "Die Dosis {{value}} liegt über der Grenze {{limit}}. Bitte die Verordnung prüfen, besonders die Zeiteinheit.",
+    "dose_below_limit": "Die Dosis {{value}} liegt unter der Grenze {{limit}}.",
+    "delivered_dose_above_limit": "Die verabreichte Dosis {{value}} liegt über der Grenze {{limit}}. Bitte Pumpe und Spritze jetzt prüfen.",
+    "delivered_dose_below_limit": "Die verabreichte Dosis {{value}} liegt unter der Grenze {{limit}}.",
+    "rate_above_limit": "Die Laufrate {{value}} liegt über der Grenze {{limit}}.",
+    "rate_below_limit": "Die Laufrate {{value}} liegt unter der Grenze {{limit}}.",
+    "setting_above_limit": "Die Einstellung {{value}} liegt über der Grenze {{limit}}.",
+    "setting_below_limit": "Die Einstellung {{value}} liegt unter der Grenze {{limit}}.",
+    "withdrawal_volume_above_limit": "Das Entnahmevolumen {{value}} liegt über der Grenze {{limit}}.",
+    "withdrawal_volume_below_limit": "Das Entnahmevolumen {{value}} liegt unter dem Minimum {{limit}}; es lässt sich nicht sicher abmessen.",
+    "limit_unit_mismatch": "Eine Grenze des Protokolls passt nicht zu dieser Einheit. Das Protokoll muss korrigiert werden.",
+    "device_not_on_file": "Kein Pumpenprofil hinterlegt: Die Eignung der Pumpe wurde nicht geprüft.",
+    "setting_not_settable": "Die Pumpe kann nicht auf {{value}} eingestellt werden.",
+    "setting_not_a_step": "{{value}} liegt zwischen zwei Pumpenschritten ({{step}}).",
+    "rate_outside_approved_range": "Die Laufrate {{value}} liegt außerhalb des freigegebenen Bereichs von {{device}}.",
+    "setting_outside_approved_range": "Die Einstellung {{value}} liegt außerhalb des freigegebenen Bereichs von {{device}}.",
+    "rate_below_low_rate_threshold": "Die Laufrate {{value}} liegt unter {{threshold}}. Bei sehr kleinen Raten ist die Förderung weniger verlässlich; bitte Schlepperlösung und Leitung prüfen.",
+    "setting_below_low_rate_threshold": "Die Einstellung {{value}} liegt unter {{threshold}}.",
+    "review_overdue": "Das Prüfdatum {{review_due}} ist überschritten. Die freigebende Ärztin oder der Arzt wird erinnert.",
+    "unknown_rounding_policy": "Das Protokoll nennt eine Rundungsregel, die nicht verfügbar ist.",
+    "label_incomplete": "Bitte Wirkstoffmenge und Endvolumen vom Etikett eingeben, oder keines von beiden.",
+    "label_concentration_differs": "Das Etikett ergibt {{label}}, das Protokoll {{protocol}}. Bitte die Spritze prüfen: ist es die richtige Zubereitung?",
+    "prepared_for_other_weight": "Diese Spritze wurde für {{implied_weight}} zubereitet; das Kind wiegt jetzt {{weight}}. Die Dosis ist mit dem Etikett berechnet.",
+    "missing_field": "Ein Pflichtfeld ist leer.",
+    "duplicate_stock": "Zwei Ausgangslösungen haben denselben Namen.",
+    "two_step_single_stock": "Eine zweistufige Zubereitung nennt genau ein Präparat.",
+    "dose_unit_does_not_match_stock": "Die Dosiseinheit passt nicht zur Ausgangslösung.",
+    "invalid_weight_scope": "Der Gewichtsbereich ist ungültig.",
+    "limit_without_justification": "Jede Grenze braucht eine schriftliche Begründung.",
+    "limit_severity": "Eine Grenze warnt oder sperrt.",
+    "limit_without_bound": "Eine Grenze braucht eine untere oder obere Schranke.",
+    "limit_bounds_reversed": "Die untere Schranke einer Grenze liegt über der oberen.",
+    "no_reference_case": "Mindestens ein Referenzfall ist nötig.",
+    "reference_case_units": "Ein Referenzfall verwendet Einheiten, die nicht zum Protokoll passen.",
+    "reference_case_out_of_scope": "Ein Referenzfall liegt außerhalb des Gewichtsbereichs.",
+    "reference_case_failed": "Referenzfall {{case}}: erwartet {{expected}}, berechnet {{computed}}.",
+    "unknown_scheme": "Unbekanntes Zubereitungsschema.",
+    "invalid_content": "Der Protokollinhalt ist unvollständig oder ungültig.",
+    "title": "Hinweise",
+    "justification": "Begründung: {{text}}"
+  },
+  "office": {
+    "protocols": "Protokolle",
+    "users": "Konten",
+    "username": "Benutzername",
+    "password": "Passwort",
+    "login": "Anmelden",
+    "logout": "Abmelden",
+    "overdue_title": "Prüfdatum überschritten – bitte prüfen:",
+    "review_due": "Prüfdatum",
+    "author": "Autor/in",
+    "reviewer": "Prüfer/in",
+    "effective_from": "Gültig ab",
+    "based_on": "basiert auf",
+    "lifecycle": "Lebenszyklus",
+    "derive": "Änderung beginnen",
+    "derive_hint": "Die veröffentlichte Version wird in einen neuen Entwurf kopiert; sie selbst wird nie bearbeitet.",
+    "changes": "Was sich geändert hat",
+    "reason": "Grund der Änderung",
+    "field": "Feld",
+    "before": "Vorher",
+    "after": "Nachher",
+    "reference_cases_text": "Rechenbeispiele mit bekanntem Ergebnis, mit diesen Werten nachgerechnet.",
+    "computed": "Berechnet",
+    "passed": "bestanden",
+    "failed": "nicht bestanden",
+    "edit": "Entwurf bearbeiten",
+    "content": "Inhalt",
+    "edit_hint": "Geänderte Felder sind markiert. Referenzfälle werden beim Tippen nachgerechnet.",
+    "save": "Entwurf speichern",
+    "submit": "Zur Prüfung einreichen",
+    "saved": "Entwurf gespeichert.",
+    "submitted": "Zur Prüfung eingereicht.",
+    "review": "Prüfung",
+    "review_hint": "Eine andere Person mit Freigaberolle prüft und gibt frei.",
+    "approve": "Freigeben",
+    "approved": "Freigegeben.",
+    "reject": "Ablehnen",
+    "reject_reason": "Grund der Ablehnung",
+    "rejected": "An die Autorin oder den Autor zurückgegeben.",
+    "withdraw": "Version zurückziehen",
+    "withdraw_hint": "Gilt sofort, auch auf offenen Bildschirmen. Das Klinikpersonal sieht dann statt Zahlen das Ersatzverfahren.",
+    "withdrawn": "Version zurückgezogen.",
+    "fallback": "Ersatzverfahren",
+    "history": "Verlauf",
+    "clear": "Wert entfernen",
+    "set": "Setzen",
+    "add": "Hinzufügen",
+    "remove": "Entfernen",
+    "admin_only": "Nur Administratoren verwalten Konten.",
+    "users_hint": "Die Kontenverwaltung gibt kein Recht über medizinische Inhalte.",
+    "display_name": "Name",
+    "roles": "Rollen",
+    "active": "Aktiv",
+    "new_user": "Neues Konto",
+    "create_user": "Konto anlegen",
+    "why": {
+      "not_author": "Sie haben diese Änderung nicht selbst geschrieben",
+      "approver_role": "Sie haben die Freigaberolle",
+      "complete": "Alle Pflichtfelder sind vollständig und stimmig",
+      "cases_pass": "Alle Referenzfälle ergeben ihr erwartetes Ergebnis"
+    },
+    "tab": {
+      "review": "Zu prüfen",
+      "drafts": "Entwürfe",
+      "active": "In Gebrauch",
+      "all": "Alle"
+    },
+    "tab_empty": {
+      "review": "Keine Version wartet auf Prüfung.",
+      "drafts": "Es wird kein Entwurf bearbeitet.",
+      "active": "Keine Version ist veröffentlicht oder geplant.",
+      "all": "Es gibt noch keine Protokollversionen."
+    },
+    "nothing_here": "Hier ist nichts",
+    "user_updated": "{{name}} aktualisiert.",
+    "user_created": "Konto für {{name}} angelegt.",
+    "new_user_hint": "Die Person meldet sich mit diesem Benutzernamen und Passwort an.",
+    "no_protocol_role_title": "Keine Protokollrolle",
+    "no_protocol_role": "Dieses Konto verwaltet nur Konten. Protokolle bearbeiten und freigeben setzt die Rolle Bearbeitung oder Freigabe voraus, die eine Administration vergeben kann.",
+    "you": "Sie",
+    "user_activated": "{{name}} kann sich wieder anmelden.",
+    "user_deactivated": "{{name}} kann sich nicht mehr anmelden.",
+    "active_hint": "Ein inaktives Konto kann sich nicht anmelden; sein Name bleibt im Verlauf der Versionen erhalten. Das eigene Konto lässt sich nicht deaktivieren.",
+    "password_rule": "Mindestens 10 Zeichen.",
+    "role_text": {
+      "editor": "Schreibt Entwürfe und reicht sie zur Prüfung ein.",
+      "approver": "Prüft Änderungen anderer und gibt sie frei.",
+      "admin": "Verwaltet Konten; keine Rechte an medizinischen Inhalten."
+    },
+    "more_actions": "Weitere Aktionen",
+    "previous_version": "Vorherige Version",
+    "ready_to_submit": "Vollständig, alle Referenzfälle bestanden",
+    "not_ready": "Noch nicht einreichbar: siehe Referenzfälle",
+    "unsaved": "Nicht gespeichert",
+    "reject_text": "Der Entwurf geht mit Ihrer Begründung an die Autorin oder den Autor zurück.",
+    "fallback_text": "Was das Personal stattdessen tun soll, z. B. die Papiertabelle.",
+    "cancel": "Abbrechen",
+    "no_changes": "Noch keine Änderungen",
+    "no_changes_text": "Dieser Entwurf entspricht noch der Version, auf der er beruht.",
+    "new_protocol": "Neues Protokoll",
+    "new_protocol_text": "Ein neues Protokoll beginnt als Entwurf, kopiert aus einem bestehenden. Werte und Referenzfälle anpassen, dann zur Prüfung einreichen.",
+    "create_draft": "Entwurf anlegen",
+    "choose": "Auswählen …",
+    "new_medication": "Neues Medikament …",
+    "medication_name": "Name des Medikaments",
+    "active_ingredient": "Wirkstoff",
+    "protocol_name": "Name des Protokolls",
+    "protocol_name_text": "So, wie das Personal es sieht, z. B. „Adrenalin < 10 kg“.",
+    "template": "Ausgehend von",
+    "template_text": "Alle Werte werden in den Entwurf kopiert; veröffentlicht wird erst nach der Freigabe.",
+    "protocol_created": "Entwurf für {{name}} angelegt.",
+    "save_short": "Speichern",
+    "submit_short": "Einreichen"
+  },
+  "states": {
+    "draft": "Entwurf",
+    "in_review": "In Prüfung",
+    "approved": "Freigegeben",
+    "published": "Veröffentlicht",
+    "superseded": "Abgelöst",
+    "withdrawn": "Zurückgezogen"
+  },
+  "events": {
+    "created": "Angelegt",
+    "derived": "Aus der veröffentlichten Version abgeleitet",
+    "edited": "Bearbeitet",
+    "submitted": "Eingereicht",
+    "rejected": "Abgelehnt",
+    "approved": "Freigegeben",
+    "published": "Veröffentlicht",
+    "superseded": "Abgelöst",
+    "withdrawn": "Zurückgezogen"
+  },
+  "roles": {
+    "editor": "Bearbeitung",
+    "approver": "Freigabe",
+    "admin": "Administration"
+  },
+  "fields": {
+    "weight_scope": "Gewichtsbereich",
+    "lower": "Untergrenze (eingeschlossen)",
+    "upper": "Obergrenze (ausgeschlossen)",
+    "dose_unit": "Dosiseinheit",
+    "scheme": "Zubereitung",
+    "final_volume": "Endvolumen",
+    "diluent": "Trägerlösung",
+    "stock_solutions": "Ausgangslösungen",
+    "label": "Bezeichnung",
+    "strength": "Stärke",
+    "concentration_unit": "Anzeigeeinheit der Konzentration",
+    "drug_amount": "Wirkstoffmenge",
+    "preparation_factor": "Zubereitungsfaktor",
+    "reference_rate": "Referenzrate",
+    "dilution_product_volume": "Stammlösung: Volumen Präparat",
+    "dilution_diluent_volume": "Stammlösung: Volumen Verdünnung",
+    "intermediate_diluent": "Stammlösung: Verdünnungsmittel",
+    "shelf_life_note": "Haltbarkeit (Text)",
+    "reference_cases": "Referenzfälle",
+    "direction": "Richtung",
+    "input": "Eingabe",
+    "expected": "Erwartetes Ergebnis",
+    "weight": "Gewicht",
+    "review_due": "Prüfdatum",
+    "limits": "Grenzen",
+    "target": "Gilt für",
+    "severity": "Schwere (2 Warnung, 3 Sperre)",
+    "justification": "Begründung",
+    "rounding_policy_key": "Rundungsregel",
+    "device_profile_id": "Pumpenprofil",
+    "notes": "Hinweise",
+    "source": "Quelle",
+    "fictitious": "Fiktive Daten",
+    "value": "Wert",
+    "unit": "Einheit"
+  },
+  "flow": {
+    "patient": "Patient",
+    "protocol": "Protokoll",
+    "dose": "Dosis",
+    "pump": "Pumpe",
+    "result": "Ergebnis",
+    "change": "Ändern",
+    "steps": "Schritte",
+    "keys_next": "weiter",
+    "keys_back": "zurück"
+  },
+  "demo_banner_short": "Demo · nicht klinisch verwenden",
+  "hints": {
+    "open": "Erklärung: {{topic}}",
+    "weight": {
+      "title": "Warum das Gewicht zählt",
+      "body": "Die Protokolle gelten für Gewichtsbereiche. Das Gewicht entscheidet, welche Protokollversionen passen, und geht bei gewichtsbezogenen Dosen in die Rechnung ein. Verwenden Sie das aktuell dokumentierte Gewicht."
+    },
+    "version": {
+      "title": "Protokollversionen",
+      "body": "Angeboten werden nur veröffentlichte Versionen, deren Gewichtsbereich dieses Gewicht enthält. Mit der Bestätigung beruhen alle folgenden Zahlen auf genau dieser Version."
+    },
+    "dose_unit": {
+      "title": "Die Dosiseinheit",
+      "body": "Geben Sie die Dosis in der Einheit des Protokolls ein, zum Beispiel µg/kg/min. Eine Dosis in einer anderen Einheit (pro Stunde, pro Tag) wird abgelehnt statt umgerechnet, weil stille Umrechnungen eine bekannte Ursache sechzigfacher Fehler sind."
+    },
+    "stock": {
+      "title": "Ausgangslösung",
+      "body": "Die fertige Wirkstärke, aus der Sie aufziehen, etwa Ampulle oder Durchstechflasche. Sie bestimmt, wie viele Milliliter Sie aufziehen. Wählen Sie die, die tatsächlich auf Station vorliegt."
+    },
+    "pump_rate": {
+      "title": "Die Laufrate",
+      "body": "Die Rate in ml/h, mit der diese Spritze die verordnete Dosis abgibt. Sie wird mit allen berechneten Stellen gezeigt; das Werkzeug rundet sie nicht für Sie."
+    },
+    "final_concentration": {
+      "title": "Endkonzentration",
+      "body": "Wie viel Wirkstoff jeder Milliliter der fertigen Spritze enthält. Sie gehört auf das Etikett, und die Laufrate beruht auf ihr."
+    },
+    "setting": {
+      "title": "Pumpeneinstellung prüfen",
+      "body": "Nimmt die Pumpe die genaue Rate nicht an, geben Sie die geplante Einstellung ein. Das Werkzeug zeigt, welche Dosis sie wirklich abgibt und wie weit diese von der Verordnung abweicht."
+    },
+    "deviation": {
+      "title": "Abweichung",
+      "body": "Der Unterschied zwischen der Dosis einer Einstellung und der verordneten Dosis in Prozent. Ein positiver Wert bedeutet mehr Wirkstoff als verordnet."
+    },
+    "unit_block": {
+      "title": "Warum es kein Ergebnis gibt",
+      "body": "Das Werkzeug hält an, statt zu raten, wenn ein Wert gegen die Regeln des Protokolls verstößt oder die falsche Einheit hat. Korrigieren Sie die Eingabe oder nutzen Sie das Ausweichverfahren; ein blockiertes Ergebnis zeigt nie eine verwendbare Zahl."
+    },
+    "limits": {
+      "title": "Warnungen",
+      "body": "Warnungen erscheinen ohne Klick. Sie halten nicht an, verlangen aber eine bewusste Entscheidung, etwa bei einer Laufrate unter dem, was die Pumpe zuverlässig fördert."
+    },
+    "no_rounding": {
+      "title": "Keine automatische Rundung",
+      "body": "Eine gerundete Laufrate verändert die Dosis. Solange das Protokoll keine freigegebene Rundungsregel nennt, zeigt das Werkzeug die genaue Rate und lässt Sie Ihre Einstellung prüfen."
+    },
+    "cross_check": {
+      "title": "Die Gegenkontrolle",
+      "body": "Eine zweite Person prüft unabhängig: Sie liest die Pumpe selbst ab und gibt den Wert ein. Das Werkzeug vergleicht nur; gespeichert wird nichts."
+    },
+    "running_rate": {
+      "title": "Laufenden Perfusor prüfen",
+      "body": "Hier wird rückwärts gerechnet: von der Laufrate an der Pumpe und der Konzentration der Spritze zur Dosis, die gerade verabreicht wird. Bei einer individuell hergestellten Spritze gelten die Werte auf ihrem Etikett."
+    },
+    "lifecycle": {
+      "title": "Versionsstatus",
+      "body": "Entwurf → In Prüfung → Freigegeben → Veröffentlicht → Abgelöst. Nur veröffentlichte Versionen erreichen die Station. Eine zurückgezogene Version gilt sofort nicht mehr; das Personal sieht dann das Ausweichverfahren."
+    },
+    "four_eyes": {
+      "title": "Vier-Augen-Prinzip",
+      "body": "Eine Änderung gibt eine andere Person als die Autorin oder der Autor frei, und zwar mit Freigaberolle. Die Anwendung erzwingt das; umgehen lässt es sich nicht."
+    },
+    "effective_from": {
+      "title": "Gültig ab",
+      "body": "Das Datum, ab dem die freigegebene Version auf Station gilt. Bis dahin bleibt die bisherige Version in Gebrauch; an diesem Tag wird sie automatisch abgelöst."
+    },
+    "review_due": {
+      "title": "Prüfdatum",
+      "body": "Jede veröffentlichte Version wird regelmäßig geprüft. Nach dem Datum bleibt sie nutzbar, aber die Freigabe sieht eine Erinnerung und das Stationspersonal einen Hinweis."
+    },
+    "derive": {
+      "title": "Eine Änderung beginnen",
+      "body": "Veröffentlichte Versionen werden nie bearbeitet. Eine Änderung beginnt als Kopie in einem neuen Entwurf, durchläuft die Prüfung und löst die alte Version erst nach der Freigabe ab."
+    },
+    "reference_cases": {
+      "title": "Referenzfälle",
+      "body": "Rechenbeispiele mit bekanntem Ergebnis, mit den Werten des Entwurfs nachgerechnet. Einreichen lässt sich ein Entwurf erst, wenn jeder Fall sein erwartetes Ergebnis liefert."
+    },
+    "withdraw": {
+      "title": "Version zurückziehen",
+      "body": "Für eine Version, die nicht mehr verwendet werden darf. Sie verschwindet sofort von der Station, auch auf offenen Bildschirmen, und stattdessen erscheint der Hinweis zum Ausweichverfahren."
+    },
+    "roles": {
+      "title": "Rollen",
+      "body": "Bearbeitung schreibt Entwürfe, Freigabe prüft sie (nie die eigenen), Administration verwaltet Konten. Eine Person kann mehrere Rollen haben; das Vier-Augen-Prinzip gilt trotzdem."
+    }
+  },
+  "login": {
+    "title": "Willkommen zurück",
+    "description": "Anmeldung zur Protokollpflege.",
+    "remember": "Benutzernamen auf diesem Gerät merken",
+    "show_password": "Passwort zeigen",
+    "hide_password": "Passwort verbergen",
+    "no_login_needed": "Für das Rechnen am Bett ist keine Anmeldung nötig.",
+    "to_calculator": "Zum Rechner"
+  },
+  "account": {
+    "menu": "Kontomenü für {{name}}"
+  },
+  "form": {
+    "scope": "Geltungsbereich",
+    "scope_text": "Für welche Patientinnen und Patienten das Protokoll gilt und in welcher Einheit die Dosis verordnet wird.",
+    "preparation": "Zubereitung",
+    "preparation_text": "Wie die Spritze vorbereitet wird.",
+    "limits_text": "Werte außerhalb einer Grenze warnen oder sperren, wie hier festgelegt.",
+    "no_limits": "Keine Grenzen festgelegt.",
+    "pump": "Pumpe und Rundung",
+    "pump_text": "Das Pumpenprofil bestimmt Schrittweite und Warnung bei niedriger Laufrate.",
+    "notes": "Hinweise und Quelle",
+    "notes_text": "Hinweise erscheinen beim Ergebnis; die Quelle belegt die Herkunft der Werte.",
+    "no_notes": "Keine Hinweise.",
+    "changed": "geändert",
+    "yes": "Ja",
+    "no": "Nein",
+    "cases_passed": "{{passed}} von {{all}} bestanden",
+    "target": {
+      "dose": "Dosis",
+      "rate": "Laufrate",
+      "withdrawal_volume": "Aufzuziehendes Volumen",
+      "setting": "Pumpeneinstellung"
+    },
+    "severity": {
+      "2": "Warnen",
+      "3": "Sperren"
+    },
+    "rounding": {
+      "none": "Keine Rundung (genaue Rate zeigen)",
+      "nearest_pump_step": "Nächster Pumpenschritt"
+    },
+    "direction": {
+      "dose_to_rate": "Dosis → Laufrate",
+      "rate_to_dose": "Laufrate → Dosis"
+    },
+    "label": {
+      "severity": "Bei Überschreitung"
+    }
+  }
+}

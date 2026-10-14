@@ -14,7 +14,7 @@
 
 % phase 1: match protocol by weight
 \begin{umlcall}[op={\lbl{\stepno{1} enter weight}}, return={\lbl{confirm version}}, dt=3]{user}{ui}
-  \begin{umlcall}[op={\lbl{\stepno{2} get\_protocols(medication, weight)}}, return={\lbl{matching versions}}, dt=3]{ui}{api}
+  \begin{umlcall}[op={\lbl{\stepno{2} post\_protocol\_matches(...)}}, return={\lbl{matching versions}}, dt=3]{ui}{api}
     \begin{umlcall}[op={\lbl{\stepno{3} find\_published(medication, weight)}}, return={\lbl{[v7]}}, dt=3]{api}{repo}
     \end{umlcall}
   \end{umlcall}
@@ -29,14 +29,16 @@
         \end{umlcall}
       \end{umlcall}
       \begin{umlfragment}[type=alt, label={unusable}, inner xsep=6]
-        \begin{umlcallself}[padding=1.5, op={\lbl{\stepno{9a} no numbers, name the fallback}}, dt=4]{uc}
+        \begin{umlcallself}[name=nonum, padding=1.5, op={\lbl{\stepno{9a} no numbers, name the fallback}}, dt=4]{uc}
         \end{umlcallself}
         \umlfpart[else]
-        \begin{umlcallself}[padding=1.5, dt=4, op={\lbl{\stepno{9b} calculate on v7, see Figure~\ref{fig:sequence-calculate}}}]{uc}
+        \begin{umlcallself}[name=calc, padding=1.5, dt=4, op={\lbl{\stepno{9b} calculate on v7, see Figure~\ref{fig:sequence-calculate}}}]{uc}
         \end{umlcallself}
       \end{umlfragment}
     \end{umlcall}
   \end{umlcall}
 \end{umlcall}
 \end{umlseqdiag}
+% stacked activations of the self-calls, drawn by hand because tikz-uml omits them
+\foreach \c in {nonum,calc} \draw[draw=inkColor, fill=actColor!12] ([xshift=2ex]et-\c.north west) rectangle ([xshift=2ex]eb-\c.south east);
 \end{tikzpicture}

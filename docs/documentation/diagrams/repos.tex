@@ -1,4 +1,5 @@
-% Two repositories: the public library (rings 1-2) and the private hospital app (rings 3-4).
+% One uv workspace, two packages: the library (rings 1-2) and the hospital app (rings 3-4).
+% Planned as two repositories; built as one workspace that can be split later (implementation spec D-02).
 \begin{tikzpicture}[font=\sffamily\scriptsize, text=inkColor,
   repo/.style={rounded corners=3pt, line width=0.9pt},
   pkg/.style={draw=actColor!60, fill=white, rounded corners=2pt, minimum width=5.6cm, minimum height=0.78cm, align=left,
@@ -8,32 +9,32 @@
 \newcommand{\pk}[4]{\node[#1] at #2 {\texttt{#3}\\[-1pt]{\color{mutedColor}\tiny #4}};}
 % ---------------- public library ----------------
 \draw[repo, draw=actColor, fill=frameworkFill] (0,0) rectangle (6.4,-9.0);
-\node[anchor=north west, font=\sffamily\small\bfseries] at (0.2,-0.15) {doseframe};
-\node[anchor=north west, text=mutedColor] at (0.2,-0.6) {public repository \textperiodcentered{} Python library on PyPI};
-\node[anchor=north west, text=mutedColor] at (0.2,-0.95) {\texttt{pip install doseframe} \textperiodcentered{} typed (\texttt{py.typed})};
-\pk{pkg}{(3.2,-1.85)}{units}{Quantity, Unit}
-\pk{pkg}{(3.2,-2.75)}{protocols}{ProtocolVersion, LifecycleState, schemes, cases}
-\pk{pkg}{(3.2,-3.65)}{calculation}{CalculationStrategy, default strategies, result}
-\pk{pkg}{(3.2,-4.55)}{rounding}{RoundingPolicy and three default rules}
-\pk{pkg}{(3.2,-5.45)}{checks}{Check, CheckChain, UnitCheck, LimitCheck, Finding}
+\node[anchor=north west, font=\sffamily\small\bfseries] at (0.2,-0.15) {packages/doseframe};
+\node[anchor=north west, text=mutedColor] at (0.2,-0.6) {library \textperiodcentered{} not yet published on PyPI};
+\node[anchor=north west, text=mutedColor] at (0.2,-0.95) {no runtime dependencies \textperiodcentered{} typed (\texttt{py.typed})};
+\pk{pkg}{(3.2,-1.85)}{units}{Quantity, Unit (five base dimensions)}
+\pk{pkg}{(3.2,-2.75)}{protocols}{ProtocolVersion, lifecycle, schemes, StockSolution}
+\pk{pkg}{(3.2,-3.65)}{calculation}{CalculationStrategy, default strategies, Derivation}
+\pk{pkg}{(3.2,-4.55)}{rounding}{RoundingPolicy and two default rules}
+\pk{pkg}{(3.2,-5.45)}{checks, findings}{Check, CheckChain, UnitCheck, LimitCheck; Finding}
 \node[ring, text=actColor!70!black] at (0.25,-6.0) {RING 1 \textperiodcentered{} ENTITIES};
-\pk{pkg}{(3.2,-6.7)}{use\_cases}{CalculateRateUseCase, AvailabilityGate, ports}
+\pk{pkg}{(3.2,-6.7)}{use\_cases}{interactors, ProtocolOffice, AvailabilityGate, ports}
 \node[ring, text=actColor!70!black] at (0.25,-7.25) {RING 2 \textperiodcentered{} USE CASES};
 \node[anchor=north west, text width=6.0cm, text=mutedColor, font=\sffamily\tiny] at (0.2,-7.55) {Public API = what \texttt{doseframe/\_\_init\_\_.py} exports, with semantic versioning. Licence plus a ``not a medical device'' notice. Contains no hospital data.};
 
 % ---------------- private hospital app ----------------
 \draw[repo, draw=investigateColor!60!black, fill=instanceFill] (8.4,0) rectangle (14.8,-9.0);
-\node[anchor=north west, font=\sffamily\small\bfseries] at (8.6,-0.15) {doseframe-\emph{hospital}};
-\node[anchor=north west, text=mutedColor] at (8.6,-0.6) {private repository \textperiodcentered{} application};
-\node[anchor=north west, text=mutedColor] at (8.6,-0.95) {depends on \texttt{doseframe}, pinned in \texttt{uv.lock}};
-\pk{ipkg}{(11.6,-1.85)}{adapters/}{CalculationRouter, SqliteProtocolRepository}
+\node[anchor=north west, font=\sffamily\small\bfseries] at (8.6,-0.15) {apps/doseframe-\emph{hospital}};
+\node[anchor=north west, text=mutedColor] at (8.6,-0.6) {application in the same uv workspace};
+\node[anchor=north west, text=mutedColor] at (8.6,-0.95) {depends on \texttt{doseframe} as a workspace member};
+\pk{ipkg}{(11.6,-1.85)}{adapters/}{api/ routers, persistence/ SqlProtocolRepository}
 \node[ring, text=investigateColor!50!black] at (8.65,-2.4) {RING 3 \textperiodcentered{} INTERFACE ADAPTERS};
-\pk{ipkg}{(11.6,-3.1)}{infrastructure/api/}{FastAPI app, DoseframeContainer}
-\pk{ipkg}{(11.6,-4.0)}{infrastructure/persistence/}{SQLite database and schema}
-\pk{ipkg}{(11.6,-4.9)}{infrastructure/web/}{Next.js app with shadcn/ui}
+\pk{ipkg}{(11.6,-3.1)}{infrastructure/}{FastAPI app, DoseframeContainer, settings, CLI}
+\pk{ipkg}{(11.6,-4.0)}{infrastructure/database.py}{SQLite engine and schema creation}
+\pk{ipkg}{(11.6,-4.9)}{web/}{Next.js app with shadcn/ui (pnpm)}
 \node[ring, text=investigateColor!50!black] at (8.65,-5.45) {RING 4 \textperiodcentered{} FRAMEWORKS AND DRIVERS};
-\pk{ipkg}{(11.6,-6.15)}{protocols/, config/}{approved protocol data, approver role, fallback}
-\node[anchor=north west, text width=6.0cm, text=mutedColor, font=\sffamily\tiny] at (8.6,-6.85) {Hospital plug-ins, such as its own checks, subclass the library's interfaces here and are registered in \texttt{DoseframeContainer}. Upgrading the library is a deliberate change to \texttt{uv.lock}.};
+\pk{ipkg}{(11.6,-6.15)}{seed/, settings}{fictitious protocol data, fallback text, ward code}
+\node[anchor=north west, text width=6.0cm, text=mutedColor, font=\sffamily\tiny] at (8.6,-6.85) {Hospital plug-ins, such as its own checks, subclass the library's interfaces here and are registered in \texttt{DoseframeContainer}. An import contract lets the app use only the library's public API.};
 
-\draw[-{Latex[length=3mm]}, draw=inkColor, line width=1pt] (8.4,-4.0) -- node[above, font=\sffamily\tiny, inner sep=2pt] {installs} node[below, font=\sffamily\tiny, text=mutedColor, inner sep=2pt] {\texttt{doseframe 1.x}} (6.4,-4.0);
+\draw[-{Latex[length=3mm]}, draw=inkColor, line width=1pt] (8.4,-4.0) -- node[above, font=\sffamily\tiny, inner sep=2pt] {imports} node[below, font=\sffamily\tiny, text=mutedColor, inner sep=2pt] {public API} (6.4,-4.0);
 \end{tikzpicture}

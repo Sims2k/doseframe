@@ -1,0 +1,436 @@
+{
+  "_comment": "FICTITIOUS DATA for development and the demo. Not clinical protocols. Values come from the worked examples of the specification and are not dosing recommendations.",
+  "users": [
+    {
+      "username": "editor",
+      "display_name": "Demo editor",
+      "password": "dev-editor-password",
+      "roles": [
+        "editor"
+      ]
+    },
+    {
+      "username": "editor2",
+      "display_name": "Second demo editor",
+      "password": "dev-editor2-password",
+      "roles": [
+        "editor"
+      ]
+    },
+    {
+      "username": "approver",
+      "display_name": "Demo approver (physician)",
+      "password": "dev-approver-password",
+      "roles": [
+        "approver"
+      ]
+    },
+    {
+      "username": "admin",
+      "display_name": "Demo administrator",
+      "password": "dev-admin-password",
+      "roles": [
+        "admin"
+      ]
+    }
+  ],
+  "device_profiles": [
+    {
+      "id": "demo-pump",
+      "name": "Demo syringe pump 50 ml",
+      "step_size": {
+        "value": "0.01",
+        "unit": "ml/h"
+      },
+      "settable_range": {
+        "lower": {
+          "value": "0.01",
+          "unit": "ml/h"
+        },
+        "upper": {
+          "value": "999.99",
+          "unit": "ml/h"
+        }
+      },
+      "approved_range": {
+        "lower": {
+          "value": "0.01",
+          "unit": "ml/h"
+        },
+        "upper": {
+          "value": "200",
+          "unit": "ml/h"
+        }
+      },
+      "low_rate_warning_below": {
+        "value": "0.1",
+        "unit": "ml/h"
+      }
+    }
+  ],
+  "medications": [
+    {
+      "name": "Adrenalin (fictitious)",
+      "active_ingredient": "Epinephrin",
+      "trade_names": [],
+      "protocols": [
+        {
+          "name": "Adrenalin < 10 kg",
+          "content": {
+            "weight_scope": {
+              "lower": null,
+              "upper": {
+                "value": "10",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "µg/kg/min",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
+              "diluent": "G 5 %",
+              "stock_solutions": [
+                {
+                  "label": "Adrenalin 1 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "1",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "µg/ml",
+              "drug_amount": {
+                "value": "1.5",
+                "unit": "mg"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "2.4",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "0.02",
+                  "unit": "µg/kg/min"
+                },
+                "expected": {
+                  "value": "0.096",
+                  "unit": "ml/h"
+                }
+              },
+              {
+                "direction": "rate_to_dose",
+                "weight": {
+                  "value": "2.4",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "0.1",
+                  "unit": "ml/h"
+                },
+                "expected": {
+                  "value": "0.020833",
+                  "unit": "µg/kg/min"
+                }
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "1",
+                  "unit": "µg/kg/min"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "2",
+                  "unit": "µg/kg/min"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "demo-pump",
+            "notes": [
+              "Carrier solution runs in parallel (fictitious note)"
+            ],
+            "source": "Fictitious example for development - not a clinical protocol",
+            "fictitious": true
+          },
+          "publish": true,
+          "draft": {
+            "change_reason": "Demo: a change in progress for the protocol office"
+          }
+        },
+        {
+          "name": "Adrenalin ≥ 10 kg",
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "10",
+                "unit": "kg"
+              },
+              "upper": null
+            },
+            "dose_unit": "µg/kg/min",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
+              "diluent": "G 5 %",
+              "stock_solutions": [
+                {
+                  "label": "Adrenalin 1 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "1",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "µg/ml",
+              "drug_amount": {
+                "value": "15",
+                "unit": "mg"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "20",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "0.05",
+                  "unit": "µg/kg/min"
+                },
+                "expected": {
+                  "value": "0.2",
+                  "unit": "ml/h"
+                }
+              },
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "10",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "0.05",
+                  "unit": "µg/kg/min"
+                },
+                "expected": {
+                  "value": "0.1",
+                  "unit": "ml/h"
+                }
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "1",
+                  "unit": "µg/kg/min"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "2",
+                  "unit": "µg/kg/min"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "demo-pump",
+            "notes": [
+              "Carrier solution runs in parallel (fictitious note)"
+            ],
+            "source": "Fictitious example for development - not a clinical protocol",
+            "fictitious": true
+          },
+          "publish": true
+        }
+      ]
+    },
+    {
+      "name": "Insulin (fictitious)",
+      "active_ingredient": "Insulin human",
+      "trade_names": [],
+      "protocols": [
+        {
+          "name": "Insulin, two-step preparation",
+          "content": {
+            "weight_scope": {
+              "lower": null,
+              "upper": null
+            },
+            "dose_unit": "IU/kg/h",
+            "scheme": {
+              "kind": "two_step_preparation",
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
+              "diluent": "NaCl 0.9 %",
+              "stock_solutions": [
+                {
+                  "label": "Insulin U100 (fictitious)",
+                  "strength": {
+                    "value": "100",
+                    "unit": "IU/ml"
+                  }
+                }
+              ],
+              "concentration_unit": null,
+              "dilution_product_volume": {
+                "value": "1",
+                "unit": "ml"
+              },
+              "dilution_diluent_volume": {
+                "value": "9",
+                "unit": "ml"
+              },
+              "intermediate_diluent": "Aqua",
+              "preparation_factor": {
+                "value": "5",
+                "unit": "IU/kg"
+              },
+              "shelf_life_note": "Stock solution 24 h in the fridge (fictitious)",
+              "reference_rate": {
+                "value": "1",
+                "unit": "ml/h"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "rate_to_dose",
+                "weight": {
+                  "value": "3",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "1",
+                  "unit": "ml/h"
+                },
+                "expected": {
+                  "value": "0.1",
+                  "unit": "IU/kg/h"
+                }
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "0.1",
+                  "unit": "IU/kg/h"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "demo-pump",
+            "notes": [],
+            "source": "Fictitious example for development - not a clinical protocol",
+            "fictitious": true
+          },
+          "publish": true
+        }
+      ]
+    },
+    {
+      "name": "Example drug B (fictitious)",
+      "active_ingredient": "fictitious",
+      "trade_names": [],
+      "protocols": [
+        {
+          "name": "Example B, individual preparation",
+          "content": {
+            "weight_scope": {
+              "lower": null,
+              "upper": null
+            },
+            "dose_unit": "µg/kg/min",
+            "scheme": {
+              "kind": "individual_preparation",
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
+              "diluent": "NaCl 0.9 %",
+              "stock_solutions": [
+                {
+                  "label": "Example drug 1 mg/ml",
+                  "strength": {
+                    "value": "1",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "µg/ml",
+              "preparation_factor": {
+                "value": "0.3",
+                "unit": "mg/kg"
+              },
+              "reference_rate": {
+                "value": "1",
+                "unit": "ml/h"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "rate_to_dose",
+                "weight": {
+                  "value": "3",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "1",
+                  "unit": "ml/h"
+                },
+                "expected": {
+                  "value": "0.1",
+                  "unit": "µg/kg/min"
+                }
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [],
+            "rounding_policy_key": "none",
+            "device_profile_id": "demo-pump",
+            "notes": [],
+            "source": "Fictitious example for development - not a clinical protocol",
+            "fictitious": true
+          },
+          "publish": true
+        }
+      ]
+    }
+  ]
+}

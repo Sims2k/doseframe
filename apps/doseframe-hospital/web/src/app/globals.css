@@ -1,0 +1,98 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/public-sans";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Doseframe's palette borrows from its documentation: deep pine teal for the framework, a sage
+ * olive for the hospital, on warm paper instead of a cold white. Red is kept for blocking only,
+ * amber for warnings, so colour keeps its meaning at the bedside.
+ *
+ * Type: Fraunces for headings (a little warmth), Public Sans for text (made for public-service
+ * legibility), IBM Plex Mono for every number with a unit (unambiguous digits, tabular).
+ */
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.982 0.006 85);
+  --foreground: oklch(0.24 0.025 220);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.24 0.025 220);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.24 0.025 220);
+  --primary: oklch(0.43 0.075 195);
+  --primary-foreground: oklch(0.985 0.008 95);
+  --secondary: oklch(0.955 0.012 90);
+  --secondary-foreground: oklch(0.3 0.03 210);
+  --muted: oklch(0.958 0.008 85);
+  --muted-foreground: oklch(0.5 0.022 220);
+  --accent: oklch(0.935 0.035 125);
+  --accent-foreground: oklch(0.33 0.06 128);
+  --destructive: oklch(0.54 0.19 27);
+  --border: oklch(0.905 0.011 85);
+  --input: oklch(0.87 0.013 85);
+  --ring: oklch(0.55 0.08 195);
+  --warning: oklch(0.72 0.15 70);
+  --warning-soft: oklch(0.965 0.04 85);
+  --warning-foreground: oklch(0.42 0.09 55);
+  --success: oklch(0.58 0.11 150);
+  --success-soft: oklch(0.955 0.035 150);
+  --success-foreground: oklch(0.36 0.07 155);
+  --demo: oklch(0.5 0.17 27);
+}
+
+@theme inline {
+  --font-sans: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", ui-serif, Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-foreground: var(--success-foreground);
+  --color-demo: var(--demo);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "ss01";
+  }
+  h1,
+  h2 {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
+  }
+}

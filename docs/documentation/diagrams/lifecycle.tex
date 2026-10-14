@@ -28,7 +28,7 @@
 \node[anchor=south] at ($(init.east)!0.5!(draft.west)+(0,0.1)$) {derive\_draft(author)};
 \node[anchor=south] at ($(draft.15)!0.5!(review.165)+(0,0.1)$)        {\stepno{1} submit()};
 \node[anchor=north] at ($(draft.-15)!0.5!(review.-165)+(0,-0.1)$)     {\stepno{2} reject(reason)};
-\node[anchor=south] at ($(review.east)!0.5!(approved.west)+(0,0.1)$)  {\stepno{3} approve(reviewer)};
+\node[anchor=south, align=center] at ($(review.east)!0.5!(approved.west)+(0,0.1)$)  {\stepno{3} approve(reviewer,\\effective\_from)};
 \node[anchor=north] at ($(review.east)!0.5!(approved.west)+(0,-0.1)$) {[G1]};
 \node[anchor=south] at ($(approved.east)!0.5!(published.west)+(0,0.1)$)  {\stepno{4} publish(today)};
 \node[anchor=north] at ($(approved.east)!0.5!(published.west)+(0,-0.1)$) {[G2]};
@@ -40,7 +40,7 @@
 
 \umlnote[x=5.6, y=3.6, width=6.4cm]{review}{%
   G1: reviewer $\neq$ author, reviewer holds the approver role, every preparation field the scheme requires is filled, and every reference case gives its expected result.\\
-  G2: today $\geq$ effective\_from.}
+  G2: today $\geq$ effective\_from. publish() and supersede() are not user actions: activation calls them on the start date.}
 \umlnote[x=20, y=3.6, width=5.6cm]{published}{%
-  Only Published versions reach the calculator. When review\_due passes, the version is flagged, not withdrawn; what happens next is still open.}
+  Only Published versions reach the calculator. When review\_due passes, the version is flagged in the protocol office and its calculations carry a warning; it is not withdrawn.}
 \end{tikzpicture}

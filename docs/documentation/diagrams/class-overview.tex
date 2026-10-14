@@ -1,0 +1,131 @@
+% Unified class diagram: every class of the three detailed class diagrams, names only.
+% Fill and border say what a class is: frozen spot, hot-spot, default plug-in, planned, or instance.
+% Attributes, operations, and multiplicities are in class-governance, class-calculation, and class-instance.
+% Built on its own as doseframe-class-overview.pdf (A3) and shown as a full page in both documents.
+\begin{tikzpicture}[font=\sffamily\small]
+\tikzset{
+  frozen/.style={fill=frameworkFill, draw=actColor},
+  hot/.style={fill=patternColor!14, draw=patternColor},
+  plug/.style={fill=white, draw=actColor},
+  planned/.style={fill=white, draw=mutedColor, text=mutedColor, dashed},
+  inst/.style={fill=instanceFill, draw=investigateColor!60!black},
+  bus/.style={draw=inkColor, line width=0.4pt},
+  wire/.style={draw=inkColor, dashed, line width=0.4pt, -{Straight Barb[length=1.6mm]}},
+  stereo/.style={font=\sffamily\scriptsize, inner sep=1.5pt}}
+% hot-spot number, above the class's top right corner
+\newcommand{\hs}[2]{\node[font=\sffamily\scriptsize\bfseries, text=white, fill=patternColor, rounded corners=1pt,
+  inner sep=1.5pt, anchor=south east] at ([yshift=1pt]#1.north east) {hot-spot \##2};}
+
+% ================= governance (top left) =================
+\umlsimpleclass[x=1.5, y=0, frozen]{Medication}
+\umlsimpleclass[x=7, y=0, frozen]{Protocol}
+\umlsimpleclass[x=12.5, y=0, frozen]{WeightScope}
+\umlsimpleclass[x=-4.2, y=-3.5, type=interface, hot]{ProtocolRepository}
+\umlsimpleclass[x=7, y=-3.5, frozen]{ProtocolVersion}
+\umlsimpleclass[x=14, y=-3.5, type=abstract, frozen]{LifecycleState}
+\foreach \s/\y in {Draft/0, InReview/-1.3, Approved/-2.6, Published/-3.9, Superseded/-5.2, Withdrawn/-6.5}
+  \umlsimpleclass[x=20, y=\y, frozen]{\s};
+\umlsimpleclass[x=0.5, y=-7.5, frozen]{ReferenceCase}
+\umlsimpleclass[x=4.4, y=-7.5, frozen]{Limit}
+\umlsimpleclass[x=10.5, y=-7.5, frozen]{DeviceProfile}
+\umlsimpleclass[x=-4.2, y=-7.5, inst]{SqlProtocolRepository}
+
+\umlassoc{Medication}{Protocol}
+\umlcompo{ProtocolVersion}{WeightScope}
+\umlcompo{Protocol}{ProtocolVersion}
+\umlassoc[arg2=state]{ProtocolVersion}{LifecycleState}
+\umldep{ProtocolRepository}{ProtocolVersion}
+\umlcompo{ProtocolVersion}{ReferenceCase}
+\umlcompo{ProtocolVersion}{Limit}
+\umlaggreg{ProtocolVersion}{DeviceProfile}
+\umlimpl{SqlProtocolRepository}{ProtocolRepository}
+% the six states share one generalization arrow (tree notation)
+\foreach \s in {Draft, InReview, Approved, Published, Superseded, Withdrawn} \draw[bus] (\s.west) -- (18.2,0 |- \s.west);
+\draw[bus] (18.2,0) -- (18.2,-6.5);
+\draw[bus, -{Triangle[open, length=2.6mm, width=2.4mm]}] (18.2,-3.5) -- (LifecycleState.east);
+
+% ================= preparation and calculation formulas (bottom left) =================
+\umlsimpleclass[x=7, y=-10.8, type=abstract, hot]{PreparationScheme}
+\umlsimpleclass[x=1, y=-13.8, plug]{StandardConcentrationScheme}
+\umlsimpleclass[x=7, y=-15.3, plug]{IndividualPreparationScheme}
+\umlsimpleclass[x=13, y=-13.8, plug]{TwoStepPreparationScheme}
+\umlsimpleclass[x=1, y=-18.3, plug]{StandardConcentrationStrategy}
+\umlsimpleclass[x=7, y=-19.8, plug]{IndividualPreparationStrategy}
+\umlsimpleclass[x=13, y=-18.3, plug]{TwoStepPreparationStrategy}
+\umlsimpleclass[x=7, y=-23, type=interface, hot]{CalculationStrategy}
+
+\umlcompo{ProtocolVersion}{PreparationScheme}
+\umlinherit[geometry=|-]{StandardConcentrationScheme}{PreparationScheme}
+\umlinherit{IndividualPreparationScheme}{PreparationScheme}
+\umlinherit[geometry=|-]{TwoStepPreparationScheme}{PreparationScheme}
+\umldep{StandardConcentrationScheme}{StandardConcentrationStrategy}
+\umldep{IndividualPreparationScheme}{IndividualPreparationStrategy}
+\umldep{TwoStepPreparationScheme}{TwoStepPreparationStrategy}
+\umlimpl[geometry=|-]{StandardConcentrationStrategy}{CalculationStrategy}
+\umlimpl{IndividualPreparationStrategy}{CalculationStrategy}
+\umlimpl[geometry=|-]{TwoStepPreparationStrategy}{CalculationStrategy}
+\node[stereo, anchor=west] at ($(StandardConcentrationScheme.south)!0.5!(StandardConcentrationStrategy.north)+(0.1,0)$) {\guillemotleft creates\guillemotright};
+\node[stereo, anchor=west] at ($(IndividualPreparationScheme.south)!0.5!(IndividualPreparationStrategy.north)+(0.1,0)$) {\guillemotleft creates\guillemotright};
+\node[stereo, anchor=west] at ($(TwoStepPreparationScheme.south)!0.5!(TwoStepPreparationStrategy.north)+(0.1,0)$) {\guillemotleft creates\guillemotright};
+
+% ================= calculation kernel (right) =================
+\umlsimpleclass[x=29, y=0, inst]{CalculationRouter}
+\umlsimpleclass[x=36.5, y=0, inst]{DoseframeContainer}
+\umlsimpleclass[x=29, y=-3.5, frozen]{CalculateRateUseCase}
+\umlsimpleclass[x=24.2, y=-7, frozen]{AvailabilityGate}
+\umlsimpleclass[x=29, y=-7, frozen]{RoundingPolicyRegistry}
+\umlsimpleclass[x=34.5, y=-7, frozen]{CheckChain}
+\umlsimpleclass[x=36.5, y=-3.5, frozen]{CalculationResult}
+\umlsimpleclass[x=40.8, y=-3.5, frozen]{Finding}
+\umlsimpleclass[x=29, y=-10.8, type=interface, hot]{RoundingPolicy}
+\umlsimpleclass[x=34.5, y=-10.8, type=interface, hot]{Check}
+\umlsimpleclass[x=24.6, y=-14.6, plug]{NoAutoRounding}
+\umlsimpleclass[x=29, y=-16.2, plug]{NearestPumpStepRounding}
+\umlsimpleclass[x=24.6, y=-17.8, type=future, planned]{VialSizeRounding}
+\umlsimpleclass[x=33.6, y=-14.6, plug]{UnitCheck}
+\umlsimpleclass[x=37.4, y=-14.6, plug]{LimitCheck}
+\umlsimpleclass[x=40.8, y=-7, frozen]{Quantity}
+\umlsimpleclass[x=40.8, y=-10.8, frozen]{Unit}
+
+\umldep{CalculationRouter}{CalculateRateUseCase}
+\umldep{DoseframeContainer}{CalculateRateUseCase}
+\umldep[geometry=-|]{CalculateRateUseCase}{AvailabilityGate}
+\umldep{CalculateRateUseCase}{RoundingPolicyRegistry}
+\umldep{CalculateRateUseCase}{CheckChain}
+\umldep{CalculateRateUseCase}{CalculationResult}
+\umlcompo{CalculationResult}{Finding}
+\umlassoc{RoundingPolicyRegistry}{RoundingPolicy}
+\umlaggreg{CheckChain}{Check}
+\umlcompo{Quantity}{Unit}
+\umlimpl[geometry=-|]{NoAutoRounding}{RoundingPolicy}
+\umlimpl{NearestPumpStepRounding}{RoundingPolicy}
+\umlimpl[geometry=-|]{VialSizeRounding}{RoundingPolicy}
+\umlimpl[geometry=|-]{UnitCheck}{Check}
+\umlimpl[geometry=|-]{LimitCheck}{Check}
+\node[stereo, anchor=south] at ($(CalculateRateUseCase.east)!0.5!(CalculationResult.west)$) {\guillemotleft creates\guillemotright};
+\node[stereo, anchor=west] at ($(DoseframeContainer.south west)+(0.1,-0.75)$) {\guillemotleft builds\guillemotright};
+% the use case depends on the formula through CalculationStrategy (hot-spot #1)
+\draw[wire] ([xshift=6pt]CalculateRateUseCase.south west) |- (22.2,-5.2) |- (7,-24.6) -- (CalculationStrategy.south);
+% composition root: wires the instance's storage and the registered rounding rules
+\draw[wire] (DoseframeContainer.north) -- ++(0,1.2) -| (-8,0) |- (SqlProtocolRepository.west);
+\node[stereo, anchor=south west] at (-7.9,1.2) {\guillemotleft injects\guillemotright};
+\draw[wire] (DoseframeContainer.east) -- ++(1.2,0) |- (NearestPumpStepRounding.east);
+\node[stereo, anchor=south east] at ($(NearestPumpStepRounding.east)+(7.6,0)$) {\guillemotleft registers\guillemotright};
+
+% hot-spot numbers
+\hs{CalculationStrategy}{1}
+\hs{RoundingPolicy}{2}
+\hs{PreparationScheme}{3}
+\hs{Check}{4}
+\hs{ProtocolRepository}{5}
+
+% ================= legend =================
+\begin{scope}[every node/.style={font=\sffamily\small}, box/.style={minimum width=1.1cm, minimum height=0.5cm}]
+\node[anchor=west, font=\sffamily\small\bfseries] (l0) at (-8,-26.8) {Legend};
+\node[frozen, box, right=0.6cm of l0] (b1) {};  \node[right=0.15cm of b1] (l1) {frozen spot: same in every hospital};
+\node[hot, box, right=0.9cm of l1] (b2) {};     \node[right=0.15cm of b2] (l2) {hot-spot: interface or abstract class a hospital fills};
+\node[plug, box, right=0.9cm of l2] (b3) {};    \node[right=0.15cm of b3] (l3) {default plug-in: shipped by the framework, replaceable};
+\node[planned, box, right=0.9cm of l3] (b4) {}; \node[right=0.15cm of b4] (l4) {planned, not in version~1};
+\node[inst, box, right=0.9cm of l4] (b5) {};    \node[right=0.15cm of b5] (l5) {Doseframe instance: this hospital's code};
+\end{scope}
+\end{tikzpicture}

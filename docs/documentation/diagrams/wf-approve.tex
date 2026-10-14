@@ -1,4 +1,5 @@
-% Wireframe, flow 3: review, approve and publish a protocol version (four-eyes rule).
+% Wireframe, flow 3: review and approve a protocol version (four-eyes rule); publication follows
+% automatically on the start date set at approval (activation, implementation spec D-07).
 % All values are fictitious demo data; lifecycle as in lifecycle.tex (guards G1, G2).
 \begin{tikzpicture}[font=\sffamily\scriptsize]
 % ---- screen 1: review the change ----
@@ -35,10 +36,10 @@
 
 \draw[-{Latex[length=2.5mm]}, actColor, line width=1pt] (7.45,-5.0) -- (7.95,-5.0);
 
-% ---- screen 2: publish ----
+% ---- screen 2: approved, scheduled for publication ----
 \begin{scope}[xshift=8cm]
 \wfscreen{7.4}{9.4}{Doseframe \textperiodcentered{} \tr{Protocol office}{Protokollpflege}}
-\node[wfhead] at (0.35,-1.15) {\tr{Publish version 8}{Version 8 ver\"offentlichen}};
+\node[wfhead] at (0.35,-1.15) {\tr{Version 8 approved}{Version 8 freigegeben}};
 \foreach \t/\x/\st in {{\tr{Draft}{Entwurf}}/0.35/0, {\tr{In review}{In Pr\"ufung}}/2.05/0, {\tr{Approved}{Freigegeben}}/3.75/1, {\tr{Published}{Ver\"offentlicht}}/5.45/0} {
   \ifnum\st=1
     \draw[draw=actColor, fill=actColor, rounded corners=6pt] (\x,-1.85) rectangle ++(1.6,-0.5);
@@ -51,7 +52,7 @@
 \wfmark{(-0.3,-2.1)}{4}
 \wffield{(0.35,-3.05)}{3.2}{\tr{Valid from}{G\"ultig ab}}{01.10.2026}{}
 \wfmark{(-0.3,-3.3)}{5}
-\wfnote{(0.35,-3.8)}{6.7}{\tr{From this date the calculator uses version 8. Version 7 becomes superseded and stays in the history.}{Ab diesem Datum rechnet das Tool mit Version 8. Version 7 wird abgel\"ost und bleibt im Verlauf sichtbar.}}
+\wfnote{(0.35,-3.8)}{6.7}{\tr{Set when approving. On this date version 8 is published automatically and version 7 becomes superseded; it stays in the history.}{Bei der Freigabe gesetzt. An diesem Datum wird Version 8 automatisch ver\"offentlicht und Version 7 abgel\"ost; sie bleibt im Verlauf sichtbar.}}
 \node[wftext, font=\sffamily\tiny, text=mutedColor] at (0.35,-4.75) {\tr{HISTORY}{VERLAUF}};
 \foreach \v/\s [count=\i from 0] in {
   {v8}/{\tr{approved 29.09.2026 by person B}{freigegeben 29.09.2026 von Person B}},
@@ -63,7 +64,6 @@
 }
 \draw[wfLine] (0.35,-5.0) rectangle (7.05,-6.45);
 \wfbuttonalt{(0.35,-8.55)}{3.2}{\tr{Withdraw}{Zur\"uckziehen}}
-\wfbutton{(3.85,-8.55)}{3.2}{\tr{Publish}{Ver\"offentlichen}}
 \wfmark{(-0.3,-8.8)}{6}
 \end{scope}
 \end{tikzpicture}

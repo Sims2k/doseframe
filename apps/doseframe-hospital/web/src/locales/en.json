@@ -1,0 +1,565 @@
+{
+  "demo_banner": "Demo – not for clinical use. Fictitious data only.",
+  "footer": "Doseframe is a study project and not a medical device. It does not choose a therapy, does not control a pump, and stores nothing about a patient.",
+  "language": "Language",
+  "nav": {
+    "label": "Main navigation",
+    "calculate": "New perfusor",
+    "check": "Check running perfusor",
+    "cross_check": "Cross-check",
+    "office": "Protocol office",
+    "open": "Open menu"
+  },
+  "home": {
+    "title": "Perfusor calculation",
+    "lead": "Turns a prescribed dose into a syringe preparation and a pump rate, with every step and unit visible, and checks a running pump in reverse.",
+    "calculate_title": "Prepare a new perfusor",
+    "calculate_text": "Choose the protocol by weight, enter the prescribed dose, and get the preparation and the exact rate.",
+    "check_title": "Check a running perfusor",
+    "check_text": "Enter what the syringe label and the pump show, and see the dose the child receives.",
+    "limits": "The tool calculates only with approved, published protocol versions. When in doubt it shows no number and names the fallback.",
+    "office_link": "Protocol office (sign-in required)",
+    "start": "Start"
+  },
+  "medication": "Medication",
+  "weight": "Weight",
+  "concentration": "Concentration",
+  "version_short": "version {{number}}",
+  "fictitious": "fictitious",
+  "review_overdue": "review overdue",
+  "notes": "Approved notes",
+  "optional": "optional",
+  "new_calculation": "New calculation",
+  "loading": "Loading",
+  "close": "Close",
+  "ward": {
+    "title": "Ward access",
+    "description": "This ward uses a shared access code for the calculator. Enter it once on this device.",
+    "code": "Ward code",
+    "unlock": "Unlock"
+  },
+  "severity": {
+    "info": "Note",
+    "warn": "Warning",
+    "block": "Blocked"
+  },
+  "scheme": {
+    "standard_concentration": "Standard concentration",
+    "individual_preparation": "Individual preparation",
+    "two_step_preparation": "Two-step preparation (stock solution)"
+  },
+  "input": {
+    "empty": "Please enter a value.",
+    "not_a_number": "Not a number. Use digits and one decimal comma or point.",
+    "ambiguous": "Ambiguous: could be read as a thousands separator. Write 1000 or 1,0.",
+    "leading_zero": "Please write a leading zero, for example 0,05.",
+    "negative": "Negative values are not possible."
+  },
+  "picker": {
+    "text": "The tool lists only published protocol versions whose weight range contains this weight. You confirm the version.",
+    "find": "Continue",
+    "none": "No published protocol covers this weight. Use the fallback procedure.",
+    "confirm": "Use this version"
+  },
+  "calculate": {
+    "stock": "Stock solution (drug strength)",
+    "dose": "Prescribed dose",
+    "dose_hint": "Exactly in this unit; another unit is refused, not converted.",
+    "setting": "Pump setting to check",
+    "run": "Calculate",
+    "heading_0": "Who is it for?",
+    "heading_1": "Which protocol?",
+    "heading_2": "Which dose was prescribed?",
+    "heading_3": "Prepare and set"
+  },
+  "result": {
+    "blocked_title": "No result: please check",
+    "exact_rate": "Exact rate",
+    "suggested": "Suggested setting (approved rounding rule)",
+    "setting": "Pump setting",
+    "dose_at_setting": "Dose at this setting",
+    "deviation": "Deviation",
+    "no_rounding_note": "The protocol names no rounding rule, so the tool suggests no setting; it shows what your setting delivers.",
+    "disclaimer": "A calculated value, not a measurement at the patient. The second-person check follows the ward's procedure.",
+    "open_cross_check": "Open cross-check",
+    "syringe": "Prepare the syringe",
+    "pump": "Set the pump",
+    "for": "For",
+    "change_dose": "Change the dose",
+    "path_title": "How it was calculated",
+    "details_title": "Details",
+    "setting_title": "Check a pump setting",
+    "setting_hint": "if the pump cannot take the exact rate",
+    "setting_run": "Check setting",
+    "copy": "Copy",
+    "copied": "Result copied for the cross-check.",
+    "print": "Print",
+    "copy_failed": "Copying is not allowed in this browser."
+  },
+  "preparation": {
+    "dilute": "Stock solution: {{substance}}",
+    "drug_amount": "Drug amount",
+    "final_volume": "Final volume",
+    "final_concentration": "Final concentration",
+    "stock": "Stock solution",
+    "shelf_life": "Shelf life",
+    "draw_from": "from {{substance}}",
+    "fill_up_to": "Fill up with {{substance}} to"
+  },
+  "steps": {
+    "dose_for_weight": "Dose for this weight",
+    "per_hour": "Per hour instead of per minute or day",
+    "to_volume": "Millilitres instead of drug amount",
+    "to_amount": "Drug amount per hour",
+    "per_weight": "Per kilogram of body weight",
+    "to_dose_unit": "In the prescribed unit",
+    "drug_amount": "Drug amount in the syringe",
+    "stock_volume": "Volume of stock solution",
+    "final_concentration": "Final concentration"
+  },
+  "check": {
+    "rate": "Rate on the pump",
+    "prescribed": "Prescribed dose",
+    "label_amount": "Drug amount on the label",
+    "label_volume": "Final volume on the label",
+    "label_hint": "for an individually prepared syringe",
+    "run": "Calculate delivered dose",
+    "delivered": "Delivered dose (calculated)",
+    "compared": "Compared with",
+    "concentration_used": "Concentration used",
+    "source_label": "from the label",
+    "source_protocol": "from the protocol",
+    "protocol_concentration": "Protocol concentration for this weight",
+    "prepared_for": "Syringe prepared for",
+    "label_title": "Values from the syringe label",
+    "heading_0": "Which pump do you check?",
+    "heading_1": "Which protocol?",
+    "heading_2": "What does the pump show?",
+    "heading_3": "What does the pump show?"
+  },
+  "cross": {
+    "title": "Cross-check",
+    "empty": "There is no calculation in this window. Calculate a perfusor first; nothing is kept after a reload.",
+    "values": "All values in checking order",
+    "values_text": "Compare each line with the prescription, the vial and the syringe.",
+    "protocol": "Protocol",
+    "stock": "Stock solution",
+    "second_title": "Second person: enter what you read on the pump",
+    "second_text": "Read the rate yourself and type it in. The tool compares; a confirm button would not be an independent check.",
+    "read_rate": "Rate read on the pump",
+    "compare": "Compare",
+    "same": "Same as calculated.",
+    "different": "Differs from the calculation.",
+    "expected": "Expected setting:",
+    "not_stored": "Nothing is stored. The ward's existing four-eyes documentation stays as it is."
+  },
+  "unavailable": {
+    "title": "No calculation possible",
+    "withdrawn": "This protocol version has been withdrawn.",
+    "superseded": "A newer version of this protocol is in force. Please choose the protocol again.",
+    "not_published": "This version is not published.",
+    "not_found": "This protocol version does not exist.",
+    "storage_unavailable": "The protocol status cannot be confirmed right now.",
+    "since": "Since {{since}}",
+    "fallback": "Instead",
+    "no_numbers": "No numbers are shown, so no wrong rate can be set."
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again or use the fallback procedure.",
+    "network": "The server cannot be reached. Use the fallback procedure, for example the paper table.",
+    "login_failed": "Username or password is wrong.",
+    "ward_code_wrong": "The ward code is wrong.",
+    "too_many_attempts": "Too many failed attempts. Please try again in 15 minutes.",
+    "ward_locked": "This ward needs its access code.",
+    "not_signed_in": "Please sign in.",
+    "session_expired": "The session has ended. Please sign in again.",
+    "permission_denied": "Your account does not have the role this needs.",
+    "not_found": "This could not be found. It may have been removed.",
+    "guard_failed": "This step is not possible yet. The reasons are listed below.",
+    "changed_meanwhile": "Someone else changed this version meanwhile. Reload and try again.",
+    "not_allowed": "This is not allowed.",
+    "own_account": "You cannot remove your own admin access or deactivate yourself.",
+    "invalid_content": "The protocol content is not complete or not valid.",
+    "invalid_account": "The account details are not valid. Check the username, the password rule and the roles.",
+    "storage_unavailable": "The database cannot be reached. Please try again later or use the fallback procedure.",
+    "invalid_input": "An input is not valid.",
+    "invalid_request": "The request is not valid.",
+    "invalid_quantity": "A value has a unit that is not allowed here.",
+    "internal_error": "An unexpected error occurred on the server. Please use the fallback procedure."
+  },
+  "findings": {
+    "dose_unit_mismatch": "The dose was entered in {{entered}}, the protocol expects {{expected}}. Check the time unit and the mass unit of the prescription.",
+    "unit_role": "A value has a unit that does not fit here.",
+    "incompatible_unit": "The units do not fit together, for example IU and mg.",
+    "invalid_input": "An input is not valid.",
+    "not_positive": "Values must be greater than zero.",
+    "overdraw": "The drawn volume would be larger than the final volume. Check the drug strength and the weight.",
+    "unknown_stock": "This stock solution is not approved for the protocol.",
+    "stock_does_not_match": "The stock solution does not fit the drug unit.",
+    "weight_out_of_scope": "{{weight}} is outside this protocol's range {{scope}}. Choose the matching protocol.",
+    "dose_above_limit": "The dose {{value}} is above the limit {{limit}}. Check the prescription, especially the time unit.",
+    "dose_below_limit": "The dose {{value}} is below the limit {{limit}}.",
+    "delivered_dose_above_limit": "The delivered dose {{value}} is above the limit {{limit}}. Check the pump and the syringe now.",
+    "delivered_dose_below_limit": "The delivered dose {{value}} is below the limit {{limit}}.",
+    "rate_above_limit": "The rate {{value}} is above the limit {{limit}}.",
+    "rate_below_limit": "The rate {{value}} is below the limit {{limit}}.",
+    "setting_above_limit": "The setting {{value}} is above the limit {{limit}}.",
+    "setting_below_limit": "The setting {{value}} is below the limit {{limit}}.",
+    "withdrawal_volume_above_limit": "The drawn volume {{value}} is above the limit {{limit}}.",
+    "withdrawal_volume_below_limit": "The drawn volume {{value}} is below the minimum {{limit}}; it cannot be measured reliably.",
+    "limit_unit_mismatch": "A limit of the protocol does not fit this unit. The protocol needs correcting.",
+    "device_not_on_file": "No pump profile is on file: suitability of the pump was not checked.",
+    "setting_not_settable": "The pump cannot be set to {{value}}.",
+    "setting_not_a_step": "{{value}} is between two pump steps ({{step}}).",
+    "rate_outside_approved_range": "The rate {{value}} is outside the approved range of {{device}}.",
+    "setting_outside_approved_range": "The setting {{value}} is outside the approved range of {{device}}.",
+    "rate_below_low_rate_threshold": "The rate {{value}} is below {{threshold}}. At very low rates delivery is less reliable; check carrier and line.",
+    "setting_below_low_rate_threshold": "The setting {{value}} is below {{threshold}}.",
+    "review_overdue": "The review date {{review_due}} has passed. The approving physician has been reminded.",
+    "unknown_rounding_policy": "The protocol names a rounding rule that is not available.",
+    "label_incomplete": "Enter both drug amount and final volume from the label, or neither.",
+    "label_concentration_differs": "The label gives {{label}}, the protocol {{protocol}}. Check the syringe: is it the right preparation?",
+    "prepared_for_other_weight": "This syringe was prepared for {{implied_weight}}; the patient now weighs {{weight}}. The dose is calculated with the label.",
+    "missing_field": "A required field is empty.",
+    "duplicate_stock": "Two stock solutions have the same name.",
+    "two_step_single_stock": "A two-step preparation names exactly one product.",
+    "dose_unit_does_not_match_stock": "The dose unit does not fit the stock solution.",
+    "invalid_weight_scope": "The weight range is not valid.",
+    "limit_without_justification": "Every limit needs a written justification.",
+    "limit_severity": "A limit either warns or blocks.",
+    "limit_without_bound": "A limit needs a lower or an upper bound.",
+    "limit_bounds_reversed": "The lower bound of a limit is above the upper bound.",
+    "no_reference_case": "At least one reference case is required.",
+    "reference_case_units": "A reference case uses units that do not fit the protocol.",
+    "reference_case_out_of_scope": "A reference case lies outside the weight range.",
+    "reference_case_failed": "Reference case {{case}}: expected {{expected}}, calculated {{computed}}.",
+    "unknown_scheme": "Unknown preparation scheme.",
+    "invalid_content": "The protocol content is not complete or not valid.",
+    "title": "Findings",
+    "justification": "Justification: {{text}}"
+  },
+  "office": {
+    "protocols": "Protocols",
+    "users": "Accounts",
+    "username": "Username",
+    "password": "Password",
+    "login": "Sign in",
+    "logout": "Sign out",
+    "overdue_title": "Review date passed – please review:",
+    "review_due": "review due",
+    "author": "Author",
+    "reviewer": "Reviewer",
+    "effective_from": "Valid from",
+    "based_on": "based on",
+    "lifecycle": "Lifecycle",
+    "derive": "Start a change",
+    "derive_hint": "The published version is copied into a new draft; the published version itself is never edited.",
+    "changes": "What changed",
+    "reason": "Reason for the change",
+    "field": "Field",
+    "before": "Before",
+    "after": "After",
+    "reference_cases_text": "Worked examples with known results, recalculated with these values.",
+    "computed": "Calculated",
+    "passed": "passed",
+    "failed": "failed",
+    "edit": "Edit draft",
+    "content": "Content",
+    "edit_hint": "Changed fields are highlighted. Reference cases are recalculated while you type.",
+    "save": "Save draft",
+    "submit": "Submit for review",
+    "saved": "Draft saved.",
+    "submitted": "Submitted for review.",
+    "review": "Review",
+    "review_hint": "A different person with the approver role reviews and approves.",
+    "approve": "Approve",
+    "approved": "Approved.",
+    "reject": "Reject",
+    "reject_reason": "Reason for rejecting",
+    "rejected": "Sent back to the author.",
+    "withdraw": "Withdraw version",
+    "withdraw_hint": "Takes effect immediately, also on open screens. Clinical staff then see the fallback instead of numbers.",
+    "withdrawn": "Version withdrawn.",
+    "fallback": "Fallback",
+    "history": "History",
+    "clear": "Remove value",
+    "set": "Set",
+    "add": "Add",
+    "remove": "Remove",
+    "admin_only": "Only administrators manage accounts.",
+    "users_hint": "Account administration grants no right over medical content.",
+    "display_name": "Name",
+    "roles": "Roles",
+    "active": "Active",
+    "new_user": "New account",
+    "create_user": "Create account",
+    "why": {
+      "not_author": "You did not write this change",
+      "approver_role": "You hold the approver role",
+      "complete": "All required fields are complete and consistent",
+      "cases_pass": "All reference cases give their expected result"
+    },
+    "tab": {
+      "review": "To review",
+      "drafts": "Drafts",
+      "active": "In use",
+      "all": "All"
+    },
+    "tab_empty": {
+      "review": "No version is waiting for review.",
+      "drafts": "No draft is being written.",
+      "active": "No version is published or scheduled.",
+      "all": "There are no protocol versions yet."
+    },
+    "nothing_here": "Nothing here",
+    "user_updated": "{{name}} updated.",
+    "user_created": "Account for {{name}} created.",
+    "new_user_hint": "The person signs in with this username and password.",
+    "no_protocol_role_title": "No protocol role",
+    "no_protocol_role": "This account manages accounts only. Editing and approving protocols needs the editor or approver role, which an administrator can grant.",
+    "you": "You",
+    "user_activated": "{{name}} can sign in again.",
+    "user_deactivated": "{{name}} can no longer sign in.",
+    "active_hint": "An inactive account cannot sign in; its name stays in the history of the versions it worked on. You cannot deactivate your own account.",
+    "password_rule": "At least 10 characters.",
+    "role_text": {
+      "editor": "Writes drafts and submits them for review.",
+      "approver": "Reviews and approves changes written by others.",
+      "admin": "Manages accounts; no rights over medical content."
+    },
+    "more_actions": "More actions",
+    "previous_version": "Previous version",
+    "ready_to_submit": "Complete, all reference cases pass",
+    "not_ready": "Not ready to submit yet: see the reference cases",
+    "unsaved": "Unsaved changes",
+    "reject_text": "The draft goes back to its author with your reason.",
+    "fallback_text": "What staff should do instead, e.g. the paper table.",
+    "cancel": "Cancel",
+    "no_changes": "No changes yet",
+    "no_changes_text": "This draft still matches the version it is based on.",
+    "new_protocol": "New protocol",
+    "new_protocol_text": "A new protocol starts as a draft copied from an existing one. Adapt the values and reference cases, then submit it for review.",
+    "create_draft": "Create draft",
+    "choose": "Choose …",
+    "new_medication": "New medication …",
+    "medication_name": "Medication name",
+    "active_ingredient": "Active ingredient",
+    "protocol_name": "Protocol name",
+    "protocol_name_text": "As staff will see it, e.g. \"Adrenalin < 10 kg\".",
+    "template": "Start from",
+    "template_text": "All values are copied into the draft; nothing is published until approved.",
+    "protocol_created": "Draft for {{name}} created.",
+    "save_short": "Save",
+    "submit_short": "Submit"
+  },
+  "states": {
+    "draft": "Draft",
+    "in_review": "In review",
+    "approved": "Approved",
+    "published": "Published",
+    "superseded": "Superseded",
+    "withdrawn": "Withdrawn"
+  },
+  "events": {
+    "created": "Created",
+    "derived": "Derived from the published version",
+    "edited": "Edited",
+    "submitted": "Submitted",
+    "rejected": "Rejected",
+    "approved": "Approved",
+    "published": "Published",
+    "superseded": "Superseded",
+    "withdrawn": "Withdrawn"
+  },
+  "roles": {
+    "editor": "editor",
+    "approver": "approver",
+    "admin": "admin"
+  },
+  "fields": {
+    "weight_scope": "Weight range",
+    "lower": "Lower limit (included)",
+    "upper": "Upper limit (excluded)",
+    "dose_unit": "Dose unit",
+    "scheme": "Preparation",
+    "final_volume": "Final volume",
+    "diluent": "Diluent",
+    "stock_solutions": "Stock solutions",
+    "label": "Name",
+    "strength": "Strength",
+    "concentration_unit": "Display unit of the concentration",
+    "drug_amount": "Drug amount",
+    "preparation_factor": "Preparation factor",
+    "reference_rate": "Reference rate",
+    "dilution_product_volume": "Stock: volume of product",
+    "dilution_diluent_volume": "Stock: volume of diluent",
+    "intermediate_diluent": "Stock: diluent",
+    "shelf_life_note": "Shelf life (text)",
+    "reference_cases": "Reference cases",
+    "direction": "Direction",
+    "input": "Input",
+    "expected": "Expected result",
+    "weight": "Weight",
+    "review_due": "Review date",
+    "limits": "Limits",
+    "target": "Applies to",
+    "severity": "Severity (2 warn, 3 block)",
+    "justification": "Justification",
+    "rounding_policy_key": "Rounding rule",
+    "device_profile_id": "Pump profile",
+    "notes": "Notes",
+    "source": "Source",
+    "fictitious": "Fictitious data",
+    "value": "value",
+    "unit": "unit"
+  },
+  "flow": {
+    "patient": "Patient",
+    "protocol": "Protocol",
+    "dose": "Dose",
+    "pump": "Pump",
+    "result": "Result",
+    "change": "Change",
+    "steps": "Steps",
+    "keys_next": "continue",
+    "keys_back": "back"
+  },
+  "demo_banner_short": "Demo · not for clinical use",
+  "hints": {
+    "open": "Explain: {{topic}}",
+    "weight": {
+      "title": "Why the weight matters",
+      "body": "Protocols are written for weight ranges. The weight decides which protocol versions apply and, for weight-based doses, enters the calculation. Use the currently documented weight."
+    },
+    "version": {
+      "title": "Protocol versions",
+      "body": "Only published versions whose weight range contains this weight are offered. Confirming one ties every number on the next screens to exactly that version."
+    },
+    "dose_unit": {
+      "title": "The dose unit",
+      "body": "Enter the dose in the unit the protocol prescribes, for example µg/kg/min. A dose in another unit (per hour, per day) is refused rather than converted, because silent conversions are a known cause of sixtyfold errors."
+    },
+    "stock": {
+      "title": "Stock solution",
+      "body": "The ready-made drug strength you draw from, such as the ampoule or vial. It decides how many millilitres you draw. Choose the one that is actually on the ward."
+    },
+    "pump_rate": {
+      "title": "The pump rate",
+      "body": "The rate in ml/h that delivers the prescribed dose with this syringe. It is shown with all calculated digits; the tool does not round it for you."
+    },
+    "final_concentration": {
+      "title": "Final concentration",
+      "body": "How much drug each millilitre of the finished syringe contains. It belongs on the label, and the pump rate is based on it."
+    },
+    "setting": {
+      "title": "Checking a pump setting",
+      "body": "If the pump cannot take the exact rate, enter the setting you intend to use. The tool shows the dose that setting really delivers and how far it is from the prescription."
+    },
+    "deviation": {
+      "title": "Deviation",
+      "body": "The difference between the dose a setting delivers and the prescribed dose, in percent. A positive value means more drug than prescribed."
+    },
+    "unit_block": {
+      "title": "Why there is no result",
+      "body": "The tool stops instead of guessing when a value breaks the protocol's rules or has the wrong unit. Correct the input or follow the fallback procedure; a blocked result never shows a number to use."
+    },
+    "limits": {
+      "title": "Warnings",
+      "body": "Warnings appear without a click. They do not stop you, but each needs a conscious decision, for example a rate below what the pump delivers reliably."
+    },
+    "no_rounding": {
+      "title": "No automatic rounding",
+      "body": "Rounding a rate changes the dose. Unless the protocol names an approved rounding rule, the tool shows the exact rate and lets you check the setting you choose."
+    },
+    "cross_check": {
+      "title": "The cross-check",
+      "body": "A second person checks independently: they read the pump themselves and type in the value. The tool only compares; nothing is stored."
+    },
+    "running_rate": {
+      "title": "Checking a running perfusor",
+      "body": "This works backwards: from the rate on the pump and the syringe's concentration to the dose the patient receives right now. For an individually prepared syringe, use the values on its label."
+    },
+    "lifecycle": {
+      "title": "Version states",
+      "body": "Draft → In review → Approved → Published → Superseded. Only published versions reach the ward. A withdrawn version stops at once and staff see the fallback instead."
+    },
+    "four_eyes": {
+      "title": "Four-eyes rule",
+      "body": "A change is approved by someone other than its author, who must hold the approver role. The app enforces this; the author cannot bypass it."
+    },
+    "effective_from": {
+      "title": "Valid from",
+      "body": "The date the approved version takes effect on the ward. Until then the previous version stays in use; on that date it is replaced automatically."
+    },
+    "review_due": {
+      "title": "Review date",
+      "body": "Every published version is reviewed regularly. After the date it keeps working, but approvers see a reminder and clinical staff a note."
+    },
+    "derive": {
+      "title": "Starting a change",
+      "body": "Published versions are never edited. A change starts as a copy in a new draft, goes through review, and replaces the old version only once approved."
+    },
+    "reference_cases": {
+      "title": "Reference cases",
+      "body": "Worked examples with known results, recalculated with the draft's values. A draft can only be submitted when every case gives its expected result."
+    },
+    "withdraw": {
+      "title": "Withdrawing a version",
+      "body": "For a version that must not be used any more. It disappears from the ward at once, also on open screens, and the fallback note is shown instead."
+    },
+    "roles": {
+      "title": "Roles",
+      "body": "Editing writes drafts, approval reviews them (never one's own), administration manages accounts. One person can hold several roles; the four-eyes rule still applies."
+    }
+  },
+  "login": {
+    "title": "Welcome back",
+    "description": "Sign in to the protocol office.",
+    "remember": "Remember my username on this device",
+    "show_password": "Show password",
+    "hide_password": "Hide password",
+    "no_login_needed": "Calculating at the bedside needs no sign-in.",
+    "to_calculator": "Go to the calculator"
+  },
+  "account": {
+    "menu": "Account menu for {{name}}"
+  },
+  "form": {
+    "scope": "Scope",
+    "scope_text": "Which patients this protocol covers, and the unit the dose is prescribed in.",
+    "preparation": "Preparation",
+    "preparation_text": "How the syringe is prepared.",
+    "limits_text": "Values outside a limit warn or block, as set here.",
+    "no_limits": "No limits set.",
+    "pump": "Pump and rounding",
+    "pump_text": "The pump profile sets the step size and the low-rate warning.",
+    "notes": "Notes and source",
+    "notes_text": "Shown with the result; the source documents where the values come from.",
+    "no_notes": "No notes.",
+    "changed": "changed",
+    "yes": "Yes",
+    "no": "No",
+    "cases_passed": "{{passed}} of {{all}} pass",
+    "target": {
+      "dose": "Dose",
+      "rate": "Rate",
+      "withdrawal_volume": "Volume drawn",
+      "setting": "Pump setting"
+    },
+    "severity": {
+      "2": "Warn",
+      "3": "Block"
+    },
+    "rounding": {
+      "none": "No rounding (show exact rate)",
+      "nearest_pump_step": "Nearest pump step"
+    },
+    "direction": {
+      "dose_to_rate": "Dose → rate",
+      "rate_to_dose": "Rate → dose"
+    },
+    "label": {
+      "severity": "When exceeded"
+    }
+  }
+}

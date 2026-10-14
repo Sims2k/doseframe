@@ -1,6 +1,6 @@
 % Framework kernel, hot-spots, and plug-ins, after the course's framework lecture (Aula 5.2).
 % Left: the kernel, frozen spots grouped in three zones, each tile with what it guarantees.
-% Right edge: four sockets (hot-spots), each with its interface and design pattern.
+% Right edge: five sockets (hot-spots), each with its interface and design pattern.
 % Plugs: teal = default plug-in shipped by the framework, dashed = planned.
 % Bottom band (olive): what this hospital supplies. Hospital facts live only there. Not a UML diagram.
 \begin{tikzpicture}[
@@ -42,29 +42,31 @@
 \tl{-13.3}{Versions are never overwritten}{every result names the exact version it used}
 
 % ---------------- sockets, captions, plugs ----------------
-\foreach \n/\y in {1/-2.4, 2/-5.6, 3/-8.9, 4/-12.0} {
+\foreach \n/\y in {1/-2.4, 2/-5.0, 3/-7.6, 4/-10.2, 5/-12.8} {
   \node[socket] (s\n) at (8.2,\y) {};
   \fill[inkColor] ($(s\n.center)+(0,0.2)$) circle (0.055) ($(s\n.center)+(0,-0.2)$) circle (0.055);
 }
 \node[caption] at (8.65,-2.3)  {\textbf{Hot-spot \#1} \textcolor{patternColor}{\textbf{Strategy}}\\ CalculationStrategy\\{\color{mutedColor}how to calculate}};
-\node[caption] at (8.65,-5.5)  {\textbf{Hot-spot \#2} \textcolor{patternColor}{\textbf{Strategy}}\\ RoundingPolicy\\{\color{mutedColor}how to round}};
-\node[caption] at (8.65,-8.8)  {\textbf{Hot-spot \#3} \textcolor{patternColor}{\textbf{Factory Method}}\\ PreparationScheme\\{\color{mutedColor}how the syringe is prepared}};
-\node[caption] at (8.65,-11.9) {\textbf{Hot-spot \#4} \textcolor{patternColor}{\textbf{Chain of Resp.}}\\ Check\\{\color{mutedColor}extra checks}};
+\node[caption] at (8.65,-4.9)  {\textbf{Hot-spot \#2} \textcolor{patternColor}{\textbf{Strategy}}\\ RoundingPolicy\\{\color{mutedColor}how to round}};
+\node[caption] at (8.65,-7.5)  {\textbf{Hot-spot \#3} \textcolor{patternColor}{\textbf{Factory Method}}\\ PreparationScheme\\{\color{mutedColor}how the syringe is prepared}};
+\node[caption] at (8.65,-10.1) {\textbf{Hot-spot \#4} \textcolor{patternColor}{\textbf{Chain of Resp.}}\\ Check\\{\color{mutedColor}extra checks}};
+\node[caption] at (8.65,-12.7) {\textbf{Hot-spot \#5} \textcolor{patternColor}{\textbf{Repository}}\\ ProtocolRepository\\{\color{mutedColor}where protocols are stored}};
 
-\node[plug] (p11) at (16.4,-2.0) {StandardConcentrationStrategy};
-\node[plug] (p12) at (16.4,-2.8) {IndividualPreparationStrategy};
-\node[plug] (p13) at (16.4,-3.6) {TwoStepPreparationStrategy};
-\node[plug] (p21) at (16.4,-4.8) {NoAutoRounding \textcolor{mutedColor}{(default)}};
-\node[plug] (p22) at (16.4,-5.6) {NearestPumpStepRounding};
-\node[plug, dashed] (p23) at (16.4,-6.4) {VialSizeRounding \textcolor{mutedColor}{\guillemotleft planned\guillemotright}};
-\node[plug] (p31) at (16.4,-8.1) {StandardConcentrationScheme};
-\node[plug] (p32) at (16.4,-8.9) {IndividualPreparationScheme};
-\node[plug] (p33) at (16.4,-9.7) {TwoStepPreparationScheme};
-\node[plug] (p41) at (16.4,-11.6) {UnitCheck \textcolor{mutedColor}{(mandatory)}};
-\node[plug] (p42) at (16.4,-12.4) {LimitCheck \textcolor{mutedColor}{(mandatory)}};
-\node[hplug, dashed] (p43) at (16.4,-13.2) {hospital checks \textcolor{mutedColor}{(none in v1)}};
+\node[plug] (p11) at (16.4,-1.6) {StandardConcentrationStrategy};
+\node[plug] (p12) at (16.4,-2.4) {IndividualPreparationStrategy};
+\node[plug] (p13) at (16.4,-3.2) {TwoStepPreparationStrategy};
+\node[plug] (p21) at (16.4,-4.2) {NoAutoRounding \textcolor{mutedColor}{(default)}};
+\node[plug] (p22) at (16.4,-5.0) {NearestPumpStepRounding};
+\node[plug, dashed] (p23) at (16.4,-5.8) {VialSizeRounding \textcolor{mutedColor}{\guillemotleft planned\guillemotright}};
+\node[plug] (p31) at (16.4,-6.8) {StandardConcentrationScheme};
+\node[plug] (p32) at (16.4,-7.6) {IndividualPreparationScheme};
+\node[plug] (p33) at (16.4,-8.4) {TwoStepPreparationScheme};
+\node[plug] (p41) at (16.4,-9.4) {UnitCheck \textcolor{mutedColor}{(mandatory)}};
+\node[plug] (p42) at (16.4,-10.2) {LimitCheck \textcolor{mutedColor}{(mandatory)}};
+\node[hplug, dashed] (p43) at (16.4,-11.0) {hospital checks \textcolor{mutedColor}{(none in v1)}};
+\node[hplug] (p51) at (16.4,-12.8) {SqlProtocolRepository \textcolor{mutedColor}{(no default)}};
 
-\foreach \n/\ps in {1/{p11,p12,p13}, 2/{p21,p22,p23}, 3/{p31,p32,p33}, 4/{p41,p42,p43}} {
+\foreach \n/\ps in {1/{p11,p12,p13}, 2/{p21,p22,p23}, 3/{p31,p32,p33}, 4/{p41,p42,p43}, 5/{p51}} {
   \coordinate (j\n) at ($(s\n.east)+(4.6,0)$);
   \draw[cable] (s\n.east) -- (j\n);
   \foreach \p in \ps \draw[cable] (j\n) |- (\p.west);
@@ -79,5 +81,5 @@
 \node[chip, right=0.25cm of c2] (c3) {approver role:\\physicians};
 \node[chip, right=0.25cm of c3] (c4) {fallback:\\paper table};
 \node[chip, right=0.25cm of c4] (c5) {pump profiles\\(warn below 0.1\,ml/h)};
-\node[chip, right=0.25cm of c5] (c6) {SQLite storage, web router,\\Next.js screens};
+\node[chip, right=0.25cm of c5] (c6) {web router,\\Next.js screens};
 \end{tikzpicture}

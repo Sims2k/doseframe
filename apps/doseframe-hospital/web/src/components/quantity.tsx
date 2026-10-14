@@ -1,0 +1,105 @@
+"use client";
+
+import { useId, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Hint, type HintTopic } from "@/components/hint";
+import { useLocale } from "@/components/providers";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
+import type { Quantity } from "@/lib/api";
+import { formatDecimal, formatPercent, parseDecimal } from "@/lib/numbers";
+import { cn } from "@/lib/utils";
+
+/** A number shown with its unit, always together (UX-01). Numbers are set in a monospace face. */
+export function Q({
+  q,
+  digits = 4,
+  className,
+}: {
+  q: Quantity | null | undefined;
+  digits?: number;
+  className?: string;
+}) {
+  const locale = useLocale();
+  if (!q) return <span className="text-muted-foreground">—</span>;
+  return (
+    <span className={cn("whitespace-nowrap font-mono tabular-nums", className)}>
+      {formatDecimal(q.value, locale, digits)} <span className="opacity-70">{q.unit}</span>
+    </span>
+  );
+}
+
+export function Percent({ value }: { value: string | null | undefined }) {
+  const locale = useLocale();
+  if (value == null) return <span className="text-muted-foreground">—</span>;
+  return <span className="whitespace-nowrap font-mono tabular-nums">{formatPercent(value, locale)}</span>;
+}
+
+/**
+ * A number input with its unit fixed beside it. The text is parsed into a decimal string;
+ * nothing is pre-filled from earlier cases (UX-02).
+ */
+export function QuantityField({
+  label,
+  unit,
+  onValue,
+  hint,
+  autoFocus,
+  name,
+  size = "default",
+  help,
+  initial = "",
+}: {
+  label: string;
+  /** A (?) next to the label that explains the concept. */
+  help?: HintTopic;
+  /** The text the field starts with, e.g. when a person steps back. */
+  initial?: string;
+  unit: string;
+  onValue: (value: string | null) => void;
+  hint?: string;
+  autoFocus?: boolean;
+  name?: string;
+  size?: "default" | "lg";
+}) {
+  const { t } = useTranslation();
+  const id = useId();
+  const [text, setText] = useState(initial);
+  const parsed = text.trim() === "" ? null : parseDecimal(text);
+  const error = parsed && !parsed.ok ? t(`input.${parsed.reason}`) : null;
+  const large = size === "lg";
+  return (
+    <Field data-invalid={error ? true : undefined}>
+      {help ? (
+        <div className="flex items-center gap-1">
+          <FieldLabel htmlFor={id}>{label}</FieldLabel>
+          <Hint topic={help} />
+        </div>
+      ) : (
+        <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      )}
+      <InputGroup className={cn("bg-card", large ? "h-20 rounded-xl" : "h-11")}>
+        <InputGroupInput
+          id={id}
+          name={name}
+          inputMode="decimal"
+          autoComplete="off"
+          autoFocus={autoFocus}
+          value={text}
+          aria-invalid={error ? true : undefined}
+          className={cn("font-mono tabular-nums", large ? "text-4xl font-medium md:text-4xl" : "text-base")}
+          onChange={(event) => {
+            const next = event.target.value;
+            setText(next);
+            const result = next.trim() === "" ? null : parseDecimal(next);
+            onValue(result?.ok ? result.value : null);
+          }}
+        />
+        <InputGroupAddon align="inline-end">
+          <InputGroupText className={cn("font-mono", large && "text-lg")}>{unit}</InputGroupText>
+        </InputGroupAddon>
+      </InputGroup>
+      {error ? <FieldError>{error}</FieldError> : hint ? <FieldDescription>{hint}</FieldDescription> : null}
+    </Field>
+  );
+}

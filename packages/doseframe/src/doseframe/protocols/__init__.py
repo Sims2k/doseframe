@@ -1,0 +1,82 @@
+"""Protocols: governed protocol versions and their content.
+
+`ProtocolVersion` is the aggregate root: its preparation scheme (hot-spot 3), weight range,
+limits, reference cases and lifecycle state change only through its operations.
+"""
+
+from __future__ import annotations
+
+from doseframe.protocols.activation import activate_due
+from doseframe.protocols.device import DeviceProfile, DeviceProfileChange, Range
+from doseframe.protocols.diff import FieldChange, diff_contents, flatten
+from doseframe.protocols.errors import (
+    GovernanceError,
+    GuardFailedError,
+    IllegalTransitionError,
+    PermissionDeniedError,
+)
+from doseframe.protocols.limits import Limit, LimitTarget, WeightScope
+from doseframe.protocols.model import Actor, Medication, Protocol, UserRole
+from doseframe.protocols.reference import CaseDirection, CaseResult, ReferenceCase
+from doseframe.protocols.schemes import (
+    IndividualPreparationScheme,
+    Preparation,
+    PreparationScheme,
+    PreparationStep,
+    SchemeRegistry,
+    StandardConcentrationScheme,
+    StepKind,
+    StockSolution,
+    TwoStepPreparationScheme,
+    default_schemes,
+)
+from doseframe.protocols.version import (
+    EventKind,
+    LifecycleEvent,
+    LifecycleState,
+    Operation,
+    ProtocolVersion,
+    StateName,
+    VersionContent,
+)
+
+__all__ = [
+    "Actor",
+    "CaseDirection",
+    "CaseResult",
+    "DeviceProfile",
+    "DeviceProfileChange",
+    "EventKind",
+    "FieldChange",
+    "GovernanceError",
+    "GuardFailedError",
+    "IllegalTransitionError",
+    "IndividualPreparationScheme",
+    "LifecycleEvent",
+    "LifecycleState",
+    "Limit",
+    "LimitTarget",
+    "Medication",
+    "Operation",
+    "PermissionDeniedError",
+    "Preparation",
+    "PreparationScheme",
+    "PreparationStep",
+    "Protocol",
+    "ProtocolVersion",
+    "Range",
+    "ReferenceCase",
+    "SchemeRegistry",
+    "StandardConcentrationScheme",
+    "StateName",
+    "StepKind",
+    "StockSolution",
+    "TwoStepPreparationScheme",
+    "UserRole",
+    "VersionContent",
+    "WeightScope",
+    "activate_due",
+    "default_schemes",
+    "diff_contents",
+    "flatten",
+]

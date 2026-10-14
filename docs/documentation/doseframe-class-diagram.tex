@@ -1,0 +1,12 @@
+% Doseframe -- complete class diagram on one page at natural size (about A1 landscape), no scaling.
+% Build: pdflatex doseframe-class-diagram.tex. The diagram is diagrams/class-full.tex.
+% The names-only overview for the documents is doseframe-class-overview.tex.
+\documentclass[11pt]{report}
+\newcommand{\doctitle}{Doseframe -- complete class diagram}
+\input{preamble}
+\usepackage[active,tightpage]{preview}
+\setlength\PreviewBorder{24pt}
+\PreviewEnvironment{tikzpicture}
+\begin{document}
+\input{diagrams/class-full}
+\end{document}

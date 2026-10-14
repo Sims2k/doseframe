@@ -18,12 +18,12 @@
   review\_due : date \\
   rounding\_policy\_key : str}{
   + derive\_draft(author) : ProtocolVersion \\
-  + submit() \\
-  + reject(reason : str) \\
-  + approve(reviewer : UserRef) \\
-  + publish(today : date) \\
-  + supersede() \\
-  + withdraw(reason : str) \\
+  + submit(actor) \\
+  + reject(reviewer, reason : str) \\
+  + approve(reviewer, effective\_from : date) \\
+  + publish(today : date) \{by activation\} \\
+  + supersede() \{by activation\} \\
+  + withdraw(actor, reason, fallback\_note) \\
   + is\_usable() : bool}
 \umlabstract[x=13.8, y=-5.2, fill=frameworkFill]{LifecycleState}{}{
   + submit(v : ProtocolVersion) \\
@@ -33,14 +33,18 @@
   + supersede(v) \\
   + withdraw(v, reason)}
 \umlinterface[x=-2.6, y=-4.6, fill=frameworkFill]{ProtocolRepository}{}{
-  + find\_published(medication, weight) : list[ProtocolVersion] \\
-  + get\_version(id) : ProtocolVersion \\
-  + save(version : ProtocolVersion)}
+  + versions\_of(protocol\_id : str) : list[ProtocolVersion] \\
+  + get\_version(version\_id : str) : ProtocolVersion \\
+  + save\_version(version : ProtocolVersion) \\
+  + \dots{} (medications, protocols, device profiles)}
 
 \umlabstract[x=0.5, y=-12, fill=frameworkFill]{PreparationScheme}{
-  final\_volume : Quantity}{
+  final\_volume : Quantity \\
+  diluent : str \\
+  stock\_solutions : list[StockSolution]}{
   + create\_strategy() : CalculationStrategy \\
-  + prepare(weight : Quantity) : Preparation}
+  + prepare(weight, stock) : Preparation \\
+  + validate() : list[Finding]}
 \umlclass[x=6, y=-12, fill=frameworkFill]{Limit}{
   target : LimitTarget \\
   lower : Quantity [0..1] \\
@@ -50,22 +54,25 @@
 \umlclass[x=12.6, y=-12, fill=frameworkFill]{DeviceProfile}{
   step\_size : Quantity [0..1] \\
   settable\_range : Range [0..1] \\
-  approved\_range : Range [0..1]}{}
+  approved\_range : Range [0..1] \\
+  low\_rate\_warning\_below : Quantity [0..1]}{}
 
 \umlclass[x=-1.8, y=-8.8, fill=frameworkFill]{ReferenceCase}{
-  weight : Quantity \\ dose : Quantity \\ expected\_rate : Quantity}{}
+  direction : CaseDirection \\ weight : Quantity \\ input : Quantity \\ expected : Quantity}{}
 \umlassoc[mult1=1, mult2=0..*, pos2=0.85]{Medication}{Protocol}
-\umlcompo[mult=1, pos=0.8]{Protocol}{WeightScope}
-\umlcompo[mult=1..*, pos=0.85]{Protocol}{ProtocolVersion}
+\umlcompo[geometry=|-, anchor1=60, mult=1, pos=1.8]{ProtocolVersion}{WeightScope}
+\umlcompo[mult=1..*, pos=0.6]{Protocol}{ProtocolVersion}
 \umlassoc[arg2=state, mult2=1, pos2=0.8]{ProtocolVersion}{LifecycleState}
 \umldep{ProtocolRepository}{ProtocolVersion}
 \umlcompo[mult=1, pos=0.85]{ProtocolVersion}{PreparationScheme}
-\umlcompo[mult=0..*, pos=0.8]{ProtocolVersion}{Limit}
-\umlaggreg[mult=0..1, pos=0.75]{ProtocolVersion}{DeviceProfile}
+\umlcompo[mult=0..*, pos=0.6]{ProtocolVersion}{Limit}
+\umlaggreg[mult=0..1, pos=0.6]{ProtocolVersion}{DeviceProfile}
 \umlcompo[mult=1..*, pos=0.8]{ProtocolVersion}{ReferenceCase}
 
 \umlnote[x=13.8, y=-8.4, width=4.2cm]{LifecycleState}{State pattern: one subclass per state (Draft, InReview, Approved, Published, Superseded, Withdrawn), see Figure~\ref{fig:lifecycle}.}
-\umlnote[x=0.5, y=-15.4, width=5cm]{PreparationScheme}{Hot-spot \#3. The framework ships two default subclasses (Figure~\ref{fig:class-instance}). create\_strategy() is a factory method.}
+\umlnote[x=0.5, y=-15.4, width=5cm]{PreparationScheme}{Hot-spot \#3. The framework ships three default subclasses, mapped from stored data by a SchemeRegistry (Figure~\ref{fig:class-instance}). create\_strategy() is a factory method.}
+\umlnote[x=-5.6, y=-1.4, width=4.2cm]{ProtocolRepository}{Hot-spot \#5. Only signatures: every hospital implements storage itself (here SqlProtocolRepository, Figure~\ref{fig:class-instance}).}
+\ptag{ProtocolRepository}{Repository}
 \ptag{ProtocolVersion}{Prototype}
 \ptag{LifecycleState}{State}
 \ptag{PreparationScheme}{Factory Method}

@@ -1,0 +1,346 @@
+"""The protocol office: create, change, review, approve and withdraw protocol versions.
+
+Every action resolves the person's roles through the user directory; it never trusts roles a
+client claims. The domain enforces the four-eyes rule a second time.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import date
+
+from doseframe.findings import Finding
+from doseframe.protocols import (
+    Actor,
+    CaseResult,
+    DeviceProfile,
+    DeviceProfileChange,
+    FieldChange,
+    GovernanceError,
+    Medication,
+    Operation,
+    PermissionDeniedError,
+    Protocol,
+    ProtocolVersion,
+    StateName,
+    UserRole,
+    VersionContent,
+    diff_contents,
+)
+from doseframe.rounding import RoundingPolicyRegistry
+from doseframe.use_cases.gate import activate
+from doseframe.use_cases.ports import Clock, NotFoundError, ProtocolRepository, UserDirectory
+
+OPEN_STATES = frozenset({StateName.DRAFT, StateName.IN_REVIEW, StateName.APPROVED})
+
+
+class OpenChangeExistsError(GovernanceError):
+    """A protocol has at most one change in progress (Draft, InReview or a scheduled approval)."""
+
+
+@dataclass(frozen=True, slots=True)
+class Evaluation:
+    """The live check while editing: validation findings and every reference case."""
+
+    findings: tuple[Finding, ...]
+    cases: tuple[CaseResult, ...]
+
+    @property
+    def submittable(self) -> bool:
+        return not any(f.blocks for f in self.findings)
+
+
+@dataclass(frozen=True, slots=True)
+class VersionOverview:
+    version_id: str
+    number: int
+    state: StateName
+    author: str
+    reviewer: str | None
+    effective_from: date | None
+    review_due: date | None
+    review_overdue: bool
+    fictitious: bool
+
+
+@dataclass(frozen=True, slots=True)
+class ProtocolOverview:
+    protocol: Protocol
+    medication: Medication
+    versions: tuple[VersionOverview, ...]
+
+    @property
+    def published(self) -> VersionOverview | None:
+        return next((v for v in self.versions if v.state is StateName.PUBLISHED), None)
+
+
+@dataclass(frozen=True, slots=True)
+class ApprovalReasons:
+    """Why an approver may approve (guard G1), shown next to the approve button."""
+
+    not_author: bool
+    approver_role: bool
+    complete: bool
+    cases_pass: bool
+
+
+@dataclass(frozen=True, slots=True)
+class VersionDetail:
+    """One version as the office shows it: content, live check, and what the reader may do."""
+
+    version: ProtocolVersion
+    protocol: Protocol
+    medication: Medication
+    evaluation: Evaluation
+    permitted: frozenset[Operation]
+    approval: ApprovalReasons
+    review_overdue: bool
+    today: date  # the hospital's date: the earliest start date an approval accepts
+
+
+class ProtocolOffice:
+    """All governance interactors share these collaborators; each method is one use case."""
+
+    def __init__(
+        self,
+        repo: ProtocolRepository,
+        users: UserDirectory,
+        clock: Clock,
+        registry: RoundingPolicyRegistry,
+    ) -> None:
+        self._repo = repo
+        self._users = users
+        self._clock = clock
+        self._registry = registry
+
+    # --- reading ----------------------------------------------------------------------------
+
+    def list_protocols(self, user_id: str) -> list[ProtocolOverview]:
+        self._actor(user_id, UserRole.EDITOR, UserRole.APPROVER)
+        today = self._clock.today()
+        overviews: list[ProtocolOverview] = []
+        with self._repo.transaction():
+            for protocol in self._repo.list_protocols():
+                versions = activate(self._repo, protocol.id, self._clock)
+                medication = self._repo.get_medication(protocol.medication_id)
+                rows = tuple(_overview(v, today) for v in sorted(versions, key=lambda v: v.number))
+                overviews.append(ProtocolOverview(protocol, medication, rows))
+        return sorted(overviews, key=lambda o: (o.medication.name, o.protocol.name))
+
+    def get_version(self, user_id: str, version_id: str) -> ProtocolVersion:
+        self._actor(user_id, UserRole.EDITOR, UserRole.APPROVER)
+        with self._repo.transaction():
+            version = self._repo.get_version(version_id)
+            activate(self._repo, version.protocol_id, self._clock)
+            return self._repo.get_version(version_id)
+
+    def version_detail(self, user_id: str, version_id: str) -> VersionDetail:
+        actor = self._actor(user_id, UserRole.EDITOR, UserRole.APPROVER)
+        with self._repo.transaction():
+            protocol_id = self._repo.get_version(version_id).protocol_id
+            versions = activate(self._repo, protocol_id, self._clock)
+            version = self._repo.get_version(version_id)
+            protocol = self._repo.get_protocol(protocol_id)
+            medication = self._repo.get_medication(protocol.medication_id)
+        evaluation = self._evaluate(version.content)
+        permitted = version.permitted(actor)
+        if any(v.state in OPEN_STATES for v in versions):
+            permitted -= {Operation.DERIVE}  # one change at a time (derive_draft refuses it)
+        approval = ApprovalReasons(
+            not_author=actor.user_id != version.author,
+            approver_role=actor.has(UserRole.APPROVER),
+            complete=evaluation.submittable,
+            cases_pass=bool(evaluation.cases) and all(c.passed for c in evaluation.cases),
+        )
+        return VersionDetail(
+            version=version,
+            protocol=protocol,
+            medication=medication,
+            evaluation=evaluation,
+            permitted=permitted,
+            approval=approval,
+            review_overdue=version.is_review_overdue(self._clock.today()),
+            today=self._clock.today(),
+        )
+
+    def diff(self, user_id: str, version_id: str) -> list[FieldChange]:
+        """The version against the one it is based on; everything for a first version."""
+        version = self.get_version(user_id, version_id)
+        base = self._repo.get_version(version.based_on) if version.based_on else None
+        return diff_contents(base.content if base else None, version.content)
+
+    def evaluate(self, user_id: str, content: VersionContent) -> Evaluation:
+        """Validation and reference cases for content being edited; changes nothing."""
+        self._actor(user_id, UserRole.EDITOR, UserRole.APPROVER)
+        return self._evaluate(content)
+
+    def list_medications(self, user_id: str) -> list[Medication]:
+        self._actor(user_id, UserRole.EDITOR, UserRole.APPROVER)
+        return self._repo.list_medications()
+
+    def list_device_profiles(self, user_id: str) -> list[DeviceProfile]:
+        self._actor(user_id, UserRole.EDITOR, UserRole.APPROVER)
+        return self._repo.list_device_profiles()
+
+    # --- content ----------------------------------------------------------------------------
+
+    def create_medication(
+        self, user_id: str, *, name: str, active_ingredient: str, trade_names: tuple[str, ...] = ()
+    ) -> Medication:
+        self._actor(user_id, UserRole.EDITOR)
+        if not name.strip() or not active_ingredient.strip():
+            raise GovernanceError("a medication needs a name and an active ingredient")
+        medication = Medication(
+            self._repo.new_id(), name.strip(), active_ingredient.strip(), trade_names
+        )
+        with self._repo.transaction():
+            self._repo.add_medication(medication)
+        return medication
+
+    def create_protocol(
+        self, user_id: str, *, medication_id: str, name: str, content: VersionContent
+    ) -> ProtocolVersion:
+        actor = self._actor(user_id, UserRole.EDITOR)
+        if not name.strip():
+            raise GovernanceError("a protocol needs a name")
+        with self._repo.transaction():
+            self._repo.get_medication(medication_id)
+            protocol = Protocol(self._repo.new_id(), medication_id, name.strip())
+            self._repo.add_protocol(protocol)
+            version = ProtocolVersion.create_first_draft(
+                id=self._repo.new_id(),
+                protocol_id=protocol.id,
+                author=actor,
+                content=content,
+                at=self._clock.now(),
+            )
+            self._repo.save_version(version)
+        return version
+
+    def derive_draft(self, user_id: str, version_id: str) -> ProtocolVersion:
+        actor = self._actor(user_id, UserRole.EDITOR)
+        with self._repo.transaction():
+            base = self._repo.get_version(version_id)
+            versions = activate(self._repo, base.protocol_id, self._clock)
+            if any(v.state in OPEN_STATES for v in versions):
+                raise OpenChangeExistsError("this protocol already has a change in progress")
+            base = self._repo.get_version(version_id)
+            draft = base.derive_draft(id=self._repo.new_id(), author=actor, at=self._clock.now())
+            self._repo.save_version(draft)
+        return draft
+
+    def edit_draft(
+        self, user_id: str, version_id: str, *, content: VersionContent, change_reason: str
+    ) -> ProtocolVersion:
+        return self._transition(
+            user_id,
+            version_id,
+            lambda v, actor: v.edit(
+                actor, content=content, change_reason=change_reason, at=self._clock.now()
+            ),
+        )
+
+    # --- lifecycle --------------------------------------------------------------------------
+
+    def submit(self, user_id: str, version_id: str) -> ProtocolVersion:
+        return self._transition(
+            user_id,
+            version_id,
+            lambda v, actor: v.submit(
+                actor, at=self._clock.now(), rounding_keys=self._registry.keys()
+            ),
+        )
+
+    def reject(self, user_id: str, version_id: str, *, reason: str) -> ProtocolVersion:
+        return self._transition(
+            user_id,
+            version_id,
+            lambda v, actor: v.reject(actor, reason=reason, at=self._clock.now()),
+        )
+
+    def approve(self, user_id: str, version_id: str, *, effective_from: date) -> ProtocolVersion:
+        """Approve with a start date; if the date is today, the version is in force at once."""
+        version = self._transition(
+            user_id,
+            version_id,
+            lambda v, actor: v.approve(
+                actor,
+                effective_from=effective_from,
+                today=self._clock.today(),
+                at=self._clock.now(),
+                rounding_keys=self._registry.keys(),
+            ),
+        )
+        with self._repo.transaction():
+            activate(self._repo, version.protocol_id, self._clock)
+            return self._repo.get_version(version_id)
+
+    def withdraw(
+        self, user_id: str, version_id: str, *, reason: str, fallback_note: str
+    ) -> ProtocolVersion:
+        return self._transition(
+            user_id,
+            version_id,
+            lambda v, actor: v.withdraw(
+                actor, reason=reason, fallback_note=fallback_note, at=self._clock.now()
+            ),
+        )
+
+    # --- device profiles --------------------------------------------------------------------
+
+    def save_device_profile(self, user_id: str, profile: DeviceProfile) -> DeviceProfile:
+        """Saved at once, with who and when kept in the profile's history."""
+        actor = self._actor(user_id, UserRole.EDITOR)
+        if not profile.name.strip():
+            raise GovernanceError("a device profile needs a name")
+        with self._repo.transaction():
+            self._repo.save_device_profile(
+                DeviceProfileChange(profile, self._clock.now(), actor.user_id)
+            )
+        return profile
+
+    def device_profile_history(self, user_id: str, profile_id: str) -> list[DeviceProfileChange]:
+        self._actor(user_id, UserRole.EDITOR, UserRole.APPROVER)
+        return self._repo.device_profile_history(profile_id)
+
+    # --- helpers ----------------------------------------------------------------------------
+
+    def _evaluate(self, content: VersionContent) -> Evaluation:
+        findings = content.validate(self._registry.keys())
+        return Evaluation(tuple(findings), tuple(content.evaluate_cases()))
+
+    def _transition(self, user_id: str, version_id: str, action: _Action) -> ProtocolVersion:
+        actor = self._actor(user_id)
+        with self._repo.transaction():
+            version = self._repo.get_version(version_id)
+            action(version, actor)
+            self._repo.save_version(version)
+        return version
+
+    def _actor(self, user_id: str, *roles: UserRole) -> Actor:
+        try:
+            actor = self._users.get_actor(user_id)
+        except NotFoundError:
+            raise PermissionDeniedError("unknown user") from None
+        if roles and not any(actor.has(role) for role in roles):
+            needed = " or ".join(r.value for r in roles)
+            raise PermissionDeniedError(f"the {needed} role is needed")
+        return actor
+
+
+type _Action = Callable[[ProtocolVersion, Actor], None]
+
+
+def _overview(version: ProtocolVersion, today: date) -> VersionOverview:
+    return VersionOverview(
+        version_id=version.id,
+        number=version.number,
+        state=version.state,
+        author=version.author,
+        reviewer=version.reviewer,
+        effective_from=version.effective_from,
+        review_due=version.content.review_due,
+        review_overdue=version.is_review_overdue(today),
+        fictitious=version.content.fictitious,
+    )

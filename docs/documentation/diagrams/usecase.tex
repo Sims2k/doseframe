@@ -1,33 +1,29 @@
-% Use case diagram. Actors and roles: spec section 3, OF-08.
+% Use case diagram. Actors and roles: spec section 3, OF-08. Doctors and nurses both act as Clinical user (one screen for the handoff).
 % Printed on its own landscape page (\umlfigure*).
 \begin{tikzpicture}
 \begin{umlsystem}[x=0, y=0]{Doseframe}
   % clinical use cases
-  \umlusecase[x=0, y=2.6, width=2.8cm, name=rounding]{Show pump rounding effect}
-  \umlusecase[x=0, y=0, width=2.8cm, name=calc]{Calculate syringe and pump rate}
-  \umlusecase[x=0, y=-2.6, width=2.8cm, name=cross]{Show cross-check view}
-  \umlusecase[x=0, y=-5.2, width=2.8cm, name=check]{Check existing perfusor}
+  \umlusecase[x=0, y=2.6, width=3.3cm, name=rounding]{Show pump rounding effect}
+  \umlusecase[x=0, y=0, width=3.3cm, name=calc]{Calculate syringe and pump rate}
+  \umlusecase[x=0, y=-2.6, width=3.3cm, name=cross]{Show cross-check view}
+  \umlusecase[x=0, y=-5.2, width=3.3cm, name=check]{Check existing perfusor}
   % shared, included behaviour
-  \umlusecase[x=6.4, y=1.3, width=2.8cm, name=match]{Match protocol by weight}
-  \umlusecase[x=6.4, y=-1.9, width=2.8cm, name=units]{Check unit consistency}
-  \umlusecase[x=6.4, y=-5.2, width=2.8cm, name=avail]{Verify protocol is usable}
+  \umlusecase[x=6.4, y=1.3, width=3.3cm, name=match]{Match protocol by weight}
+  \umlusecase[x=6.4, y=-1.9, width=3.3cm, name=units]{Check unit consistency}
+  \umlusecase[x=6.4, y=-5.2, width=3.3cm, name=avail]{Verify protocol is usable}
   % protocol lifecycle and administration
-  \umlusecase[x=12.6, y=2.2, width=2.6cm, name=draft]{Draft protocol version}
-  \umlusecase[x=12.6, y=0, width=2.6cm, name=approve]{Review and approve version}
-  \umlusecase[x=12.6, y=-2.2, width=2.6cm, name=publish]{Publish version}
-  \umlusecase[x=12.6, y=-4.4, width=2.6cm, name=withdraw]{Withdraw version}
-  \umlusecase[x=12.6, y=-6.6, width=2.6cm, name=accounts]{Manage accounts}
+  \umlusecase[x=12.6, y=2.2, width=3.3cm, name=draft]{Draft protocol version}
+  \umlusecase[x=12.6, y=0, width=3.3cm, name=approve]{Review and approve version}
+  \umlusecase[x=12.6, y=-2.2, width=3.3cm, name=publish]{Set start date of publication}
+  \umlusecase[x=12.6, y=-4.4, width=3.3cm, name=withdraw]{Withdraw version}
+  \umlusecase[x=12.6, y=-6.6, width=3.3cm, name=accounts]{Manage accounts}
 \end{umlsystem}
 
 \umlactor[x=-5, y=-2.6]{Clinical user}
-\umlactor[x=-8.4, y=0.6, scale=0.8]{Nurse}
-\umlactor[x=-8.4, y=-3.4, scale=0.8]{Doctor}
 \umlactor[x=17.6, y=2.2, scale=0.8]{Protocol editor}
 \umlactor[x=17.6, y=-2.2, scale=0.8]{Clinical approver}
 \umlactor[x=17.6, y=-6.6, scale=0.8]{Technical admin}
 
-\umlinherit{Nurse}{Clinical user}
-\umlinherit{Doctor}{Clinical user}
 
 \umlassoc[anchor1=0]{Clinical user}{calc}
 \umlassoc[anchor1=0]{Clinical user}{check}
