@@ -1,11 +1,14 @@
 % Calculation sequence diagram (shown first in the chapter): domain calculation on a usable version, spec example A
 % (2.4 kg, 30 ug/ml, 0.02 ug/kg/min -> 0.096 ml/h; checked setting 0.10 ml/h -> +4.17 %).
 % Every message is an operation of the class diagrams (class-calculation, class-instance).
+% execute() from the router opens one activation of the use case that spans steps 1-9;
+% the self-call (step 6) gets a stacked activation, drawn by hand because tikz-uml omits it.
 % Spec: section 6.1, section 7, PU-02/PU-03, PR-01.
 \begin{tikzpicture}[font=\sffamily\scriptsize]
 % \lbl: opaque label, so lifelines never run through text
 \protected\def\lbl#1{{\setlength{\fboxsep}{1pt}\colorbox{white}{#1}}}
 \begin{umlseqdiag}
+\umlobject[x=-4.6, class=CalculationRouter]{api}
 \umlobject[x=0, class=CalculateRateUseCase]{uc}
 \umlobject[x=5.6, class=StandardConcentrationScheme]{scheme}
 \umlobject[x=11.6, class=StandardConcentrationStrategy]{strat}
@@ -15,23 +18,27 @@
 \umlobject[x=28.4, class=UnitCheck]{unit}
 \umlobject[x=31.6, class=LimitCheck]{limit}
 
-\begin{umlcall}[op={\lbl{\stepno{1} create\_strategy()}}, return={\lbl{strategy}}, dt=5]{uc}{scheme}
-\end{umlcall}
-\begin{umlcall}[op={\lbl{\stepno{2} dose\_to\_rate(0.02 $\mu$g/kg/min, 2.4 kg)}}, return={\lbl{0.096 ml/h}}, dt=5]{uc}{strat}
-\end{umlcall}
-\begin{umlcall}[op={\lbl{\stepno{3} get(rounding\_policy\_key)}}, return={\lbl{NoAutoRounding}}, dt=5]{uc}{reg}
-\end{umlcall}
-\begin{umlcall}[op={\lbl{\stepno{4} round(0.096 ml/h, device)}}, return={\lbl{None}}, dt=5]{uc}{round}
-\end{umlcall}
-\begin{umlcall}[op={\lbl{\stepno{5} rate\_to\_dose(0.10 ml/h, 2.4 kg)}}, return={\lbl{0.020833 $\mu$g/kg/min}}, dt=5]{uc}{strat}
-\end{umlcall}
-\begin{umlcallself}[padding=1.5, op={\lbl{\stepno{6} deviation\_pct = +4.17}}, dt=5]{uc}
-\end{umlcallself}
-\begin{umlcall}[op={\lbl{\stepno{7} run(ctx)}}, return={\lbl{list[Finding]}}, dt=5]{uc}{chain}
-  \begin{umlcall}[op={\lbl{\stepno{8} check(ctx)}}, return={\lbl{findings}}, dt=3]{chain}{unit}
+\begin{umlcall}[op={\lbl{execute(v7, 2.4 kg, 0.02 $\mu$g/kg/min, 0.10 ml/h)}}, return={\lbl{CalculationResult}}, dt=7]{api}{uc}
+  \begin{umlcall}[op={\lbl{\stepno{1} create\_strategy()}}, return={\lbl{strategy}}, dt=5]{uc}{scheme}
   \end{umlcall}
-  \begin{umlcall}[op={\lbl{\stepno{9} check(ctx)}}, return={\lbl{findings}}, dt=3]{chain}{limit}
+  \begin{umlcall}[op={\lbl{\stepno{2} dose\_to\_rate(0.02 $\mu$g/kg/min, 2.4 kg)}}, return={\lbl{0.096 ml/h}}, dt=5]{uc}{strat}
+  \end{umlcall}
+  \begin{umlcall}[op={\lbl{\stepno{3} get(rounding\_policy\_key)}}, return={\lbl{NoAutoRounding}}, dt=5]{uc}{reg}
+  \end{umlcall}
+  \begin{umlcall}[op={\lbl{\stepno{4} round(0.096 ml/h, device)}}, return={\lbl{None (no setting)}}, dt=5]{uc}{round}
+  \end{umlcall}
+  \begin{umlcall}[op={\lbl{\stepno{5} rate\_to\_dose(0.10 ml/h, 2.4 kg)}}, return={\lbl{0.020833 $\mu$g/kg/min}}, dt=5]{uc}{strat}
+  \end{umlcall}
+  \begin{umlcallself}[name=dev, padding=1.5, op={\lbl{\stepno{6} deviation\_pct = +4.17}}, dt=5]{uc}
+  \end{umlcallself}
+  \begin{umlcall}[op={\lbl{\stepno{7} run(ctx)}}, return={\lbl{list[Finding]}}, dt=5]{uc}{chain}
+    \begin{umlcall}[op={\lbl{\stepno{8} check(ctx)}}, return={\lbl{findings}}, dt=3]{chain}{unit}
+    \end{umlcall}
+    \begin{umlcall}[op={\lbl{\stepno{9} check(ctx)}}, return={\lbl{findings}}, dt=3]{chain}{limit}
+    \end{umlcall}
   \end{umlcall}
 \end{umlcall}
 \end{umlseqdiag}
+% stacked activation of the self-call, beside the use case's own activation
+\draw[draw=inkColor, fill=actColor!12] ([xshift=2ex]et-dev.north west) rectangle ([xshift=2ex]eb-dev.south east);
 \end{tikzpicture}
