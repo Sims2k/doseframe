@@ -28,14 +28,17 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `rm -f ${db} && DOSEFRAME_DATABASE_URL=sqlite:///${db} uv run --project ${root} doseframe-hospital seed && DOSEFRAME_DATABASE_URL=sqlite:///${db} DOSEFRAME_SECRET_KEY=e2e uv run --project ${root} doseframe-hospital serve --port 8100`,
+      // Env via `env` and file removal via node, so the command also runs under cmd.exe on Windows.
+      command: `node -e "require('fs').rmSync('${db}', { force: true })" && uv run --project ${root} doseframe-hospital seed && uv run --project ${root} doseframe-hospital serve --port 8100`,
+      env: { DOSEFRAME_DATABASE_URL: `sqlite:///${db}`, DOSEFRAME_SECRET_KEY: "e2e" },
       url: "http://127.0.0.1:8100/api/health",
       reuseExistingServer: false,
       timeout: 120_000,
     },
     {
       // rewrites() is evaluated at build time, so the backend URL must be set for the build.
-      command: "pnpm exec next build && pnpm exec next start --port 3100",
+      // `pnpm e2e` puts node_modules/.bin on PATH, so `next` resolves without pnpm itself.
+      command: "next build && next start --port 3100",
       url: "http://127.0.0.1:3100",
       env: { DOSEFRAME_API_URL: "http://127.0.0.1:8100" },
       reuseExistingServer: false,
