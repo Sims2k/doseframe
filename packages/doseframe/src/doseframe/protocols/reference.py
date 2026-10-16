@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import cast
 
-from doseframe.protocols.schemes import PreparationScheme
+from doseframe.protocols.schemes import InfusionScheme, PreparationScheme
 from doseframe.units import DoseframeError, Quantity, Role, Unit, is_allowed
 
 
@@ -28,7 +29,7 @@ class ReferenceCase:
     expected: Quantity
 
     def evaluate(self, scheme: PreparationScheme, dose_unit: Unit) -> CaseResult:
-        strategy = scheme.create_strategy()
+        strategy = cast(InfusionScheme, scheme).create_strategy()  # only infusion has rates
         try:
             if self.direction is CaseDirection.DOSE_TO_RATE:
                 computed = strategy.dose_to_rate(self.input, self.weight).value

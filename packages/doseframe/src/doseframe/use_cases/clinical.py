@@ -7,16 +7,19 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal
+from typing import cast
 
 from doseframe.calculation import Derivation, StructuralError, deviation_pct
 from doseframe.checks import CheckChain, CheckContext, CheckMode
 from doseframe.findings import INCOMPATIBLE_UNIT, UNIT_ROLE, Finding, Severity
 from doseframe.protocols import (
     DeviceProfile,
+    InfusionScheme,
     Medication,
     ProtocolVersion,
     StockSolution,
     VersionContent,
+    Workflow,
     usual_range,
 )
 from doseframe.rounding import RoundingPolicyRegistry, UnknownRoundingPolicyError
@@ -30,7 +33,12 @@ from doseframe.units import (
     is_allowed,
     result_units,
 )
-from doseframe.use_cases.gate import AvailabilityGate, VersionUnusableError, activate
+from doseframe.use_cases.gate import (
+    AvailabilityGate,
+    VersionUnusableError,
+    activate,
+    require_workflow,
+)
 from doseframe.use_cases.ports import Clock, ProtocolRepository
 from doseframe.use_cases.results import (
     CalculationResult,
@@ -53,7 +61,9 @@ def version_ref(repo: ProtocolRepository, version: ProtocolVersion, clock: Clock
         medication_name=medication.name,
         number=version.number,
         scheme_kind=content.scheme.key,
+        workflow=content.scheme.workflow,
         dose_unit=content.dose_unit,
+        usual_dose_units=content.usual_dose_units,
         weight_scope=content.weight_scope,
         stock_solutions=content.scheme.stock_solutions,
         notes=content.notes,
@@ -128,7 +138,10 @@ class MatchProtocolsUseCase:
         return sorted(matches, key=lambda m: (m.version.protocol_name, m.version.number))
 
     def _match(self, version: ProtocolVersion, weight: Quantity) -> ProtocolMatch:
-        scheme = version.content.scheme
+        ref = version_ref(self._repo, version, self._clock)
+        if version.content.scheme.workflow is not Workflow.INFUSION:
+            return ProtocolMatch(ref, None, None)  # a single dose has no syringe concentration
+        scheme = cast(InfusionScheme, version.content.scheme)
         try:
             concentration: Quantity | None = scheme.shown(
                 scheme.create_strategy().concentration_for(weight).value
@@ -138,9 +151,7 @@ class MatchProtocolsUseCase:
         reference = scheme.reference_dose()
         if reference is not None and reference.unit.is_compatible(version.content.dose_unit):
             reference = reference.to(version.content.dose_unit)
-        return ProtocolMatch(
-            version_ref(self._repo, version, self._clock), concentration, reference
-        )
+        return ProtocolMatch(ref, concentration, reference)
 
 
 @dataclass(frozen=True, slots=True)
@@ -178,8 +189,11 @@ class CalculateRateUseCase:
             version = self._gate.ensure_usable(request.version_id)
         except VersionUnusableError as exc:
             return exc.unavailable
+        wrong = require_workflow(version, Workflow.INFUSION, self._gate.fallback_note)
+        if wrong:
+            return wrong
         content = version.content
-        scheme = content.scheme
+        scheme = cast(InfusionScheme, content.scheme)
         problems: list[Finding] = []
         weight, entered = request.weight, request.dose
         dose = to_protocol_unit(entered, content.dose_unit)
@@ -287,8 +301,11 @@ class CheckRunningPerfusorUseCase:
             version = self._gate.ensure_usable(request.version_id)
         except VersionUnusableError as exc:
             return exc.unavailable
+        wrong = require_workflow(version, Workflow.INFUSION, self._gate.fallback_note)
+        if wrong:
+            return wrong
         content = version.content
-        scheme = content.scheme
+        scheme = cast(InfusionScheme, content.scheme)
         strategy = scheme.create_strategy()
         problems: list[Finding] = []
         weight, rate = request.weight, request.rate

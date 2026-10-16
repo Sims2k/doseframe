@@ -9,7 +9,7 @@ from enum import StrEnum
 
 from doseframe.calculation import Derivation
 from doseframe.findings import Finding, blocking
-from doseframe.protocols import Preparation, Range, StockSolution, WeightScope
+from doseframe.protocols import Preparation, Range, StockSolution, WeightScope, Workflow
 from doseframe.units import Quantity, Unit
 
 
@@ -23,7 +23,9 @@ class VersionRef:
     medication_name: str
     number: int
     scheme_kind: str
+    workflow: Workflow
     dose_unit: Unit
+    usual_dose_units: tuple[Unit, ...]
     weight_scope: WeightScope
     stock_solutions: tuple[StockSolution, ...]
     notes: tuple[str, ...]
@@ -100,6 +102,7 @@ class UnusableReason(StrEnum):
     NOT_PUBLISHED = "not_published"
     NOT_FOUND = "not_found"
     STORAGE_UNAVAILABLE = "storage_unavailable"
+    WRONG_WORKFLOW = "wrong_workflow"
 
 
 @dataclass(frozen=True, slots=True)

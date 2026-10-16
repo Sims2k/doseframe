@@ -8,8 +8,9 @@ import pytest
 from support import APPROVER, EDITOR, EDITOR_2, q
 from world import World, build_world, medication_id
 
-from doseframe.protocols import StateName
+from doseframe.protocols import StateName, Workflow
 from doseframe.use_cases import CalculationRequest, Unavailable, UnusableReason
+from doseframe.use_cases.gate import require_workflow
 
 
 @pytest.fixture
@@ -52,6 +53,18 @@ def test_match_shows_concentration_and_reference_dose(world: World) -> None:
     assert reference is not None
     assert reference == q("0.1", "µg/kg/min")
     assert str(reference.unit) == "µg/kg/min"
+
+
+def test_matches_report_their_workflow(world: World) -> None:
+    matches = world.match.execute(medication_id(world, "Adrenalin"), q("2.4", "kg"))
+    assert {m.version.workflow for m in matches} == {Workflow.INFUSION}
+
+
+def test_workflow_guard_refuses_a_version_of_another_workflow(world: World) -> None:
+    version = world.repo.get_version(world.adrenaline_low)
+    assert require_workflow(version, Workflow.INFUSION, "use the paper protocol") is None
+    refused = require_workflow(version, Workflow.SINGLE_DOSE, "use the paper protocol")
+    assert refused == Unavailable(UnusableReason.WRONG_WORKFLOW, "use the paper protocol")
 
 
 def test_only_published_versions_match(world: World) -> None:

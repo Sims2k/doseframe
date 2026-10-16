@@ -20,6 +20,7 @@ from doseframe.protocols.model import Actor, Medication, Protocol, UserRole
 from doseframe.protocols.reference import CaseDirection, CaseResult, ReferenceCase
 from doseframe.protocols.schemes import (
     IndividualPreparationScheme,
+    InfusionScheme,
     Preparation,
     PreparationScheme,
     PreparationStep,
@@ -28,6 +29,7 @@ from doseframe.protocols.schemes import (
     StepKind,
     StockSolution,
     TwoStepPreparationScheme,
+    Workflow,
     default_schemes,
 )
 from doseframe.protocols.version import (
@@ -52,6 +54,7 @@ __all__ = [
     "GuardFailedError",
     "IllegalTransitionError",
     "IndividualPreparationScheme",
+    "InfusionScheme",
     "LifecycleEvent",
     "LifecycleState",
     "Limit",
@@ -75,6 +78,7 @@ __all__ = [
     "UserRole",
     "VersionContent",
     "WeightScope",
+    "Workflow",
     "activate_due",
     "default_schemes",
     "diff_contents",

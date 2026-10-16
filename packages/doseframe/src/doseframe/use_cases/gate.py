@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from doseframe.protocols import EventKind, ProtocolVersion, StateName, activate_due
+from doseframe.protocols import EventKind, ProtocolVersion, StateName, Workflow, activate_due
 from doseframe.units import DoseframeError
 from doseframe.use_cases.ports import (
     Clock,
@@ -30,6 +30,15 @@ def activate(repo: ProtocolRepository, protocol_id: str, clock: Clock) -> list[P
     return versions
 
 
+def require_workflow(
+    version: ProtocolVersion, expected: Workflow, fallback: str
+) -> Unavailable | None:
+    """The version's scheme must belong to this workflow; otherwise no numbers at all."""
+    if version.content.scheme.workflow is expected:
+        return None
+    return Unavailable(UnusableReason.WRONG_WORKFLOW, fallback)
+
+
 class AvailabilityGate:
     """Reloads the version before every calculation and refuses anything not Published.
 
@@ -41,6 +50,11 @@ class AvailabilityGate:
         self._repo = repo
         self._clock = clock
         self._fallback = default_fallback
+
+    @property
+    def fallback_note(self) -> str:
+        """What to do instead when no number can be shown."""
+        return self._fallback
 
     def ensure_usable(self, version_id: str) -> ProtocolVersion:
         try:

@@ -11,12 +11,24 @@ from doseframe.calculation import StructuralError
 from doseframe.findings import Severity
 from doseframe.protocols import (
     IndividualPreparationScheme,
+    InfusionScheme,
     StandardConcentrationScheme,
     StepKind,
     StockSolution,
     TwoStepPreparationScheme,
+    Workflow,
 )
 from doseframe.units import UnitRoleError, unit
+
+
+def test_the_three_default_schemes_are_infusions(
+    example_a_scheme: StandardConcentrationScheme,
+    example_b_scheme: IndividualPreparationScheme,
+    example_e_scheme: TwoStepPreparationScheme,
+) -> None:
+    for scheme in (example_a_scheme, example_b_scheme, example_e_scheme):
+        assert isinstance(scheme, InfusionScheme)
+        assert scheme.workflow is Workflow.INFUSION
 
 
 class TestStockStrengths:
