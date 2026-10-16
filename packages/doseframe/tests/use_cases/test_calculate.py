@@ -9,6 +9,7 @@ from support import APPROVER, q
 from world import World, build_world
 
 from doseframe.findings import Severity
+from doseframe.units import Quantity, Role, unit
 from doseframe.use_cases import (
     CalculationRequest,
     CalculationResult,
@@ -79,13 +80,48 @@ class TestExampleA:
         assert result.deviation_pct is None
 
 
-class TestBlocked:
-    def test_per_hour_dose_is_blocked_not_converted(self, world: World) -> None:
-        result = calculate(world, dose=q("1.2", "µg/kg/h"))
-        assert not result.is_usable()
-        assert result.exact_rate is None
-        assert codes(result) == ["dose_unit_mismatch"]
+class TestOtherUnits:
+    def test_dose_0_2_per_hour_is_converted(self, world: World) -> None:  # AT-13
+        r = calculate(world, dose=q("0.2", "µg/kg/h"))
+        assert r.dose_entered == q("0.2", "µg/kg/h")
+        assert r.dose.unit == unit("µg/kg/min")
+        assert r.dose.value.quantize(Decimal("0.00001")) == Decimal("0.00333")
+        assert r.exact_rate is not None
+        assert ("dose_below_limit", Severity.WARN) in {(f.code, f.severity) for f in r.findings}
 
+    def test_a_dose_of_another_kind_still_blocks(self, world: World) -> None:  # AT-14
+        r = calculate(world, dose=q("1", "IU/kg/h"))
+        assert not r.is_usable()
+        assert "dose_unit_mismatch" in {f.code for f in r.findings}
+
+    def test_weight_in_grams_gives_the_same_rate(self, world: World) -> None:  # AT-15
+        grams = calculate(world, weight=Quantity.of("760", "g", Role.WEIGHT))
+        kilos = calculate(world, weight=q("0.76", "kg"))
+        assert grams.exact_rate is not None
+        assert kilos.exact_rate is not None
+        assert grams.exact_rate.value == kilos.exact_rate.value
+
+    def test_dose_views_cover_protocol_and_usual_units(self, world: World) -> None:
+        r = calculate(world, setting=q("0.10", "ml/h"))
+        assert [v.unit for v in r.dose_views] == [unit("µg/kg/min"), unit("µg/kg/h")]
+        assert r.dose_views[1] == q("1.25", "µg/kg/h")
+        assert r.usual_range is not None
+
+    def test_no_setting_means_no_views(self, world: World) -> None:
+        assert calculate(world, setting=None).dose_views == ()
+
+    def test_no_usual_units_means_one_view(self, world: World) -> None:
+        r = calculate(
+            world,
+            version_id=world.individual,
+            weight=q("3", "kg"),
+            dose=q("0.1", "µg/kg/min"),
+            setting=q("1", "ml/h"),
+        )
+        assert len(r.dose_views) == 1
+
+
+class TestBlocked:
     def test_implausible_dose_hits_the_hard_limit(self, world: World) -> None:
         """The wireframe: 20 µg/kg/min, probably 20 per hour."""
         result = calculate(world, dose=q("20", "µg/kg/min"), setting=None)

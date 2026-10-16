@@ -9,7 +9,7 @@ from enum import StrEnum
 
 from doseframe.calculation import Derivation
 from doseframe.findings import Finding, blocking
-from doseframe.protocols import Preparation, StockSolution, WeightScope
+from doseframe.protocols import Preparation, Range, StockSolution, WeightScope
 from doseframe.units import Quantity, Unit
 
 
@@ -47,6 +47,7 @@ class CalculationResult:
     version: VersionRef
     weight: Quantity
     dose: Quantity
+    dose_entered: Quantity
     stock: StockSolution | None
     preparation: Preparation | None
     concentration: Derivation | None
@@ -57,6 +58,8 @@ class CalculationResult:
     setting: Quantity | None
     dose_at_setting: Derivation | None
     deviation_pct: Decimal | None
+    usual_range: Range | None
+    dose_views: tuple[Quantity, ...]
     findings: tuple[Finding, ...]
 
     def is_usable(self) -> bool:
@@ -84,6 +87,8 @@ class ReverseCheckResult:
     prescribed_dose: Quantity | None
     deviation_pct: Decimal | None
     findings: tuple[Finding, ...]
+    dose_views: tuple[Quantity, ...] = ()
+    usual_range: Range | None = None
 
     def is_usable(self) -> bool:
         return not blocking(self.findings) and self.delivered_dose is not None

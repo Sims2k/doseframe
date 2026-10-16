@@ -24,8 +24,8 @@ class Check(Protocol):
 class UnitCheck:
     """Units must be exactly the ones the protocol expects; nothing is converted silently.
 
-    A dose entered in µg/kg/h for a protocol in µg/kg/min is blocked, not converted: that factor
-    of 60 is the error the hospital fears most (UX-04).
+    A dose of another kind (µg vs IU) is blocked. A dose of the same kind arrives here already
+    converted by the use case (V2-02).
     """
 
     def check(self, ctx: CheckContext) -> list[Finding]:

@@ -11,15 +11,24 @@ from decimal import Decimal
 from doseframe.calculation import Derivation, StructuralError, deviation_pct
 from doseframe.checks import CheckChain, CheckContext, CheckMode
 from doseframe.findings import INCOMPATIBLE_UNIT, UNIT_ROLE, Finding, Severity
-from doseframe.protocols import DeviceProfile, Medication, ProtocolVersion, StockSolution
+from doseframe.protocols import (
+    DeviceProfile,
+    Medication,
+    ProtocolVersion,
+    StockSolution,
+    VersionContent,
+    usual_range,
+)
 from doseframe.rounding import RoundingPolicyRegistry, UnknownRoundingPolicyError
 from doseframe.units import (
     IncompatibleUnitError,
     Quantity,
     Role,
+    Unit,
     UnitError,
     UnitRoleError,
     is_allowed,
+    result_units,
 )
 from doseframe.use_cases.gate import AvailabilityGate, VersionUnusableError, activate
 from doseframe.use_cases.ports import Clock, ProtocolRepository
@@ -57,6 +66,19 @@ def device_of(repo: ProtocolRepository, version: ProtocolVersion) -> DeviceProfi
     """The pump profile a version names, if any."""
     profile_id = version.content.device_profile_id
     return repo.get_device_profile(profile_id) if profile_id else None
+
+
+def to_protocol_unit(dose: Quantity, expected: Unit) -> Quantity:
+    """The dose in the protocol's unit (V2-02). A dose of another kind stays as typed, so the
+    unit check blocks it and nothing is guessed."""
+    return dose.to(expected) if dose.unit.is_compatible(expected) else dose
+
+
+def views(value: Quantity | None, content: VersionContent) -> tuple[Quantity, ...]:
+    """A result in the protocol's unit and in each usual unit; nothing else is offered."""
+    if value is None:
+        return ()
+    return tuple(value.to(u) for u in result_units(content.dose_unit, content.usual_dose_units))
 
 
 def problem(exc: Exception) -> Finding:
@@ -159,7 +181,8 @@ class CalculateRateUseCase:
         content = version.content
         scheme = content.scheme
         problems: list[Finding] = []
-        weight, dose = request.weight, request.dose
+        weight, entered = request.weight, request.dose
+        dose = to_protocol_unit(entered, content.dose_unit)
 
         stock = _choose_stock(scheme.stock_solutions, request.stock_label, problems)
         preparation = None
@@ -171,7 +194,7 @@ class CalculateRateUseCase:
 
         strategy = scheme.create_strategy()
         concentration = exact = None
-        if dose.unit == content.dose_unit:  # otherwise UnitCheck blocks; nothing is converted
+        if dose.unit == content.dose_unit:  # another kind: UnitCheck blocks
             try:
                 concentration = strategy.concentration_for(weight)
                 exact = strategy.dose_to_rate(dose, weight)
@@ -221,6 +244,7 @@ class CalculateRateUseCase:
             version=version_ref(self._repo, version, self._clock),
             weight=weight,
             dose=dose,
+            dose_entered=entered,
             stock=stock,
             preparation=preparation,
             concentration=concentration,
@@ -231,6 +255,8 @@ class CalculateRateUseCase:
             setting=request.setting,
             dose_at_setting=dose_at_setting,
             deviation_pct=deviation,
+            usual_range=usual_range(content.limits),
+            dose_views=views(dose_at_setting.value if dose_at_setting else None, content),
             findings=findings,
         )
 
@@ -291,7 +317,11 @@ class CheckRunningPerfusorUseCase:
             except (StructuralError, UnitError) as exc:
                 problems.append(problem(exc))
 
-        prescribed = request.prescribed_dose
+        prescribed = (
+            to_protocol_unit(request.prescribed_dose, content.dose_unit)
+            if request.prescribed_dose is not None
+            else None
+        )
         deviation = None
         if (
             delivered is not None
@@ -330,6 +360,8 @@ class CheckRunningPerfusorUseCase:
             prescribed_dose=prescribed,
             deviation_pct=deviation,
             findings=findings,
+            dose_views=views(delivered.value if delivered else None, content),
+            usual_range=usual_range(content.limits),
         )
 
 

@@ -8,6 +8,7 @@ import pytest
 from support import q
 from world import World, build_world
 
+from doseframe.units import unit
 from doseframe.use_cases import (
     ConcentrationSource,
     ReverseCheckRequest,
@@ -127,8 +128,8 @@ def test_insulin_label_in_mg_is_refused(world: World) -> None:
     assert not result.is_usable()
 
 
-def test_prescribed_dose_in_another_unit_blocks(world: World) -> None:
-    result = check(world, prescribed_dose=q("1.25", "µg/kg/h"))
+def test_prescribed_dose_of_another_kind_blocks(world: World) -> None:
+    result = check(world, prescribed_dose=q("1.25", "IU/kg/h"))
     assert "dose_unit_mismatch" in codes(result)
     assert not result.is_usable()
 
@@ -149,3 +150,11 @@ def test_withdrawn(world: World) -> None:
         ReverseCheckRequest(world.adrenaline_low, q("2.4", "kg"), q("0.1", "ml/h"))
     )
     assert isinstance(result, Unavailable)
+
+
+def test_prescribed_dose_in_another_unit_is_converted(world: World) -> None:  # AT-13
+    r = check(world, rate=q("0.096", "ml/h"), prescribed_dose=q("1.2", "µg/kg/h"))
+    assert r.prescribed_dose == q("0.02", "µg/kg/min")
+    assert r.deviation_pct == Decimal("0")
+    assert [v.unit for v in r.dose_views] == [unit("µg/kg/min"), unit("µg/kg/h")]
+    assert r.usual_range is not None

@@ -51,6 +51,7 @@ def adrenaline_content(**changes: Any) -> VersionContent:
     content = VersionContent(
         weight_scope=WeightScope(q("0.3", "kg"), q("10", "kg")),
         dose_unit=unit("µg/kg/min"),
+        usual_dose_units=(unit("µg/kg/h"),),
         scheme=StandardConcentrationScheme(
             drug_amount=q("1.5", "mg"),
             final_volume=q("50", "ml"),
