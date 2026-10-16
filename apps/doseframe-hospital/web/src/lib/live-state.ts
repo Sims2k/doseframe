@@ -15,7 +15,10 @@ export function start<R>(s: LiveState<R>, id: string, key: string): LiveState<R>
 
 export function receive<R>(s: LiveState<R>, reply: unknown): LiveState<R> {
   const id = typeof reply === "object" && reply !== null ? (reply as { request_id?: unknown }).request_id : undefined;
-  if (typeof id !== "string") return { pendingId: null, pendingKey: null, last: null, lastKey: null, error: "malformed_reply" };
+  if (s.pendingId === null) return s; // nothing outstanding: a late reply changes nothing
+  // A malformed reply cannot be matched to a request, so it fails the current result but keeps the
+  // pending request: a newer reply still arrives and shows.
+  if (typeof id !== "string") return { ...s, last: null, lastKey: null, error: "malformed_reply" };
   if (id !== s.pendingId) return s; // stale: an older request answered late
   return { pendingId: null, pendingKey: null, last: reply as R, lastKey: s.pendingKey, error: null };
 }

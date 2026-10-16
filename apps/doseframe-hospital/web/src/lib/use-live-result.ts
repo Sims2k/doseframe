@@ -16,7 +16,9 @@ export function useLiveResult<B extends object, R>(path: string, body: B | null,
     const timer = setTimeout(() => {
       setState((s) => start(s, id, key));
       post<unknown>(path, { ...JSON.parse(key), request_id: id }, controller.signal)
-        .then((reply) => setState((s) => receive(s, reply)))
+        .then((reply) => {
+          if (!controller.signal.aborted) setState((s) => receive(s, reply));
+        })
         .catch((e) => {
           if (!controller.signal.aborted) setState((s) => fail(s, id, errorCode(e)));
         });

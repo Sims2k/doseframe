@@ -41,4 +41,30 @@ describe("live state", () => {
     s = receive(s, { status: "blocked", request_id: "a" });
     expect(current(s, "k1")?.status).toBe("blocked");
   });
+
+  it("a malformed reply while a newer request is pending does not hide the newer reply (I1)", () => {
+    let s = start(empty<R>(), "a", "k1");
+    s = start(s, "b", "k2");
+    s = receive(s, { status: "ok", n: 9 });
+    expect(s.error).toBe("malformed_reply");
+    s = receive(s, reply("b", 2));
+    expect(current(s, "k2")?.n).toBe(2);
+    expect(s.error).toBeNull();
+  });
+
+  it("a stale failure does not clear the pending request (I1)", () => {
+    let s = start(empty<R>(), "a", "k1");
+    s = start(s, "b", "k2");
+    s = fail(s, "a", "network");
+    expect(s.error).toBeNull();
+    s = receive(s, reply("b", 2));
+    expect(current(s, "k2")?.n).toBe(2);
+  });
+
+  it("a stray malformed reply with nothing pending changes nothing", () => {
+    let s = receive(start(empty<R>(), "a", "k1"), reply("a", 1));
+    s = receive(s, { status: "ok", n: 9 });
+    expect(s.error).toBeNull();
+    expect(current(s, "k1")?.n).toBe(1);
+  });
 });

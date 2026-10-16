@@ -168,6 +168,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new ApiError(0, null);
   }
   const body = await response.json().catch(() => null);
+  if (init.signal?.aborted) throw new DOMException("aborted", "AbortError");
   if (!response.ok) {
     const error = new ApiError(response.status, body as ApiErrorBody | null);
     if (error.code === "session_expired" && typeof window !== "undefined") {
