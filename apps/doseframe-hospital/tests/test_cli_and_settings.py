@@ -5,10 +5,16 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from sqlalchemy import create_engine
 
 from doseframe_hospital.infrastructure import cli
 from doseframe_hospital.infrastructure.container import DoseframeContainer
-from doseframe_hospital.infrastructure.database import SchemaMismatchError, create_database
+from doseframe_hospital.infrastructure.database import (
+    SCHEMA_VERSION,
+    SchemaMismatchError,
+    create_database,
+    reset_disposable,
+)
 from doseframe_hospital.infrastructure.settings import Settings, SystemClock
 from doseframe_hospital.seed.loader import load_seed
 
@@ -74,10 +80,63 @@ def test_an_old_database_is_refused(tmp_path: Path) -> None:
     url = f"sqlite:///{tmp_path / 'old.sqlite3'}"
     engine = create_database(url)
     with engine.connect() as conn:
-        assert conn.exec_driver_sql("PRAGMA user_version").scalar() == 1
+        assert conn.exec_driver_sql("PRAGMA user_version").scalar() == SCHEMA_VERSION
         conn.exec_driver_sql("PRAGMA user_version = 0")
         conn.commit()
     engine.dispose()
     with pytest.raises(SchemaMismatchError, match="seed"):
         create_database(url)
     assert create_database(f"sqlite:///{tmp_path / 'new.sqlite3'}") is not None
+
+
+def _make_old(path: Path, version: int) -> str:
+    url = f"sqlite:///{path}"
+    engine = create_database(url)
+    with engine.begin() as conn:
+        conn.exec_driver_sql("INSERT INTO app_meta (key, value) VALUES ('marker', 'old')")
+        conn.exec_driver_sql(f"PRAGMA user_version = {version}")
+    engine.dispose()
+    return url
+
+
+def test_disposable_resets_an_older_schema(tmp_path: Path) -> None:
+    url = _make_old(tmp_path / "db.sqlite3", 1)
+    engine = create_database(url, disposable=True)
+    try:
+        with engine.connect() as conn:
+            assert conn.exec_driver_sql("PRAGMA user_version").scalar() == SCHEMA_VERSION
+            assert conn.exec_driver_sql("SELECT count(*) FROM app_meta").scalar() == 0
+            assert conn.exec_driver_sql("PRAGMA foreign_keys").scalar() == 1
+    finally:
+        engine.dispose()
+
+
+def test_not_disposable_keeps_data_and_refuses(tmp_path: Path) -> None:
+    url = _make_old(tmp_path / "db.sqlite3", 1)
+    with pytest.raises(SchemaMismatchError):
+        create_database(url)
+    engine = create_engine(url)
+    try:
+        with engine.connect() as conn:
+            marker = conn.exec_driver_sql("SELECT value FROM app_meta WHERE key='marker'").scalar()
+        assert marker == "old"
+    finally:
+        engine.dispose()
+
+
+def test_a_newer_schema_is_always_refused(tmp_path: Path) -> None:
+    url = _make_old(tmp_path / "db.sqlite3", SCHEMA_VERSION + 1)
+    with pytest.raises(SchemaMismatchError):
+        create_database(url, disposable=True)
+    assert (tmp_path / "db.sqlite3").exists()
+
+
+def test_reset_refuses_a_memory_database() -> None:
+    with pytest.raises(ValueError, match="only a SQLite file"):
+        reset_disposable("sqlite://")
+
+
+def test_settings_read_the_disposable_flag() -> None:
+    on = Settings.from_env({"DOSEFRAME_DISPOSABLE_DATABASE": "true", "DOSEFRAME_SECRET_KEY": "x"})
+    assert on.disposable_database
+    assert not Settings.from_env({"DOSEFRAME_SECRET_KEY": "x"}).disposable_database

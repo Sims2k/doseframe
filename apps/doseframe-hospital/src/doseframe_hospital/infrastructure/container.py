@@ -65,7 +65,7 @@ class DoseframeContainer:
 
     @classmethod
     def build(cls, settings: Settings, clock: Clock | None = None) -> DoseframeContainer:
-        engine = create_database(settings.database_url)
+        engine = create_database(settings.database_url, disposable=settings.disposable_database)
         clock = clock or SystemClock(settings.timezone)
         codec = ContentCodec(default_schemes())
         repo = SqlProtocolRepository(engine, codec)

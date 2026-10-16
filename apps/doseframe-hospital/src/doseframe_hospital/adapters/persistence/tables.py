@@ -41,6 +41,13 @@ class UtcDateTime(TypeDecorator[datetime]):
 
 metadata = MetaData()
 
+app_meta = Table(
+    "app_meta",
+    metadata,
+    Column("key", String, primary_key=True),
+    Column("value", String, nullable=False),
+)
+
 medications = Table(
     "medications",
     metadata,

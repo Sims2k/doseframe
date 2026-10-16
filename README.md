@@ -54,7 +54,11 @@ Configuration is by environment variables, all prefixed `DOSEFRAME_`: `DATABASE_
 `SECRET_KEY` (set it in any shared deployment), `WARD_ACCESS_TOKEN` (optional shared ward code for
 the calculator; the bedside screens then ask for it once per session), `FALLBACK`,
 `SESSION_IDLE_MINUTES`, `SECURE_COOKIES`, `TIMEZONE`, `CORS_ORIGINS` (comma-separated, only
-needed when the web app is served from another origin). The web app
+needed when the web app is served from another origin), `DISPOSABLE_DATABASE` (default `false`).
+With `DISPOSABLE_DATABASE=true`, a SQLite file with an older schema version is deleted and
+recreated at start-up, which removes all protocols, office accounts and history. A newer schema,
+a non-SQLite database or an in-memory database is never reset, and without the flag an older
+schema is refused with its data kept. Use it for test data only. The web app
 reads `DOSEFRAME_API_URL` **at build time**, because Next.js evaluates rewrites when it builds.
 
 ## Checks
