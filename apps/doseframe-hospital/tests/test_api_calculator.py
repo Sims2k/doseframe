@@ -23,6 +23,7 @@ def test_medications_list_only_what_is_in_use(client: TestClient) -> None:
         "Adrenalin (fictitious)",
         "Example drug B (fictitious)",
         "Insulin (fictitious)",
+        "Midazolam (fictitious)",
     ]
 
 
@@ -44,7 +45,8 @@ def test_example_a_over_http(client: TestClient) -> None:
     assert [s["result"]["value"] for s in steps] == ["0.048", "2.88", "0.096"]
     assert result["preparation"]["final_concentration"] == {"value": "30", "unit": "µg/ml"}
     assert result["version"]["fictitious"] is True
-    assert [f["code"] for f in result["findings"]] == ["rate_below_low_rate_threshold"]
+    # the Perfusor Space profile warns only below 0.01 ml/h, so 0.096 ml/h draws no finding
+    assert result["findings"] == []
 
 
 def test_ten_kg_matches_the_upper_protocol(client: TestClient) -> None:

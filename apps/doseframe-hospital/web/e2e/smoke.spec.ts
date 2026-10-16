@@ -40,8 +40,8 @@ test("example A in German: decimal comma, exact rate and deviation", async ({ pa
   await expect(page.getByText("Adrenalin < 10 kg · Version 1").first()).toBeVisible();
   await expect(page.getByText("0,096 ml/h").first()).toBeVisible();
   await expect(page.getByText("48,5 ml")).toBeVisible();
-  // Numbers inside warnings follow the language too: never "0.096" next to "0,096".
-  await expect(page.getByText(/Die Laufrate 0,096 ml\/h liegt unter 0,1 ml\/h/)).toBeVisible();
+  // The Perfusor Space profile warns only below 0,01 ml/h, so 0,096 ml/h shows no low-rate warning.
+  await expect(page.getByText(/liegt unter/)).toHaveCount(0);
   // Secondary information is folded away until someone asks for it.
   await expect(page.getByText("Pro Stunde statt pro Minute oder Tag")).toBeHidden();
 

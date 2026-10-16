@@ -36,8 +36,8 @@
   ],
   "device_profiles": [
     {
-      "id": "demo-pump",
-      "name": "Demo syringe pump 50 ml",
+      "id": "perfusor-space-50",
+      "name": "B. Braun Perfusor Space, 50 ml (fictitious data, Warnschwelle unbestätigt)",
       "step_size": {
         "value": "0.01",
         "unit": "ml/h"
@@ -63,7 +63,7 @@
         }
       },
       "low_rate_warning_below": {
-        "value": "0.1",
+        "value": "0.01",
         "unit": "ml/h"
       }
     }
@@ -176,7 +176,7 @@
               }
             ],
             "rounding_policy_key": "none",
-            "device_profile_id": "demo-pump",
+            "device_profile_id": "perfusor-space-50",
             "notes": [
               "Carrier solution runs in parallel (fictitious note)"
             ],
@@ -285,7 +285,7 @@
               }
             ],
             "rounding_policy_key": "none",
-            "device_profile_id": "demo-pump",
+            "device_profile_id": "perfusor-space-50",
             "notes": [
               "Carrier solution runs in parallel (fictitious note)"
             ],
@@ -397,7 +397,7 @@
               }
             ],
             "rounding_policy_key": "none",
-            "device_profile_id": "demo-pump",
+            "device_profile_id": "perfusor-space-50",
             "notes": [],
             "source": "Fictitious example for development - not a clinical protocol",
             "fictitious": true,
@@ -497,11 +497,74 @@
               }
             ],
             "rounding_policy_key": "none",
-            "device_profile_id": "demo-pump",
+            "device_profile_id": "perfusor-space-50",
             "notes": [],
             "source": "Fictitious example for development - not a clinical protocol",
             "fictitious": true,
             "usual_dose_units": [],
+            "max_rounding_deviation_pct": null
+          },
+          "publish": true
+        }
+      ]
+    },
+    {
+      "name": "Midazolam (fictitious)",
+      "active_ingredient": "Midazolam",
+      "trade_names": [],
+      "protocols": [
+        {
+          "name": "Midazolam 1 mg/ml",
+          "content": {
+            "weight_scope": {
+              "lower": {"value": "0.3", "unit": "kg"},
+              "upper": {"value": "10", "unit": "kg"}
+            },
+            "dose_unit": "mg/kg/h",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {"value": "50", "unit": "ml"},
+              "diluent": "NaCl 0.9 %",
+              "stock_solutions": [
+                {
+                  "label": "Midazolam 5 mg/ml (fictitious)",
+                  "strength": {"value": "5", "unit": "mg/ml"}
+                }
+              ],
+              "concentration_unit": "mg/ml",
+              "drug_amount": {"value": "50", "unit": "mg"}
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {"value": "2", "unit": "kg"},
+                "input": {"value": "0.1", "unit": "mg/kg/h"},
+                "expected": {"value": "0.2", "unit": "ml/h"}
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {"value": "0.03", "unit": "mg/kg/h"},
+                "upper": {"value": "0.3", "unit": "mg/kg/h"}
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {"value": "0.6", "unit": "mg/kg/h"}
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "perfusor-space-50",
+            "notes": [],
+            "source": "Fictitious example for development - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": ["µg/kg/min"],
             "max_rounding_deviation_pct": null
           },
           "publish": true

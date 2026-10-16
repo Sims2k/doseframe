@@ -1,0 +1,39 @@
+"""Seeding at start-up that holds to the configured mode (P-14).
+
+A database seeded in development mode must never keep its development accounts when hosting is
+configured: it is reset when the database is disposable, and refused otherwise.
+"""
+
+from __future__ import annotations
+
+from doseframe_hospital.infrastructure.container import DoseframeContainer
+from doseframe_hospital.infrastructure.database import reset_disposable
+from doseframe_hospital.infrastructure.settings import Settings
+from doseframe_hospital.seed.loader import load_seed, seed_data, seed_mark
+
+
+class SeedStateError(RuntimeError):
+    """The database's seed does not match the configured mode, and resetting is not allowed."""
+
+
+DEV_USERNAMES = frozenset(u["username"] for u in seed_data()["users"])
+
+
+def ensure_seed(container: DoseframeContainer, settings: Settings) -> str:
+    mode = "dev" if settings.seed_dev_accounts else "bootstrap"
+    mark = seed_mark(container)
+    has_protocols = bool(container.repo.list_medications())
+    dev_present = any(a.username in DEV_USERNAMES for a in container.users.all())
+    if mark == f"complete:{mode}" and not (mode == "bootstrap" and dev_present):
+        return "seed already complete"
+    if mark is None and not has_protocols and not dev_present:
+        return load_seed(container, dev_accounts=settings.seed_dev_accounts)
+    if not settings.disposable_database:
+        raise SeedStateError(f"database seeded as {mark or 'incomplete'}, configured {mode}")
+    container.engine.dispose()
+    reset_disposable(settings.database_url)
+    fresh = DoseframeContainer.build(settings, container.clock)
+    try:
+        return load_seed(fresh, dev_accounts=settings.seed_dev_accounts)
+    finally:
+        fresh.engine.dispose()

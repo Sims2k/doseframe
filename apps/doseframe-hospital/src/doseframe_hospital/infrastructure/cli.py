@@ -29,6 +29,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "serve":
         import uvicorn  # noqa: PLC0415
 
+        settings = Settings.from_env()
+        if settings.seed_on_start:
+            # once, in this process, before uvicorn starts a worker or the reloader
+            from doseframe_hospital.infrastructure.seeding import ensure_seed  # noqa: PLC0415
+
+            seeded = DoseframeContainer.build(settings)
+            print(ensure_seed(seeded, settings))
+            seeded.engine.dispose()
+
         uvicorn.run(
             "doseframe_hospital.infrastructure.app:create_app",
             factory=True,
@@ -39,11 +48,12 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
 
-    container = DoseframeContainer.build(Settings.from_env())
+    settings = Settings.from_env()
+    container = DoseframeContainer.build(settings)
     if args.command == "seed":
         from doseframe_hospital.seed.loader import load_seed  # noqa: PLC0415
 
-        print(load_seed(container))
+        print(load_seed(container, dev_accounts=settings.seed_dev_accounts))
         return 0
 
     password = os.environ.get("DOSEFRAME_NEW_PASSWORD") or getpass.getpass("Password: ")

@@ -38,7 +38,7 @@ def test_device_profile_round_trip() -> None:
     raw = seed_data()["device_profiles"][0]
     profile = CODEC.decode(DeviceProfile, raw)
     assert profile.low_rate_warning_below is not None
-    assert str(profile.low_rate_warning_below) == "0.1 ml/h"
+    assert str(profile.low_rate_warning_below) == "0.01 ml/h"
     assert CODEC.encode(profile) == raw
 
 
