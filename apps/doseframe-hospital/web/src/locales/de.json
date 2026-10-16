@@ -10,6 +10,11 @@
     "office": "Protokollpflege",
     "open": "Menü öffnen"
   },
+  "units": {
+    "more": "Weitere Einheiten",
+    "protocol_unit": "Protokolleinheit",
+    "choose": "Einheit: {{unit}}"
+  },
   "home": {
     "title": "Perfusorberechnung",
     "lead": "Übersetzt eine verordnete Dosis in Spritzenzubereitung und Laufrate, mit jedem Schritt und jeder Einheit sichtbar, und prüft eine laufende Pumpe rückwärts.",

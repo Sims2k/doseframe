@@ -10,6 +10,11 @@
     "office": "Protocol office",
     "open": "Open menu"
   },
+  "units": {
+    "more": "More units",
+    "protocol_unit": "protocol unit",
+    "choose": "Unit: {{unit}}"
+  },
   "home": {
     "title": "Perfusor calculation",
     "lead": "Turns a prescribed dose into a syringe preparation and a pump rate, with every step and unit visible, and checks a running pump in reverse.",
