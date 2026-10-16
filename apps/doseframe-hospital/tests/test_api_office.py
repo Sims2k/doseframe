@@ -116,7 +116,7 @@ class TestProtocolOffice:
 
         login(client, "approver")
         diff = client.get(f"/api/versions/{draft['id']}/diff").json()
-        assert diff == [{"path": "weight_scope.upper", "before": "—", "after": "5 kg"}]
+        assert diff == [{"path": "weight_scope.upper", "before": "150 kg", "after": "5 kg"}]
         detail = client.get(f"/api/versions/{draft['id']}").json()
         assert detail["may"]["review"] is True
         assert detail["approval_reasons"] == {

@@ -11,6 +11,7 @@ import dataclasses
 import types
 import typing
 from datetime import date
+from decimal import Decimal, InvalidOperation
 from enum import Enum
 from typing import Any, Union, get_args, get_origin, get_type_hints
 
@@ -45,6 +46,8 @@ class ContentCodec:
                 return value
             case Quantity():
                 return {"value": format_decimal(value.value), "unit": value.unit.symbol}
+            case Decimal():
+                return format_decimal(value)
             case Unit():
                 return value.symbol
             case Enum():
@@ -86,6 +89,8 @@ class ContentCodec:
             )
         if tp is Quantity:
             return self._quantity(data, path)
+        if tp is Decimal:
+            return _guard(path, lambda: _decimal(_expect(data, str, path)))
         if tp is Unit:
             return _guard(path, lambda: parse_unit(_expect(data, str, path)))
         if tp is date:
@@ -138,6 +143,13 @@ def _expect(data: Json, kind: type, path: str) -> Any:
     if not isinstance(data, kind):
         raise CodecError(f"{path}: expected {kind.__name__}, got {type(data).__name__}")
     return data
+
+
+def _decimal(text: str) -> Decimal:
+    try:
+        return Decimal(text)
+    except InvalidOperation as exc:
+        raise ValueError(f"{text!r} is not a decimal") from exc
 
 
 def _guard[T](path: str, build: typing.Callable[[], T]) -> T:

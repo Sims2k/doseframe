@@ -78,7 +78,10 @@
           "name": "Adrenalin < 10 kg",
           "content": {
             "weight_scope": {
-              "lower": null,
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
               "upper": {
                 "value": "10",
                 "unit": "kg"
@@ -145,7 +148,10 @@
                 "target": "dose",
                 "severity": 2,
                 "justification": "fictitious",
-                "lower": null,
+                "lower": {
+                  "value": "0.01",
+                  "unit": "µg/kg/min"
+                },
                 "upper": {
                   "value": "1",
                   "unit": "µg/kg/min"
@@ -168,7 +174,9 @@
               "Carrier solution runs in parallel (fictitious note)"
             ],
             "source": "Fictitious example for development - not a clinical protocol",
-            "fictitious": true
+            "fictitious": true,
+            "usual_dose_units": [],
+            "max_rounding_deviation_pct": null
           },
           "publish": true,
           "draft": {
@@ -183,7 +191,10 @@
                 "value": "10",
                 "unit": "kg"
               },
-              "upper": null
+              "upper": {
+                "value": "150",
+                "unit": "kg"
+              }
             },
             "dose_unit": "µg/kg/min",
             "scheme": {
@@ -246,7 +257,10 @@
                 "target": "dose",
                 "severity": 2,
                 "justification": "fictitious",
-                "lower": null,
+                "lower": {
+                  "value": "0.01",
+                  "unit": "µg/kg/min"
+                },
                 "upper": {
                   "value": "1",
                   "unit": "µg/kg/min"
@@ -269,7 +283,9 @@
               "Carrier solution runs in parallel (fictitious note)"
             ],
             "source": "Fictitious example for development - not a clinical protocol",
-            "fictitious": true
+            "fictitious": true,
+            "usual_dose_units": [],
+            "max_rounding_deviation_pct": null
           },
           "publish": true
         }
@@ -284,8 +300,14 @@
           "name": "Insulin, two-step preparation",
           "content": {
             "weight_scope": {
-              "lower": null,
-              "upper": null
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "150",
+                "unit": "kg"
+              }
             },
             "dose_unit": "IU/kg/h",
             "scheme": {
@@ -347,9 +369,22 @@
                 "target": "dose",
                 "severity": 2,
                 "justification": "fictitious",
-                "lower": null,
+                "lower": {
+                  "value": "0.01",
+                  "unit": "IU/kg/h"
+                },
                 "upper": {
                   "value": "0.1",
+                  "unit": "IU/kg/h"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "0.2",
                   "unit": "IU/kg/h"
                 }
               }
@@ -358,7 +393,9 @@
             "device_profile_id": "demo-pump",
             "notes": [],
             "source": "Fictitious example for development - not a clinical protocol",
-            "fictitious": true
+            "fictitious": true,
+            "usual_dose_units": [],
+            "max_rounding_deviation_pct": null
           },
           "publish": true
         }
@@ -373,8 +410,14 @@
           "name": "Example B, individual preparation",
           "content": {
             "weight_scope": {
-              "lower": null,
-              "upper": null
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "150",
+                "unit": "kg"
+              }
             },
             "dose_unit": "µg/kg/min",
             "scheme": {
@@ -421,12 +464,38 @@
               }
             ],
             "review_due": "2027-10-01",
-            "limits": [],
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "0.05",
+                  "unit": "µg/kg/min"
+                },
+                "upper": {
+                  "value": "0.5",
+                  "unit": "µg/kg/min"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "1",
+                  "unit": "µg/kg/min"
+                }
+              }
+            ],
             "rounding_policy_key": "none",
             "device_profile_id": "demo-pump",
             "notes": [],
             "source": "Fictitious example for development - not a clinical protocol",
-            "fictitious": true
+            "fictitious": true,
+            "usual_dose_units": [],
+            "max_rounding_deviation_pct": null
           },
           "publish": true
         }

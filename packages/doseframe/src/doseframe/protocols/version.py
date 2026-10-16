@@ -13,6 +13,7 @@ from __future__ import annotations
 from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from datetime import date, datetime
+from decimal import Decimal
 from enum import StrEnum
 from typing import ClassVar
 
@@ -46,6 +47,8 @@ class VersionContent:
     notes: tuple[str, ...] = ()
     source: str = ""
     fictitious: bool = False
+    usual_dose_units: tuple[Unit, ...] = ()
+    max_rounding_deviation_pct: Decimal | None = None
 
     def evaluate_cases(self) -> list[CaseResult]:
         return [case.evaluate(self.scheme, self.dose_unit) for case in self.reference_cases]
@@ -56,7 +59,10 @@ class VersionContent:
         findings += self._validate_units()
         scope_findings = self._validate_scope()
         findings += scope_findings
-        findings += self._validate_limits()
+        limit_findings = self._validate_limits()
+        findings += limit_findings
+        if not limit_findings:
+            findings += self._validate_plausibility()
         findings += self._validate_cases(check_scope=not scope_findings)
         if self.rounding_policy_key not in rounding_keys:
             findings.append(
@@ -100,7 +106,11 @@ class VersionContent:
         for bound in bounds:
             if not is_allowed(bound.unit, Role.WEIGHT) or bound.value < 0:
                 findings.append(_block("invalid_weight_scope", f"{bound} is not a weight bound"))
+            elif bound.unit != unit("kg"):
+                findings.append(_block("weight_unit_not_kg", f"{bound} must be stored in kg"))
         lower, upper = self.weight_scope.lower, self.weight_scope.upper
+        if lower is None or upper is None:
+            findings.append(_block("weight_scope_open", "the weight range needs both limits"))
         if not findings and lower is not None and upper is not None and lower >= upper:
             findings.append(
                 _block("invalid_weight_scope", "the lower limit must be below the upper")
@@ -130,11 +140,58 @@ class VersionContent:
                 findings.append(_block("limit_bounds_reversed", "", target=target))
         return findings
 
+    def _validate_plausibility(self) -> list[Finding]:
+        """V2-06: a two-sided usual range inside an upper hard limit, and fitting usual units."""
+        findings: list[Finding] = []
+        dose = [limit for limit in self.limits if limit.target is LimitTarget.DOSE]
+        warn = [limit for limit in dose if limit.severity is Severity.WARN]
+        hard = [limit for limit in dose if limit.severity is Severity.BLOCK]
+        if len(warn) != 1 or warn[0].lower is None or warn[0].upper is None:
+            findings.append(
+                _block("usual_range_missing", "exactly one WARN dose limit with both bounds")
+            )
+        if not any(limit.upper is not None for limit in hard):
+            findings.append(
+                _block("dose_upper_block_missing", "a BLOCK dose limit with an upper bound")
+            )
+        if not findings:
+            band = warn[0]
+            for limit in hard:
+                above = (
+                    limit.upper is not None and band.upper is not None and band.upper > limit.upper
+                )
+                below = (
+                    limit.lower is not None and band.lower is not None and band.lower < limit.lower
+                )
+                if above or below:
+                    findings.append(
+                        _block(
+                            "usual_range_outside_limits",
+                            "the usual range lies outside a hard limit",
+                        )
+                    )
+        if len(self.usual_dose_units) > 3 or any(
+            not u.is_compatible(self.dose_unit) for u in self.usual_dose_units
+        ):
+            findings.append(
+                _block("usual_unit_invalid", "at most three usual units of the dose unit's kind")
+            )
+        return findings
+
     def _validate_cases(self, *, check_scope: bool) -> list[Finding]:
         if not self.reference_cases:
             return [_block("no_reference_case", "at least one reference case is required")]
         findings: list[Finding] = []
         for index, case in enumerate(self.reference_cases, start=1):
+            if case.weight.unit != unit("kg"):
+                findings.append(
+                    _block(
+                        "weight_unit_not_kg",
+                        f"case {index}: weight must be stored in kg",
+                        case=str(index),
+                    )
+                )
+                continue
             if not case.units_fit(self.dose_unit):
                 findings.append(
                     _block("reference_case_units", f"case {index}: units", case=str(index))

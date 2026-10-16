@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from support import CASE_A, ROUNDING_KEYS, adrenaline_content, q
+from support import CASE_A, CASE_A_REVERSE, ROUNDING_KEYS, adrenaline_content, q
 
 from doseframe.findings import Severity
 from doseframe.protocols import (
@@ -15,8 +15,20 @@ from doseframe.protocols import (
     ReferenceCase,
     StockSolution,
     WeightScope,
+    usual_range,
 )
-from doseframe.units import unit
+from doseframe.protocols.device import Range
+from doseframe.units import Quantity, Role, unit
+
+WARN = Limit(
+    LimitTarget.DOSE,
+    Severity.WARN,
+    "usual",
+    lower=q("0.01", "µg/kg/min"),
+    upper=q("1", "µg/kg/min"),
+)
+BLOCK = Limit(LimitTarget.DOSE, Severity.BLOCK, "hard", upper=q("2", "µg/kg/min"))
+GRAMS = Quantity.of("2400", "g", Role.WEIGHT)
 
 
 def codes(**changes: object) -> list[str]:
@@ -77,8 +89,14 @@ class TestLimits:
         assert self.limit_codes(limit) == ["limit_bounds_reversed"]
 
     def test_dose_limit_in_another_unit_of_the_same_dimension(self) -> None:
-        limit = Limit(LimitTarget.DOSE, Severity.WARN, "x", upper=q("60", "µg/kg/h"))
-        assert self.limit_codes(limit) == []
+        usual = Limit(
+            LimitTarget.DOSE,
+            Severity.WARN,
+            "x",
+            lower=q("1", "µg/kg/h"),
+            upper=q("60", "µg/kg/h"),
+        )
+        assert codes(limits=(usual, BLOCK)) == []
 
 
 class TestReferenceCases:
@@ -133,3 +151,58 @@ class TestReferenceCases:
 
     def test_evaluate_cases(self) -> None:
         assert [r.passed for r in adrenaline_content().evaluate_cases()] == [True, True]
+
+
+def test_the_fixture_passes() -> None:
+    assert codes() == []
+
+
+def test_open_weight_scope_is_refused() -> None:  # AT-18
+    assert "weight_scope_open" in codes(weight_scope=WeightScope(None, q("10", "kg")))
+    assert "weight_scope_open" in codes(weight_scope=WeightScope(q("0.3", "kg"), None))
+
+
+def test_stored_scope_weights_are_kg() -> None:
+    scope = WeightScope(Quantity.of("300", "g", Role.WEIGHT), q("10", "kg"))
+    assert "weight_unit_not_kg" in codes(weight_scope=scope)
+
+
+def test_stored_reference_weights_are_kg() -> None:  # P-07
+    cases = (replace(CASE_A, weight=GRAMS), CASE_A_REVERSE)
+    assert "weight_unit_not_kg" in codes(reference_cases=cases)
+
+
+def test_usual_range_needs_exactly_one_two_sided_warn_limit() -> None:  # AT-18
+    one_sided = Limit(LimitTarget.DOSE, Severity.WARN, "x", upper=q("1", "µg/kg/min"))
+    assert "usual_range_missing" in codes(limits=(one_sided, BLOCK))
+    assert "usual_range_missing" in codes(limits=(WARN, WARN, BLOCK))
+    assert "usual_range_missing" in codes(limits=(BLOCK,))
+
+
+def test_an_upper_hard_limit_is_required() -> None:  # AT-18
+    lower_block = Limit(LimitTarget.DOSE, Severity.BLOCK, "x", lower=q("0.001", "µg/kg/min"))
+    assert "dose_upper_block_missing" in codes(limits=(WARN, lower_block))
+
+
+def test_usual_range_must_lie_within_the_hard_limits() -> None:
+    wide = Limit(
+        LimitTarget.DOSE,
+        Severity.WARN,
+        "x",
+        lower=q("0.01", "µg/kg/min"),
+        upper=q("3", "µg/kg/min"),
+    )
+    assert "usual_range_outside_limits" in codes(limits=(wide, BLOCK))
+
+
+def test_usual_units_must_fit_the_dose_unit() -> None:
+    assert "usual_unit_invalid" in codes(usual_dose_units=(unit("IU/kg/h"),))
+    assert "usual_unit_invalid" in codes(
+        usual_dose_units=(unit("µg/kg/h"), unit("ng/kg/min"), unit("mg/kg/d"), unit("µg/kg/d"))
+    )
+    assert codes(usual_dose_units=(unit("µg/kg/h"),)) == []
+
+
+def test_usual_range_reads_the_warn_limit() -> None:
+    assert usual_range((WARN, BLOCK)) == Range(q("0.01", "µg/kg/min"), q("1", "µg/kg/min"))
+    assert usual_range((BLOCK,)) is None

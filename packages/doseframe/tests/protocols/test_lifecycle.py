@@ -244,7 +244,7 @@ class TestDerive:
     def test_editing_the_copy_never_changes_the_base(self) -> None:
         base = published()
         child = base.derive_draft(id="v2", author=EDITOR, at=NOW)
-        new_scope = WeightScope(None, q("12", "kg"))
+        new_scope = WeightScope(q("0.3", "kg"), q("12", "kg"))
         child.edit(
             EDITOR,
             content=adrenaline_content(weight_scope=new_scope),

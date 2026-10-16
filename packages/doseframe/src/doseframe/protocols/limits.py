@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 
 from doseframe.findings import Severity
+from doseframe.protocols.device import Range
 from doseframe.units import Quantity
 
 
@@ -58,3 +60,15 @@ class Limit:
         if self.upper is not None and value > self.upper:
             return self.upper
         return None
+
+
+def usual_range(limits: Iterable[Limit]) -> Range | None:
+    """The usual dose range: the bounds of the one WARN dose limit, if exactly one exists."""
+    warn = [
+        limit
+        for limit in limits
+        if limit.target is LimitTarget.DOSE and limit.severity is Severity.WARN
+    ]
+    if len(warn) != 1:
+        return None
+    return Range(warn[0].lower, warn[0].upper)

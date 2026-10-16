@@ -117,7 +117,7 @@ def medication_id(world: World, name: str) -> str:
 
 def _adrenaline_high() -> VersionContent:
     return adrenaline_content(
-        weight_scope=WeightScope(q("10", "kg"), None),
+        weight_scope=WeightScope(q("10", "kg"), q("150", "kg")),
         scheme=StandardConcentrationScheme(
             drug_amount=q("15", "mg"),
             final_volume=q("50", "ml"),
@@ -141,7 +141,7 @@ def _adrenaline_high() -> VersionContent:
 
 def _individual() -> VersionContent:
     return VersionContent(
-        weight_scope=WeightScope(None, None),
+        weight_scope=WeightScope(q("0.3", "kg"), q("150", "kg")),
         dose_unit=unit("µg/kg/min"),
         scheme=IndividualPreparationScheme(
             preparation_factor=q("0.3", "mg/kg"),
@@ -156,6 +156,16 @@ def _individual() -> VersionContent:
                 CaseDirection.RATE_TO_DOSE, q("3", "kg"), q("1", "ml/h"), q("0.1", "µg/kg/min")
             ),
         ),
+        limits=(
+            Limit(
+                LimitTarget.DOSE,
+                Severity.WARN,
+                "fictitious",
+                lower=q("0.05", "µg/kg/min"),
+                upper=q("0.5", "µg/kg/min"),
+            ),
+            Limit(LimitTarget.DOSE, Severity.BLOCK, "fictitious", upper=q("1", "µg/kg/min")),
+        ),
         review_due=date(2027, 10, 1),
         device_profile_id="demo-pump",
         fictitious=True,
@@ -164,7 +174,7 @@ def _individual() -> VersionContent:
 
 def _insulin() -> VersionContent:
     return VersionContent(
-        weight_scope=WeightScope(None, None),
+        weight_scope=WeightScope(q("0.3", "kg"), q("150", "kg")),
         dose_unit=unit("IU/kg/h"),
         scheme=TwoStepPreparationScheme(
             stock_solutions=(INSULIN_U100,),
@@ -182,7 +192,16 @@ def _insulin() -> VersionContent:
                 CaseDirection.RATE_TO_DOSE, q("3", "kg"), q("1", "ml/h"), q("0.1", "IU/kg/h")
             ),
         ),
-        limits=(Limit(LimitTarget.DOSE, Severity.WARN, "fictitious", upper=q("0.1", "IU/kg/h")),),
+        limits=(
+            Limit(
+                LimitTarget.DOSE,
+                Severity.WARN,
+                "fictitious",
+                lower=q("0.01", "IU/kg/h"),
+                upper=q("0.1", "IU/kg/h"),
+            ),
+            Limit(LimitTarget.DOSE, Severity.BLOCK, "fictitious", upper=q("0.2", "IU/kg/h")),
+        ),
         review_due=date(2027, 10, 1),
         device_profile_id="demo-pump",
         fictitious=True,

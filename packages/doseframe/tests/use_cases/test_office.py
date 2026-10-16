@@ -8,10 +8,13 @@ import pytest
 from support import ADMIN, APPROVER, EDITOR, EDITOR_2, adrenaline_content, q
 from world import PUMP, World, build_world, medication_id
 
+from doseframe.findings import Severity
 from doseframe.protocols import (
     GovernanceError,
     GuardFailedError,
     IllegalTransitionError,
+    Limit,
+    LimitTarget,
     Operation,
     PermissionDeniedError,
     StateName,
@@ -52,7 +55,7 @@ def test_change_review_publish_cycle(world: World) -> None:
     draft = world.office.derive_draft(EDITOR_2.user_id, world.adrenaline_low)
     assert draft.number == 2
     assert draft.based_on == world.adrenaline_low
-    new_content = adrenaline_content(weight_scope=WeightScope(None, q("12", "kg")))
+    new_content = adrenaline_content(weight_scope=WeightScope(q("0.3", "kg"), q("12", "kg")))
     world.office.edit_draft(EDITOR_2.user_id, draft.id, content=new_content, change_reason="range")
     changes = {c.path: (c.before, c.after) for c in world.office.diff(APPROVER.user_id, draft.id)}
     assert changes == {"weight_scope.upper": ("10 kg", "12 kg")}
@@ -181,3 +184,19 @@ def test_device_profiles(world: World) -> None:
         world.office.save_device_profile(EDITOR.user_id, replace(PUMP, name=""))
     with pytest.raises(PermissionDeniedError):
         world.office.save_device_profile(ADMIN.user_id, PUMP)
+
+
+BLOCK_ONLY = Limit(LimitTarget.DOSE, Severity.BLOCK, "x", upper=q("2", "µg/kg/min"))
+
+
+def test_office_refuses_submission_without_plausibility(world: World) -> None:  # AT-18
+    medication = world.office.create_medication(EDITOR.user_id, name="X", active_ingredient="x")
+    draft = world.office.create_protocol(
+        EDITOR.user_id,
+        medication_id=medication.id,
+        name="X",
+        content=adrenaline_content(limits=(BLOCK_ONLY,)),
+    )
+    with pytest.raises(GuardFailedError) as refused:
+        world.office.submit(EDITOR.user_id, draft.id)
+    assert "usual_range_missing" in {f.code for f in refused.value.findings}

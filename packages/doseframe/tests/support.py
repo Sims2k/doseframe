@@ -49,7 +49,7 @@ CASE_A_REVERSE = ReferenceCase(
 def adrenaline_content(**changes: Any) -> VersionContent:
     """Fictitious adrenaline below 10 kg: 1.5 mg ad 50 ml = 30 µg/ml, reference cases A."""
     content = VersionContent(
-        weight_scope=WeightScope(None, q("10", "kg")),
+        weight_scope=WeightScope(q("0.3", "kg"), q("10", "kg")),
         dose_unit=unit("µg/kg/min"),
         scheme=StandardConcentrationScheme(
             drug_amount=q("1.5", "mg"),
@@ -61,7 +61,13 @@ def adrenaline_content(**changes: Any) -> VersionContent:
         reference_cases=(CASE_A, CASE_A_REVERSE),
         review_due=date(2027, 10, 1),
         limits=(
-            Limit(LimitTarget.DOSE, Severity.WARN, "fictitious", upper=q("1", "µg/kg/min")),
+            Limit(
+                LimitTarget.DOSE,
+                Severity.WARN,
+                "fictitious",
+                lower=q("0.01", "µg/kg/min"),
+                upper=q("1", "µg/kg/min"),
+            ),
             Limit(LimitTarget.DOSE, Severity.BLOCK, "fictitious", upper=q("2", "µg/kg/min")),
         ),
         device_profile_id="demo-pump",

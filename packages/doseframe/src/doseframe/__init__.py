@@ -59,6 +59,7 @@ from doseframe.protocols import (
     VersionContent,
     WeightScope,
     default_schemes,
+    usual_range,
 )
 from doseframe.rounding import (
     NearestPumpStepRounding,
@@ -213,4 +214,5 @@ __all__ = [
     "parse_unit",
     "result_units",
     "unit",
+    "usual_range",
 ]

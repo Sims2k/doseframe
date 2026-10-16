@@ -15,7 +15,7 @@ from doseframe.protocols.errors import (
     IllegalTransitionError,
     PermissionDeniedError,
 )
-from doseframe.protocols.limits import Limit, LimitTarget, WeightScope
+from doseframe.protocols.limits import Limit, LimitTarget, WeightScope, usual_range
 from doseframe.protocols.model import Actor, Medication, Protocol, UserRole
 from doseframe.protocols.reference import CaseDirection, CaseResult, ReferenceCase
 from doseframe.protocols.schemes import (
@@ -79,4 +79,5 @@ __all__ = [
     "default_schemes",
     "diff_contents",
     "flatten",
+    "usual_range",
 ]
