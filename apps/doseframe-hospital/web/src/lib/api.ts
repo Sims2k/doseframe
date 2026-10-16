@@ -51,24 +51,43 @@ export type Preparation = {
   steps: PreparationStep[];
 };
 
+export type Trace = { version_id: string; version_number: number };
+export type UsualRange = { lower: Quantity; upper: Quantity };
+export type UnitOptions = { default: string; usual: string[]; more: string[] };
+
 export type Match = {
   version: VersionRef;
+  workflow: "infusion" | "single_dose";
+  units: { dose: UnitOptions; weight: string[] };
   concentration: Quantity | null;
   reference_dose: Quantity | null;
 };
 
 export type Unavailable = {
   status: "unavailable";
+  request_id: string;
   reason: string;
   fallback_note: string;
   since: string | null;
 };
-export type Blocked = { status: "blocked"; version: VersionRef; findings: Finding[] };
+export type Blocked = {
+  status: "blocked";
+  request_id: string;
+  trace: Trace;
+  version: VersionRef;
+  findings: Finding[];
+};
 
 export type CalculationOk = {
   status: "ok";
+  request_id: string;
+  trace: Trace;
   version: VersionRef;
+  dose_entered: Quantity;
   weight: Quantity;
+  weight_kg: Quantity;
+  usual_range: UsualRange | null;
+  dose_views: Quantity[];
   dose: Quantity;
   stock: Stock | null;
   preparation: Preparation | null;
@@ -86,8 +105,14 @@ export type CalculationResponse = CalculationOk | Blocked | Unavailable;
 
 export type ReverseCheckOk = {
   status: "ok";
+  request_id: string;
+  trace: Trace;
   version: VersionRef;
   weight: Quantity;
+  weight_kg: Quantity;
+  dose_views: Quantity[];
+  usual_range: UsualRange | null;
+  infused: { volume: Quantity; drug_amount: Quantity; estimate: true } | null;
   rate: Quantity;
   concentration: Quantity | null;
   concentration_source: "label" | "protocol";
@@ -139,6 +164,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
       headers: { "Content-Type": "application/json", ...(init.headers ?? {}) },
     });
   } catch {
+    if (init.signal?.aborted) throw new DOMException("aborted", "AbortError");
     throw new ApiError(0, null);
   }
   const body = await response.json().catch(() => null);
@@ -155,8 +181,8 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   return body as T;
 }
 
-export const post = <T>(path: string, body: unknown) =>
-  api<T>(path, { method: "POST", body: JSON.stringify(body) });
+export const post = <T>(path: string, body: unknown, signal?: AbortSignal) =>
+  api<T>(path, { method: "POST", body: JSON.stringify(body), signal });
 export const put = <T>(path: string, body: unknown) =>
   api<T>(path, { method: "PUT", body: JSON.stringify(body) });
 export const patch = <T>(path: string, body: unknown) =>
