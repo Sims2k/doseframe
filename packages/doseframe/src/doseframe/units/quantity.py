@@ -47,7 +47,7 @@ class Quantity:
             number = Decimal(value) if not isinstance(value, Decimal) else value
         except InvalidOperation as exc:
             raise UnitError(f"not a decimal number: {value!r}") from exc
-        u = parse_unit(unit) if isinstance(unit, str) else unit
+        u = parse_unit(unit, role) if isinstance(unit, str) else unit
         if role is not None:
             require_role(u, role)
         return cls(number, u)

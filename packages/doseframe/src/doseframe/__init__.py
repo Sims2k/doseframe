@@ -75,11 +75,14 @@ from doseframe.units import (
     Role,
     Unit,
     UnitError,
+    UnitOptions,
     UnitRoleError,
     UnknownUnitError,
+    dose_unit_options,
     format_decimal,
     is_allowed,
     parse_unit,
+    result_units,
     unit,
 )
 from doseframe.use_cases import (
@@ -188,6 +191,7 @@ __all__ = [
     "Unit",
     "UnitCheck",
     "UnitError",
+    "UnitOptions",
     "UnitRoleError",
     "UnknownRoundingPolicyError",
     "UnknownUnitError",
@@ -203,8 +207,10 @@ __all__ = [
     "default_registry",
     "default_schemes",
     "deviation_pct",
+    "dose_unit_options",
     "format_decimal",
     "is_allowed",
     "parse_unit",
+    "result_units",
     "unit",
 ]

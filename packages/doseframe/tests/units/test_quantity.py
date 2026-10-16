@@ -105,7 +105,6 @@ class TestRoles:
     @pytest.mark.parametrize(
         ("text", "role"),
         [
-            ("g", Role.WEIGHT),
             ("mg/kg", Role.DOSE),  # a preparation factor is not a dose (IN-02)
             ("ml/h", Role.DOSE),
             ("IU/mg", Role.DOSE),
@@ -238,3 +237,32 @@ def test_round_trip_conversion(value: Decimal, group: list[str], data: st.DataOb
 
 def test_conversion_through_a_day_is_exact() -> None:
     assert Quantity.of("1", "µg/min").to("mg/d").to("µg/min") == Quantity.of("1", "µg/min")
+
+
+def test_grams_in_the_weight_field_are_body_grams() -> None:
+    grams = Quantity.of("760", "g", Role.WEIGHT)
+    assert grams == Quantity.of("0.76", "kg")
+    assert grams.has_role(Role.WEIGHT)
+
+
+def test_grams_without_a_role_stay_drug_grams() -> None:
+    assert not parse_unit("g").is_compatible(parse_unit("kg"))
+
+
+def test_weight_role_refuses_other_units() -> None:
+    with pytest.raises(UnknownUnitError):
+        parse_unit("mg", Role.WEIGHT)
+
+
+def test_weight_in_grams_multiplies_with_a_per_kg_dose() -> None:
+    amount = (Quantity.of("0.02", "µg/kg/min") * Quantity.of("2400", "g", Role.WEIGHT)).to("µg/min")
+    assert amount == Quantity.of("0.048", "µg/min")
+
+
+@pytest.mark.parametrize("symbol", ["min", "h"])
+def test_duration_role(symbol: str) -> None:
+    assert Quantity.of("2", symbol, Role.DURATION).has_role(Role.DURATION)
+
+
+def test_days_are_not_a_duration_here() -> None:
+    assert not Quantity.of("1", "d").has_role(Role.DURATION)
