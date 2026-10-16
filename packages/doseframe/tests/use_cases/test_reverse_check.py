@@ -8,7 +8,7 @@ import pytest
 from support import q
 from world import World, build_world
 
-from doseframe.units import unit
+from doseframe.units import Quantity, Role, unit
 from doseframe.use_cases import (
     ConcentrationSource,
     ReverseCheckRequest,
@@ -158,3 +158,47 @@ def test_prescribed_dose_in_another_unit_is_converted(world: World) -> None:  # 
     assert r.deviation_pct == Decimal("0")
     assert [v.unit for v in r.dose_views] == [unit("µg/kg/min"), unit("µg/kg/h")]
     assert r.usual_range is not None
+
+
+def test_infused_estimate_uses_the_rate_on_the_pump(world: World) -> None:  # AT-19
+    r = world.check.execute(
+        ReverseCheckRequest(
+            version_id=world.adrenaline_low,
+            weight=q("2.4", "kg"),
+            rate=q("0.10", "ml/h"),
+            running_for=Quantity.of("2", "h", Role.DURATION),
+        )
+    )
+    assert isinstance(r, ReverseCheckResult)
+    assert r.infused is not None
+    assert r.infused.volume == q("0.2", "ml")
+    assert r.infused.drug_amount == q("6", "µg")
+
+
+LABELS = {
+    "adrenaline_low": (q("1.5", "mg"), q("50", "ml")),
+    "individual": (q("0.9", "mg"), q("50", "ml")),
+    "insulin": (q("15", "IU"), q("50", "ml")),
+}
+
+
+@pytest.mark.parametrize("fixture_id", sorted(LABELS))
+def test_weight_change_keeps_the_label(world: World, fixture_id: str) -> None:  # AT-28
+    amount, volume = LABELS[fixture_id]
+    base = {
+        "version_id": getattr(world, fixture_id),
+        "rate": q("1", "ml/h"),
+        "label_drug_amount": amount,
+        "label_final_volume": volume,
+    }
+    light = world.check.execute(ReverseCheckRequest(weight=q("3", "kg"), **base))
+    heavy = world.check.execute(ReverseCheckRequest(weight=q("6", "kg"), **base))
+    assert isinstance(light, ReverseCheckResult)
+    assert isinstance(heavy, ReverseCheckResult)
+    assert light.concentration == heavy.concentration
+    assert light.delivered_dose is not None
+    assert heavy.delivered_dose is not None
+    # Decimal rounds the last digit differently for 1/3 and 1/6; compare at 6 places.
+    halved = light.delivered_dose.value.value / 2
+    heavy_value = heavy.delivered_dose.value.value
+    assert heavy_value.quantize(Decimal("1E-6")) == halved.quantize(Decimal("1E-6"))

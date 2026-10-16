@@ -7,7 +7,7 @@ from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
 
-from doseframe.calculation import Derivation
+from doseframe.calculation import Derivation, InfusedEstimate
 from doseframe.findings import Finding, blocking
 from doseframe.protocols import Preparation, Range, StockSolution, WeightScope, Workflow
 from doseframe.units import Quantity, Unit
@@ -91,6 +91,7 @@ class ReverseCheckResult:
     findings: tuple[Finding, ...]
     dose_views: tuple[Quantity, ...] = ()
     usual_range: Range | None = None
+    infused: InfusedEstimate | None = None
 
     def is_usable(self) -> bool:
         return not blocking(self.findings) and self.delivered_dose is not None

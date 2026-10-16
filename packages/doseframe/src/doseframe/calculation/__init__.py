@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from doseframe.calculation.derivation import CalculationStep, Derivation
 from doseframe.calculation.errors import StructuralError
+from doseframe.calculation.infusion import InfusedEstimate, estimate_infused
 from doseframe.calculation.relation import deviation_pct, dose_to_rate, rate_to_dose
 from doseframe.calculation.strategies import (
     IndividualPreparationStrategy,
@@ -17,10 +18,12 @@ __all__ = [
     "CalculationStrategy",
     "Derivation",
     "IndividualPreparationStrategy",
+    "InfusedEstimate",
     "StandardConcentrationStrategy",
     "StructuralError",
     "TwoStepPreparationStrategy",
     "deviation_pct",
     "dose_to_rate",
+    "estimate_infused",
     "rate_to_dose",
 ]

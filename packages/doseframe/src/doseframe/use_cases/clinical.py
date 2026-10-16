@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import cast
 
-from doseframe.calculation import Derivation, StructuralError, deviation_pct
+from doseframe.calculation import Derivation, StructuralError, deviation_pct, estimate_infused
 from doseframe.checks import CheckChain, CheckContext, CheckMode
 from doseframe.findings import INCOMPATIBLE_UNIT, UNIT_ROLE, Finding, Severity
 from doseframe.protocols import (
@@ -283,6 +283,7 @@ class ReverseCheckRequest:
     label_drug_amount: Quantity | None = None
     label_final_volume: Quantity | None = None
     prescribed_dose: Quantity | None = None
+    running_for: Quantity | None = None
 
 
 class CheckRunningPerfusorUseCase:
@@ -334,6 +335,13 @@ class CheckRunningPerfusorUseCase:
             except (StructuralError, UnitError) as exc:
                 problems.append(problem(exc))
 
+        infused = None
+        if request.running_for is not None and used is not None and delivered is not None:
+            try:
+                infused = estimate_infused(rate, request.running_for, used)
+            except (StructuralError, UnitError) as exc:
+                problems.append(problem(exc))
+
         prescribed = (
             to_protocol_unit(request.prescribed_dose, content.dose_unit)
             if request.prescribed_dose is not None
@@ -379,6 +387,7 @@ class CheckRunningPerfusorUseCase:
             findings=findings,
             dose_views=views(delivered.value if delivered else None, content),
             usual_range=usual_range(content.limits),
+            infused=infused,
         )
 
 
