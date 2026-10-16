@@ -34,7 +34,7 @@ test("prepare panel: conversion, preparation, stock, live change, version only i
 
 test("grams: the request means grams and the line shows kg (AT-31)", async ({ page }) => {
   await startCalculation(page, { weight: "2,4", protocol: "Adrenalin < 10 kg", dose: "0,02" });
-  const sent = page.waitForRequest((r) => r.url().endsWith("/api/calculations") && r.postDataJSON().weight.unit === "g");
+  const sent = page.waitForRequest((r) => r.url().endsWith("/api/calculations") && r.postDataJSON().weight.unit === "g" && r.postDataJSON().weight.value === "2400");
   await page.getByRole("button", { name: "Einheit: kg" }).click();
   await page.getByRole("menuitemradio", { name: "g", exact: true }).click();
   await page.getByLabel("Gewicht").fill("2400");
@@ -62,7 +62,38 @@ test("invalid input, a server block and print show no current numbers (AT-30)", 
   await expect(page.getByTestId("rate")).toHaveCount(0);
   await page.emulateMedia({ media: "print" });
   await expect(page.getByText("Kein aktuelles Ergebnis")).toBeVisible();
+  // A blocked reply leaves no earlier result on the page at all.
+  await expect(page.locator("[data-current]")).toHaveCount(0);
+});
+
+test("the previous result while the next is calculated is muted, not exported and not printed (AT-30)", async ({ page }) => {
+  await startCalculation(page, { weight: "2,4", protocol: "Adrenalin < 10 kg", dose: "0,02" });
+  await expect(page.getByTestId("rate")).toHaveText(/0,096 ml\/h/);
+  // Hold the next request so the earlier result stays on screen while it is pending.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/calculations", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.getByLabel("Dosis").fill("0,03");
+  const previous = page.getByRole("group", { name: "vorheriges Ergebnis" });
+  await expect(previous).toBeVisible();
+  await expect(previous.getByTestId("rate")).toHaveText(/0,096 ml\/h/);
+  await expect(page.locator("[data-current='true']")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Kopieren" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Drucken" })).toBeDisabled();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator("[data-current='false']")).toHaveCount(1);
   await expect(page.locator("[data-current='false']")).toBeHidden();
+  await expect(page.getByText("Kein aktuelles Ergebnis")).toBeVisible();
+  await page.emulateMedia({ media: "screen" });
+  release();
+  await expect(page.locator("[data-current='true']").getByTestId("rate")).toHaveText(/0,144 ml\/h/);
+  await expect(page.locator("[data-current='false']")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Kopieren" })).toBeEnabled();
 });
 
 test("pump-setting what-if keeps the prescription; countercheck gets the current case", async ({ page }) => {
