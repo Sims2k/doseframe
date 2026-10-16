@@ -14,17 +14,17 @@
 \umlabstract[x=11.6, y=0, anchor=center, width=4cm, fill=frameworkFill]{PreparationScheme}{}{}
 \umlabstract[x=5.8, y=-2.6, anchor=center, width=4.4cm, fill=frameworkFill]{InfusionScheme}{}{}
 
-\umlclass[x=0, y=-5.5, fill=frameworkFill]{StandardConcentrationScheme}{
+\umlclass[x=0, y=-4.6, anchor=north, fill=frameworkFill]{StandardConcentrationScheme}{
   drug\_amount : Quantity \\
   / final\_concentration : Quantity}{
   + create\_strategy() \\
   \quad : CalculationStrategy}
-\umlclass[x=5.8, y=-5.5, fill=frameworkFill]{IndividualPreparationScheme}{
+\umlclass[x=5.8, y=-4.6, anchor=north, fill=frameworkFill]{IndividualPreparationScheme}{
   preparation\_factor : Quantity \\
   reference\_rate : Quantity [0..1]}{
   + create\_strategy() \\
   \quad : CalculationStrategy}
-\umlclass[x=11.6, y=-5.5, fill=frameworkFill]{TwoStepPreparationScheme}{
+\umlclass[x=11.6, y=-4.6, anchor=north, fill=frameworkFill]{TwoStepPreparationScheme}{
   dilution\_product\_volume : Quantity \\
   dilution\_diluent\_volume : Quantity \\
   intermediate\_diluent : str \\
@@ -32,21 +32,21 @@
   shelf\_life\_note : str}{
   + create\_strategy() \\
   \quad : CalculationStrategy}
-\umlclass[x=17.4, y=-5.5, fill=frameworkFill]{SingleDoseScheme}{
+\umlclass[x=17.4, y=-4.6, anchor=north, fill=frameworkFill]{SingleDoseScheme}{
   doses\_per\_day : int}{
   + create\_strategy() \\
   \quad : SingleDoseStrategy}
 
-\umlclass[x=0, y=-10.2, fill=frameworkFill]{StandardConcentrationStrategy}{}{
+\umlclass[x=0, y=-9.5, anchor=north, fill=frameworkFill]{StandardConcentrationStrategy}{}{
   + concentration\_for(weight : Quantity) \\
   \quad : Derivation}
-\umlclass[x=5.8, y=-10.2, fill=frameworkFill]{IndividualPreparationStrategy}{}{
+\umlclass[x=5.8, y=-9.5, anchor=north, fill=frameworkFill]{IndividualPreparationStrategy}{}{
   + concentration\_for(weight : Quantity) \\
   \quad : Derivation}
-\umlclass[x=11.6, y=-10.2, fill=frameworkFill]{TwoStepPreparationStrategy}{}{
+\umlclass[x=11.6, y=-9.5, anchor=north, fill=frameworkFill]{TwoStepPreparationStrategy}{}{
   + concentration\_for(weight : Quantity) \\
   \quad : Derivation}
-\umlclass[x=17.4, y=-10.2, fill=frameworkFill]{DividedDailyDoseStrategy}{
+\umlclass[x=17.4, y=-9.5, anchor=north, fill=frameworkFill]{DividedDailyDoseStrategy}{
   doses\_per\_day : int}{
   + amount\_per\_administration( \\
   \quad daily\_dose : Quantity, \\
@@ -72,7 +72,7 @@
 \umlimpl[geometry=|-]{TwoStepPreparationStrategy}{CalculationStrategy}
 \umlimpl{DividedDailyDoseStrategy}{SingleDoseStrategy}
 
-\umlnote[x=-4.7, y=-10.85, width=3.6cm, geometry=--, anchor1=east, anchor2=west]{StandardConcentrationStrategy}{rate [ml/h] = dose [\textmu g/kg/min] $\times$ weight [kg] $\times$ 60 / concentration [\textmu g/ml].
+\umlnote[x=-4.7, y=-10.2, width=3.6cm, geometry=--, anchor1=east, anchor2=west]{StandardConcentrationStrategy}{rate [ml/h] = dose [\textmu g/kg/min] $\times$ weight [kg] $\times$ 60 / concentration [\textmu g/ml].
   Example: 0.02 $\times$ 2.4 $\times$ 60 / 30 = 0.096 ml/h.}
 \umlnote[x=5.8, y=-16.4, width=5.6cm]{CalculationStrategy}{The three infusion strategies take dose\_to\_rate and rate\_to\_dose from a shared base, with exactly the signatures of CalculationStrategy (Figure~\ref{fig:class-calculation}).}
 

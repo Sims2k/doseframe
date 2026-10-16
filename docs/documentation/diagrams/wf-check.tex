@@ -33,7 +33,7 @@
 
 % ---- screen 2: cross-check view ----
 \begin{scope}[xshift=8cm]
-\wfscreen{7.4}{10.4}{Doseframe \textperiodcentered{} \tr{Cross-check}{Gegenkontrolle}}
+\wfscreen{8.1}{10.4}{Doseframe \textperiodcentered{} \tr{Cross-check}{Gegenkontrolle}}
 \node[wfhead] at (0.35,-1.15) {\tr{Everything on one screen}{Alles auf einen Blick}};
 \foreach \k/\lab/\val [count=\i from 0] in {
   0/{\tr{Medication}{Medikament}}/{Adrenalin},
@@ -45,18 +45,18 @@
   6/{\tr{Pump setting}{Pumpeneinstellung}}/{\tr{0.10}{0,10}\,ml/h},
   7/{\tr{Dose at setting}{Dosis bei Einstellung}}/{\tr{0.0208\,\textmu g/kg/min (+4.17\,\%)}{0,0208\,\textmu g/kg/min (+4,17\,\%)}}} {
   \pgfmathsetmacro{\yy}{-1.75-0.5*\i}
-  \ifodd\i\fill[mutedColor!7] (0.35,\yy) rectangle (7.05,\yy-0.5);\fi
-  \node[anchor=west, font=\sffamily\tiny, text=mutedColor, text width=1.95cm, align=left, inner sep=1pt] at (0.45,\yy-0.25) {\lab};
-  \node[anchor=west, font=\sffamily\scriptsize] at (2.6,\yy-0.25) {\val};
+  \ifodd\i\fill[mutedColor!7] (0.35,\yy) rectangle (7.75,\yy-0.5);\fi
+  \node[anchor=west, font=\sffamily\tiny, text=mutedColor, text width=2.0cm, align=left, inner sep=1pt] at (0.45,\yy-0.25) {\lab};
+  \node[anchor=west, font=\sffamily\scriptsize] at (2.55,\yy-0.25) {\val};
 }
-\draw[wfLine] (0.35,-1.75) rectangle (7.05,-5.75);
+\draw[wfLine] (0.35,-1.75) rectangle (7.75,-5.75);
 \node[wftext, font=\sffamily\tiny, text=actColor] at (0.35,-5.95) {$\triangleright$ \tr{Details: version of the protocol}{Details: Version des Protokolls}};
 \node[wftext, font=\sffamily\scriptsize\bfseries] at (0.35,-6.45) {\tr{Second person}{Zweite Person}};
 \wffield{(0.35,-7.25)}{3.2}{\tr{Rate you read on the pump}{Selbst abgelesene Laufrate}}{\tr{0.10}{0,10}}{ml/h}
-\draw[wfok] (3.85,-7.25) rectangle (7.05,-7.75);
+\draw[wfok] (3.85,-7.25) rectangle (7.75,-7.75);
 \node[anchor=west, font=\sffamily\scriptsize\bfseries, text=investigateColor!60!black] at (3.95,-7.5) {$\checkmark$ \tr{matches the entry}{stimmt \"uberein}};
 \wfmark{(-0.3,-7.5)}{5}
-\wfnote{(0.35,-8.05)}{6.7}{\tr{The second person types what they read themselves; the tool compares. Nothing is stored, and the existing four-eyes check stays as it is.}{Die zweite Person gibt selbst ein, was sie abliest; das Werkzeug vergleicht. Es wird nichts gespeichert, das bestehende Vier-Augen-Prinzip bleibt unver\"andert.}}
-\wfbuttonalt{(0.35,-9.65)}{6.7}{\tr{Done, clear all values}{Fertig, alle Werte l\"oschen}}
+\wfnote{(0.35,-8.05)}{7.4}{\tr{The second person types what they read themselves; the tool compares. Nothing is stored, and the existing four-eyes check stays as it is.}{Die zweite Person gibt selbst ein, was sie abliest; das Werkzeug vergleicht. Es wird nichts gespeichert, das bestehende Vier-Augen-Prinzip bleibt unver\"andert.}}
+\wfbuttonalt{(0.35,-9.65)}{7.4}{\tr{Done, clear all values}{Fertig, alle Werte l\"oschen}}
 \end{scope}
 \end{tikzpicture}
