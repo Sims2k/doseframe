@@ -8,10 +8,11 @@ scheme registry, so no code branches on the kind of scheme.
 from __future__ import annotations
 
 import dataclasses
+import re
 import types
 import typing
 from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from enum import Enum
 from typing import Any, Union, get_args, get_origin, get_type_hints
 
@@ -28,6 +29,8 @@ from doseframe import (
 )
 
 type Json = dict[str, Any] | list[Any] | str | int | bool | None
+
+_DECIMAL = re.compile(r"-?\d+(\.\d+)?")
 
 
 class CodecError(DoseframeError):
@@ -90,7 +93,10 @@ class ContentCodec:
         if tp is Quantity:
             return self._quantity(data, path)
         if tp is Decimal:
-            return _guard(path, lambda: _decimal(_expect(data, str, path)))
+            text = _expect(data, str, path)
+            if not _DECIMAL.fullmatch(text):
+                raise CodecError(f"{path}: a decimal is written as a string like '15' or '0.5'")
+            return Decimal(text)
         if tp is Unit:
             return _guard(path, lambda: parse_unit(_expect(data, str, path)))
         if tp is date:
@@ -143,13 +149,6 @@ def _expect(data: Json, kind: type, path: str) -> Any:
     if not isinstance(data, kind):
         raise CodecError(f"{path}: expected {kind.__name__}, got {type(data).__name__}")
     return data
-
-
-def _decimal(text: str) -> Decimal:
-    try:
-        return Decimal(text)
-    except InvalidOperation as exc:
-        raise ValueError(f"{text!r} is not a decimal") from exc
 
 
 def _guard[T](path: str, build: typing.Callable[[], T]) -> T:

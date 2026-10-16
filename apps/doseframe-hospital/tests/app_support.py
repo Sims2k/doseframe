@@ -8,6 +8,10 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
+from doseframe import VersionContent
+from doseframe_hospital.adapters.persistence.codec import ContentCodec
+from doseframe_hospital.seed.loader import seed_data
+
 TODAY = date(2026, 10, 6)
 PASSWORDS = {
     "editor": "dev-editor-password",
@@ -41,6 +45,10 @@ def login(client: TestClient, username: str) -> dict[str, Any]:
 
 def qty(value: str, unit: str) -> dict[str, str]:
     return {"value": value, "unit": unit}
+
+
+def adrenaline_like(codec: ContentCodec) -> VersionContent:
+    return codec.decode_content(seed_data()["medications"][0]["protocols"][0]["content"])
 
 
 def medication(client: TestClient, prefix: str) -> str:

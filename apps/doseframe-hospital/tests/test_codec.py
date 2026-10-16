@@ -2,15 +2,23 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+from decimal import Decimal
 from typing import Any
 
 import pytest
+from app_support import adrenaline_like
 
-from doseframe import DeviceProfile, VersionContent
+from doseframe import DeviceProfile, VersionContent, parse_unit
 from doseframe_hospital.adapters.persistence.codec import CodecError, ContentCodec
 from doseframe_hospital.seed.loader import seed_data
 
 CODEC = ContentCodec()
+
+
+@pytest.fixture
+def codec() -> ContentCodec:
+    return ContentCodec()
 
 
 def seed_contents() -> list[dict[str, Any]]:
@@ -83,3 +91,32 @@ def test_value_object_that_refuses_its_data() -> None:
         CODEC.decode(complex, 1)
     with pytest.raises(CodecError):
         CODEC.decode(int, True)
+
+
+def test_decimal_round_trip(codec: ContentCodec) -> None:
+    content = replace(adrenaline_like(codec), max_rounding_deviation_pct=Decimal("15"))
+    data = codec.encode(content)
+    assert isinstance(data, dict)
+    assert data["max_rounding_deviation_pct"] == "15"
+    assert codec.decode_content(data).max_rounding_deviation_pct == Decimal("15")
+
+
+def test_decimal_none_round_trip(codec: ContentCodec) -> None:
+    data = codec.encode(adrenaline_like(codec))
+    assert isinstance(data, dict)
+    assert data["max_rounding_deviation_pct"] is None
+    assert codec.decode_content(data).max_rounding_deviation_pct is None
+
+
+@pytest.mark.parametrize("raw", [15, 15.0, True, "NaN", "Infinity", "1e3", "15,0", ""])
+def test_decimal_refuses_other_forms(codec: ContentCodec, raw: object) -> None:
+    encoded = codec.encode(adrenaline_like(codec))
+    assert isinstance(encoded, dict)
+    data = {**encoded, "max_rounding_deviation_pct": raw}
+    with pytest.raises(CodecError, match="max_rounding_deviation_pct"):
+        codec.decode_content(data)
+
+
+def test_usual_units_round_trip(codec: ContentCodec) -> None:
+    content = replace(adrenaline_like(codec), usual_dose_units=(parse_unit("µg/kg/h"),))
+    assert codec.decode_content(codec.encode(content)).usual_dose_units == (parse_unit("µg/kg/h"),)
