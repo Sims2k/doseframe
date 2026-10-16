@@ -46,7 +46,7 @@
   7/{\tr{Dose at setting}{Dosis bei Einstellung}}/{\tr{0.0208\,\textmu g/kg/min (+4.17\,\%)}{0,0208\,\textmu g/kg/min (+4,17\,\%)}}} {
   \pgfmathsetmacro{\yy}{-1.75-0.5*\i}
   \ifodd\i\fill[mutedColor!7] (0.35,\yy) rectangle (7.05,\yy-0.5);\fi
-  \node[anchor=west, font=\sffamily\tiny, text=mutedColor] at (0.45,\yy-0.25) {\lab};
+  \node[anchor=west, font=\sffamily\tiny, text=mutedColor, text width=1.95cm, align=left, inner sep=1pt] at (0.45,\yy-0.25) {\lab};
   \node[anchor=west, font=\sffamily\scriptsize] at (2.6,\yy-0.25) {\val};
 }
 \draw[wfLine] (0.35,-1.75) rectangle (7.05,-5.75);

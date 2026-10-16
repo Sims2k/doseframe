@@ -1,111 +1,141 @@
 % Default plug-ins (teal: shipped by the framework, replaceable) and the Doseframe instance (olive).
 % Teal = framework type (stub, members in Figures class-governance/class-calculation),
-% olive = Doseframe instance, dashed = not in v1.
-% Top block: hot-spots #3 and #1. Bottom block: hot-spots #2 and #5, wiring.
+% olive = Doseframe instance.
+% Top block: hot-spots #3 and #1, with the two scheme branches of version 2.
+% Bottom block: hot-spots #2 and #5, wiring.
 % Every implementation repeats its interface's signature exactly.
-% Spec: section 6.1 (ST), 6.2/6.3 (IN, IS), PU-01..03, BE-03.
+% Spec: section 6.1 (ST), 6.2/6.3 (IN, IS), PU-01..03, BE-03; version 2: design 2.4-2.6.
+% Classes are placed by their centre or their top, so every connector runs horizontally or vertically.
 \begin{tikzpicture}
-% --- top block: three preparation schemes, each creates its calculation strategy ---
-\umlabstract[x=6.8, y=0, fill=frameworkFill]{PreparationScheme}{}{}
+\tikzset{
+  bus/.style={draw=inkColor, line width=0.4pt},
+  inh/.style={bus, -{Triangle[open, length=2.6mm, width=2.4mm]}}}
+% --- top block: the scheme branches, each scheme creates its strategy ---
+\umlabstract[x=11.6, y=0, anchor=center, width=4cm, fill=frameworkFill]{PreparationScheme}{}{}
+\umlabstract[x=5.8, y=-2.6, anchor=center, width=4.4cm, fill=frameworkFill]{InfusionScheme}{}{}
 
-\umlclass[x=0, y=-3.4, fill=frameworkFill]{StandardConcentrationScheme}{
+\umlclass[x=0, y=-5.5, fill=frameworkFill]{StandardConcentrationScheme}{
   drug\_amount : Quantity \\
   / final\_concentration : Quantity}{
-  + create\_strategy() : CalculationStrategy}
-\umlclass[x=6.8, y=-3.4, fill=frameworkFill]{IndividualPreparationScheme}{
+  + create\_strategy() \\
+  \quad : CalculationStrategy}
+\umlclass[x=5.8, y=-5.5, fill=frameworkFill]{IndividualPreparationScheme}{
   preparation\_factor : Quantity \\
   reference\_rate : Quantity [0..1]}{
-  + create\_strategy() : CalculationStrategy}
-\umlclass[x=13.8, y=-4.0, fill=frameworkFill]{TwoStepPreparationScheme}{
+  + create\_strategy() \\
+  \quad : CalculationStrategy}
+\umlclass[x=11.6, y=-5.5, fill=frameworkFill]{TwoStepPreparationScheme}{
   dilution\_product\_volume : Quantity \\
   dilution\_diluent\_volume : Quantity \\
   intermediate\_diluent : str \\
   preparation\_factor : Quantity \\
   shelf\_life\_note : str}{
-  + create\_strategy() : CalculationStrategy}
+  + create\_strategy() \\
+  \quad : CalculationStrategy}
+\umlclass[x=17.4, y=-5.5, fill=frameworkFill]{SingleDoseScheme}{
+  doses\_per\_day : int}{
+  + create\_strategy() \\
+  \quad : SingleDoseStrategy}
 
-\umlclass[x=0, y=-7.6, fill=frameworkFill]{StandardConcentrationStrategy}{}{
+\umlclass[x=0, y=-10.2, fill=frameworkFill]{StandardConcentrationStrategy}{}{
   + concentration\_for(weight : Quantity) \\
   \quad : Derivation}
-\umlclass[x=6.8, y=-7.6, fill=frameworkFill]{IndividualPreparationStrategy}{}{
+\umlclass[x=5.8, y=-10.2, fill=frameworkFill]{IndividualPreparationStrategy}{}{
   + concentration\_for(weight : Quantity) \\
   \quad : Derivation}
-\umlclass[x=13.8, y=-7.6, fill=frameworkFill]{TwoStepPreparationStrategy}{}{
+\umlclass[x=11.6, y=-10.2, fill=frameworkFill]{TwoStepPreparationStrategy}{}{
   + concentration\_for(weight : Quantity) \\
   \quad : Derivation}
-\umlnote[x=13.8, y=-11.6, width=4.4cm]{TwoStepPreparationStrategy}{dose\_to\_rate and rate\_to\_dose come from a shared base, with exactly the signatures of CalculationStrategy (Figure~\ref{fig:class-calculation}).}
+\umlclass[x=17.4, y=-10.2, fill=frameworkFill]{DividedDailyDoseStrategy}{
+  doses\_per\_day : int}{
+  + amount\_per\_administration( \\
+  \quad daily\_dose : Quantity, \\
+  \quad weight : Quantity) : Derivation}
 
-\umlinterface[x=6.8, y=-11.4, fill=frameworkFill]{CalculationStrategy}{}{}
+\umlinterface[x=5.8, y=-13.8, anchor=center, fill=frameworkFill]{CalculationStrategy}{}{}
+\umlinterface[x=17.4, y=-13.8, anchor=center, fill=frameworkFill]{SingleDoseStrategy}{}{}
 
-\umlinherit[geometry=|-]{StandardConcentrationScheme}{PreparationScheme}
-\umlinherit{IndividualPreparationScheme}{PreparationScheme}
-\umlinherit[geometry=|-]{TwoStepPreparationScheme}{PreparationScheme}
+% generalization: PreparationScheme has two branches; InfusionScheme has three schemes
+\draw[bus] (InfusionScheme.north) -- (InfusionScheme.north |- 0,-1.3) -- (SingleDoseScheme.north |- 0,-1.3) -- (SingleDoseScheme.north);
+\draw[inh] (PreparationScheme.south |- 0,-1.3) -- (PreparationScheme.south);
+\foreach \c in {StandardConcentrationScheme, IndividualPreparationScheme, TwoStepPreparationScheme}
+  \draw[bus] (\c.north) -- (\c.north |- 0,-3.9);
+\draw[bus] (StandardConcentrationScheme.north |- 0,-3.9) -- (TwoStepPreparationScheme.north |- 0,-3.9);
+\draw[inh] (InfusionScheme.south |- 0,-3.9) -- (InfusionScheme.south);
+% factory methods and realizations
 \umldep{StandardConcentrationScheme}{StandardConcentrationStrategy}
 \umldep{IndividualPreparationScheme}{IndividualPreparationStrategy}
 \umldep{TwoStepPreparationScheme}{TwoStepPreparationStrategy}
+\umldep{SingleDoseScheme}{DividedDailyDoseStrategy}
 \umlimpl[geometry=|-]{StandardConcentrationStrategy}{CalculationStrategy}
 \umlimpl{IndividualPreparationStrategy}{CalculationStrategy}
 \umlimpl[geometry=|-]{TwoStepPreparationStrategy}{CalculationStrategy}
+\umlimpl{DividedDailyDoseStrategy}{SingleDoseStrategy}
 
-\umlnote[x=-4.6, y=-11.8, width=4.6cm]{StandardConcentrationStrategy}{rate [ml/h] = dose [\textmu g/kg/min] $\times$ weight [kg] $\times$ 60 / concentration [\textmu g/ml].
+\umlnote[x=-4.7, y=-10.85, width=3.6cm, geometry=--, anchor1=east, anchor2=west]{StandardConcentrationStrategy}{rate [ml/h] = dose [\textmu g/kg/min] $\times$ weight [kg] $\times$ 60 / concentration [\textmu g/ml].
   Example: 0.02 $\times$ 2.4 $\times$ 60 / 30 = 0.096 ml/h.}
+\umlnote[x=5.8, y=-16.4, width=5.6cm]{CalculationStrategy}{The three infusion strategies take dose\_to\_rate and rate\_to\_dose from a shared base, with exactly the signatures of CalculationStrategy (Figure~\ref{fig:class-calculation}).}
 
 % --- bottom block: rounding (#2), storage (#5), and how the application is wired ---
-\umlinterface[x=0, y=-15.2, fill=frameworkFill]{RoundingPolicy}{}{}
-\umlinterface[x=9.4, y=-15.2, width=4.2cm, fill=frameworkFill]{ProtocolRepository}{}{}
-\umlclass[x=0, y=-18.2, fill=frameworkFill]{NearestPumpStepRounding}{}{
+\umlinterface[x=0, y=-19.6, anchor=center, fill=frameworkFill]{RoundingPolicy}{}{}
+\umlinterface[x=12.6, y=-19.6, anchor=center, width=4.2cm, fill=frameworkFill]{ProtocolRepository}{}{}
+\umlclass[x=0, y=-23.2, anchor=center, fill=frameworkFill]{NearestStepRounding}{
+  floor\_one\_step : bool}{
   + round(value : Quantity, \\
   \quad device : DeviceProfile [0..1]) : Quantity [0..1]}
-\umlclass[x=9.4, y=-18.4, fill=instanceFill]{SqlProtocolRepository}{}{
+\umlclass[x=12.6, y=-23.2, anchor=center, fill=instanceFill]{SqlProtocolRepository}{}{
   + versions\_of(protocol\_id : str) : list[ProtocolVersion] \\
   + get\_version(version\_id : str) : ProtocolVersion \\
   + save\_version(version : ProtocolVersion) \\
   + \dots{} (medications, protocols, device profiles)}
-\umlclass[x=4.7, y=-22.4, fill=instanceFill]{DoseframeContainer}{}{
+\umlclass[x=7.5, y=-27.8, anchor=center, fill=instanceFill]{DoseframeContainer}{}{
   + build() : App}
-\umlclass[x=4.7, y=-25.6, fill=frameworkFill]{CalculateRateUseCase}{}{}
-\umlclass[x=12.6, y=-25.6, fill=instanceFill]{CalculationRouter}{}{
+\umlsimpleclass[x=7.5, y=-31.2, anchor=center, fill=frameworkFill]{CalculateRateUseCase}
+\umlclass[x=15.4, y=-31.2, anchor=center, fill=instanceFill]{CalculationRouter}{}{
   + post\_protocol\_matches(medication, weight) \\
   + post\_calculation(req : CalculationRequest) \\
   \quad : CalculationResponse}
 
-\umlclass[x=-6.8, y=-18.2, type=future, fill=frameworkFill, draw=mutedColor, text=mutedColor]{VialSizeRounding}{
-  vial\_sizes : list[Quantity]}{
-  + round(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : Quantity [0..1]}
-\umlimpl{NearestPumpStepRounding}{RoundingPolicy}
-\umlimpl[geometry=|-]{VialSizeRounding}{RoundingPolicy}
+\umlimpl{NearestStepRounding}{RoundingPolicy}
 \umlimpl{SqlProtocolRepository}{ProtocolRepository}
-\umldep[geometry=-|]{DoseframeContainer}{NearestPumpStepRounding}
-\umldep[geometry=-|]{DoseframeContainer}{SqlProtocolRepository}
+% the container registers one rounding class twice, under two keys
+\draw[tikzuml dependency] ($(DoseframeContainer.west)+(0,0.2)$) -| (0.7,0 |- NearestStepRounding.south);
+\draw[tikzuml dependency] ($(DoseframeContainer.west)+(0,-0.2)$) -| (-0.7,0 |- NearestStepRounding.south);
+\draw[tikzuml dependency] (DoseframeContainer.east) -| (SqlProtocolRepository.south);
 \umldep{DoseframeContainer}{CalculateRateUseCase}
 \umldep{CalculationRouter}{CalculateRateUseCase}
+\umlnote[x=-5.4, y=-23.2, width=4.2cm, geometry=--, anchor1=east, anchor2=west]{NearestStepRounding}{Registered twice. \mbox{nearest\_pump\_step}: \mbox{floor\_one\_step} = True, so a running pump never rounds to 0. \mbox{nearest\_step}: False, for single doses; 0\,ml is then blocked.}
 % design patterns (refactoring.guru; Repository is architectural)
-\ptag{PreparationScheme}{Factory Method}
+\ptag{InfusionScheme}{Factory Method}
+\ptag{SingleDoseScheme}{Factory Method}
 \ptag{CalculationStrategy}{Strategy}
+\ptag{SingleDoseStrategy}{Strategy}
 \ptag{RoundingPolicy}{Strategy}
 \ptag{ProtocolRepository}{Repository}
 \ptag{SqlProtocolRepository}{Adapter}
 \ptag{CalculationRouter}{Adapter}
 % stereotypes beside their lines, never on them
 \begin{scope}[every node/.style={font=\sffamily\footnotesize, inner sep=1.5pt}]
-\node[anchor=west]  at ($(StandardConcentrationScheme.south)!0.5!(StandardConcentrationStrategy.north)+(0.15,0)$) {\guillemotleft creates\guillemotright};
-\node[anchor=west]  at ($(IndividualPreparationScheme.south)!0.5!(IndividualPreparationStrategy.north)+(0.15,0)$) {\guillemotleft creates\guillemotright};
-\node[anchor=west]  at ($(TwoStepPreparationScheme.south)!0.5!(TwoStepPreparationStrategy.north)+(0.15,0)$) {\guillemotleft creates\guillemotright};
-\node[anchor=south] at ($(DoseframeContainer.west)+(-1.1,0.12)$) {\guillemotleft registers\guillemotright};
-\node[anchor=south] at ($(DoseframeContainer.east)+(1.1,0.12)$)  {\guillemotleft injects\guillemotright};
+\foreach \s/\t in {StandardConcentrationScheme/StandardConcentrationStrategy, IndividualPreparationScheme/IndividualPreparationStrategy,
+                   TwoStepPreparationScheme/TwoStepPreparationStrategy, SingleDoseScheme/DividedDailyDoseStrategy}
+  \node[anchor=west] at ($(\s.south)!0.5!(\t.north)+(0.15,0)$) {\guillemotleft creates\guillemotright};
+\node[anchor=south] at (3.6,-27.6) {\guillemotleft registers\guillemotright{} nearest\_pump\_step};
+\node[anchor=north] at (3.6,-28.0) {\guillemotleft registers\guillemotright{} nearest\_step};
+\node[anchor=south] at ($(DoseframeContainer.east)+(1.4,0)$)  {\guillemotleft injects\guillemotright};
 \node[anchor=west]  at ($(DoseframeContainer.south)!0.5!(CalculateRateUseCase.north)+(0.15,0)$) {\guillemotleft builds\guillemotright};
-\node[anchor=south] at ($(CalculateRateUseCase.east)!0.5!(CalculationRouter.west)+(0,0.25)$) {\guillemotleft calls\guillemotright};
+\node[anchor=south] at ($(CalculateRateUseCase.east)!0.5!(CalculationRouter.west)+(0,0.05)$) {\guillemotleft calls\guillemotright};
 \end{scope}
 % Clean Architecture roles (ring and role, Robert C. Martin; DDD for value object and domain service)
+\rtag{InfusionScheme}{1}{value object}
 \rtag{StandardConcentrationScheme}{1}{value object}
 \rtag{IndividualPreparationScheme}{1}{value object}
 \rtag{TwoStepPreparationScheme}{1}{value object}
+\rtag{SingleDoseScheme}{1}{value object}
 \rtag{StandardConcentrationStrategy}{1}{domain service}
 \rtag{IndividualPreparationStrategy}{1}{domain service}
 \rtag{TwoStepPreparationStrategy}{1}{domain service}
-\rtag{NearestPumpStepRounding}{1}{domain service}
-\rtag{VialSizeRounding}{1}{domain service}
+\rtag{DividedDailyDoseStrategy}{1}{domain service}
+\rtag{NearestStepRounding}{1}{domain service}
 \rtag{ProtocolRepository}{2}{gateway (port)}
 \rtag{SqlProtocolRepository}{3}{gateway}
 \rtag{DoseframeContainer}{4}{main}

@@ -46,27 +46,29 @@
   \node[socket] (s\n) at (8.2,\y) {};
   \fill[inkColor] ($(s\n.center)+(0,0.2)$) circle (0.055) ($(s\n.center)+(0,-0.2)$) circle (0.055);
 }
-\node[caption] at (8.65,-2.3)  {\textbf{Hot-spot \#1} \textcolor{patternColor}{\textbf{Strategy}}\\ CalculationStrategy\\{\color{mutedColor}how to calculate}};
+\node[caption] at (8.65,-2.3)  {\textbf{Hot-spot \#1} \textcolor{patternColor}{\textbf{Strategy}}\\ CalculationStrategy,\\ SingleDoseStrategy\\{\color{mutedColor}how to calculate}};
 \node[caption] at (8.65,-4.9)  {\textbf{Hot-spot \#2} \textcolor{patternColor}{\textbf{Strategy}}\\ RoundingPolicy\\{\color{mutedColor}how to round}};
-\node[caption] at (8.65,-7.5)  {\textbf{Hot-spot \#3} \textcolor{patternColor}{\textbf{Factory Method}}\\ PreparationScheme\\{\color{mutedColor}how the syringe is prepared}};
+\node[caption] at (8.65,-7.5)  {\textbf{Hot-spot \#3} \textcolor{patternColor}{\textbf{Factory Method}}\\ PreparationScheme:\\ InfusionScheme,\\ SingleDoseScheme\\{\color{mutedColor}how the syringe is prepared}};
 \node[caption] at (8.65,-10.1) {\textbf{Hot-spot \#4} \textcolor{patternColor}{\textbf{Chain of Resp.}}\\ Check\\{\color{mutedColor}extra checks}};
 \node[caption] at (8.65,-12.7) {\textbf{Hot-spot \#5} \textcolor{patternColor}{\textbf{Repository}}\\ ProtocolRepository\\{\color{mutedColor}where protocols are stored}};
 
-\node[plug] (p11) at (16.4,-1.6) {StandardConcentrationStrategy};
-\node[plug] (p12) at (16.4,-2.4) {IndividualPreparationStrategy};
-\node[plug] (p13) at (16.4,-3.2) {TwoStepPreparationStrategy};
-\node[plug] (p21) at (16.4,-4.2) {NoAutoRounding \textcolor{mutedColor}{(default)}};
-\node[plug] (p22) at (16.4,-5.0) {NearestPumpStepRounding};
-\node[plug, dashed] (p23) at (16.4,-5.8) {VialSizeRounding \textcolor{mutedColor}{\guillemotleft planned\guillemotright}};
-\node[plug] (p31) at (16.4,-6.8) {StandardConcentrationScheme};
-\node[plug] (p32) at (16.4,-7.6) {IndividualPreparationScheme};
-\node[plug] (p33) at (16.4,-8.4) {TwoStepPreparationScheme};
-\node[plug] (p41) at (16.4,-9.4) {UnitCheck \textcolor{mutedColor}{(mandatory)}};
-\node[plug] (p42) at (16.4,-10.2) {LimitCheck \textcolor{mutedColor}{(mandatory)}};
-\node[hplug, dashed] (p43) at (16.4,-11.0) {hospital checks \textcolor{mutedColor}{(none in v1)}};
+\node[plug] (p11) at (16.4,-1.2) {StandardConcentrationStrategy};
+\node[plug] (p12) at (16.4,-1.9) {IndividualPreparationStrategy};
+\node[plug] (p13) at (16.4,-2.6) {TwoStepPreparationStrategy};
+\node[plug] (p14) at (16.4,-3.3) {DividedDailyDoseStrategy \textcolor{mutedColor}{(single dose)}};
+\node[plug] (p21) at (16.4,-4.3) {NoAutoRounding \textcolor{mutedColor}{(default)}};
+\node[plug] (p22) at (16.4,-5.0) {NearestStepRounding \textcolor{mutedColor}{(nearest\_pump\_step)}};
+\node[plug] (p23) at (16.4,-5.7) {NearestStepRounding \textcolor{mutedColor}{(nearest\_step)}};
+\node[plug] (p31) at (16.4,-6.7) {InfusionScheme: StandardConcentration};
+\node[plug] (p32) at (16.4,-7.4) {InfusionScheme: IndividualPreparation};
+\node[plug] (p33) at (16.4,-8.1) {InfusionScheme: TwoStepPreparation};
+\node[plug] (p34) at (16.4,-8.8) {SingleDoseScheme \textcolor{mutedColor}{(divided daily dose)}};
+\node[plug] (p41) at (16.4,-9.8) {UnitCheck \textcolor{mutedColor}{(mandatory)}};
+\node[plug] (p42) at (16.4,-10.5) {LimitCheck \textcolor{mutedColor}{(mandatory)}};
+\node[hplug, dashed] (p43) at (16.4,-11.2) {hospital checks \textcolor{mutedColor}{(none yet)}};
 \node[hplug] (p51) at (16.4,-12.8) {SqlProtocolRepository \textcolor{mutedColor}{(no default)}};
 
-\foreach \n/\ps in {1/{p11,p12,p13}, 2/{p21,p22,p23}, 3/{p31,p32,p33}, 4/{p41,p42,p43}, 5/{p51}} {
+\foreach \n/\ps in {1/{p11,p12,p13,p14}, 2/{p21,p22,p23}, 3/{p31,p32,p33,p34}, 4/{p41,p42,p43}, 5/{p51}} {
   \coordinate (j\n) at ($(s\n.east)+(4.6,0)$);
   \draw[cable] (s\n.east) -- (j\n);
   \foreach \p in \ps \draw[cable] (j\n) |- (\p.west);
@@ -77,7 +79,7 @@
 \node[font=\sffamily\small\bfseries, anchor=north west] at (0.2,-14.7) {Doseframe instance: what this hospital supplies};
 \node[text=mutedColor, anchor=north west] at (0.2,-15.2) {data and configuration, approved like any protocol content; nothing here is part of the kernel};
 \node[chip, anchor=north west] (c1) at (0.2,-15.8) {protocols: concentrations,\\weight ranges, limit values};
-\node[chip, right=0.25cm of c1] (c2) {rounding rule per protocol\\(perfusors: none)};
+\node[chip, right=0.25cm of c1] (c2) {rounding rule per protocol\\(perfusors: none; single doses:\\syringe step, max.\ deviation)};
 \node[chip, right=0.25cm of c2] (c3) {approver role:\\physicians};
 \node[chip, right=0.25cm of c3] (c4) {fallback:\\paper table};
 \node[chip, right=0.25cm of c4] (c5) {pump profiles\\(warn below 0.1\,ml/h)};
