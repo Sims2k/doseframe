@@ -319,3 +319,13 @@ class TestWardAccess:
 
     def test_open_by_default(self, client: TestClient) -> None:
         assert client.get("/api/auth/ward").json() == {"required": False, "unlocked": True}
+
+
+def test_unit_options_for_a_draft_dose_unit(client: TestClient) -> None:
+    login(client, "editor")
+    out = client.get("/api/office/unit-options", params={"dose_unit": "mg/kg/h"}).json()
+    assert out["default"] == "mg/kg/h"
+    assert "µg/kg/min" in out["more"]
+    assert (
+        client.get("/api/office/unit-options", params={"dose_unit": "nonsense"}).status_code == 422
+    )

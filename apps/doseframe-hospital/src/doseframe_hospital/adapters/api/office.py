@@ -10,7 +10,15 @@ from typing import Any
 
 from fastapi import APIRouter, Request
 
-from doseframe import DeviceProfile, ProtocolVersion
+from doseframe import (
+    DeviceProfile,
+    DoseframeError,
+    ProtocolVersion,
+    Role,
+    dose_unit_options,
+    parse_unit,
+)
+from doseframe.units import require_role
 from doseframe_hospital.adapters.api import presenters
 from doseframe_hospital.adapters.api.deps import (
     Container,
@@ -97,6 +105,15 @@ def list_protocols(user_id: UserId, container: Container) -> list[dict[str, Any]
     overviews = container.office.list_protocols(user_id)
     names = container.users.display_names(presenters.people(*overviews))
     return [presenters.protocol_overview(o, names) for o in overviews]
+
+
+@office.get("/office/unit-options")
+def office_unit_options(dose_unit: str, user_id: UserId) -> dict[str, Any]:
+    try:
+        default = require_role(parse_unit(dose_unit), Role.DOSE)
+    except DoseframeError:
+        raise ApiError(422, "invalid_unit", "not a dose unit") from None
+    return presenters.unit_options(dose_unit_options(default))
 
 
 @office.get("/office/medications")

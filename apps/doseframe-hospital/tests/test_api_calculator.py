@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app_support import login, medication, qty, version_for
+from app_support import adrenaline_id, calc_body, login, medication, qty, version_for
 from fastapi.testclient import TestClient
 
 from doseframe_hospital.infrastructure.container import DoseframeContainer
@@ -58,7 +58,7 @@ def test_blocked_answers_carry_no_numbers(client: TestClient) -> None:
     vid = version_for(client, "Adrenalin", "2.4")
     result = calculate(client, version_id=vid, weight=qty("2.4", "kg"), dose=qty("20", "µg/kg/min"))
     assert result["status"] == "blocked"
-    assert set(result) == {"status", "version", "findings"}
+    assert set(result) == {"status", "version", "trace", "findings", "request_id"}
     blocking = [f for f in result["findings"] if f["severity"] == "block"]
     assert blocking[0]["code"] == "dose_above_limit"
     assert blocking[0]["params"]["justification"] == "fictitious"
@@ -109,6 +109,7 @@ def test_withdrawn_version_answers_with_the_fallback(
         "reason": "withdrawn",
         "fallback_note": "Paper table, page 3",
         "since": "2026-10-06T09:00:00+00:00",
+        "request_id": None,
     }
 
 
@@ -159,3 +160,118 @@ def test_reverse_check_blocked(client: TestClient) -> None:
 
 def test_health(client: TestClient) -> None:
     assert client.get("/api/health").json() == {"status": "ok", "storage": "ok"}
+
+
+def test_grams_are_accepted_for_weight(client: TestClient) -> None:  # AT-15
+    out = client.post("/api/calculations", json=calc_body(client, weight=qty("760", "g"))).json()
+    assert out["status"] == "ok"
+    assert out["weight_kg"] == {"value": "0.76", "unit": "kg"}
+
+
+def test_conversion_and_usual_range(client: TestClient) -> None:  # AT-13
+    out = client.post(
+        "/api/calculations", json=calc_body(client, dose=qty("1.2", "µg/kg/h"))
+    ).json()
+    assert out["dose_entered"] == {"value": "1.2", "unit": "µg/kg/h"}
+    assert out["dose"] == {"value": "0.02", "unit": "µg/kg/min"}
+    assert out["usual_range"]["upper"] == {"value": "1", "unit": "µg/kg/min"}
+
+
+def test_trace_and_request_id(client: TestClient) -> None:
+    out = client.post("/api/calculations", json={**calc_body(client), "request_id": "r-7"}).json()
+    assert out["request_id"] == "r-7"
+    assert out["trace"]["version_number"] == 1
+
+
+def test_blocked_answers_carry_the_request_id_and_no_numbers(client: TestClient) -> None:
+    body = {**calc_body(client, dose=qty("1", "IU/kg/h")), "request_id": "r-8"}
+    out = client.post("/api/calculations", json=body).json()
+    assert out["status"] == "blocked"
+    assert out["request_id"] == "r-8"
+    assert "exact_rate" not in out
+    assert out["trace"]["version_number"] == 1
+    for key in ("dose_entered", "dose_views", "weight_kg", "usual_range", "dose", "weight"):
+        assert key not in out
+
+
+def test_a_too_high_dose_is_blocked_without_case_numbers(client: TestClient) -> None:
+    out = client.post(
+        "/api/calculations", json=calc_body(client, dose=qty("20", "µg/kg/min"))
+    ).json()
+    assert out["status"] == "blocked"
+    for key in ("dose_entered", "dose_views", "weight_kg", "usual_range", "dose", "weight"):
+        assert key not in out
+
+
+def test_a_blocked_reverse_check_carries_no_numbers(client: TestClient) -> None:
+    version_id = calc_body(client)["version_id"]
+    body = {
+        "version_id": version_id,
+        "weight": qty("12", "kg"),
+        "rate": qty("0.10", "ml/h"),
+        "running_for": qty("2", "h"),
+        "request_id": "r-9",
+    }
+    out = client.post("/api/reverse-checks", json=body).json()
+    assert out["status"] == "blocked"
+    assert out["request_id"] == "r-9"
+    assert "trace" in out
+    for key in ("infused", "dose_views", "weight_kg", "usual_range", "delivered_dose", "weight"):
+        assert key not in out
+
+
+def test_750_kg_matches_no_protocol(client: TestClient) -> None:  # AT-16
+    body = {"medication_id": adrenaline_id(client), "weight": qty("750", "kg")}
+    out = client.post("/api/protocol-matches", json=body).json()
+    assert out["matches"] == []
+
+
+def test_below_the_usual_range_warns_and_keeps_the_number(client: TestClient) -> None:  # AT-17
+    out = client.post(
+        "/api/calculations", json=calc_body(client, dose=qty("0.005", "µg/kg/min"))
+    ).json()
+    assert out["status"] == "ok"
+    assert ("dose_below_limit", "warn") in {(f["code"], f["severity"]) for f in out["findings"]}
+
+
+def test_switching_stock_changes_only_the_draw_volume(client: TestClient) -> None:  # AT-24
+    body = calc_body(client)
+    one = client.post(
+        "/api/calculations", json={**body, "stock_label": "Adrenalin 1 mg/ml (fictitious)"}
+    ).json()
+    tenth = client.post(
+        "/api/calculations", json={**body, "stock_label": "Adrenalin 0,1 mg/ml (fictitious)"}
+    ).json()
+
+    def draw(r: dict[str, Any]) -> dict[str, str]:
+        return next(s["volume"] for s in r["preparation"]["steps"] if s["kind"] == "draw")
+
+    assert draw(one) == {"value": "1.5", "unit": "ml"}
+    assert draw(tenth) == {"value": "15", "unit": "ml"}
+    for key in ("drug_amount", "final_volume", "final_concentration"):
+        assert one["preparation"][key] == tenth["preparation"][key]
+
+
+def test_matches_carry_workflow_and_units(client: TestClient) -> None:
+    body = {"medication_id": adrenaline_id(client), "weight": qty("2.4", "kg")}
+    match = client.post("/api/protocol-matches", json=body).json()["matches"][0]
+    assert match["workflow"] == "infusion"
+    assert match["units"]["dose"]["default"] == "µg/kg/min"
+    assert match["units"]["dose"]["usual"] == ["µg/kg/h"]
+    assert match["units"]["weight"] == ["kg", "g"]
+
+
+def test_reverse_check_estimate_over_http(client: TestClient) -> None:  # AT-19
+    body = {
+        "version_id": calc_body(client)["version_id"],
+        "weight": qty("2.4", "kg"),
+        "rate": qty("0.10", "ml/h"),
+        "running_for": qty("2", "h"),
+    }
+    out = client.post("/api/reverse-checks", json=body).json()
+    assert out["infused"] == {
+        "volume": {"value": "0.2", "unit": "ml"},
+        "drug_amount": {"value": "6", "unit": "µg"},
+        "estimate": True,
+    }
+    assert out["weight_kg"] == {"value": "2.4", "unit": "kg"}

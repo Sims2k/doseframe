@@ -102,6 +102,13 @@
                     "value": "1",
                     "unit": "mg/ml"
                   }
+                },
+                {
+                  "label": "Adrenalin 0,1 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "0.1",
+                    "unit": "mg/ml"
+                  }
                 }
               ],
               "concentration_unit": "µg/ml",
@@ -175,7 +182,7 @@
             ],
             "source": "Fictitious example for development - not a clinical protocol",
             "fictitious": true,
-            "usual_dose_units": [],
+            "usual_dose_units": ["µg/kg/h"],
             "max_rounding_deviation_pct": null
           },
           "publish": true,
@@ -284,7 +291,7 @@
             ],
             "source": "Fictitious example for development - not a clinical protocol",
             "fictitious": true,
-            "usual_dose_units": [],
+            "usual_dose_units": ["µg/kg/h"],
             "max_rounding_deviation_pct": null
           },
           "publish": true
@@ -394,7 +401,7 @@
             "notes": [],
             "source": "Fictitious example for development - not a clinical protocol",
             "fictitious": true,
-            "usual_dose_units": [],
+            "usual_dose_units": ["IU/kg/d"],
             "max_rounding_deviation_pct": null
           },
           "publish": true

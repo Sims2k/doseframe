@@ -23,13 +23,17 @@ from doseframe import (
     ProtocolOverview,
     ProtocolVersion,
     Quantity,
+    Range,
     ReverseCheckResult,
     StockSolution,
     Unavailable,
+    UnitOptions,
     VersionDetail,
     VersionRef,
+    dose_unit_options,
     format_decimal,
 )
+from doseframe.calculation import InfusedEstimate
 
 _WIRE = Context(prec=12, rounding=ROUND_HALF_EVEN)
 
@@ -123,9 +127,33 @@ def version_ref(v: VersionRef) -> JsonObj:
     }
 
 
+def trace(v: VersionRef) -> JsonObj:
+    """Which approved version produced the numbers: shown in details and on paper only (V2-08)."""
+    return {"version_id": v.version_id, "version_number": v.number}
+
+
+def range_(r: Range | None) -> JsonObj | None:
+    return None if r is None else {"lower": quantity(r.lower), "upper": quantity(r.upper)}
+
+
+def unit_options(options: UnitOptions) -> JsonObj:
+    return {
+        "default": options.default.symbol,
+        "usual": [u.symbol for u in options.usual],
+        "more": [u.symbol for u in options.more],
+    }
+
+
 def match(m: ProtocolMatch) -> JsonObj:
     return {
         "version": version_ref(m.version),
+        "workflow": m.version.workflow.value,
+        "units": {
+            "dose": unit_options(
+                dose_unit_options(m.version.dose_unit, m.version.usual_dose_units)
+            ),
+            "weight": ["kg", "g"],
+        },
         "concentration": quantity(m.concentration),
         "reference_dose": quantity(m.reference_dose),
     }
@@ -145,6 +173,7 @@ def blocked(version: VersionRef, findings: tuple[Finding, ...]) -> JsonObj:
     return {
         "status": "blocked",
         "version": version_ref(version),
+        "trace": trace(version),
         "findings": [finding(f) for f in findings],
     }
 
@@ -157,8 +186,13 @@ def calculation(result: CalculationResult | Unavailable) -> JsonObj:
     return {
         "status": "ok",
         "version": version_ref(result.version),
+        "trace": trace(result.version),
         "weight": quantity(result.weight),
+        "weight_kg": quantity(result.weight.to("kg")),
+        "dose_entered": quantity(result.dose_entered),
         "dose": quantity(result.dose),
+        "dose_views": [quantity(v) for v in result.dose_views],
+        "usual_range": range_(result.usual_range),
         "stock": stock(result.stock),
         "preparation": preparation(result.preparation),
         "concentration": derivation(result.concentration),
@@ -181,7 +215,9 @@ def reverse_check(result: ReverseCheckResult | Unavailable) -> JsonObj:
     return {
         "status": "ok",
         "version": version_ref(result.version),
+        "trace": trace(result.version),
         "weight": quantity(result.weight),
+        "weight_kg": quantity(result.weight.to("kg")),
         "rate": quantity(result.rate),
         "concentration": quantity(result.concentration),
         "concentration_source": result.concentration_source.value,
@@ -190,6 +226,9 @@ def reverse_check(result: ReverseCheckResult | Unavailable) -> JsonObj:
         "delivered_dose": derivation(result.delivered_dose),
         "prescribed_dose": quantity(result.prescribed_dose),
         "deviation_pct": _maybe(result.deviation_pct),
+        "dose_views": [quantity(v) for v in result.dose_views],
+        "usual_range": range_(result.usual_range),
+        "infused": _infused(result.infused),
         "findings": [finding(f) for f in result.findings],
     }
 
@@ -300,6 +339,12 @@ def people(*details: VersionDetail | ProtocolOverview) -> set[str]:
 
 def _person(user_id: str | None, names: Mapping[str, str]) -> str | None:
     return names.get(user_id, user_id) if user_id is not None else None
+
+
+def _infused(i: InfusedEstimate | None) -> JsonObj | None:
+    if i is None:
+        return None
+    return {"volume": quantity(i.volume), "drug_amount": quantity(i.drug_amount), "estimate": True}
 
 
 def _maybe(value: Decimal | None) -> str | None:

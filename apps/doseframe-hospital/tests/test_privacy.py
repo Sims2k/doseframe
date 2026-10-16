@@ -9,7 +9,7 @@ import pytest
 from app_support import qty, version_for
 from fastapi.testclient import TestClient
 
-MARKERS = ["2.4321", "0.0213579", "0.0987"]
+MARKERS = ["2.4321", "0.0213579", "0.0987", "3.7654"]
 
 
 def test_case_values_leave_no_trace(
@@ -38,7 +38,16 @@ def test_case_values_leave_no_trace(
         "/api/calculations",
         {"version_id": vid, "weight": {"value": 2.4321, "unit": "kg"}, "dose": dose},
     )
-    post("/api/reverse-checks", {"version_id": vid, "weight": weight, "rate": rate})
+    post(
+        "/api/reverse-checks",
+        {
+            "version_id": vid,
+            "weight": weight,
+            "rate": rate,
+            "running_for": qty(MARKERS[3], "h"),
+            "request_id": "r-1",
+        },
+    )
 
     logged = "\n".join(record.getMessage() for record in caplog.records)
     stored = db_path.read_bytes()

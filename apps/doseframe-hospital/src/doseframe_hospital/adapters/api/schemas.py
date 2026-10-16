@@ -29,9 +29,13 @@ class QuantityIn(Strict):
             raise ApiError(422, "invalid_quantity", f"{name}: unit not allowed here") from None
 
 
+REQUEST_ID = Field(default=None, max_length=64)
+
+
 class MatchIn(Strict):
     medication_id: StrictStr
     weight: QuantityIn
+    request_id: StrictStr | None = REQUEST_ID
 
 
 class CalculationIn(Strict):
@@ -40,6 +44,7 @@ class CalculationIn(Strict):
     dose: QuantityIn
     stock_label: StrictStr | None = None
     setting: QuantityIn | None = None
+    request_id: StrictStr | None = REQUEST_ID
 
 
 class ReverseCheckIn(Strict):
@@ -49,6 +54,8 @@ class ReverseCheckIn(Strict):
     label_drug_amount: QuantityIn | None = None
     label_final_volume: QuantityIn | None = None
     prescribed_dose: QuantityIn | None = None
+    running_for: QuantityIn | None = None
+    request_id: StrictStr | None = REQUEST_ID
 
 
 class LoginIn(Strict):

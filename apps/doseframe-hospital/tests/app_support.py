@@ -61,3 +61,20 @@ def version_for(client: TestClient, prefix: str, weight: str) -> str:
     matches = client.post("/api/protocol-matches", json=body).json()["matches"]
     assert len(matches) == 1
     return matches[0]["version"]["version_id"]
+
+
+def adrenaline_id(client: TestClient) -> str:
+    return medication(client, "Adrenalin")
+
+
+def calc_body(
+    client: TestClient,
+    weight: dict[str, str] | None = None,
+    dose: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """A calculation request for the adrenaline protocol at 2.4 kg and 0.02 µg/kg/min."""
+    return {
+        "version_id": version_for(client, "Adrenalin", "2.4"),
+        "weight": weight or qty("2.4", "kg"),
+        "dose": dose or qty("0.02", "µg/kg/min"),
+    }
