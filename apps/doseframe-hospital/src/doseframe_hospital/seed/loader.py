@@ -58,7 +58,6 @@ def load_seed(container: SeedTarget, *, dev_accounts: bool = True) -> str:
     if container.repo.list_medications():
         return "the database already holds protocols; nothing loaded"
     data = seed_data()
-    temporary: tuple[str, ...] = ()
     if dev_accounts:
         made = {
             u["username"]: container.users.create(
@@ -69,26 +68,25 @@ def load_seed(container: SeedTarget, *, dev_accounts: bool = True) -> str:
             )
             for u in data["users"]
         }
-        editor, approver = made["editor"].id, made["approver"].id
+        count = _load_protocols(container, data, made["editor"].id, made["approver"].id)
     else:
         # Two accounts nobody can sign in to: random passwords never shown, deactivated even if
-        # seeding fails. Author and approver differ, so the four-eyes history stays true (V2-16).
-        accounts = [
-            container.users.create(
-                username=name,
-                display_name=shown,
-                password=secrets.token_urlsafe(48),
-                roles=roles,
-            )
-            for name, shown, roles in BOOTSTRAP
-        ]
-        editor, approver = accounts[0].id, accounts[1].id
-        temporary = (editor, approver)
-    try:
-        count = _load_protocols(container, data, editor, approver)
-    finally:
-        for user_id in temporary:
-            container.users.change(user_id, active=False)
+        # creating them or seeding fails. Author and approver differ, so the four-eyes history
+        # stays true (V2-16).
+        created: list[str] = []
+        try:
+            for name, shown, roles in BOOTSTRAP:
+                account = container.users.create(
+                    username=name,
+                    display_name=shown,
+                    password=secrets.token_urlsafe(48),
+                    roles=roles,
+                )
+                created.append(account.id)
+            count = _load_protocols(container, data, created[0], created[1])
+        finally:
+            for user_id in created:
+                container.users.change(user_id, active=False)
     mark_seed(container, "dev" if dev_accounts else "bootstrap")
     return f"loaded {count} fictitious protocols"
 

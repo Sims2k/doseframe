@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 from app_support import FakeClock
 
-from doseframe import StateName
+from doseframe import StateName, UserRole
 from doseframe_hospital.infrastructure.container import DoseframeContainer
 from doseframe_hospital.infrastructure.seeding import SeedStateError, ensure_seed
 from doseframe_hospital.infrastructure.settings import Settings
@@ -94,3 +94,63 @@ def test_a_partial_seed_deactivates_bootstrap_and_is_detected(
 def test_seed_contains_midazolam(empty: DoseframeContainer) -> None:
     load_seed(empty)
     assert "Midazolam (fictitious)" in {m.name for m in empty.repo.list_medications()}
+
+
+def _fail_in_profiles(container: Any, data: dict[str, Any], editor: str, approver: str) -> int:
+    raise RuntimeError("simulated failure before any medication")
+
+
+def test_a_failure_before_the_first_medication_is_detected(
+    settings: Settings, clock: FakeClock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    hosted = replace(settings, seed_dev_accounts=False, disposable_database=False)
+    container = DoseframeContainer.build(hosted, clock)
+    monkeypatch.setattr(loader, "_load_protocols", _fail_in_profiles)
+    with pytest.raises(RuntimeError):
+        load_seed(container, dev_accounts=False)
+    assert container.repo.list_medications() == []
+    refused = DoseframeContainer.build(hosted, clock)
+    with pytest.raises(SeedStateError):
+        ensure_seed(refused, hosted)
+    refused.engine.dispose()
+    container.engine.dispose()
+    monkeypatch.undo()
+    disposable = replace(hosted, disposable_database=True)
+    ensure_seed(DoseframeContainer.build(disposable, clock), disposable)
+    assert seed_mark(DoseframeContainer.build(disposable, clock)) == "complete:bootstrap"
+
+
+def test_a_real_admin_account_is_not_a_development_account(
+    settings: Settings, clock: FakeClock
+) -> None:
+    hosted = replace(settings, seed_dev_accounts=False, disposable_database=False)
+    first = DoseframeContainer.build(hosted, clock)
+    ensure_seed(first, hosted)
+    first.users.create(
+        username="admin",
+        display_name="Real admin",
+        password="a-real-long-password",
+        roles=frozenset({UserRole.ADMIN}),
+    )
+    second = DoseframeContainer.build(hosted, clock)
+    assert ensure_seed(second, hosted) == "seed already complete"
+    assert "admin" in {a.username for a in second.users.all()}
+
+
+def test_a_failure_creating_the_second_account_deactivates_the_first(
+    settings: Settings, clock: FakeClock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    container = DoseframeContainer.build(settings, clock)
+    real_create = container.users.create
+
+    def create(**kwargs: Any) -> Any:
+        if kwargs["username"] == "seed-freigabe":
+            raise RuntimeError("simulated failure")
+        return real_create(**kwargs)
+
+    monkeypatch.setattr(container.users, "create", create)
+    with pytest.raises(RuntimeError):
+        load_seed(container, dev_accounts=False)
+    accounts = container.users.all()
+    assert [a.username for a in accounts] == ["seed-autor"]
+    assert not accounts[0].active

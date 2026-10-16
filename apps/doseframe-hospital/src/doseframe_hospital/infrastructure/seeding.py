@@ -16,17 +16,27 @@ class SeedStateError(RuntimeError):
     """The database's seed does not match the configured mode, and resetting is not allowed."""
 
 
-DEV_USERNAMES = frozenset(u["username"] for u in seed_data()["users"])
+DEV_ACCOUNTS = tuple((u["username"], u["password"]) for u in seed_data()["users"])
+
+
+def _development_account_present(container: DoseframeContainer) -> bool:
+    """A development account is one that still signs in with its published seed password."""
+    return any(container.users.authenticate(name, pw) for name, pw in DEV_ACCOUNTS)
 
 
 def ensure_seed(container: DoseframeContainer, settings: Settings) -> str:
     mode = "dev" if settings.seed_dev_accounts else "bootstrap"
     mark = seed_mark(container)
-    has_protocols = bool(container.repo.list_medications())
-    dev_present = any(a.username in DEV_USERNAMES for a in container.users.all())
+    dev_present = _development_account_present(container)
+    # Any account, device profile or medication without a mark is leftover of an unfinished seed.
+    has_content = bool(
+        container.users.all()
+        or container.repo.list_device_profiles()
+        or container.repo.list_medications()
+    )
     if mark == f"complete:{mode}" and not (mode == "bootstrap" and dev_present):
         return "seed already complete"
-    if mark is None and not has_protocols and not dev_present:
+    if mark is None and not has_content:
         return load_seed(container, dev_accounts=settings.seed_dev_accounts)
     if not settings.disposable_database:
         raise SeedStateError(f"database seeded as {mark or 'incomplete'}, configured {mode}")
