@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from doseframe.rounding.policy import (
-    NearestPumpStepRounding,
+    NearestStepRounding,
     NoAutoRounding,
     RoundingPolicy,
     RoundingPolicyRegistry,
@@ -12,7 +12,7 @@ from doseframe.rounding.policy import (
 )
 
 __all__ = [
-    "NearestPumpStepRounding",
+    "NearestStepRounding",
     "NoAutoRounding",
     "RoundingPolicy",
     "RoundingPolicyRegistry",

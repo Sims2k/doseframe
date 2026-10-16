@@ -36,7 +36,7 @@ EDITOR_2 = Actor("ed", frozenset({UserRole.EDITOR}))
 APPROVER = Actor("anna", frozenset({UserRole.APPROVER}))
 APPROVING_EDITOR = Actor("eve", frozenset({UserRole.EDITOR, UserRole.APPROVER}))
 ADMIN = Actor("adam", frozenset({UserRole.ADMIN}))
-ROUNDING_KEYS = frozenset({"none", "nearest_pump_step"})
+ROUNDING_KEYS = frozenset({"none", "nearest_pump_step", "nearest_step"})
 
 CASE_A = ReferenceCase(
     CaseDirection.DOSE_TO_RATE, q("2.4", "kg"), q("0.02", "µg/kg/min"), q("0.096", "ml/h")

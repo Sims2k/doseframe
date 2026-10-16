@@ -62,7 +62,7 @@ from doseframe.protocols import (
     usual_range,
 )
 from doseframe.rounding import (
-    NearestPumpStepRounding,
+    NearestStepRounding,
     NoAutoRounding,
     RoundingPolicy,
     RoundingPolicyRegistry,
@@ -154,7 +154,7 @@ __all__ = [
     "LimitTarget",
     "MatchProtocolsUseCase",
     "Medication",
-    "NearestPumpStepRounding",
+    "NearestStepRounding",
     "NoAutoRounding",
     "NotFoundError",
     "OpenChangeExistsError",
