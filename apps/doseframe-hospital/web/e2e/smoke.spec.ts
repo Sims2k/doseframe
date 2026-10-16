@@ -4,20 +4,20 @@ import { expect, type Page, test } from "@playwright/test";
  * Worked example A through the real interface, once per language (spec Section 12):
  * 2.4 kg, 30 µg/ml, 0.02 µg/kg/min gives 0.096 ml/h; the setting 0.10 ml/h gives +4.17 %.
  */
-type Labels = { weight: RegExp; find: RegExp; use: RegExp; dose: string; run: string };
+type Labels = { weight: RegExp; find: RegExp; use: RegExp; dose: string; setting: string };
 const DE: Labels = {
   weight: /^Gewicht$/,
   find: /Weiter/,
   use: /Diese Version verwenden/,
-  dose: "Verordnete Dosis",
-  run: "Berechnen",
+  dose: "Dosis",
+  setting: "Pumpeneinstellung",
 };
 const EN: Labels = {
   weight: /^Weight$/,
   find: /Continue/,
   use: /Use this version/,
-  dose: "Prescribed dose",
-  run: "Calculate",
+  dose: "Dose",
+  setting: "Pump setting",
 };
 
 async function start(page: Page, language: "de" | "en") {
@@ -25,32 +25,31 @@ async function start(page: Page, language: "de" | "en") {
   await page.getByRole("radio", { name: language === "de" ? "Deutsch" : "English" }).click();
 }
 
+/** The prepare panel calculates as soon as weight and dose are valid; there is no button. */
 async function calculate(page: Page, labels: Labels, weight: string, dose: string) {
   await page.getByRole("radio", { name: "Adrenalin (fictitious)" }).click();
   await page.getByLabel(labels.weight).fill(weight);
   await page.getByRole("button", { name: labels.find }).click();
   await page.getByRole("button", { name: labels.use }).first().click();
-  await page.getByLabel(labels.dose).fill(dose);
-  await page.getByRole("button", { name: labels.run, exact: true }).click();
+  await page.getByLabel(labels.dose, { exact: true }).fill(dose);
 }
 
 test("example A in German: decimal comma, exact rate and deviation", async ({ page }) => {
   await start(page, "de");
   await calculate(page, DE, "2,4", "0,02");
-  await expect(page.getByText("Adrenalin < 10 kg · Version 1").first()).toBeVisible();
+  await expect(page.getByText("Adrenalin < 10 kg").first()).toBeVisible();
   await expect(page.getByText("0,096 ml/h").first()).toBeVisible();
   await expect(page.getByText("48,5 ml")).toBeVisible();
   // The Perfusor Space profile warns only below 0,01 ml/h, so 0,096 ml/h shows no low-rate warning.
   await expect(page.getByText(/liegt unter/)).toHaveCount(0);
-  // Secondary information is folded away until someone asks for it.
+  // Secondary information is folded away until someone asks for it; the version is part of it.
   await expect(page.getByText("Pro Stunde statt pro Minute oder Tag")).toBeHidden();
+  await expect(page.getByText(/Version \d/)).toBeHidden();
 
-  await page.getByText("Pumpeneinstellung prüfen").click();
-  await page.getByLabel("Zu prüfende Pumpeneinstellung").fill("0,10");
-  await page.getByRole("button", { name: "Einstellung prüfen", exact: true }).click();
+  await page.getByLabel(DE.setting).fill("0,10");
   await expect(page.getByText("+4,17 %")).toBeVisible();
 
-  await page.getByRole("button", { name: "Gegenkontrolle öffnen" }).click();
+  await page.getByRole("button", { name: "Gegenkontrolle" }).click();
   await expect(page).toHaveURL(/cross-check/);
   await page.getByLabel("An der Pumpe abgelesene Laufrate").fill("0,1");
   await page.getByRole("button", { name: "Vergleichen" }).click();
@@ -61,9 +60,7 @@ test("example A in English: the same number with a decimal point", async ({ page
   await start(page, "en");
   await calculate(page, EN, "2.4", "0.02");
   await expect(page.getByText("0.096 ml/h").first()).toBeVisible();
-  await page.getByText("Check a pump setting").click();
-  await page.getByLabel("Pump setting to check").fill("0.10");
-  await page.getByRole("button", { name: "Check setting", exact: true }).click();
+  await page.getByLabel(EN.setting).fill("0.10");
   await expect(page.getByText("+4.17 %")).toBeVisible();
 });
 
@@ -73,8 +70,8 @@ test("a per-hour mistake is blocked and shows no rate", async ({ page }) => {
   await expect(page.getByText("No result: please check")).toBeVisible();
   await expect(page.getByText(/above the limit 2 µg\/kg\/min/)).toBeVisible();
   await expect(page.getByText("Set the pump")).toHaveCount(0);
-  await page.getByRole("button", { name: "Change the dose" }).click();
-  await expect(page.getByLabel("Prescribed dose")).toBeVisible();
+  // The dose stays editable on the same screen.
+  await expect(page.getByLabel(EN.dose, { exact: true })).toHaveValue("20");
 });
 
 test("ambiguous input is refused before anything is sent", async ({ page }) => {
@@ -88,11 +85,9 @@ test("ambiguous input is refused before anything is sent", async ({ page }) => {
 test("a changed setting hides the old deviation, and a reload keeps no case (AT-05, AT-10)", async ({ page }) => {
   await start(page, "en");
   await calculate(page, EN, "2.4", "0.02");
-  await page.getByText("Check a pump setting").click();
-  await page.getByLabel("Pump setting to check").fill("0.10");
-  await page.getByRole("button", { name: "Check setting", exact: true }).click();
+  await page.getByLabel(EN.setting).fill("0.10");
   await expect(page.getByText("+4.17 %")).toBeVisible();
-  await page.getByLabel("Pump setting to check").fill("0.09");
+  await page.getByLabel(EN.setting).fill("0.09");
   await expect(page.getByText("+4.17 %")).toHaveCount(0);
 
   await page.goto("/cross-check");

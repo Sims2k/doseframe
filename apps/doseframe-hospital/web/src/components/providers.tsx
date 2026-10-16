@@ -4,17 +4,22 @@ import { createContext, type ReactNode, useContext, useEffect, useMemo, useState
 import { I18nextProvider, useTranslation } from "react-i18next";
 import { SessionProvider } from "@/components/session";
 import { Toaster } from "@/components/ui/sonner";
-import type { CalculationOk } from "@/lib/api";
+import type { CalculationOk, Quantity } from "@/lib/api";
 import i18n from "@/lib/i18n";
 import type { Locale } from "@/lib/numbers";
 
+/** The confirmed protocol version, the weight it was chosen for, and which panel follows. */
+export type CaseRoute = { versionId: string; weight: Quantity; workflow: "infusion" | "single_dose" };
+
 /**
- * The current case lives in memory only: never in localStorage, cookies or URLs. A reload or
- * "New calculation" empties it (UX-06). It is what the cross-check view shows.
+ * The current case lives in memory only: never in localStorage, cookies or URLs (P-01). A reload
+ * or "New calculation" empties it (UX-06). `calculation` is what the cross-check view shows.
  */
 type CaseState = {
   calculation: CalculationOk | null;
   setCalculation: (result: CalculationOk | null) => void;
+  route: CaseRoute | null;
+  setRoute: (route: CaseRoute | null) => void;
 };
 
 const CaseContext = createContext<CaseState | null>(null);
@@ -43,7 +48,8 @@ export function setLanguage(locale: Locale): void {
 
 export function Providers({ children }: { children: ReactNode }) {
   const [calculation, setCalculation] = useState<CalculationOk | null>(null);
-  const value = useMemo(() => ({ calculation, setCalculation }), [calculation]);
+  const [route, setRoute] = useState<CaseRoute | null>(null);
+  const value = useMemo(() => ({ calculation, setCalculation, route, setRoute }), [calculation, route]);
 
   useEffect(() => {
     try {

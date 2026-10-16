@@ -1,12 +1,12 @@
 "use client";
 
-import { CopyIcon, PrinterIcon, RotateCcwIcon } from "lucide-react";
+import { ChevronDownIcon, CopyIcon, PrinterIcon, RotateCcwIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { ErrorAlert } from "@/components/error-alert";
-import { BlockedCard, FlowHeader, FlowSummary, PatientStep, ProtocolStep } from "@/components/flows/steps";
+import { BlockedCard, FlowHeader, FlowSummary, type Patient, PatientStep, ProtocolStep } from "@/components/flows/steps";
 import { useStepFlow } from "@/components/flows/use-step-flow";
 import { Hint } from "@/components/hint";
 import { useCase, useLocale } from "@/components/providers";
@@ -16,47 +16,62 @@ import {
   Facts,
   findingText,
   Findings,
+  PreparationFacts,
   PreparationSteps,
+  preparationFactLines,
   preparationLines,
   UnavailablePanel,
 } from "@/components/results";
 import { useEscapeBack } from "@/components/stepper";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import {
-  type CalculationOk,
-  type CalculationResponse,
-  errorCode,
-  type Match,
-  post,
-  type Quantity,
-} from "@/lib/api";
-import { formatQuantity, type Locale, sameDecimal } from "@/lib/numbers";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
+import { UnitSelect } from "@/components/unit-select";
+import type { CalculationOk, CalculationResponse, Match, Quantity, UsualRange } from "@/lib/api";
+import { formatDecimal, formatQuantity, type Locale } from "@/lib/numbers";
+import { useLiveResult } from "@/lib/use-live-result";
+import { cn } from "@/lib/utils";
+
+type CalculationBody = {
+  version_id: string;
+  weight: Quantity;
+  dose: Quantity;
+  stock_label: string | null;
+  setting: Quantity | null;
+};
+
+/** How long "Neue Zubereitung" stays after weight, dose or stock solution changed. */
+const NEW_PREPARATION_MS = 3000;
 
 /**
- * Prepare a new perfusor, one step at a time: patient, protocol, dose, result. Only the current
- * step is on the page; finished steps shrink to one line with a way back.
+ * Prepare a new perfusor: patient, protocol, then one live panel. Finished steps shrink to one
+ * line with a way back. The confirmed protocol is kept in the in-memory case (P-01).
  */
 export default function CalculatePage() {
   const { t } = useTranslation();
-  const { setCalculation } = useCase();
-  // The cross-check view shows the last usable result, and only while it is on screen.
-  const share = useCallback(
-    (r: CalculationResponse | null) => setCalculation(r?.status === "ok" ? r : null),
-    [setCalculation],
-  );
-  const flow = useStepFlow<CalculationResponse>(share);
-  const { step, patient, match, result } = flow;
-  const steps = [t("flow.patient"), t("flow.protocol"), t("flow.dose"), t("flow.result")];
-  useEscapeBack(step > 0 ? flow.back : null);
+  const { route, setRoute } = useCase();
+  const flow = useStepFlow<null>();
+  const { step, patient, match } = flow;
+  const steps = [t("flow.patient"), t("flow.protocol"), t("flow.prepare")];
+  const { restart: restartFlow, back: backFlow } = flow;
+  const restart = useCallback(() => {
+    setRoute(null);
+    restartFlow();
+  }, [setRoute, restartFlow]);
+  const back = useCallback(() => {
+    if (step === 2) setRoute(null);
+    backFlow();
+  }, [step, setRoute, backFlow]);
+  useEscapeBack(step > 0 ? back : null);
 
   return (
     <div key={flow.round} className="flex flex-col gap-6">
       <FlowHeader steps={steps} step={step} heading={t(`calculate.heading_${step}`)} />
 
-      {patient && <FlowSummary patient={patient} match={match} showConcentration onChange={flow.restart} />}
+      {patient && step === 1 && <FlowSummary patient={patient} match={null} onChange={restart} />}
 
       {step === 0 && (
         <PatientStep
@@ -67,235 +82,208 @@ export default function CalculatePage() {
       {step === 1 && patient && (
         <ProtocolStep medication={patient.medication} weight={patient.weight} onConfirm={flow.setMatch} />
       )}
-      {step === 2 && patient && match && <DoseStep match={match} weight={patient.weight} onResult={flow.setResult} />}
-      {step === 3 && patient && match && result && (
-        <ResultStep
-          result={result}
-          match={match}
-          weight={patient.weight}
-          onResult={flow.setResult}
-          onChangeDose={() => flow.setResult(null)}
-          onNew={flow.restart}
-        />
+      {step === 2 && patient && match && route?.workflow === "infusion" && (
+        <PreparePanel key={match.version.version_id} patient={patient} match={match} onNew={restart} />
+      )}
+      {step === 2 && patient && match && route?.workflow === "single_dose" && (
+        <>
+          <FlowSummary patient={patient} match={match} onChange={restart} />
+          <Alert variant="warning">
+            <AlertDescription>{t("prepare.single_dose_pending")}</AlertDescription>
+          </Alert>
+        </>
       )}
     </div>
   );
 }
 
-function DoseStep({
-  match,
-  weight,
-  onResult,
-}: {
-  match: Match;
-  weight: string;
-  onResult: (result: CalculationResponse) => void;
-}) {
+/**
+ * Weight, dose and stock solution define the syringe; a change means a new preparation. The pump
+ * setting is only a what-if and keeps the prescribed dose (V2-04). Every number comes from the
+ * reply that belongs to the inputs on screen now; an earlier reply is shown only while the new
+ * one is calculated, muted and never printed or copied (V2-20).
+ */
+function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Match; onNew: () => void }) {
   const { t } = useTranslation();
+  const locale = useLocale();
+  const router = useRouter();
+  const { setCalculation } = useCase();
+  const stockId = useId();
   const version = match.version;
   const stocks = version.stock_solutions;
-  const [stock, setStock] = useState(stocks[0]?.label ?? "");
+  const weightUnits = { default: match.units.weight[0] ?? "kg", usual: match.units.weight.slice(1), more: [] };
+
+  const [weight, setWeight] = useState<string | null>(patient.weight);
+  const [weightUnit, setWeightUnit] = useState(weightUnits.default);
   const [dose, setDose] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [doseUnit, setDoseUnit] = useState(match.units.dose.default);
+  const [stock, setStock] = useState(stocks[0]?.label ?? "");
+  const [setting, setSetting] = useState<string | null>(null);
+  const [view, setView] = useState<string | null>(null);
+  const [fresh, setFresh] = useState(0);
 
-  const calculate = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!dose || busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      onResult(
-        await post<CalculationResponse>("/calculations", {
+  const body: CalculationBody | null =
+    weight && dose
+      ? {
           version_id: version.version_id,
-          weight: { value: weight, unit: "kg" },
-          dose: { value: dose, unit: version.dose_unit },
+          weight: { value: weight, unit: weightUnit },
+          dose: { value: dose, unit: doseUnit },
           stock_label: stock || null,
-        }),
-      );
-    } catch (e) {
-      setError(errorCode(e));
-      setBusy(false);
-    }
+          setting: setting ? { value: setting, unit: "ml/h" } : null,
+        }
+      : null;
+  const live = useLiveResult<CalculationBody, CalculationResponse>("/calculations", body);
+  const ok = live.current?.status === "ok" ? live.current : null;
+  const previous = live.pending && live.previous?.status === "ok" ? live.previous : null;
+
+  // "Neue Zubereitung" after a change to what defines the syringe, while a result is on screen.
+  const preparationChanged = () => {
+    if (ok || fresh) setFresh((n) => n + 1);
   };
+  useEffect(() => {
+    if (!fresh) return;
+    const timer = setTimeout(() => setFresh(0), NEW_PREPARATION_MS);
+    return () => clearTimeout(timer);
+  }, [fresh]);
 
   return (
-    <form className="flex flex-col gap-6" onSubmit={calculate}>
-        {stocks.length > 1 && (
-          <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-1 text-sm font-medium">
-            {t("calculate.stock")}
-            <Hint topic="stock" />
-          </div>
-          <ToggleGroup
-            type="single"
-            spacing={2}
-            className="flex-wrap"
-            value={stock}
-            // A stock solution stays chosen; clicking it again does not clear it.
-            onValueChange={(v) => v && setStock(v)}
-            aria-label={t("calculate.stock")}
-          >
-            {stocks.map((s) => (
-              <ToggleGroupItem
-                key={s.label}
-                value={s.label}
-                className="h-auto rounded-full border bg-card px-4 py-2 font-normal text-muted-foreground hover:bg-card hover:text-foreground data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:font-medium data-[state=on]:text-primary-foreground"
-              >
-                {s.label}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-          </div>
-        )}
+    <div className="flex flex-col gap-6">
+      <FlowSummary
+        patient={patient}
+        match={match}
+        weight={weight ? { value: weight, unit: weightUnit } : null}
+        onChange={onNew}
+      />
+
+      <div className="grid gap-6 sm:grid-cols-2">
         <QuantityField
-          label={t("calculate.dose")}
-          unit={version.dose_unit}
-          name="dose"
-          size="lg"
-          autoFocus
-          hint={t("calculate.dose_hint")}
-          help="dose_unit"
-          onValue={setDose}
+          label={t("prepare.weight")}
+          name="weight"
+          unit={weightUnit}
+          units={weightUnits}
+          onUnit={(unit) => {
+            setWeightUnit(unit);
+            preparationChanged();
+          }}
+          conversion={ok?.weight_kg ?? null}
+          initial={formatDecimal(patient.weight, locale, 34)}
+          onValue={(value) => {
+            setWeight(value);
+            preparationChanged();
+          }}
         />
-        <div>
-          <Button type="submit" size="xl" disabled={!dose || busy}>
-            {t("calculate.run")}
-          </Button>
+        {stocks.length > 1 && (
+          <Field>
+            <div className="flex items-center gap-1">
+              <FieldLabel htmlFor={stockId}>{t("prepare.stock")}</FieldLabel>
+              <Hint topic="stock" />
+            </div>
+            <select
+              id={stockId}
+              value={stock}
+              onChange={(event) => {
+                setStock(event.target.value);
+                preparationChanged();
+              }}
+              className="h-11 rounded-md border border-input bg-card px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              {stocks.map((s) => (
+                <option key={s.label} value={s.label}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
+        <div className="sm:col-span-2">
+          <QuantityField
+            label={t("prepare.dose")}
+            name="dose"
+            size="lg"
+            autoFocus
+            help="dose_unit"
+            unit={doseUnit}
+            units={match.units.dose}
+            onUnit={(unit) => {
+              setDoseUnit(unit);
+              preparationChanged();
+            }}
+            conversion={ok?.dose ?? null}
+            hint={ok?.usual_range ? t("prepare.usual", { range: usualRange(ok.usual_range, locale) }) : undefined}
+            onValue={(value) => {
+              setDose(value);
+              preparationChanged();
+            }}
+          />
         </div>
-        {error && <ErrorAlert code={error} />}
-    </form>
-  );
-}
-
-function ResultStep({
-  result,
-  match,
-  weight,
-  onResult,
-  onChangeDose,
-  onNew,
-}: {
-  result: CalculationResponse;
-  match: Match;
-  weight: string;
-  onResult: (result: CalculationResponse) => void;
-  onChangeDose: () => void;
-  onNew: () => void;
-}) {
-  const { t } = useTranslation();
-  const router = useRouter();
-  const locale = useLocale();
-
-  if (result.status === "unavailable") {
-    return (
-      <div className="flex flex-col gap-4">
-        <UnavailablePanel result={result} />
-        <div>
-          <Button variant="outline" size="lg" onClick={onNew}>
-            {t("new_calculation")}
-          </Button>
-        </div>
+        <QuantityField
+          label={t("prepare.setting")}
+          name="setting"
+          unit="ml/h"
+          help="setting"
+          hint={t("prepare.setting_hint")}
+          onValue={setSetting}
+        />
       </div>
-    );
-  }
-  if (result.status === "blocked") {
-    return (
-      <BlockedCard findings={result.findings}>
-        <div>
-          <Button autoFocus onClick={onChangeDose}>
-            {t("result.change_dose")}
-          </Button>
-        </div>
-      </BlockedCard>
-    );
-  }
 
-  const r = result;
-  return (
-    <div className="flex flex-col gap-4" aria-live="polite">
-      <Card className="gap-0 overflow-hidden py-0">
-        <div className="bg-primary px-6 py-6 text-primary-foreground sm:px-8">
-          <div className="flex items-center gap-1 text-xs font-medium uppercase tracking-[0.14em]">
-            <span className="opacity-75">{t("result.pump")}</span>
-            <Hint
-              topic="pump_rate"
-              className="text-primary-foreground/70 hover:bg-primary-foreground/15 hover:text-primary-foreground print:hidden"
-            />
+      <div className="flex flex-col gap-4" aria-live="polite">
+        {ok ? (
+          <div data-current="true" className="flex flex-col gap-4">
+            <MainAnswers result={ok} fresh={fresh > 0} />
+            <UsualLine result={ok} />
+            <Findings findings={ok.findings} only={["block", "warn"]} />
+            {ok.setting && ok.dose_at_setting && <DoseAtSetting result={ok} view={view} onView={setView} />}
+            <Details result={ok} />
           </div>
-          <div className="mt-1 font-mono text-5xl font-medium tracking-tight sm:text-6xl">
-            <Q q={r.exact_rate.value} digits={6} />
+        ) : live.current?.status === "blocked" ? (
+          <BlockedCard findings={live.current.findings} />
+        ) : live.current?.status === "unavailable" ? (
+          <div data-testid="unavailable">
+            <UnavailablePanel result={live.current} />
           </div>
-          <div className="mt-2 text-sm opacity-75">
-            {t("result.for")} <Q q={r.dose} /> · <Q q={r.weight} />
-          </div>
-        </div>
-        {r.suggested_setting && (
-          <div className="flex flex-col gap-3 border-b px-6 py-5 sm:px-8">
-            <div className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
-              {t("result.suggested")}
-            </div>
-            <SettingFigures setting={r.suggested_setting} dose={r.suggested_dose} deviation={r.suggested_deviation_pct} />
-          </div>
-        )}
-        {r.preparation && (
-          <div className="flex flex-col gap-4 px-6 py-6 sm:px-8">
-            <div className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
-              {t("result.syringe")}
-            </div>
-            <PreparationSteps preparation={r.preparation} large />
-            <p className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
-              {t("preparation.final_concentration")} <Q q={r.preparation.final_concentration} />
-              <Hint topic="final_concentration" className="print:hidden" />
+        ) : live.error ? (
+          <ErrorAlert code={live.error} />
+        ) : previous ? (
+          <div
+            data-current="false"
+            role="group"
+            aria-label={t("prepare.previous")}
+            className="flex flex-col gap-2 opacity-50"
+          >
+            <p className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              <Spinner aria-hidden />
+              {t("prepare.previous")} · {t("prepare.calculating")}
             </p>
+            <MainAnswers result={previous} />
           </div>
-        )}
-      </Card>
-
-      <Findings findings={r.findings} only={["block", "warn"]} />
-
-      <Accordion type="multiple" className="rounded-xl border bg-card px-5 print:hidden">
-        <SettingCheck result={r} match={match} weight={weight} onResult={onResult} />
-        <AccordionItem value="path">
-          <AccordionTrigger>{t("result.path_title")}</AccordionTrigger>
-          <AccordionContent>
-            <CalculationPath derivation={r.exact_rate} />
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="details">
-          <AccordionTrigger>{t("result.details_title")}</AccordionTrigger>
-          <AccordionContent className="flex flex-col gap-4">
-            <Facts
-              rows={[
-                [t("cross.protocol"), `${r.version.protocol_name} · ${t("version_short", { number: r.version.number })}`],
-                [t("preparation.stock"), r.stock?.label ?? "—"],
-                [t("preparation.drug_amount"), <Q key="a" q={r.preparation?.drug_amount} />],
-                [t("preparation.final_volume"), <Q key="v" q={r.preparation?.final_volume} />],
-                ...(r.preparation?.shelf_life_note
-                  ? [[t("preparation.shelf_life"), r.preparation.shelf_life_note] as [string, string]]
-                  : []),
-                ...r.version.notes.map((n, i) => [i === 0 ? t("notes") : "", n] as [string, string]),
-              ]}
-            />
-            <Findings findings={r.findings} only={["info"]} />
-            <p className="text-xs text-muted-foreground">{t("result.disclaimer")}</p>
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
-
-      <p className="hidden text-xs text-muted-foreground print:block">{t("result.disclaimer")}</p>
+        ) : live.pending ? (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Spinner aria-hidden />
+            {t("prepare.calculating")}
+          </p>
+        ) : null}
+        {!ok && <p className="print-only text-lg font-medium">{t("prepare.no_current")}</p>}
+      </div>
 
       <div className="flex flex-wrap items-center gap-2 print:hidden">
-        <Button variant="outline" size="lg" onClick={() => router.push("/cross-check")}>
-          {t("result.open_cross_check")}
+        <Button
+          variant="outline"
+          size="lg"
+          disabled={!ok}
+          onClick={() => {
+            if (!ok) return;
+            setCalculation(ok);
+            router.push("/cross-check");
+          }}
+        >
+          {t("prepare.cross_check")}
         </Button>
-        <Hint topic="cross_check" />
         <div className="flex gap-1 sm:ml-auto">
-          <Button variant="ghost" size="lg" onClick={() => copyResult(r, t, locale)}>
+          <Button variant="ghost" size="lg" disabled={!ok} onClick={() => ok && copyResult(ok, t, locale)}>
             <CopyIcon />
             {t("result.copy")}
           </Button>
-          <Button variant="ghost" size="lg" onClick={() => window.print()}>
+          <Button variant="ghost" size="lg" disabled={!ok} onClick={() => window.print()}>
             <PrinterIcon />
             {t("result.print")}
           </Button>
@@ -311,141 +299,217 @@ function ResultStep({
   );
 }
 
-/**
- * Optional: what a pump setting really delivers. Kept out of the way until someone needs it,
- * typically when the exact rate has more decimals than the pump accepts.
- */
-function SettingCheck({
-  result,
-  match,
-  weight,
-  onResult,
-}: {
-  result: CalculationOk;
-  match: Match;
-  weight: string;
-  onResult: (result: CalculationResponse) => void;
-}) {
+/** "0,01–1 µg/kg/min"; both units are named if they differ. */
+function usualRange(range: UsualRange, locale: Locale): string {
+  return range.lower.unit === range.upper.unit
+    ? `${formatDecimal(range.lower.value, locale)}–${formatQuantity(range.upper, locale)}`
+    : `${formatQuantity(range.lower, locale)}–${formatQuantity(range.upper, locale)}`;
+}
+
+/** The two main answers: the rate to set and how to prepare the syringe. */
+function MainAnswers({ result, fresh }: { result: CalculationOk; fresh?: boolean }) {
   const { t } = useTranslation();
-  const [setting, setSetting] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const check = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!setting || busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      onResult(
-        await post<CalculationResponse>("/calculations", {
-          version_id: match.version.version_id,
-          weight: { value: weight, unit: "kg" },
-          dose: result.dose,
-          stock_label: result.stock?.label ?? null,
-          setting: { value: setting, unit: "ml/h" },
-        }),
-      );
-    } catch (e) {
-      setError(errorCode(e));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const preparation = result.preparation;
   return (
-    <AccordionItem value="setting">
-      <AccordionTrigger>
-        <span className="flex flex-col gap-0.5">
-          {t("result.setting_title")}
-          <span className="text-xs font-normal text-muted-foreground">{t("result.setting_hint")}</span>
-        </span>
-      </AccordionTrigger>
-      <AccordionContent className="flex flex-col gap-4">
-        <form className="flex flex-wrap items-end gap-3" onSubmit={check}>
-          <div className="w-56">
-            <QuantityField
-              label={t("calculate.setting")}
-              unit="ml/h"
-              name="setting"
-              help="setting"
-              onValue={setSetting}
-            />
+    <Card className="gap-0 overflow-hidden py-0">
+      <div className="bg-primary px-6 py-6 text-primary-foreground sm:px-8">
+        <div className="flex items-center gap-1 text-xs font-medium uppercase tracking-[0.14em]">
+          <span className="opacity-75">{t("result.pump")}</span>
+          <Hint
+            topic="pump_rate"
+            className="text-primary-foreground/70 hover:bg-primary-foreground/15 hover:text-primary-foreground print:hidden"
+          />
+        </div>
+        <div data-testid="rate" className="mt-1 font-mono text-5xl font-medium tracking-tight sm:text-6xl">
+          <Q q={result.exact_rate.value} digits={6} />
+        </div>
+        <div className="mt-2 text-sm opacity-75">
+          {t("result.for")} <Q q={result.dose} /> · <Q q={result.weight_kg} />
+        </div>
+      </div>
+      {result.suggested_setting && (
+        <div className="flex flex-col gap-3 border-b px-6 py-5 sm:px-8">
+          <div className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+            {t("result.suggested")}
           </div>
-          <Button type="submit" variant="secondary" size="lg" disabled={!setting || busy}>
-            {t("result.setting_run")}
-          </Button>
-        </form>
-        {error && <ErrorAlert code={error} />}
-        {result.setting && result.dose_at_setting && (setting === null || sameDecimal(setting, result.setting.value)) && (
-          <div className="rounded-lg bg-muted p-4">
-            <SettingFigures setting={result.setting} dose={result.dose_at_setting.value} deviation={result.deviation_pct} />
+          <dl className="grid gap-4 sm:grid-cols-3">
+            <Figure label={t("result.setting")}>
+              <Q q={result.suggested_setting} />
+            </Figure>
+            <Figure label={t("result.dose_at_setting")}>
+              <Q q={result.suggested_dose} />
+            </Figure>
+            <Figure label={t("result.deviation")}>
+              <Percent value={result.suggested_deviation_pct} />
+            </Figure>
+          </dl>
+        </div>
+      )}
+      {preparation && (
+        <div className="flex flex-col gap-4 px-6 py-6 sm:px-8">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
+              {t("result.syringe")}
+            </span>
+            {fresh && <Badge variant="warning">{t("prepare.new_preparation")}</Badge>}
           </div>
-        )}
-        {!result.suggested_setting && (
-          <p className="flex items-start gap-1 text-xs text-muted-foreground">
-            <span>{t("result.no_rounding_note")}</span>
-            <Hint topic="no_rounding" className="-mt-1" />
-          </p>
-        )}
-      </AccordionContent>
-    </AccordionItem>
+          <div data-testid="preparation">
+            <PreparationFacts preparation={preparation} />
+          </div>
+          {preparation.steps.some((s) => s.kind === "dilute") && <PreparationSteps preparation={preparation} />}
+        </div>
+      )}
+    </Card>
   );
 }
 
-/** A pump setting, the dose it really delivers, and how far that is from the prescription. */
-function SettingFigures({
-  setting,
-  dose,
-  deviation,
-}: {
-  setting: Quantity;
-  dose: Quantity | null;
-  deviation: string | null;
-}) {
-  const { t } = useTranslation();
+function Figure({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <dl className="grid gap-4 sm:grid-cols-3">
-      <div>
-        <dt className="text-xs text-muted-foreground">{t("result.setting")}</dt>
-        <dd className="text-xl">
-          <Q q={setting} />
-        </dd>
-      </div>
-      <div>
-        <dt className="text-xs text-muted-foreground">{t("result.dose_at_setting")}</dt>
-        <dd className="text-xl">
-          <Q q={dose} />
-        </dd>
-      </div>
-      <div>
-        <dt className="flex items-center gap-0.5 text-xs text-muted-foreground">
-          {t("result.deviation")}
-          <Hint topic="deviation" className="-my-1" />
-        </dt>
-        <dd className="text-xl">
-          <Percent value={deviation} />
-        </dd>
-      </div>
-    </dl>
+    <div>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="text-xl">{children}</dd>
+    </div>
   );
 }
-/** The essentials as plain text, in the order the second person checks them. */
+
+/** Within the usual range, or nothing: a dose limit warning shows as an amber finding instead. */
+function UsualLine({ result }: { result: CalculationOk }) {
+  const { t } = useTranslation();
+  const locale = useLocale();
+  const outside = result.findings.some((f) => f.severity === "warn" && /^dose_.*_limit$/.test(f.code));
+  if (outside || !result.usual_range) return null;
+  return (
+    <p className="text-sm text-muted-foreground">
+      {t("prepare.in_usual_range", { weight: formatQuantity(result.weight_kg, locale) })}
+    </p>
+  );
+}
+
+/**
+ * What the entered pump setting delivers. The unit switch only chooses which of the returned
+ * views is shown; it converts nothing and leaves the prescription alone (V2-19).
+ */
+function DoseAtSetting({
+  result,
+  view,
+  onView,
+}: {
+  result: CalculationOk;
+  view: string | null;
+  onView: (unit: string) => void;
+}) {
+  const { t } = useTranslation();
+  const locale = useLocale();
+  const views = result.dose_views;
+  const shown = views.find((v) => v.unit === view) ?? views[0] ?? result.dose_at_setting?.value ?? null;
+  return (
+    <div className="rounded-lg bg-muted p-4">
+      <dl className="grid gap-4 sm:grid-cols-3">
+        <Figure label={t("result.setting")}>
+          <Q q={result.setting} />
+        </Figure>
+        <div>
+          <dt className="text-xs text-muted-foreground">{t("prepare.dose_at_setting")}</dt>
+          <dd data-testid="dose-at-setting" className="flex items-baseline gap-1 text-xl">
+            {shown && (
+              <>
+                <span className="font-mono tabular-nums">{formatDecimal(shown.value, locale)}</span>{" "}
+                {views.length > 1 ? (
+                  <UnitSelect
+                    unit={shown.unit}
+                    units={{ default: views[0].unit, usual: views.slice(1).map((v) => v.unit), more: [] }}
+                    onUnit={onView}
+                  />
+                ) : (
+                  <span className="font-mono opacity-70">{shown.unit}</span>
+                )}
+              </>
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt className="flex items-center gap-0.5 text-xs text-muted-foreground">
+            {t("result.deviation")}
+            <Hint topic="deviation" className="-my-1" />
+          </dt>
+          <dd className="text-xl">
+            <Percent value={result.deviation_pct} />
+          </dd>
+        </div>
+      </dl>
+    </div>
+  );
+}
+
+/**
+ * Folded details: the version trace, calculation path and notes. The version appears only here,
+ * in the copy and on paper (V2-08); print always shows this part.
+ */
+function Details({ result }: { result: CalculationOk }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const preparation = result.preparation;
+  return (
+    <div className="rounded-xl border bg-card px-5">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-full items-center justify-between py-4 text-left text-sm font-medium hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none print:hidden"
+      >
+        {t("result.details_title")}
+        <ChevronDownIcon
+          aria-hidden
+          className={cn("size-4 text-muted-foreground transition-transform", open && "rotate-180")}
+        />
+      </button>
+      <div id={id} className={cn("flex-col gap-4 pb-4 print:flex print:pt-4", open ? "flex" : "hidden")}>
+        <p className="text-sm">
+          {t("prepare.trace", { name: result.version.protocol_name, number: String(result.trace.version_number) })}
+        </p>
+        <Facts
+          rows={[
+            ...(preparation?.shelf_life_note
+              ? [[t("preparation.shelf_life"), preparation.shelf_life_note] as [string, string]]
+              : []),
+            ...result.version.notes.map((n, i) => [i === 0 ? t("notes") : "", n] as [string, string]),
+          ]}
+        />
+        <div className="flex flex-col gap-2 print:hidden">
+          <div className="text-sm font-medium">{t("result.path_title")}</div>
+          <CalculationPath derivation={result.exact_rate} />
+        </div>
+        <Findings findings={result.findings} only={["info"]} />
+        <p className="text-sm text-muted-foreground">{t("prepare.not_checked")}</p>
+        <p className="text-xs text-muted-foreground">{t("result.disclaimer")}</p>
+      </div>
+    </div>
+  );
+}
+
+/** The essentials as plain text, in the order the second person checks them; current result only. */
 async function copyResult(r: CalculationOk, t: (key: string, options?: Record<string, string>) => string, locale: Locale) {
-  const q = (value: Quantity, digits = 4) => formatQuantity(value, locale, digits);
+  const q = (value: Quantity | null, digits = 4) => formatQuantity(value, locale, digits);
+  const p = r.preparation;
   const lines = [
-    `${r.version.protocol_name} · ${t("version_short", { number: String(r.version.number) })}${r.version.fictitious ? ` (${t("fictitious")})` : ""}`,
-    `${t("calculate.dose")}: ${q(r.dose)} · ${t("weight")}: ${q(r.weight)}`,
+    `${t("prepare.trace", { name: r.version.protocol_name, number: String(r.trace.version_number) })}${r.version.fictitious ? ` (${t("fictitious")})` : ""}`,
+    `${t("prepare.dose")}: ${q(r.dose)}${r.dose_entered.unit !== r.dose.unit ? ` (${q(r.dose_entered)})` : ""} · ${t("weight")}: ${q(r.weight_kg)}`,
     `${t("result.pump")}: ${q(r.exact_rate.value, 6)}`,
     ...(r.suggested_setting ? [`${t("result.suggested")}: ${q(r.suggested_setting)}`] : []),
-    ...(r.preparation
+    ...(r.setting && r.dose_at_setting
+      ? [`${t("result.setting")}: ${q(r.setting)} → ${q(r.dose_at_setting.value)}`]
+      : []),
+    ...(p
       ? [
           `${t("result.syringe")}:`,
-          ...preparationLines(r.preparation, t, locale),
-          `${t("preparation.final_concentration")}: ${q(r.preparation.final_concentration)}`,
+          ...preparationFactLines(p, t, locale),
+          ...(p.steps.some((s) => s.kind === "dilute") ? preparationLines(p, t, locale) : []),
         ]
       : []),
-    ...r.findings
-      .filter((f) => f.severity !== "info")
-      .map((f) => `! ${findingText(f, t, locale)}`),
+    ...r.findings.filter((f) => f.severity !== "info").map((f) => `! ${findingText(f, t, locale)}`),
+    t("prepare.not_checked"),
     t("result.disclaimer"),
   ];
   try {

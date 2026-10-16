@@ -96,3 +96,19 @@
     letter-spacing: -0.01em;
   }
 }
+
+/*
+ * Print shows only a result that belongs to the current inputs (V2-20). An earlier result shown
+ * while a new one is calculated is never printed; without a current result the page says so.
+ */
+.print-only {
+  display: none;
+}
+@media print {
+  [data-current="false"] {
+    display: none;
+  }
+  .print-only {
+    display: block;
+  }
+}

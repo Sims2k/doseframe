@@ -165,6 +165,66 @@ export function PreparationSteps({ preparation, large }: { preparation: Preparat
   );
 }
 
+/** The fill-up step: which diluent and how much of it. */
+function diluent(preparation: Preparation) {
+  return preparation.steps.find((s) => s.kind === "fill_up") ?? null;
+}
+
+/**
+ * The six preparation values (AT-24): product and strength, amount, draw volume, diluent and
+ * fill-up volume, final volume, final concentration.
+ */
+export function PreparationFacts({ preparation }: { preparation: Preparation }) {
+  const { t } = useTranslation();
+  const fill = diluent(preparation);
+  const rows: [string, React.ReactNode, string?][] = [
+    [
+      t("prepare.product"),
+      <>
+        {preparation.stock.label} · <Q q={preparation.stock.strength} />
+      </>,
+    ],
+    [t("prepare.amount"), <Q key="a" q={preparation.drug_amount} />],
+    [t("prepare.draw"), <Q key="d" q={preparation.drawn_volume} />, "draw-volume"],
+    [
+      t("prepare.diluent"),
+      fill ? (
+        <>
+          {fill.substance} · <Q q={fill.volume} />
+        </>
+      ) : (
+        "—"
+      ),
+    ],
+    [t("preparation.final_volume"), <Q key="v" q={preparation.final_volume} />],
+    [t("preparation.final_concentration"), <Q key="c" q={preparation.final_concentration} />],
+  ];
+  return (
+    <dl className="grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-6 gap-y-2 text-lg">
+      {rows.map(([label, value, testId]) => (
+        <div key={label} className="contents">
+          <dt className="text-base text-muted-foreground">{label}</dt>
+          <dd data-testid={testId}>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** The six preparation values as plain lines, in the order of the screen. */
+export function preparationFactLines(preparation: Preparation, t: T, locale: Locale): string[] {
+  const q = (value: Quantity | null) => formatQuantity(value, locale);
+  const fill = diluent(preparation);
+  return [
+    `${t("prepare.product")}: ${preparation.stock.label} · ${q(preparation.stock.strength)}`,
+    `${t("prepare.amount")}: ${q(preparation.drug_amount)}`,
+    `${t("prepare.draw")}: ${q(preparation.drawn_volume)}`,
+    `${t("prepare.diluent")}: ${fill ? `${fill.substance} · ${q(fill.volume)}` : "—"}`,
+    `${t("preparation.final_volume")}: ${q(preparation.final_volume)}`,
+    `${t("preparation.final_concentration")}: ${q(preparation.final_concentration)}`,
+  ];
+}
+
 /** Secondary facts as a quiet two-column list. */
 export function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
   return (

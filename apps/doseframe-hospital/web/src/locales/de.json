@@ -31,7 +31,10 @@
   "concentration": "Konzentration",
   "version_short": "Version {{number}}",
   "fictitious": "fiktiv",
+  "single_dose": "Einzeldosis",
   "review_overdue": "Prüfdatum überschritten",
+  "review_in_progress": "Protokoll wird überprüft. Rückfragen an die Oberärztin / den Oberarzt.",
+  "review_in_progress_short": "Protokoll wird überprüft",
   "notes": "Freigegebene Hinweise",
   "optional": "optional",
   "new_calculation": "Neue Berechnung",
@@ -67,15 +70,35 @@
     "confirm": "Diese Version verwenden"
   },
   "calculate": {
-    "stock": "Ausgangslösung (Wirkstärke)",
     "dose": "Verordnete Dosis",
-    "dose_hint": "Genau in dieser Einheit; eine andere wird abgelehnt, nicht umgerechnet.",
-    "setting": "Zu prüfende Pumpeneinstellung",
-    "run": "Berechnen",
     "heading_0": "Für wen?",
     "heading_1": "Welches Protokoll?",
-    "heading_2": "Welche Dosis ist verordnet?",
-    "heading_3": "Vorbereiten und einstellen"
+    "heading_2": "Neuen Perfusor vorbereiten"
+  },
+  "prepare": {
+    "weight": "Gewicht",
+    "dose": "Dosis",
+    "usual": "üblich: {{range}}",
+    "stock": "Stammlösung",
+    "setting": "Pumpeneinstellung",
+    "setting_hint": "optional: zeigt, was eine andere Einstellung abgibt; die verordnete Dosis bleibt",
+    "rate": "Laufrate",
+    "for": "für {{dose}} · {{weight}}",
+    "preparation": "Zubereitung",
+    "product": "Produkt",
+    "amount": "Menge",
+    "draw": "Aufziehen",
+    "diluent": "Lösungsmittel",
+    "new_preparation": "Neue Zubereitung",
+    "in_usual_range": "im üblichen Bereich des Protokolls für {{weight}}",
+    "dose_at_setting": "Abgegebene Dosis bei dieser Einstellung",
+    "previous": "vorheriges Ergebnis",
+    "calculating": "wird berechnet",
+    "no_current": "Kein aktuelles Ergebnis",
+    "not_checked": "Alter und Gestationsalter werden nicht geprüft.",
+    "trace": "Protokoll {{name}} · Version {{number}}",
+    "cross_check": "Gegenkontrolle",
+    "single_dose_pending": "Für Einzeldosis-Protokolle gibt es diese Ansicht noch nicht. Bitte das Ersatzverfahren verwenden."
   },
   "result": {
     "blocked_title": "Kein Ergebnis: bitte prüfen",
@@ -84,18 +107,12 @@
     "setting": "Pumpeneinstellung",
     "dose_at_setting": "Rechnerische Dosis bei dieser Einstellung",
     "deviation": "Abweichung",
-    "no_rounding_note": "Das Protokoll nennt keine Rundungsregel; deshalb schlägt das Werkzeug keine Einstellung vor, sondern zeigt, was Ihre Einstellung ergibt.",
     "disclaimer": "Ein rechnerischer Wert, keine Messung am Patienten. Die Gegenkontrolle erfolgt nach dem Stationsstandard.",
-    "open_cross_check": "Gegenkontrolle öffnen",
     "syringe": "Spritze vorbereiten",
     "pump": "Pumpe einstellen",
     "for": "Für",
-    "change_dose": "Dosis ändern",
     "path_title": "Rechenweg",
     "details_title": "Details",
-    "setting_title": "Pumpeneinstellung prüfen",
-    "setting_hint": "wenn die Pumpe die genaue Rate nicht annimmt",
-    "setting_run": "Einstellung prüfen",
     "copy": "Kopieren",
     "copied": "Ergebnis für die Gegenkontrolle kopiert.",
     "print": "Drucken",
@@ -421,7 +438,7 @@
   "flow": {
     "patient": "Patient",
     "protocol": "Protokoll",
-    "dose": "Dosis",
+    "prepare": "Vorbereiten",
     "pump": "Pumpe",
     "result": "Ergebnis",
     "change": "Ändern",
@@ -441,8 +458,8 @@
       "body": "Angeboten werden nur veröffentlichte Versionen, deren Gewichtsbereich dieses Gewicht enthält. Mit der Bestätigung beruhen alle folgenden Zahlen auf genau dieser Version."
     },
     "dose_unit": {
-      "title": "Die Dosiseinheit",
-      "body": "Geben Sie die Dosis in der Einheit des Protokolls ein, zum Beispiel µg/kg/min. Eine Dosis in einer anderen Einheit (pro Stunde, pro Tag) wird abgelehnt statt umgerechnet, weil stille Umrechnungen eine bekannte Ursache sechzigfacher Fehler sind."
+      "title": "Die Einheit der Verordnung",
+      "body": "Geben Sie die Dosis so ein, wie sie verordnet ist, und wählen Sie die Einheit rechts im Feld. Weicht sie von der Protokolleinheit ab, zeigt die Zeile darunter denselben Wert in der Protokolleinheit, wie der Server ihn umgerechnet hat. Bitte diese Zeile mit der Verordnung vergleichen."
     },
     "stock": {
       "title": "Ausgangslösung",
@@ -457,8 +474,8 @@
       "body": "Wie viel Wirkstoff jeder Milliliter der fertigen Spritze enthält. Sie gehört auf das Etikett, und die Laufrate beruht auf ihr."
     },
     "setting": {
-      "title": "Pumpeneinstellung prüfen",
-      "body": "Nimmt die Pumpe die genaue Rate nicht an, geben Sie die geplante Einstellung ein. Das Werkzeug zeigt, welche Dosis sie wirklich abgibt und wie weit diese von der Verordnung abweicht."
+      "title": "Was eine Einstellung abgibt",
+      "body": "Nimmt die Pumpe die genaue Rate nicht an, geben Sie die geplante Einstellung ein. Das Werkzeug zeigt, welche Dosis sie wirklich abgibt und wie weit diese von der Verordnung abweicht. Die verordnete Dosis und die Zubereitung bleiben unverändert."
     },
     "deviation": {
       "title": "Abweichung",

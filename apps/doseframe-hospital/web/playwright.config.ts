@@ -6,6 +6,12 @@ import { defineConfig, devices } from "@playwright/test";
 const root = "../../..";
 const db = "e2e-doseframe.sqlite3";
 const preinstalled = "/opt/pw-browsers/chromium";
+const browser = {
+  ...devices["Desktop Chrome"],
+  launchOptions: existsSync(preinstalled) ? { executablePath: preinstalled } : {},
+};
+/** Tests that change the seeded data other tests rely on. */
+const CHANGES_SEED = /withdrawal between requests/;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -18,13 +24,9 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    {
-      name: "chromium",
-      use: {
-        ...devices["Desktop Chrome"],
-        launchOptions: existsSync(preinstalled) ? { executablePath: preinstalled } : {},
-      },
-    },
+    { name: "chromium", use: browser, grepInvert: CHANGES_SEED },
+    // Withdrawing a seeded version changes the shared database, so that test runs after all others.
+    { name: "after-all", use: browser, grep: CHANGES_SEED, dependencies: ["chromium"] },
   ],
   webServer: [
     {

@@ -31,7 +31,10 @@
   "concentration": "Concentration",
   "version_short": "version {{number}}",
   "fictitious": "fictitious",
+  "single_dose": "Single dose",
   "review_overdue": "review overdue",
+  "review_in_progress": "Protocol under review. Please ask the senior physician.",
+  "review_in_progress_short": "Protocol under review",
   "notes": "Approved notes",
   "optional": "optional",
   "new_calculation": "New calculation",
@@ -67,15 +70,35 @@
     "confirm": "Use this version"
   },
   "calculate": {
-    "stock": "Stock solution (drug strength)",
     "dose": "Prescribed dose",
-    "dose_hint": "Exactly in this unit; another unit is refused, not converted.",
-    "setting": "Pump setting to check",
-    "run": "Calculate",
     "heading_0": "Who is it for?",
     "heading_1": "Which protocol?",
-    "heading_2": "Which dose was prescribed?",
-    "heading_3": "Prepare and set"
+    "heading_2": "Prepare a new perfusor"
+  },
+  "prepare": {
+    "weight": "Weight",
+    "dose": "Dose",
+    "usual": "usual: {{range}}",
+    "stock": "Stock solution",
+    "setting": "Pump setting",
+    "setting_hint": "optional: shows what another setting delivers; the prescribed dose stays",
+    "rate": "Rate",
+    "for": "for {{dose}} · {{weight}}",
+    "preparation": "Preparation",
+    "product": "Product",
+    "amount": "Amount",
+    "draw": "Draw up",
+    "diluent": "Diluent",
+    "new_preparation": "New preparation",
+    "in_usual_range": "within the protocol's usual range for {{weight}}",
+    "dose_at_setting": "Dose delivered at this setting",
+    "previous": "previous result",
+    "calculating": "calculating",
+    "no_current": "No current result",
+    "not_checked": "Age and gestational age are not checked.",
+    "trace": "Protocol {{name}} · version {{number}}",
+    "cross_check": "Cross-check",
+    "single_dose_pending": "This view is not available yet for single-dose protocols. Please use the fallback procedure."
   },
   "result": {
     "blocked_title": "No result: please check",
@@ -84,18 +107,12 @@
     "setting": "Pump setting",
     "dose_at_setting": "Dose at this setting",
     "deviation": "Deviation",
-    "no_rounding_note": "The protocol names no rounding rule, so the tool suggests no setting; it shows what your setting delivers.",
     "disclaimer": "A calculated value, not a measurement at the patient. The second-person check follows the ward's procedure.",
-    "open_cross_check": "Open cross-check",
     "syringe": "Prepare the syringe",
     "pump": "Set the pump",
     "for": "For",
-    "change_dose": "Change the dose",
     "path_title": "How it was calculated",
     "details_title": "Details",
-    "setting_title": "Check a pump setting",
-    "setting_hint": "if the pump cannot take the exact rate",
-    "setting_run": "Check setting",
     "copy": "Copy",
     "copied": "Result copied for the cross-check.",
     "print": "Print",
@@ -421,7 +438,7 @@
   "flow": {
     "patient": "Patient",
     "protocol": "Protocol",
-    "dose": "Dose",
+    "prepare": "Prepare",
     "pump": "Pump",
     "result": "Result",
     "change": "Change",
@@ -441,8 +458,8 @@
       "body": "Only published versions whose weight range contains this weight are offered. Confirming one ties every number on the next screens to exactly that version."
     },
     "dose_unit": {
-      "title": "The dose unit",
-      "body": "Enter the dose in the unit the protocol prescribes, for example µg/kg/min. A dose in another unit (per hour, per day) is refused rather than converted, because silent conversions are a known cause of sixtyfold errors."
+      "title": "The prescribed unit",
+      "body": "Enter the dose as prescribed and choose its unit at the right of the field. If it differs from the protocol unit, the line below shows the same value in the protocol unit, as the server converted it. Please compare that line with the prescription."
     },
     "stock": {
       "title": "Stock solution",
@@ -457,8 +474,8 @@
       "body": "How much drug each millilitre of the finished syringe contains. It belongs on the label, and the pump rate is based on it."
     },
     "setting": {
-      "title": "Checking a pump setting",
-      "body": "If the pump cannot take the exact rate, enter the setting you intend to use. The tool shows the dose that setting really delivers and how far it is from the prescription."
+      "title": "What a setting delivers",
+      "body": "If the pump cannot take the exact rate, enter the setting you intend to use. The tool shows the dose that setting really delivers and how far it is from the prescription. The prescribed dose and the preparation stay unchanged."
     },
     "deviation": {
       "title": "Deviation",
