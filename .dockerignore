@@ -5,3 +5,6 @@ docs
 **/__pycache__
 *.sqlite3
 .render
+.env
+.git
+.superpowers

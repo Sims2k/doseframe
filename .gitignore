@@ -28,3 +28,6 @@ dist/
 
 # Rendered PDF pages for visual checks (docs/documentation/tools/render_pages.py)
 .render/
+
+# Local secrets
+.env
