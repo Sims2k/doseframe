@@ -31,6 +31,7 @@ class VersionRef:
     notes: tuple[str, ...]
     fictitious: bool
     review_overdue: bool
+    device_name: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

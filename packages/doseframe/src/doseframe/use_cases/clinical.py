@@ -54,6 +54,7 @@ def version_ref(repo: ProtocolRepository, version: ProtocolVersion, clock: Clock
     protocol = repo.get_protocol(version.protocol_id)
     medication = repo.get_medication(protocol.medication_id)
     content = version.content
+    device = device_of(repo, version)
     return VersionRef(
         version_id=version.id,
         protocol_id=protocol.id,
@@ -69,6 +70,7 @@ def version_ref(repo: ProtocolRepository, version: ProtocolVersion, clock: Clock
         notes=content.notes,
         fictitious=content.fictitious,
         review_overdue=version.is_review_overdue(clock.today()),
+        device_name=device.name if device else None,
     )
 
 

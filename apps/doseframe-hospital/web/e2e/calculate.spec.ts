@@ -32,6 +32,39 @@ test("prepare panel: conversion, preparation, stock, live change, version only i
   await expect(page.getByTestId("rate")).toHaveText(/0,192 ml\/h/);
 });
 
+test("prepare panel in English: result, previous result while pending, version only in details", async ({ page }) => {
+  await startCalculation(page, { weight: "2.4", protocol: "Adrenalin < 10 kg", dose: "0.02", language: "en" });
+  await expect(page.getByTestId("rate")).toHaveText(/0\.096 ml\/h/);
+  const prep = page.getByTestId("preparation");
+  for (const label of ["Product", "Amount", "Draw up", "Diluent", "Final volume", "Final concentration"]) {
+    await expect(prep.getByText(label)).toBeVisible();
+  }
+  await expect(page.getByText(/version \d/i)).toBeHidden();
+  await page.getByText("Details").click();
+  await expect(page.getByText(/version 1/i)).toBeVisible();
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/calculations", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.getByLabel("Dose", { exact: true }).fill("0.03");
+  const previous = page.getByRole("group", { name: "previous result" });
+  await expect(previous.getByTestId("rate")).toHaveText(/0\.096 ml\/h/);
+  await expect(page.locator("[data-current='true']")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Copy" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Print" })).toBeDisabled();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator("[data-current='false']")).toBeHidden();
+  await expect(page.getByText("No current result")).toBeVisible();
+  await page.emulateMedia({ media: "screen" });
+  release();
+  await expect(page.locator("[data-current='true']").getByTestId("rate")).toHaveText(/0\.144 ml\/h/);
+  await expect(page.getByRole("button", { name: "Copy" })).toBeEnabled();
+});
+
 test("grams: the request means grams and the line shows kg (AT-31)", async ({ page }) => {
   await startCalculation(page, { weight: "2,4", protocol: "Adrenalin < 10 kg", dose: "0,02" });
   const sent = page.waitForRequest((r) => r.url().endsWith("/api/calculations") && r.postDataJSON().weight.unit === "g" && r.postDataJSON().weight.value === "2400");

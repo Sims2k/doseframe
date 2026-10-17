@@ -431,6 +431,7 @@ function Details({ result }: { result: ReverseCheckOk }) {
       </p>
       <Facts
         rows={[
+          ...(result.version.device_name ? [[t("prepare.device"), result.version.device_name] as [string, React.ReactNode]] : []),
           [
             t("check.concentration_used"),
             <span key="c">

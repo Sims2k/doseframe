@@ -30,7 +30,7 @@
   "weight": "Weight",
   "concentration": "Concentration",
   "version_short": "version {{number}}",
-  "fictitious": "fictitious",
+  "fictitious": "Fictitious test data",
   "single_dose": "Single dose",
   "review_overdue": "review overdue",
   "review_in_progress": "Protocol under review. Please ask the senior physician.",
@@ -97,6 +97,7 @@
     "no_current": "No current result",
     "not_checked": "Age and gestational age are not checked.",
     "trace": "Protocol {{name}} · version {{number}}",
+    "device": "Pump profile",
     "cross_check": "Cross-check",
     "single_dose_pending": "This view is not available yet for single-dose protocols. Please use the fallback procedure."
   },
@@ -266,6 +267,7 @@
     "justification": "Justification: {{text}}"
   },
   "office": {
+    "test_server": "Test server: protocols, accounts and history may be reset by an update.",
     "protocols": "Protocols",
     "users": "Accounts",
     "username": "Username",

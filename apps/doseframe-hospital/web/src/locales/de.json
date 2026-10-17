@@ -30,7 +30,7 @@
   "weight": "Gewicht",
   "concentration": "Konzentration",
   "version_short": "Version {{number}}",
-  "fictitious": "fiktiv",
+  "fictitious": "Fiktive Testdaten",
   "single_dose": "Einzeldosis",
   "review_overdue": "Prüfdatum überschritten",
   "review_in_progress": "Protokoll wird überprüft. Rückfragen an die Oberärztin / den Oberarzt.",
@@ -97,6 +97,7 @@
     "no_current": "Kein aktuelles Ergebnis",
     "not_checked": "Alter und Gestationsalter werden nicht geprüft.",
     "trace": "Protokoll {{name}} · Version {{number}}",
+    "device": "Pumpenprofil",
     "cross_check": "Gegenkontrolle",
     "single_dose_pending": "Für Einzeldosis-Protokolle gibt es diese Ansicht noch nicht. Bitte das Ersatzverfahren verwenden."
   },
@@ -266,6 +267,7 @@
     "justification": "Begründung: {{text}}"
   },
   "office": {
+    "test_server": "Testserver: Protokolle, Konten und Verlauf können bei einem Update zurückgesetzt werden.",
     "protocols": "Protokolle",
     "users": "Konten",
     "username": "Benutzername",

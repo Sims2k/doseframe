@@ -17,8 +17,8 @@ from doseframe import (
     Role,
     dose_unit_options,
     parse_unit,
+    require_role,
 )
-from doseframe.units import require_role
 from doseframe_hospital.adapters.api import presenters
 from doseframe_hospital.adapters.api.deps import (
     Container,

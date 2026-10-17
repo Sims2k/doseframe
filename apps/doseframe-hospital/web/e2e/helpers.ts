@@ -3,17 +3,61 @@ import { type APIRequestContext, expect, type Page } from "@playwright/test";
 /** The seeded development approver (fictitious.json); e2e runs on a fresh seeded database. */
 const APPROVER = { username: "approver", password: "dev-approver-password" };
 
-/** Select the medication, enter the weight in kg and confirm the named protocol (German interface). */
-async function chooseProtocol(page: Page, path: string, medication: string, weight: string, protocol: string) {
+export type Language = "de" | "en";
+
+/** The interface words the helpers click and fill, per language. */
+const WORDS = {
+  de: {
+    switch: "Deutsch",
+    weight: /^Gewicht$/,
+    next: /Weiter/,
+    use: "Diese Version verwenden",
+    prepare: "Neuen Perfusor vorbereiten",
+    dose: "Dosis",
+    labelAmount: "Wirkstoffmenge laut Etikett",
+    labelVolume: "Endvolumen laut Etikett",
+    labelNext: "Weiter",
+    check: "Laufenden Perfusor prüfen",
+    rate: "Laufrate an der Pumpe",
+    runningFor: "läuft seit",
+    prescribed: "Verordnete Dosis",
+  },
+  en: {
+    switch: "English",
+    weight: /^Weight$/,
+    next: /Continue/,
+    use: "Use this version",
+    prepare: "Prepare a new perfusor",
+    dose: "Dose",
+    labelAmount: "Drug amount on the label",
+    labelVolume: "Final volume on the label",
+    labelNext: "Continue",
+    check: "Check a running perfusor",
+    rate: "Rate on the pump",
+    runningFor: "running for",
+    prescribed: "Prescribed dose",
+  },
+} as const;
+
+/** Select the medication, enter the weight in kg and confirm the named protocol. */
+async function chooseProtocol(
+  page: Page,
+  path: string,
+  medication: string,
+  weight: string,
+  protocol: string,
+  language: Language,
+) {
+  const w = WORDS[language];
   await page.goto(path);
-  await page.getByRole("radio", { name: "Deutsch" }).click();
+  await page.getByRole("radio", { name: w.switch }).click();
   await page.getByRole("radio", { name: medication }).click();
-  await page.getByLabel(/^Gewicht$/).fill(weight);
-  await page.getByRole("button", { name: /Weiter/ }).click();
+  await page.getByLabel(w.weight).fill(weight);
+  await page.getByRole("button", { name: w.next }).click();
   await page
     .locator("[data-slot=item]")
     .filter({ has: page.getByText(protocol, { exact: true }) })
-    .getByRole("button", { name: "Diese Version verwenden" })
+    .getByRole("button", { name: w.use })
     .click();
 }
 
@@ -25,11 +69,13 @@ export async function startCalculation(
     weight,
     protocol,
     dose,
-  }: { medication?: string; weight: string; protocol: string; dose?: string },
+    language = "de",
+  }: { medication?: string; weight: string; protocol: string; dose?: string; language?: Language },
 ) {
-  await chooseProtocol(page, "/calculate", medication, weight, protocol);
-  await expect(page.getByRole("heading", { name: "Neuen Perfusor vorbereiten" })).toBeVisible();
-  if (dose !== undefined) await page.getByLabel("Dosis").fill(dose);
+  const w = WORDS[language];
+  await chooseProtocol(page, "/calculate", medication, weight, protocol, language);
+  await expect(page.getByRole("heading", { name: w.prepare })).toBeVisible();
+  if (dose !== undefined) await page.getByLabel(w.dose, { exact: true }).fill(dose);
 }
 
 /**
@@ -47,6 +93,7 @@ export async function startCheck(
     labelVolume,
     prescribed,
     runningFor,
+    language = "de",
   }: {
     medication?: string;
     weight: string;
@@ -56,16 +103,18 @@ export async function startCheck(
     labelVolume?: string;
     prescribed?: string;
     runningFor?: string;
+    language?: Language;
   },
 ) {
-  await chooseProtocol(page, "/check", medication, weight, protocol);
-  if (labelAmount !== undefined) await page.getByLabel("Wirkstoffmenge laut Etikett").fill(labelAmount);
-  if (labelVolume !== undefined) await page.getByLabel("Endvolumen laut Etikett").fill(labelVolume);
-  await page.getByRole("button", { name: "Weiter", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Laufenden Perfusor prüfen" })).toBeVisible();
-  if (rate !== undefined) await page.getByLabel("Laufrate an der Pumpe").fill(rate);
-  if (runningFor !== undefined) await page.getByLabel("läuft seit").fill(runningFor);
-  if (prescribed !== undefined) await page.getByLabel("Verordnete Dosis").fill(prescribed);
+  const w = WORDS[language];
+  await chooseProtocol(page, "/check", medication, weight, protocol, language);
+  if (labelAmount !== undefined) await page.getByLabel(w.labelAmount).fill(labelAmount);
+  if (labelVolume !== undefined) await page.getByLabel(w.labelVolume).fill(labelVolume);
+  await page.getByRole("button", { name: w.labelNext, exact: true }).click();
+  await expect(page.getByRole("heading", { name: w.check })).toBeVisible();
+  if (rate !== undefined) await page.getByLabel(w.rate).fill(rate);
+  if (runningFor !== undefined) await page.getByLabel(w.runningFor).fill(runningFor);
+  if (prescribed !== undefined) await page.getByLabel(w.prescribed).fill(prescribed);
 }
 
 /** Withdraw the published version of a protocol through the API, signed in as the approver. */

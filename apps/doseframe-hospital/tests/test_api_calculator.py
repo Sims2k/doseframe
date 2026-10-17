@@ -2,12 +2,23 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
-from app_support import adrenaline_id, calc_body, login, medication, qty, version_for
+from app_support import (
+    FakeClock,
+    adrenaline_id,
+    calc_body,
+    login,
+    medication,
+    qty,
+    version_for,
+)
 from fastapi.testclient import TestClient
 
+from doseframe_hospital.infrastructure.app import create_app
 from doseframe_hospital.infrastructure.container import DoseframeContainer
+from doseframe_hospital.infrastructure.settings import Settings
 
 
 def calculate(client: TestClient, **body: object) -> dict[str, Any]:
@@ -161,7 +172,17 @@ def test_reverse_check_blocked(client: TestClient) -> None:
 
 
 def test_health(client: TestClient) -> None:
-    assert client.get("/api/health").json() == {"status": "ok", "storage": "ok"}
+    assert client.get("/api/health").json() == {
+        "status": "ok",
+        "storage": "ok",
+        "disposable": False,
+    }
+
+
+def test_health_reports_disposable(settings: Settings, clock: FakeClock) -> None:
+    disposable = replace(settings, disposable_database=True)
+    with TestClient(create_app(disposable, clock)) as client:
+        assert client.get("/api/health").json()["disposable"] is True
 
 
 def test_grams_are_accepted_for_weight(client: TestClient) -> None:  # AT-15
@@ -177,6 +198,13 @@ def test_conversion_and_usual_range(client: TestClient) -> None:  # AT-13
     assert out["dose_entered"] == {"value": "1.2", "unit": "µg/kg/h"}
     assert out["dose"] == {"value": "0.02", "unit": "µg/kg/min"}
     assert out["usual_range"]["upper"] == {"value": "1", "unit": "µg/kg/min"}
+
+
+def test_no_version_number_outside_the_trace(client: TestClient) -> None:  # V2-08
+    out = client.post("/api/calculations", json=calc_body(client)).json()
+    assert "number" not in out["version"]
+    assert out["trace"]["version_number"] == 1
+    assert out["version"]["device_name"].endswith("Warnschwelle unbestätigt)")
 
 
 def test_trace_and_request_id(client: TestClient) -> None:

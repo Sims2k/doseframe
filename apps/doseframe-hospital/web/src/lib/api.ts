@@ -21,7 +21,6 @@ export type VersionRef = {
   protocol_id: string;
   protocol_name: string;
   medication_name: string;
-  number: number;
   scheme_kind: string;
   dose_unit: string;
   weight_scope: { lower: Quantity | null; upper: Quantity | null };
@@ -29,6 +28,8 @@ export type VersionRef = {
   notes: string[];
   fictitious: boolean;
   review_overdue: boolean;
+  /** The pump profile the protocol names; carries any unconfirmed-limit note (V2-08). */
+  device_name: string | null;
 };
 
 export type PreparationStep = {

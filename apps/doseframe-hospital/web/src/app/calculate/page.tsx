@@ -448,6 +448,7 @@ function Details({ result }: { result: CalculationOk }) {
       </p>
       <Facts
         rows={[
+          ...(result.version.device_name ? [[t("prepare.device"), result.version.device_name] as [string, string]] : []),
           ...(preparation?.shelf_life_note
             ? [[t("preparation.shelf_life"), preparation.shelf_life_note] as [string, string]]
             : []),

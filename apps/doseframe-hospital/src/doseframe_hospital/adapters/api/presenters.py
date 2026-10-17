@@ -17,6 +17,7 @@ from doseframe import (
     Derivation,
     Evaluation,
     Finding,
+    InfusedEstimate,
     Operation,
     Preparation,
     ProtocolMatch,
@@ -33,7 +34,6 @@ from doseframe import (
     dose_unit_options,
     format_decimal,
 )
-from doseframe.calculation import InfusedEstimate
 
 _WIRE = Context(prec=12, rounding=ROUND_HALF_EVEN)
 
@@ -113,7 +113,6 @@ def version_ref(v: VersionRef) -> JsonObj:
         "protocol_id": v.protocol_id,
         "protocol_name": v.protocol_name,
         "medication_name": v.medication_name,
-        "number": v.number,
         "scheme_kind": v.scheme_kind,
         "dose_unit": v.dose_unit.symbol,
         "weight_scope": {
@@ -124,6 +123,7 @@ def version_ref(v: VersionRef) -> JsonObj:
         "notes": list(v.notes),
         "fictitious": v.fictitious,
         "review_overdue": v.review_overdue,
+        "device_name": v.device_name,
     }
 
 

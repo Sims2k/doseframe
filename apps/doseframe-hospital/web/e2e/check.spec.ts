@@ -16,6 +16,35 @@ test("check panel: label locked, estimate, weight change, no preparation (AT-19,
   await expect(page.getByTestId("preparation")).toHaveCount(0);
 });
 
+test("check panel in English: label locked, estimate, previous result while pending", async ({ page }) => {
+  await startCheck(page, { weight: "2.4", protocol: "Adrenalin < 10 kg", rate: "0.10", labelAmount: "1.5", labelVolume: "50", runningFor: "2", language: "en" });
+  await expect(page.getByTestId("label-locked")).toContainText("1.5 mg / 50 ml");
+  await expect(page.getByTestId("infused")).toHaveText("approx. 0.2 ml (at constant rate)");
+  await expect(page.getByTestId("preparation")).toHaveCount(0);
+  await expect(page.getByText(/version \d/i)).toBeHidden();
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/reverse-checks", async (route) => {
+    await held;
+    await route.continue();
+  });
+  try {
+    await page.getByLabel("Rate on the pump").fill("0.192");
+    await expect(page.getByRole("group", { name: "previous result" })).toBeVisible();
+    await expect(page.locator("[data-current='true']")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Copy" })).toBeDisabled();
+    await page.emulateMedia({ media: "print" });
+    await expect(page.getByText("No current result")).toBeVisible();
+    await page.emulateMedia({ media: "screen" });
+  } finally {
+    release();
+  }
+  await expect(page.locator("[data-current='true']").getByTestId("delivered")).toBeVisible();
+  await expect(page.locator("[data-current='false']")).toHaveCount(0);
+});
+
 test("prescribed-dose comparison still works", async ({ page }) => {
   await startCheck(page, { weight: "2,4", protocol: "Adrenalin < 10 kg", rate: "0,096", prescribed: "0,02" });
   await expect(page.getByTestId("deviation")).toHaveText(/0 %/);
