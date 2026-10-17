@@ -12,7 +12,7 @@ fly deploy
 fly ssh console -t -C "doseframe-hospital create-user --username <name> --display-name '<Display Name>' --roles editor,approver"
 ```
 
-Roles are comma-separated: `editor`, `approver`, `admin`. The command asks for the password interactively (`-t` gives it a terminal). Without a terminal, set `DOSEFRAME_NEW_PASSWORD` for that command instead.
+Roles are comma-separated: `editor`, `approver`, `admin`. The command asks for the password interactively (`-t` gives it a terminal). Without a terminal, pass the password inside the remote command, because `fly ssh console` does not forward local environment variables: `fly ssh console -C "env DOSEFRAME_NEW_PASSWORD=… doseframe-hospital create-user …"`.
 
 The image supplies `DOSEFRAME_DATABASE_URL` and seed-on-start itself (Dockerfile ENV).
 
@@ -37,9 +37,11 @@ The `create-user` command asks for the password interactively, or reads `DOSEFRA
 
 `compose.yaml` allows development accounts, because the server is only on the tailnet. Use `tailscale funnel` only as a fallback, and then:
 
-- `DOSEFRAME_SEED_DEV_ACCOUNTS` is hardcoded to `"true"` in `compose.yaml`; edit it there to `"false"`.
-- Changing the flag alone does not remove development accounts that are already seeded.
-- To remove them, remove the `doseframe-data` volume (`docker compose down -v`), or rely on the disposable reset, which runs on the next start because the seed mode no longer matches.
+- `DOSEFRAME_SEED_DEV_ACCOUNTS` is hardcoded to `"true"` in `compose.yaml`; edit it there to `"false"` and restart (`docker compose up -d`).
+- On the disposable database, the next start finds development accounts under a bootstrap configuration, resets the database and reseeds it without them. The reset also removes protocols, office accounts and history.
+- Recreate the office accounts afterwards with `create-user` (see above).
+- A database that is not disposable refuses to start instead (`SeedStateError`).
+- Manual alternative: `docker compose down -v` removes the `doseframe-data` volume.
 
 ## Reset
 
