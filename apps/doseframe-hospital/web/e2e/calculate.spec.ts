@@ -101,9 +101,19 @@ test("pump-setting what-if keeps the prescription; countercheck gets the current
   await page.getByLabel("Pumpeneinstellung").fill("0,10");
   await expect(page.getByTestId("dose-at-setting")).toHaveText(/0,0208/);
   await expect(page.getByLabel("Dosis")).toHaveValue("0,02");
+  // An unreadable setting is not dropped from the request: no current result remains.
+  await page.getByLabel("Pumpeneinstellung").fill("0,1x");
+  await expect(page.getByTestId("rate")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Kopieren" })).toBeDisabled();
+  await page.getByLabel("Pumpeneinstellung").fill("0,10");
+  await expect(page.getByTestId("dose-at-setting")).toHaveText(/0,0208/);
   await page.getByRole("button", { name: "Gegenkontrolle" }).click();
   await expect(page.getByTestId("cross-dose")).toHaveText(/0,02 µg\/kg\/min/);
   await expect(page.getByTestId("cross-rate")).toHaveText(/0,096 ml\/h/);
+  // The bedside table names the protocol only; the version is in the folded details.
+  await expect(page.getByText(/Version \d/)).toBeHidden();
+  await page.getByText("Details").click();
+  await expect(page.getByText(/Version 1/)).toBeVisible();
 });
 
 const OTHER_PREPARATIONS = [

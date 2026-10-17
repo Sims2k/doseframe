@@ -120,11 +120,12 @@ function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Matc
   const [doseUnit, setDoseUnit] = useState(match.units.dose.default);
   const [stock, setStock] = useState(stocks[0]?.label ?? "");
   const [setting, setSetting] = useState<string | null>(null);
+  const [settingInvalid, setSettingInvalid] = useState(false);
   const [view, setView] = useState<string | null>(null);
   const [fresh, setFresh] = useState(0);
 
   const body: CalculationBody | null =
-    weight && dose
+    weight && dose && !settingInvalid
       ? {
           version_id: version.version_id,
           weight: { value: weight, unit: weightUnit },
@@ -224,6 +225,7 @@ function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Matc
           help="setting"
           hint={t("prepare.setting_hint")}
           onValue={setSetting}
+            onInvalid={setSettingInvalid}
         />
       </div>
 

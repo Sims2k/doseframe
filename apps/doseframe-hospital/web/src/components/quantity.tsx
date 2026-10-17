@@ -50,6 +50,7 @@ export function QuantityField({
   label,
   unit,
   onValue,
+  onInvalid,
   hint,
   autoFocus,
   name,
@@ -72,6 +73,8 @@ export function QuantityField({
   /** The same value in the protocol unit, as the API returned it. Shown when another unit is selected. */
   conversion?: Quantity | null;
   onValue: (value: string | null) => void;
+  /** Told on every edit whether the text is non-empty but not a valid number (it is then also `null` in `onValue`). */
+  onInvalid?: (invalid: boolean) => void;
   hint?: string;
   autoFocus?: boolean;
   name?: string;
@@ -109,6 +112,7 @@ export function QuantityField({
             setText(next);
             const result = next.trim() === "" ? null : parseDecimal(next);
             onValue(result?.ok ? result.value : null);
+            onInvalid?.(result !== null && !result.ok);
           }}
         />
         <InputGroupAddon align="inline-end">

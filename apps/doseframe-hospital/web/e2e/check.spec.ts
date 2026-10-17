@@ -52,3 +52,39 @@ test("the previous result while the next is calculated is muted, not exported an
   await expect(page.locator("[data-current='false']")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Kopieren" })).toBeEnabled();
 });
+
+test("an unreadable optional field leaves no current result (AT-30)", async ({ page }) => {
+  await startCheck(page, { weight: "2,4", protocol: "Adrenalin < 10 kg", rate: "0,096" });
+  await expect(page.getByTestId("delivered")).toBeVisible();
+  await page.getByLabel("Verordnete Dosis").fill("0,0x");
+  await expect(page.getByTestId("delivered")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Kopieren" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Drucken" })).toBeDisabled();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByText("Kein aktuelles Ergebnis")).toBeVisible();
+  await page.emulateMedia({ media: "screen" });
+  await page.getByLabel("Verordnete Dosis").fill("");
+  await page.getByLabel("läuft seit").fill("2x");
+  await expect(page.getByTestId("delivered")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Kopieren" })).toBeDisabled();
+});
+
+test("an unreadable label value blocks the label step; the label is shown again on return", async ({ page }) => {
+  await startCheck(page, { weight: "2,4", protocol: "Adrenalin < 10 kg", rate: "0,096", labelAmount: "1,5", labelVolume: "50" });
+  await page.getByTestId("label-locked").getByRole("button").click();
+  await expect(page.getByLabel("Wirkstoffmenge laut Etikett")).toHaveValue("1,5");
+  await expect(page.getByLabel("Endvolumen laut Etikett")).toHaveValue("50");
+  await page.getByLabel("Endvolumen laut Etikett").fill("5x");
+  await expect(page.getByRole("button", { name: "Weiter", exact: true })).toBeDisabled();
+});
+
+test("a blocked check shows no numbers (AT-30)", async ({ page }) => {
+  await startCheck(page, { weight: "2,4", protocol: "Adrenalin < 10 kg", rate: "0,096" });
+  await expect(page.getByTestId("delivered")).toBeVisible();
+  // A weight outside the protocol's range is blocked by the server.
+  await page.getByLabel("Gewicht").fill("50");
+  await expect(page.getByTestId("findings")).toBeVisible();
+  await expect(page.getByTestId("delivered")).toHaveCount(0);
+  await expect(page.locator("[data-current]")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Kopieren" })).toBeDisabled();
+});

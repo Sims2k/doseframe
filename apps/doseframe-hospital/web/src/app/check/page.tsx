@@ -49,11 +49,14 @@ export default function CheckPage() {
   const { t } = useTranslation();
   const { route, setRoute } = useCase();
   const flow = useStepFlow<Label>();
+  // Kept so that "ändern" shows the label values again; a new case forgets them.
+  const [lastLabel, setLastLabel] = useState<Label | null>(null);
   const { step, patient, match, result: label } = flow;
   const steps = [t("flow.patient"), t("flow.protocol"), t("flow.label"), t("flow.pump")];
   const { restart: restartFlow, back: backFlow } = flow;
   const restart = useCallback(() => {
     setRoute(null);
+    setLastLabel(null);
     restartFlow();
   }, [setRoute, restartFlow]);
   const back = useCallback(() => {
@@ -88,7 +91,14 @@ export default function CheckPage() {
       {step === 2 && patient && match && route?.workflow === "infusion" && (
         <>
           <FlowSummary patient={patient} match={match} onChange={restart} />
-          <LabelStep match={match} onNext={flow.setResult} />
+          <LabelStep
+            match={match}
+            initial={lastLabel}
+            onNext={(next) => {
+              setLastLabel(next);
+              flow.setResult(next);
+            }}
+          />
         </>
       )}
       {step === 3 && patient && match && label && route?.workflow === "infusion" && (
@@ -112,11 +122,15 @@ function amountUnitOf(match: Match): string {
 }
 
 /** The label values; both or none (without them the protocol concentration applies). */
-function LabelStep({ match, onNext }: { match: Match; onNext: (label: Label) => void }) {
+function LabelStep({ match, initial, onNext }: { match: Match; initial: Label | null; onNext: (label: Label) => void }) {
   const { t } = useTranslation();
-  const [amount, setAmount] = useState<string | null>(null);
-  const [volume, setVolume] = useState<string | null>(null);
-  const complete = (amount === null) === (volume === null);
+  const locale = useLocale();
+  const [amount, setAmount] = useState<string | null>(initial?.amount ?? null);
+  const [volume, setVolume] = useState<string | null>(initial?.volume ?? null);
+  const [amountInvalid, setAmountInvalid] = useState(false);
+  const [volumeInvalid, setVolumeInvalid] = useState(false);
+  const complete = !amountInvalid && !volumeInvalid && (amount === null) === (volume === null);
+  const text = (value: string | null | undefined) => (value ? formatDecimal(value, locale, 34) : "");
   return (
     <form
       className="flex flex-col gap-6"
@@ -130,8 +144,22 @@ function LabelStep({ match, onNext }: { match: Match; onNext: (label: Label) => 
         <p className="text-sm text-muted-foreground">{t("check.label_hint")}</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <QuantityField label={t("check.label_amount")} unit={amountUnitOf(match)} name="label_amount" onValue={setAmount} />
-        <QuantityField label={t("check.label_volume")} unit="ml" name="label_volume" onValue={setVolume} />
+        <QuantityField
+          label={t("check.label_amount")}
+          unit={amountUnitOf(match)}
+          name="label_amount"
+          initial={text(initial?.amount)}
+          onValue={setAmount}
+          onInvalid={setAmountInvalid}
+        />
+        <QuantityField
+          label={t("check.label_volume")}
+          unit="ml"
+          name="label_volume"
+          initial={text(initial?.volume)}
+          onValue={setVolume}
+          onInvalid={setVolumeInvalid}
+        />
       </div>
       <div>
         <Button type="submit" size="xl" disabled={!complete}>
@@ -174,11 +202,14 @@ function CheckPanel({
   const [runningFor, setRunningFor] = useState<string | null>(null);
   const [runningUnit, setRunningUnit] = useState(runningUnits.default);
   const [prescribed, setPrescribed] = useState<string | null>(null);
+  // An optional field with unreadable text must not be dropped from the request: no request, no current result.
+  const [runningInvalid, setRunningInvalid] = useState(false);
+  const [prescribedInvalid, setPrescribedInvalid] = useState(false);
   const [doseUnit, setDoseUnit] = useState(match.units.dose.default);
   const [view, setView] = useState<string | null>(null);
 
   const body: CheckBody | null =
-    weight && rate
+    weight && rate && !runningInvalid && !prescribedInvalid
       ? {
           version_id: versionId,
           weight: { value: weight, unit: weightUnit },
@@ -246,6 +277,7 @@ function CheckPanel({
           units={runningUnits}
           onUnit={setRunningUnit}
           onValue={setRunningFor}
+          onInvalid={setRunningInvalid}
         />
         <QuantityField
           label={`${t("check.prescribed")} (${t("optional")})`}
@@ -255,6 +287,7 @@ function CheckPanel({
           onUnit={setDoseUnit}
           conversion={ok?.prescribed_dose ?? null}
           onValue={setPrescribed}
+          onInvalid={setPrescribedInvalid}
         />
       </div>
 
@@ -433,6 +466,7 @@ async function copyResult(
     `${t("prepare.trace", { name: r.version.protocol_name, number: String(r.trace.version_number) })}${r.version.fictitious ? ` (${t("fictitious")})` : ""}`,
     `${t("check.label_locked")}: ${labelText}`,
     `${t("weight")}: ${q(r.weight_kg)} · ${t("check.rate")}: ${q(r.rate)}`,
+    // The copy uses the canonical first view (protocol unit), not the view switched on screen.
     `${t("check.delivered")}: ${q(r.dose_views[0] ?? r.delivered_dose.value, 6)}`,
     ...(r.prescribed_dose && r.deviation_pct !== null
       ? [`${t("check.compared")} ${q(r.prescribed_dose)}: ${formatPercent(r.deviation_pct, locale)}`]
