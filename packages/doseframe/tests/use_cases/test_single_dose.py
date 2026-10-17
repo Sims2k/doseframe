@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from decimal import Decimal
 
 import pytest
@@ -17,6 +18,8 @@ from doseframe import (
     Unavailable,
     UnusableReason,
 )
+from doseframe.findings import Severity
+from doseframe.protocols import Limit, LimitTarget, SingleDoseScheme
 
 
 @pytest.fixture
@@ -62,11 +65,17 @@ def test_daily_dose_in_another_unit_is_converted(world: World) -> None:  # AT-13
 
 
 def test_grams(world: World) -> None:
+    # A BLOCK limit just above the delivered 10.53 mg/kg/d (4 mg x 2 / 0.76 kg) but above the
+    # entered 10: only the delivered dose, computed from the gram weight, can trip it.
+    limit = Limit(LimitTarget.DOSE, Severity.BLOCK, "fictitious", upper=q("10.2", "mg/kg/d"))
+    _set_content(world, world.caffeine, limits=(limit,))
     r = world.single_dose.execute(
         SingleDoseRequest(world.caffeine, Quantity.of("760", "g", Role.WEIGHT), q("10", "mg/kg/d"))
     )
     assert isinstance(r, SingleDoseResult)
     assert r.rounded == q("4", "mg")
+    assert "delivered_dose_above_limit" in codes(r)
+    assert not r.is_usable()
 
 
 def test_a_dose_too_small_to_draw_blocks(world: World) -> None:  # AT-25
@@ -109,3 +118,77 @@ def test_missing_syringe_profile_at_runtime(world: World) -> None:  # P-04
     r = run(world, world.ampicillin, "3.2", "100")
     assert not r.is_usable()
     assert "syringe_profile_missing" in codes(r)
+    assert "device_not_on_file" not in codes(r)
+
+
+def test_no_stock_solution_blocks_with_a_reason(world: World) -> None:
+    _set_content(
+        world,
+        world.ampicillin,
+        scheme=replace(_scheme(world, world.ampicillin), stock_solutions=()),
+    )
+    r = run(world, world.ampicillin, "3.2", "100")
+    assert not r.is_usable()
+    assert "no_stock_solution" in codes(r)
+    assert any(f.severity is Severity.BLOCK for f in r.findings)
+
+
+_DELIVERED = Limit(LimitTarget.DOSE, Severity.BLOCK, "fictitious", upper=q("101", "mg/kg/d"))
+
+
+@pytest.mark.parametrize(
+    ("changes", "daily", "unit", "label", "expected"),
+    [
+        ({}, "100", "mg/h", None, {"dose_unit_mismatch"}),
+        ({}, "100", "mg/kg/d", "no such stock", {"unknown_stock"}),
+        (
+            {"max_rounding_deviation_pct": None},
+            "100",
+            "mg/kg/d",
+            None,
+            {"rounding_deviation_missing"},
+        ),
+        (
+            {"max_rounding_deviation_pct": Decimal(0)},
+            "100",
+            "mg/kg/d",
+            None,
+            {"rounding_deviation_invalid"},
+        ),
+        ({"rounding_policy_key": "no_such_rule"}, "100", "mg/kg/d", None, {"rounding_unavailable"}),
+        (
+            {"limits": (_DELIVERED,)},
+            "100",
+            "mg/kg/d",
+            None,
+            {"delivered_dose_above_limit"},
+        ),
+    ],
+)
+def test_fail_closed(  # noqa: PLR0917
+    world: World,
+    changes: dict[str, object],
+    daily: str,
+    unit: str,
+    label: str | None,
+    expected: set[str],
+) -> None:
+    _set_content(world, world.ampicillin, **changes)
+    r = world.single_dose.execute(
+        SingleDoseRequest(world.ampicillin, q("3.2", "kg"), q(daily, unit), label)
+    )
+    assert isinstance(r, SingleDoseResult)
+    assert not r.is_usable()
+    assert expected <= codes(r)
+
+
+def _scheme(world: World, version_id: str) -> SingleDoseScheme:
+    scheme = world.repo.get_version(version_id).content.scheme
+    assert isinstance(scheme, SingleDoseScheme)
+    return scheme
+
+
+def _set_content(world: World, version_id: str, **changes: object) -> None:
+    """Change a published version in place, as a corrupted store would."""
+    version = world.repo.versions[version_id]
+    version._content = replace(version.content, **changes)

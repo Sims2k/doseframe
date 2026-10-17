@@ -507,6 +507,14 @@ def _choose_stock(
     stocks: tuple[StockSolution, ...], label: str | None, problems: list[Finding]
 ) -> StockSolution | None:
     if label is None:
+        if not stocks:
+            problems.append(
+                Finding(
+                    "no_stock_solution",
+                    Severity.BLOCK,
+                    "the protocol has no approved stock solution",
+                )
+            )
         return stocks[0] if stocks else None
     for stock in stocks:
         if stock.label == label:
