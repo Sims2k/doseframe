@@ -7,6 +7,7 @@ import { ErrorAlert } from "@/components/error-alert";
 import { Hint } from "@/components/hint";
 import { useCase } from "@/components/providers";
 import { Percent, Q, QuantityField } from "@/components/quantity";
+import { DetailsFold } from "@/components/results";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -70,7 +71,7 @@ export default function CrossCheckPage() {
 
   const rows: [string, React.ReactNode][] = [
     [t("medication"), c.version.medication_name],
-    [t("cross.protocol"), `${c.version.protocol_name} · ${t("version_short", { number: c.version.number })}`],
+    [t("cross.protocol"), c.version.protocol_name],
     [t("weight"), <Q key="w" q={c.weight} />],
     [t("cross.stock"), c.stock?.label ?? "—"],
     [t("preparation.drug_amount"), <Q key="a" q={c.preparation?.drug_amount} />],
@@ -108,6 +109,11 @@ export default function CrossCheckPage() {
           </Table>
         </CardContent>
       </Card>
+      <DetailsFold>
+        <p className="text-sm">
+          {t("prepare.trace", { name: c.version.protocol_name, number: String(c.trace.version_number) })}
+        </p>
+      </DetailsFold>
       <Card>
         <CardHeader>
           <CardTitle>{t("cross.second_title")}</CardTitle>

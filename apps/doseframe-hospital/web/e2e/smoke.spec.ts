@@ -101,9 +101,9 @@ test("check a running perfusor", async ({ page }) => {
   await page.getByLabel(/^Weight$/).fill("2.4");
   await page.getByRole("button", { name: /Continue/ }).click();
   await page.getByRole("button", { name: /Use this version/ }).first().click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByLabel("Rate on the pump").fill("0.10");
-  await page.getByRole("button", { name: "Calculate delivered dose" }).click();
-  await expect(page.getByText("0.0208333 µg/kg/min").first()).toBeVisible();
+  await expect(page.getByTestId("delivered")).toContainText("0.0208333");
 });
 
 test("protocol office: change, four-eyes review, publication", async ({ page }) => {

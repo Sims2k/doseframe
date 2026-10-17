@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDownIcon, CopyIcon, PrinterIcon, RotateCcwIcon } from "lucide-react";
+import { CopyIcon, PrinterIcon, RotateCcwIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,6 +13,7 @@ import { useCase, useLocale } from "@/components/providers";
 import { Percent, Q, QuantityField } from "@/components/quantity";
 import {
   CalculationPath,
+  DetailsFold,
   Facts,
   findingText,
   Findings,
@@ -21,6 +22,7 @@ import {
   preparationFactLines,
   preparationLines,
   UnavailablePanel,
+  usualRangeText,
 } from "@/components/results";
 import { useEscapeBack } from "@/components/stepper";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -30,10 +32,9 @@ import { Card } from "@/components/ui/card";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { UnitSelect } from "@/components/unit-select";
-import type { CalculationOk, CalculationResponse, Match, Quantity, UsualRange } from "@/lib/api";
+import type { CalculationOk, CalculationResponse, Match, Quantity } from "@/lib/api";
 import { formatDecimal, formatQuantity, type Locale } from "@/lib/numbers";
 import { useLiveResult } from "@/lib/use-live-result";
-import { cn } from "@/lib/utils";
 
 type CalculationBody = {
   version_id: string;
@@ -209,7 +210,7 @@ function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Matc
               preparationChanged();
             }}
             conversion={ok?.dose ?? null}
-            hint={ok?.usual_range ? t("prepare.usual", { range: usualRange(ok.usual_range, locale) }) : undefined}
+            hint={ok?.usual_range ? t("prepare.usual", { range: usualRangeText(ok.usual_range, locale) }) : undefined}
             onValue={(value) => {
               setDose(value);
               preparationChanged();
@@ -297,13 +298,6 @@ function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Matc
       </div>
     </div>
   );
-}
-
-/** "0,01–1 µg/kg/min"; both units are named if they differ. */
-function usualRange(range: UsualRange, locale: Locale): string {
-  return range.lower.unit === range.upper.unit
-    ? `${formatDecimal(range.lower.value, locale)}–${formatQuantity(range.upper, locale)}`
-    : `${formatQuantity(range.lower, locale)}–${formatQuantity(range.upper, locale)}`;
 }
 
 /** The two main answers: the rate to set and how to prepare the syringe. */
@@ -441,51 +435,31 @@ function DoseAtSetting({
   );
 }
 
-/**
- * Folded details: the version trace, calculation path and notes. The version appears only here,
- * in the copy and on paper (V2-08); print always shows this part.
- */
+/** Folded details: the version trace, calculation path and notes (V2-08). */
 function Details({ result }: { result: CalculationOk }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const id = useId();
   const preparation = result.preparation;
   return (
-    <div className="rounded-xl border bg-card px-5">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between py-4 text-left text-sm font-medium hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none print:hidden"
-      >
-        {t("result.details_title")}
-        <ChevronDownIcon
-          aria-hidden
-          className={cn("size-4 text-muted-foreground transition-transform", open && "rotate-180")}
-        />
-      </button>
-      <div id={id} className={cn("flex-col gap-4 pb-4 print:flex print:pt-4", open ? "flex" : "hidden")}>
-        <p className="text-sm">
-          {t("prepare.trace", { name: result.version.protocol_name, number: String(result.trace.version_number) })}
-        </p>
-        <Facts
-          rows={[
-            ...(preparation?.shelf_life_note
-              ? [[t("preparation.shelf_life"), preparation.shelf_life_note] as [string, string]]
-              : []),
-            ...result.version.notes.map((n, i) => [i === 0 ? t("notes") : "", n] as [string, string]),
-          ]}
-        />
-        <div className="flex flex-col gap-2 print:hidden">
-          <div className="text-sm font-medium">{t("result.path_title")}</div>
-          <CalculationPath derivation={result.exact_rate} />
-        </div>
-        <Findings findings={result.findings} only={["info"]} />
-        <p className="text-sm text-muted-foreground">{t("prepare.not_checked")}</p>
-        <p className="text-xs text-muted-foreground">{t("result.disclaimer")}</p>
+    <DetailsFold>
+      <p className="text-sm">
+        {t("prepare.trace", { name: result.version.protocol_name, number: String(result.trace.version_number) })}
+      </p>
+      <Facts
+        rows={[
+          ...(preparation?.shelf_life_note
+            ? [[t("preparation.shelf_life"), preparation.shelf_life_note] as [string, string]]
+            : []),
+          ...result.version.notes.map((n, i) => [i === 0 ? t("notes") : "", n] as [string, string]),
+        ]}
+      />
+      <div className="flex flex-col gap-2 print:hidden">
+        <div className="text-sm font-medium">{t("result.path_title")}</div>
+        <CalculationPath derivation={result.exact_rate} />
       </div>
-    </div>
+      <Findings findings={result.findings} only={["info"]} />
+      <p className="text-sm text-muted-foreground">{t("prepare.not_checked")}</p>
+      <p className="text-xs text-muted-foreground">{t("result.disclaimer")}</p>
+    </DetailsFold>
   );
 }
 

@@ -32,7 +32,10 @@ export async function startCalculation(
   if (dose !== undefined) await page.getByLabel("Dosis").fill(dose);
 }
 
-/** Open the check flow for a protocol and enter what the pump and the syringe label show. */
+/**
+ * Open the check flow for a protocol and fill the label step and the panel. Values left out stay
+ * empty: without label values the protocol concentration applies.
+ */
 export async function startCheck(
   page: Page,
   {
@@ -43,20 +46,25 @@ export async function startCheck(
     labelAmount,
     labelVolume,
     prescribed,
+    runningFor,
   }: {
     medication?: string;
     weight: string;
     protocol: string;
-    rate: string;
+    rate?: string;
     labelAmount?: string;
     labelVolume?: string;
     prescribed?: string;
+    runningFor?: string;
   },
 ) {
   await chooseProtocol(page, "/check", medication, weight, protocol);
-  await page.getByLabel("Laufrate an der Pumpe").fill(rate);
   if (labelAmount !== undefined) await page.getByLabel("Wirkstoffmenge laut Etikett").fill(labelAmount);
   if (labelVolume !== undefined) await page.getByLabel("Endvolumen laut Etikett").fill(labelVolume);
+  await page.getByRole("button", { name: "Weiter", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Laufenden Perfusor prüfen" })).toBeVisible();
+  if (rate !== undefined) await page.getByLabel("Laufrate an der Pumpe").fill(rate);
+  if (runningFor !== undefined) await page.getByLabel("läuft seit").fill(runningFor);
   if (prescribed !== undefined) await page.getByLabel("Verordnete Dosis").fill(prescribed);
 }
 

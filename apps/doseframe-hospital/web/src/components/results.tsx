@@ -1,14 +1,15 @@
 "use client";
 
-import { AlertTriangle, Ban, Info } from "lucide-react";
+import { AlertTriangle, Ban, ChevronDownIcon, Info } from "lucide-react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Hint } from "@/components/hint";
 import { useLocale } from "@/components/providers";
 import { Q } from "@/components/quantity";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import type { Derivation, Finding, Preparation, Quantity, Unavailable } from "@/lib/api";
+import type { Derivation, Finding, Preparation, Quantity, Unavailable, UsualRange } from "@/lib/api";
 import { formatDateTime } from "@/lib/dates";
-import { formatQuantity, type Locale, localizeNumbers, localizeParams } from "@/lib/numbers";
+import { formatDecimal, formatQuantity, type Locale, localizeNumbers, localizeParams } from "@/lib/numbers";
 import { cn } from "@/lib/utils";
 
 const ALERT = { block: "destructive", warn: "warning", info: "default" } as const;
@@ -258,4 +259,41 @@ export function preparationLines(
           : `${t("preparation.dilute", { substance: step.substance })} ${q(step.volume)}${step.concentration ? ` → ${q(step.concentration)}` : ""}`;
     return `${index + 1}. ${text}`;
   });
+}
+
+/** "0,01–1 µg/kg/min"; both units are named if they differ. */
+export function usualRangeText(range: UsualRange, locale: Locale): string {
+  return range.lower.unit === range.upper.unit
+    ? `${formatDecimal(range.lower.value, locale)}–${formatQuantity(range.upper, locale)}`
+    : `${formatQuantity(range.lower, locale)}–${formatQuantity(range.upper, locale)}`;
+}
+
+/**
+ * The folded "Details" of a result. The version trace and notes inside appear only here, in the
+ * copy and on paper (V2-08); print always shows this part.
+ */
+export function DetailsFold({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <div className="rounded-xl border bg-card px-5">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-full items-center justify-between py-4 text-left text-sm font-medium hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none print:hidden"
+      >
+        {t("result.details_title")}
+        <ChevronDownIcon
+          aria-hidden
+          className={cn("size-4 text-muted-foreground transition-transform", open && "rotate-180")}
+        />
+      </button>
+      <div id={id} className={cn("flex-col gap-4 pb-4 print:flex print:pt-4", open ? "flex" : "hidden")}>
+        {children}
+      </div>
+    </div>
+  );
 }
