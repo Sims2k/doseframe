@@ -116,6 +116,9 @@ class MemoryRepository:
         self.devices[change.profile.id] = change.profile
         self.device_changes.append(change)
 
+    def delete_device_profile_for_test(self, profile_id: str) -> None:
+        del self.devices[profile_id]
+
     def device_profile_history(self, profile_id: str) -> list[DeviceProfileChange]:
         return [c for c in self.device_changes if c.profile.id == profile_id]
 

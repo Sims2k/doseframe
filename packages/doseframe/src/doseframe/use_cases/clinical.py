@@ -17,11 +17,16 @@ from doseframe.protocols import (
     InfusionScheme,
     Medication,
     ProtocolVersion,
+    SingleDoseOutcome,
+    SingleDoseScheme,
+    SingleDoseSetup,
     StockSolution,
     VersionContent,
     Workflow,
+    evaluate_single_dose,
     usual_range,
 )
+from doseframe.protocols.single_dose import delivered_daily_dose
 from doseframe.rounding import RoundingPolicyRegistry, UnknownRoundingPolicyError
 from doseframe.units import (
     IncompatibleUnitError,
@@ -45,6 +50,7 @@ from doseframe.use_cases.results import (
     ConcentrationSource,
     ProtocolMatch,
     ReverseCheckResult,
+    SingleDoseResult,
     Unavailable,
     VersionRef,
 )
@@ -275,6 +281,107 @@ class CalculateRateUseCase:
             dose_views=views(dose_at_setting.value if dose_at_setting else None, content),
             findings=findings,
         )
+
+
+@dataclass(frozen=True, slots=True)
+class SingleDoseRequest:
+    version_id: str
+    weight: Quantity
+    daily_dose: Quantity
+    stock_label: str | None = None
+
+
+class CalculateSingleDoseUseCase:
+    """Facade for a divided daily dose: gate, workflow, conversion, shared evaluation, checks."""
+
+    def __init__(
+        self,
+        repo: ProtocolRepository,
+        gate: AvailabilityGate,
+        registry: RoundingPolicyRegistry,
+        chain: CheckChain,
+        clock: Clock,
+    ) -> None:
+        self._repo = repo
+        self._gate = gate
+        self._registry = registry
+        self._chain = chain
+        self._clock = clock
+
+    def execute(self, request: SingleDoseRequest) -> SingleDoseResult | Unavailable:
+        try:
+            version = self._gate.ensure_usable(request.version_id)
+        except VersionUnusableError as exc:
+            return exc.unavailable
+        wrong = require_workflow(version, Workflow.SINGLE_DOSE, self._gate.fallback_note)
+        if wrong:
+            return wrong
+        content = version.content
+        scheme = cast(SingleDoseScheme, content.scheme)
+        problems: list[Finding] = []
+        weight, entered = request.weight, request.daily_dose
+        daily = to_protocol_unit(entered, content.dose_unit)
+        stock = _choose_stock(scheme.stock_solutions, request.stock_label, problems)
+        outcome: SingleDoseOutcome | None = None
+        if stock is not None and daily.unit == content.dose_unit:
+            outcome = evaluate_single_dose(
+                scheme,
+                stock,
+                daily,
+                weight,
+                self._setup(content),
+                content.max_rounding_deviation_pct,
+            )
+            problems += outcome.findings
+        rounded = outcome.rounded if outcome is not None else None
+        delivered = (
+            delivered_daily_dose(rounded, scheme.doses_per_day, weight, content.dose_unit)
+            if rounded is not None
+            else None
+        )
+        withdrawal = outcome.rounded_volume if outcome is not None and rounded is not None else None
+        ctx = CheckContext(
+            mode=CheckMode.CALCULATION,
+            today=self._clock.today(),
+            expected_dose_unit=content.dose_unit,
+            weight_scope=content.weight_scope,
+            weight=weight,
+            dose=daily,
+            delivered_dose=delivered,
+            withdrawal_volume=withdrawal,
+            limits=content.limits,
+            device=None,  # the syringe was checked by evaluate_single_dose; there is no pump rate
+            review_due=content.review_due,
+            problems=tuple(problems),
+        )
+        findings = tuple(f for f in self._chain.run(ctx) if f.code != "device_not_on_file")
+        return SingleDoseResult(
+            version=version_ref(self._repo, version, self._clock),
+            weight=weight,
+            daily_dose_entered=entered,
+            daily_dose=daily,
+            stock=stock,
+            exact=outcome.exact if outcome is not None else None,
+            exact_volume=outcome.exact_volume if outcome is not None else None,
+            rounded=rounded,
+            rounded_volume=outcome.rounded_volume if outcome is not None else None,
+            deviation_pct=outcome.deviation_pct if outcome is not None else None,
+            preparation=outcome.preparation if outcome is not None else None,
+            usual_range=usual_range(content.limits),
+            findings=findings,
+        )
+
+    def _setup(self, content: VersionContent) -> SingleDoseSetup | None:
+        try:
+            rounding = self._registry.get(content.rounding_policy_key)
+        except UnknownRoundingPolicyError:
+            return None
+        device = (
+            self._repo.get_device_profile(content.device_profile_id)
+            if content.device_profile_id
+            else None
+        )
+        return SingleDoseSetup(rounding, device)
 
 
 @dataclass(frozen=True, slots=True)

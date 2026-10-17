@@ -43,6 +43,7 @@ from doseframe.units import unit
 from doseframe.use_cases import (
     AvailabilityGate,
     CalculateRateUseCase,
+    CalculateSingleDoseUseCase,
     CheckRunningPerfusorUseCase,
     MatchProtocolsUseCase,
     ProtocolOffice,
@@ -66,6 +67,7 @@ class World:
     office: ProtocolOffice
     match: MatchProtocolsUseCase
     calculate: CalculateRateUseCase
+    single_dose: CalculateSingleDoseUseCase
     check: CheckRunningPerfusorUseCase
     chain: CheckChain
     adrenaline_low: str = ""
@@ -97,6 +99,7 @@ def build_world(today: date = TODAY) -> World:
         office=ProtocolOffice(repo, users, clock, registry),
         match=MatchProtocolsUseCase(repo, clock),
         calculate=CalculateRateUseCase(repo, gate, registry, chain, clock),
+        single_dose=CalculateSingleDoseUseCase(repo, gate, registry, chain, clock),
         check=CheckRunningPerfusorUseCase(repo, gate, chain, clock),
         chain=chain,
     )

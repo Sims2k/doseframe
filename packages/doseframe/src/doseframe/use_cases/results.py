@@ -9,7 +9,14 @@ from enum import StrEnum
 
 from doseframe.calculation import Derivation, InfusedEstimate
 from doseframe.findings import Finding, blocking
-from doseframe.protocols import Preparation, Range, StockSolution, WeightScope, Workflow
+from doseframe.protocols import (
+    DosePreparation,
+    Preparation,
+    Range,
+    StockSolution,
+    WeightScope,
+    Workflow,
+)
 from doseframe.units import Quantity, Unit
 
 
@@ -68,6 +75,29 @@ class CalculationResult:
     def is_usable(self) -> bool:
         """False when any finding blocks; then no number may be shown."""
         return not blocking(self.findings) and self.exact_rate is not None
+
+
+@dataclass(frozen=True, slots=True)
+class SingleDoseResult:
+    """A divided daily dose: the exact amount, the amount that can be drawn up, the deviation."""
+
+    version: VersionRef
+    weight: Quantity
+    daily_dose_entered: Quantity
+    daily_dose: Quantity
+    stock: StockSolution | None
+    exact: Derivation | None
+    exact_volume: Quantity | None
+    rounded: Quantity | None
+    rounded_volume: Quantity | None
+    deviation_pct: Decimal | None
+    preparation: DosePreparation | None
+    usual_range: Range | None
+    findings: tuple[Finding, ...]
+
+    def is_usable(self) -> bool:
+        """False when any finding blocks; then no number may be shown."""
+        return not blocking(self.findings) and self.rounded is not None
 
 
 class ConcentrationSource(StrEnum):
