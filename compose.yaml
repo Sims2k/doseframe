@@ -1,0 +1,18 @@
+services:
+  api:
+    build: .
+    environment:
+      DOSEFRAME_SECRET_KEY: ${DOSEFRAME_SECRET_KEY:?set it in .env}
+      DOSEFRAME_WARD_ACCESS_TOKEN: ${DOSEFRAME_WARD_ACCESS_TOKEN:-}
+      DOSEFRAME_SEED_DEV_ACCOUNTS: "true"
+      DOSEFRAME_DISPOSABLE_DATABASE: "true"
+    volumes: ["doseframe-data:/data"]
+  web:
+    build:
+      context: apps/doseframe-hospital/web
+      args: { DOSEFRAME_API_URL: "http://api:8080" }
+    environment: { DOSEFRAME_API_URL: "http://api:8080" }
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+volumes:
+  doseframe-data: {}

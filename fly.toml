@@ -1,0 +1,24 @@
+app = "doseframe-api"
+primary_region = "fra"
+
+[env]
+  DOSEFRAME_SECURE_COOKIES = "true"
+  DOSEFRAME_SEED_DEV_ACCOUNTS = "false"
+  DOSEFRAME_DISPOSABLE_DATABASE = "true"
+
+[[mounts]]
+  source = "doseframe_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/api/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
