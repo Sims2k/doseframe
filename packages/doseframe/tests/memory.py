@@ -19,6 +19,8 @@ from doseframe.protocols import (
     Medication,
     Protocol,
     ProtocolVersion,
+    StateName,
+    VersionContent,
 )
 from doseframe.use_cases import NotFoundError, RepositoryUnavailableError
 
@@ -73,6 +75,24 @@ class MemoryRepository:
 
     def add_protocol(self, protocol: Protocol) -> None:
         self.protocols[protocol.id] = protocol
+
+    def add_protocol_for_test(
+        self, medication_id: str, name: str, content: VersionContent
+    ) -> ProtocolVersion:
+        """Store a published version directly, bypassing approval (matching tests only)."""
+        protocol = Protocol(self.new_id(), medication_id, name)
+        self.protocols[protocol.id] = protocol
+        version = ProtocolVersion(
+            id=self.new_id(),
+            protocol_id=protocol.id,
+            number=1,
+            author="test",
+            content=content,
+            state=StateName.PUBLISHED,
+            effective_from=date(2000, 1, 1),
+        )
+        self.versions[version.id] = version
+        return version
 
     def versions_of(self, protocol_id: str) -> list[ProtocolVersion]:
         self._check()

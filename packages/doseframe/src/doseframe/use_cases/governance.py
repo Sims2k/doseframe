@@ -23,6 +23,7 @@ from doseframe.protocols import (
     PermissionDeniedError,
     Protocol,
     ProtocolVersion,
+    SingleDoseSetup,
     StateName,
     UserRole,
     VersionContent,
@@ -248,7 +249,10 @@ class ProtocolOffice:
             user_id,
             version_id,
             lambda v, actor: v.submit(
-                actor, at=self._clock.now(), rounding_keys=self._registry.keys()
+                actor,
+                at=self._clock.now(),
+                rounding_keys=self._registry.keys(),
+                setup=self._setup(v.content),
             ),
         )
 
@@ -270,6 +274,7 @@ class ProtocolOffice:
                 today=self._clock.today(),
                 at=self._clock.now(),
                 rounding_keys=self._registry.keys(),
+                setup=self._setup(v.content),
             ),
         )
         with self._repo.transaction():
@@ -307,8 +312,20 @@ class ProtocolOffice:
     # --- helpers ----------------------------------------------------------------------------
 
     def _evaluate(self, content: VersionContent) -> Evaluation:
-        findings = content.validate(self._registry.keys())
-        return Evaluation(tuple(findings), tuple(content.evaluate_cases()))
+        setup = self._setup(content)
+        findings = content.validate(self._registry.keys(), setup)
+        return Evaluation(tuple(findings), tuple(content.evaluate_cases(setup)))
+
+    def _setup(self, content: VersionContent) -> SingleDoseSetup | None:
+        """The protocol's rounding rule and device, for single-dose evaluation at approval."""
+        if content.rounding_policy_key not in self._registry.keys():  # noqa: SIM118
+            return None
+        device = (
+            self._repo.get_device_profile(content.device_profile_id)
+            if content.device_profile_id
+            else None
+        )
+        return SingleDoseSetup(self._registry.get(content.rounding_policy_key), device)
 
     def _transition(self, user_id: str, version_id: str, action: _Action) -> ProtocolVersion:
         actor = self._actor(user_id)

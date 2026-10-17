@@ -3,8 +3,20 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from decimal import Decimal
+from typing import Any
 
-from support import CASE_A, CASE_A_REVERSE, ROUNDING_KEYS, adrenaline_content, q
+from support import (
+    AMPICILLIN_100,
+    AMPICILLIN_CASE,
+    CASE_A,
+    CASE_A_REVERSE,
+    ROUNDING_KEYS,
+    SYRINGE_2ML,
+    adrenaline_content,
+    ampicillin_content,
+    q,
+)
 
 from doseframe.findings import Severity
 from doseframe.protocols import (
@@ -18,6 +30,8 @@ from doseframe.protocols import (
     usual_range,
 )
 from doseframe.protocols.device import Range
+from doseframe.protocols.single_dose import SingleDoseSetup
+from doseframe.rounding import NearestStepRounding
 from doseframe.units import Quantity, Role, unit
 
 WARN = Limit(
@@ -206,3 +220,70 @@ def test_usual_units_must_fit_the_dose_unit() -> None:
 def test_usual_range_reads_the_warn_limit() -> None:
     assert usual_range((WARN, BLOCK)) == Range(q("0.01", "µg/kg/min"), q("1", "µg/kg/min"))
     assert usual_range((BLOCK,)) is None
+
+
+SETUP = SingleDoseSetup(NearestStepRounding(floor_one_step=False), SYRINGE_2ML)
+
+
+def sd_codes(setup: SingleDoseSetup | None = SETUP, **changes: Any) -> set[str]:
+    return {
+        f.code for f in ampicillin_content(**changes).validate(ROUNDING_KEYS, setup) if f.blocks
+    }
+
+
+def case(weight: str, daily: str, amount: str, volume: str) -> ReferenceCase:
+    return ReferenceCase(
+        CaseDirection.DAILY_DOSE_TO_ADMINISTRATION,
+        q(weight, "kg"),
+        q(daily, "mg/kg/d"),
+        q(amount, "mg"),
+        stock_label=AMPICILLIN_100.label,
+        expected_volume=q(volume, "ml"),
+    )
+
+
+def test_ampicillin_content_is_valid() -> None:
+    assert sd_codes() == set()
+
+
+def test_wrong_amount_fails() -> None:  # AT-32
+    cases = (replace(AMPICILLIN_CASE, expected=q("100", "mg")),)
+    assert "reference_case_failed" in sd_codes(reference_cases=cases)
+
+
+def test_wrong_or_missing_volume_fails() -> None:  # AT-32
+    wrong = (replace(AMPICILLIN_CASE, expected_volume=q("1.0", "ml")),)
+    assert "reference_case_failed" in sd_codes(reference_cases=wrong)
+    missing = (replace(AMPICILLIN_CASE, expected_volume=None),)
+    assert "reference_case_volume_missing" in sd_codes(reference_cases=missing)
+
+
+def test_arithmetically_right_but_over_capacity_fails() -> None:  # P-03
+    assert "reference_case_failed" in sd_codes(reference_cases=(case("9", "100", "300", "3"),))
+
+
+def test_excessive_deviation_case_fails() -> None:  # P-03
+    assert "reference_case_failed" in sd_codes(reference_cases=(case("0.4", "50", "10", "0.1"),))
+
+
+def test_case_above_a_hard_dose_limit_fails() -> None:
+    assert "reference_case_failed" in sd_codes(reference_cases=(case("1", "500", "170", "1.7"),))
+
+
+def test_single_dose_needs_a_valid_maximum_deviation() -> None:
+    assert "rounding_deviation_missing" in sd_codes(max_rounding_deviation_pct=None)
+    for bad in (Decimal("0"), Decimal("-5"), Decimal("101"), Decimal("NaN"), Decimal("Infinity")):
+        assert "rounding_deviation_invalid" in sd_codes(max_rounding_deviation_pct=bad)
+
+
+def test_rate_cases_are_refused_on_a_single_dose_protocol() -> None:
+    assert "reference_case_direction" in sd_codes(reference_cases=(CASE_A,))
+
+
+def test_reference_weights_in_grams_are_refused_for_single_doses() -> None:  # P-07
+    grams = replace(AMPICILLIN_CASE, weight=Quantity.of("3200", "g", Role.WEIGHT))
+    assert "weight_unit_not_kg" in sd_codes(reference_cases=(grams,))
+
+
+def test_without_setup_the_case_fails() -> None:
+    assert "reference_case_failed" in sd_codes(setup=None)

@@ -25,8 +25,9 @@ from doseframe.protocols.errors import (
 )
 from doseframe.protocols.limits import Limit, LimitTarget, WeightScope
 from doseframe.protocols.model import Actor, UserRole
-from doseframe.protocols.reference import CaseResult, ReferenceCase
-from doseframe.protocols.schemes import PreparationScheme
+from doseframe.protocols.reference import CaseDirection, CaseResult, ReferenceCase
+from doseframe.protocols.schemes import PreparationScheme, Workflow
+from doseframe.protocols.single_dose import SingleDoseSetup, syringe_findings
 from doseframe.units import Role, Unit, is_allowed, unit
 
 # --- content -------------------------------------------------------------------------------
@@ -50,10 +51,17 @@ class VersionContent:
     usual_dose_units: tuple[Unit, ...] = ()
     max_rounding_deviation_pct: Decimal | None = None
 
-    def evaluate_cases(self) -> list[CaseResult]:
-        return [case.evaluate(self.scheme, self.dose_unit) for case in self.reference_cases]
+    def evaluate_cases(self, setup: SingleDoseSetup | None = None) -> list[CaseResult]:
+        return [self._evaluate_case(case, setup) for case in self.reference_cases]
 
-    def validate(self, rounding_keys: Collection[str]) -> list[Finding]:
+    def _evaluate_case(self, case: ReferenceCase, setup: SingleDoseSetup | None) -> CaseResult:
+        return case.evaluate(
+            self.scheme, self.dose_unit, setup, self.limits, self.max_rounding_deviation_pct
+        )
+
+    def validate(
+        self, rounding_keys: Collection[str], setup: SingleDoseSetup | None = None
+    ) -> list[Finding]:
         """All findings about this content. Any BLOCK prevents submission and approval."""
         findings = list(self.scheme.validate())
         findings += self._validate_units()
@@ -63,7 +71,9 @@ class VersionContent:
         findings += limit_findings
         if not limit_findings:
             findings += self._validate_plausibility()
-        findings += self._validate_cases(check_scope=not scope_findings)
+        findings += self._validate_cases(check_scope=not scope_findings, setup=setup)
+        if self.scheme.workflow is Workflow.SINGLE_DOSE:
+            findings += self._validate_single_dose(setup)
         if self.rounding_policy_key not in rounding_keys:
             findings.append(
                 _block(
@@ -178,7 +188,25 @@ class VersionContent:
             )
         return findings
 
-    def _validate_cases(self, *, check_scope: bool) -> list[Finding]:
+    def _validate_single_dose(self, setup: SingleDoseSetup | None) -> list[Finding]:
+        maximum = self.max_rounding_deviation_pct
+        findings: list[Finding] = []
+        if maximum is None:
+            findings.append(
+                _block("rounding_deviation_missing", "a maximum rounding deviation is required")
+            )
+        elif not (maximum.is_finite() and Decimal(0) < maximum <= Decimal(100)):
+            findings.append(
+                _block(
+                    "rounding_deviation_invalid",
+                    "the maximum rounding deviation is above 0 and at most 100 %",
+                )
+            )
+        if setup is not None:
+            findings += syringe_findings(setup.device)
+        return findings
+
+    def _validate_cases(self, *, check_scope: bool, setup: SingleDoseSetup | None) -> list[Finding]:
         if not self.reference_cases:
             return [_block("no_reference_case", "at least one reference case is required")]
         findings: list[Finding] = []
@@ -192,6 +220,27 @@ class VersionContent:
                     )
                 )
                 continue
+            if case.direction.workflow is not self.scheme.workflow:
+                findings.append(
+                    _block(
+                        "reference_case_direction",
+                        f"case {index}: direction does not fit this protocol",
+                        case=str(index),
+                    )
+                )
+                continue
+            if (
+                case.direction is CaseDirection.DAILY_DOSE_TO_ADMINISTRATION
+                and case.expected_volume is None
+            ):
+                findings.append(
+                    _block(
+                        "reference_case_volume_missing",
+                        f"case {index}: the expected volume is required",
+                        case=str(index),
+                    )
+                )
+                continue
             if not case.units_fit(self.dose_unit):
                 findings.append(
                     _block("reference_case_units", f"case {index}: units", case=str(index))
@@ -201,7 +250,7 @@ class VersionContent:
                 findings.append(
                     _block("reference_case_out_of_scope", f"case {index}", case=str(index))
                 )
-            result = case.evaluate(self.scheme, self.dose_unit)
+            result = self._evaluate_case(case, setup)
             if not result.passed:
                 findings.append(
                     _block(
@@ -496,14 +545,21 @@ class ProtocolVersion:
         self._change_reason = change_reason
         self._record(EventKind.EDITED, at, actor.user_id)
 
-    def submit(self, actor: Actor, *, at: datetime, rounding_keys: Collection[str]) -> None:
+    def submit(
+        self,
+        actor: Actor,
+        *,
+        at: datetime,
+        rounding_keys: Collection[str],
+        setup: SingleDoseSetup | None = None,
+    ) -> None:
         self._require_author(actor, "submit")
         if self.based_on is not None and not self._change_reason.strip():
             raise GuardFailedError(
                 "a reason for the change is required",
                 [_block("missing_field", "change reason", field="change_reason")],
             )
-        blocking = [f for f in self._content.validate(rounding_keys) if f.blocks]
+        blocking = [f for f in self._content.validate(rounding_keys, setup) if f.blocks]
         if blocking:
             raise GuardFailedError("the version is not complete or not consistent", blocking)
         self._move(self._state.submit(self), EventKind.SUBMITTED, at, actor.user_id)
@@ -524,11 +580,12 @@ class ProtocolVersion:
         today: date,
         at: datetime,
         rounding_keys: Collection[str],
+        setup: SingleDoseSetup | None = None,
     ) -> None:
         """Guard G1: another person with the approver role, complete data, all cases pass."""
         next_state = self._state.approve(self)
         self._require_reviewer(reviewer, "approve")
-        blocking = [f for f in self._content.validate(rounding_keys) if f.blocks]
+        blocking = [f for f in self._content.validate(rounding_keys, setup) if f.blocks]
         if blocking:
             raise GuardFailedError("the version does not pass guard G1", blocking)
         if effective_from < today:

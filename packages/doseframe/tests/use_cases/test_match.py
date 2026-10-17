@@ -2,13 +2,23 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import timedelta
+from typing import cast
 
 import pytest
-from support import APPROVER, EDITOR, EDITOR_2, q
+from support import (
+    AMPICILLIN_100,
+    APPROVER,
+    EDITOR,
+    EDITOR_2,
+    adrenaline_content,
+    q,
+)
 from world import World, build_world, medication_id
 
-from doseframe.protocols import StateName, Workflow
+from doseframe.protocols import InfusionScheme, StateName, Workflow
+from doseframe.units import unit
 from doseframe.use_cases import CalculationRequest, Unavailable, UnusableReason
 from doseframe.use_cases.gate import require_workflow
 
@@ -113,8 +123,33 @@ def test_review_overdue_is_flagged_but_still_calculates(world: World) -> None:
 def test_medications_in_use(world: World) -> None:
     assert [m.name for m in world.match.medications_in_use()] == [
         "Adrenalin",
+        "Ampicillin",
+        "Coffeincitrat",
         "Example drug B",
         "Insulin",
     ]
     world.office.withdraw(APPROVER.user_id, world.insulin, reason="x", fallback_note="")
     assert "Insulin" not in [m.name for m in world.match.medications_in_use()]
+
+
+def test_single_dose_protocol_is_matched(world: World) -> None:  # P-06
+    matches = world.match.execute(medication_id(world, "Ampicillin"), q("3.2", "kg"))
+    assert [m.version.workflow for m in matches] == [Workflow.SINGLE_DOSE]
+    assert matches[0].concentration is None
+    assert matches[0].reference_dose is None
+
+
+def test_a_medication_with_both_workflows(world: World) -> None:
+    medication = medication_id(world, "Ampicillin")
+    infusion = adrenaline_content(
+        scheme=replace(
+            cast(InfusionScheme, adrenaline_content().scheme), stock_solutions=(AMPICILLIN_100,)
+        ),
+        dose_unit=unit("mg/kg/h"),
+        reference_cases=(),
+        limits=(),
+    )
+    # an infusion protocol on the same medication is out of scope for the seed: matching only
+    world.repo.add_protocol_for_test(medication, "Ampicillin infusion", infusion)
+    workflows = {m.version.workflow for m in world.match.execute(medication, q("3.2", "kg"))}
+    assert workflows == {Workflow.SINGLE_DOSE, Workflow.INFUSION}

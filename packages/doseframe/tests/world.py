@@ -13,8 +13,12 @@ from support import (
     EDITOR,
     EDITOR_2,
     INSULIN_U100,
+    SYRINGE_1ML,
+    SYRINGE_2ML,
     TODAY,
     adrenaline_content,
+    ampicillin_content,
+    caffeine_content,
     q,
 )
 
@@ -68,6 +72,8 @@ class World:
     adrenaline_high: str = ""
     individual: str = ""
     insulin: str = ""
+    ampicillin: str = ""
+    caffeine: str = ""
 
     def publish(self, medication_id: str, name: str, content: VersionContent) -> str:
         version = self.office.create_protocol(
@@ -108,6 +114,16 @@ def build_world(today: date = TODAY) -> World:
         EDITOR.user_id, name="Insulin", active_ingredient="Insulin human"
     )
     world.insulin = world.publish(insulin.id, "Insulin, two-step", _insulin())
+    world.office.save_device_profile(EDITOR.user_id, SYRINGE_2ML)
+    world.office.save_device_profile(EDITOR.user_id, SYRINGE_1ML)
+    ampicillin = world.office.create_medication(
+        EDITOR.user_id, name="Ampicillin", active_ingredient="Ampicillin"
+    )
+    world.ampicillin = world.publish(ampicillin.id, "Ampicillin, divided", ampicillin_content())
+    caffeine = world.office.create_medication(
+        EDITOR.user_id, name="Coffeincitrat", active_ingredient="Coffeincitrat"
+    )
+    world.caffeine = world.publish(caffeine.id, "Coffeincitrat, divided", caffeine_content())
     return world
 
 

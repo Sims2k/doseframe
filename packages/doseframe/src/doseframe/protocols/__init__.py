@@ -34,6 +34,11 @@ from doseframe.protocols.schemes import (
     Workflow,
     default_schemes,
 )
+from doseframe.protocols.single_dose import (
+    SingleDoseOutcome,
+    SingleDoseSetup,
+    evaluate_single_dose,
+)
 from doseframe.protocols.version import (
     EventKind,
     LifecycleEvent,
@@ -73,7 +78,9 @@ __all__ = [
     "Range",
     "ReferenceCase",
     "SchemeRegistry",
+    "SingleDoseOutcome",
     "SingleDoseScheme",
+    "SingleDoseSetup",
     "StandardConcentrationScheme",
     "StateName",
     "StepKind",
@@ -86,6 +93,7 @@ __all__ = [
     "activate_due",
     "default_schemes",
     "diff_contents",
+    "evaluate_single_dose",
     "flatten",
     "usual_range",
 ]

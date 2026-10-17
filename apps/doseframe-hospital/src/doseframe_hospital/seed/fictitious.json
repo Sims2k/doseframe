@@ -131,7 +131,9 @@
                 "expected": {
                   "value": "0.096",
                   "unit": "ml/h"
-                }
+                },
+                "stock_label": null,
+                "expected_volume": null
               },
               {
                 "direction": "rate_to_dose",
@@ -146,7 +148,9 @@
                 "expected": {
                   "value": "0.020833",
                   "unit": "µg/kg/min"
-                }
+                },
+                "stock_label": null,
+                "expected_volume": null
               }
             ],
             "review_due": "2027-10-01",
@@ -240,7 +244,9 @@
                 "expected": {
                   "value": "0.2",
                   "unit": "ml/h"
-                }
+                },
+                "stock_label": null,
+                "expected_volume": null
               },
               {
                 "direction": "dose_to_rate",
@@ -255,7 +261,9 @@
                 "expected": {
                   "value": "0.1",
                   "unit": "ml/h"
-                }
+                },
+                "stock_label": null,
+                "expected_volume": null
               }
             ],
             "review_due": "2027-10-01",
@@ -367,7 +375,9 @@
                 "expected": {
                   "value": "0.1",
                   "unit": "IU/kg/h"
-                }
+                },
+                "stock_label": null,
+                "expected_volume": null
               }
             ],
             "review_due": "2027-10-01",
@@ -467,7 +477,9 @@
                 "expected": {
                   "value": "0.1",
                   "unit": "µg/kg/min"
-                }
+                },
+                "stock_label": null,
+                "expected_volume": null
               }
             ],
             "review_due": "2027-10-01",
@@ -539,7 +551,9 @@
                 "direction": "dose_to_rate",
                 "weight": {"value": "2", "unit": "kg"},
                 "input": {"value": "0.1", "unit": "mg/kg/h"},
-                "expected": {"value": "0.2", "unit": "ml/h"}
+                "expected": {"value": "0.2", "unit": "ml/h"},
+                "stock_label": null,
+                "expected_volume": null
               }
             ],
             "review_due": "2027-10-01",
