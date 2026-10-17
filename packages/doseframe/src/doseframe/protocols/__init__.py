@@ -19,12 +19,14 @@ from doseframe.protocols.limits import Limit, LimitTarget, WeightScope, usual_ra
 from doseframe.protocols.model import Actor, Medication, Protocol, UserRole
 from doseframe.protocols.reference import CaseDirection, CaseResult, ReferenceCase
 from doseframe.protocols.schemes import (
+    DosePreparation,
     IndividualPreparationScheme,
     InfusionScheme,
     Preparation,
     PreparationScheme,
     PreparationStep,
     SchemeRegistry,
+    SingleDoseScheme,
     StandardConcentrationScheme,
     StepKind,
     StockSolution,
@@ -48,6 +50,7 @@ __all__ = [
     "CaseResult",
     "DeviceProfile",
     "DeviceProfileChange",
+    "DosePreparation",
     "EventKind",
     "FieldChange",
     "GovernanceError",
@@ -70,6 +73,7 @@ __all__ = [
     "Range",
     "ReferenceCase",
     "SchemeRegistry",
+    "SingleDoseScheme",
     "StandardConcentrationScheme",
     "StateName",
     "StepKind",

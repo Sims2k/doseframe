@@ -16,11 +16,14 @@ from typing import ClassVar
 
 from doseframe.calculation import (
     CalculationStrategy,
+    DividedDailyDoseStrategy,
     IndividualPreparationStrategy,
+    SingleDoseStrategy,
     StandardConcentrationStrategy,
     StructuralError,
     TwoStepPreparationStrategy,
 )
+from doseframe.calculation.relation import require_positive
 from doseframe.findings import UNIT_ROLE, Finding, Severity
 from doseframe.units import Quantity, Role, Unit, UnitError, is_allowed
 
@@ -80,6 +83,16 @@ class Preparation:
         for volume in draws[1:]:
             total = total + volume
         return total
+
+
+@dataclass(frozen=True, slots=True)
+class DosePreparation:
+    """How one dose is drawn up from a made-up product, such as 110 mg from 100 mg/ml = 1.1 ml."""
+
+    stock: StockSolution
+    amount: Quantity
+    volume: Quantity
+    steps: tuple[PreparationStep, ...]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -363,6 +376,45 @@ class TwoStepPreparationScheme(InfusionScheme):
         return findings
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SingleDoseScheme(PreparationScheme):
+    """A divided daily dose drawn neat from a made-up product (for example 100 mg/ml).
+
+    `diluent` names the solvent the product is made up with; the dose itself is not diluted.
+    """
+
+    key: ClassVar[str] = "single_dose"
+    workflow: ClassVar[Workflow] = Workflow.SINGLE_DOSE
+
+    doses_per_day: int
+
+    def create_strategy(self) -> SingleDoseStrategy:
+        return DividedDailyDoseStrategy(self.doses_per_day)
+
+    def prepare_dose(self, amount: Quantity, stock: StockSolution) -> DosePreparation:
+        self._require_known(stock)
+        require_positive(amount, Role.DRUG_AMOUNT, "amount")
+        mismatch = _check_amount_matches(amount, stock)
+        if mismatch:
+            raise StructuralError("stock_does_not_match", mismatch[0].message)
+        volume = (amount / stock.strength).to("ml")
+        step = PreparationStep(StepKind.DRAW, stock.label, volume, amount=amount)
+        return DosePreparation(stock, amount, volume, (step,))
+
+    def validate(self) -> list[Finding]:
+        findings = PreparationScheme.validate(self)  # not super(): see PreparationScheme.validate
+        if type(self.doses_per_day) is not int or self.doses_per_day < 1:
+            findings.append(
+                Finding(
+                    "not_positive",
+                    Severity.BLOCK,
+                    "doses_per_day must be a positive integer",
+                    {"field": "doses_per_day"},
+                )
+            )
+        return findings
+
+
 # --- helpers --------------------------------------------------------------------------------
 
 
@@ -493,12 +545,13 @@ class SchemeRegistry:
 
 
 def default_schemes() -> SchemeRegistry:
-    """The three schemes shipped with the framework."""
+    """The schemes shipped with the framework."""
     registry = SchemeRegistry()
     for scheme in (
         StandardConcentrationScheme,
         IndividualPreparationScheme,
         TwoStepPreparationScheme,
+        SingleDoseScheme,
     ):
         registry.register(scheme)
     return registry
