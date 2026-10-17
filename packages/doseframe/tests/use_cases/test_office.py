@@ -233,5 +233,6 @@ def test_office_blocks_approval_when_the_syringe_profile_is_missing(
         name="Y",
         content=ampicillin_content(device_profile_id="nowhere"),
     )
-    with pytest.raises(GuardFailedError):
+    with pytest.raises(GuardFailedError) as refused:
         world.office.submit(EDITOR.user_id, draft.id)
+    assert "syringe_profile_missing" in {f.code for f in refused.value.findings}

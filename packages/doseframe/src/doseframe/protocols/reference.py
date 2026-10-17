@@ -88,6 +88,8 @@ class ReferenceCase:
     ) -> CaseResult:
         if self.expected_volume is None:
             return CaseResult(self, None, passed=False, error="expected_volume is required")
+        if not scheme.stock_solutions:
+            return CaseResult(self, None, passed=False, error="no stock solution")
         try:
             stock = scheme.stock(self.stock_label or scheme.stock_solutions[0].label)
             outcome = evaluate_single_dose(

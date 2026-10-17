@@ -27,7 +27,11 @@ from doseframe.protocols.limits import Limit, LimitTarget, WeightScope
 from doseframe.protocols.model import Actor, UserRole
 from doseframe.protocols.reference import CaseDirection, CaseResult, ReferenceCase
 from doseframe.protocols.schemes import PreparationScheme, Workflow
-from doseframe.protocols.single_dose import SingleDoseSetup, syringe_findings
+from doseframe.protocols.single_dose import (
+    SingleDoseSetup,
+    deviation_limit_findings,
+    syringe_findings,
+)
 from doseframe.units import Role, Unit, is_allowed, unit
 
 # --- content -------------------------------------------------------------------------------
@@ -55,6 +59,8 @@ class VersionContent:
         return [self._evaluate_case(case, setup) for case in self.reference_cases]
 
     def _evaluate_case(self, case: ReferenceCase, setup: SingleDoseSetup | None) -> CaseResult:
+        if case.weight.unit != unit("kg"):
+            return CaseResult(case, None, passed=False, error="weight must be stored in kg")
         return case.evaluate(
             self.scheme, self.dose_unit, setup, self.limits, self.max_rounding_deviation_pct
         )
@@ -189,19 +195,7 @@ class VersionContent:
         return findings
 
     def _validate_single_dose(self, setup: SingleDoseSetup | None) -> list[Finding]:
-        maximum = self.max_rounding_deviation_pct
-        findings: list[Finding] = []
-        if maximum is None:
-            findings.append(
-                _block("rounding_deviation_missing", "a maximum rounding deviation is required")
-            )
-        elif not (maximum.is_finite() and Decimal(0) < maximum <= Decimal(100)):
-            findings.append(
-                _block(
-                    "rounding_deviation_invalid",
-                    "the maximum rounding deviation is above 0 and at most 100 %",
-                )
-            )
+        findings = deviation_limit_findings(self.max_rounding_deviation_pct)
         if setup is not None:
             findings += syringe_findings(setup.device)
         return findings
@@ -255,10 +249,11 @@ class VersionContent:
                 findings.append(
                     _block(
                         "reference_case_failed",
-                        f"case {index}: expected {case.expected}, got {result.computed}",
+                        f"case {index}: expected {_expected(case)}, got {_got(result)}",
                         case=str(index),
-                        expected=str(case.expected),
+                        expected=_expected(case),
                         computed=str(result.computed) if result.computed else "",
+                        error=result.error or "",
                     )
                 )
         return findings
@@ -679,6 +674,16 @@ def _passes(check: Callable[[], None]) -> bool:
     except PermissionDeniedError:
         return False
     return True
+
+
+def _expected(case: ReferenceCase) -> str:
+    if case.expected_volume is None:
+        return str(case.expected)
+    return f"{case.expected} / {case.expected_volume}"
+
+
+def _got(result: CaseResult) -> str:
+    return f"{result.computed}" + (f" ({result.error})" if result.error else "")
 
 
 def _block(code: str, message: str, **params: str) -> Finding:

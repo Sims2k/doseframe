@@ -44,6 +44,7 @@ def syringe_findings(device: DeviceProfile | None) -> list[Finding]:
         return [Finding("syringe_profile_missing", Severity.BLOCK, "no syringe profile on file")]
     step = device.step_size
     capacity = device.settable_range.upper if device.settable_range else None
+    minimum = device.settable_range.lower if device.settable_range else None
     ok = (
         step is not None
         and step.unit.is_compatible(ML)
@@ -51,6 +52,7 @@ def syringe_findings(device: DeviceProfile | None) -> list[Finding]:
         and capacity is not None
         and capacity.unit.is_compatible(ML)
         and capacity >= step
+        and (minimum is None or (minimum.unit.is_compatible(ML) and minimum <= capacity))
     )
     if ok:
         return []
@@ -62,6 +64,28 @@ def syringe_findings(device: DeviceProfile | None) -> list[Finding]:
             {"device": device.name},
         )
     ]
+
+
+def deviation_limit_findings(maximum: Decimal | None) -> list[Finding]:
+    """The maximum rounding deviation must be present and above 0 up to 100 %."""
+    if maximum is None:
+        return [
+            Finding(
+                "rounding_deviation_missing",
+                Severity.BLOCK,
+                "a maximum rounding deviation is required",
+            )
+        ]
+    if not (maximum.is_finite() and Decimal(0) < maximum <= Decimal(100)):
+        return [
+            Finding(
+                "rounding_deviation_invalid",
+                Severity.BLOCK,
+                "the maximum rounding deviation is above 0 and at most 100 %",
+                {"maximum": str(maximum)},
+            )
+        ]
+    return []
 
 
 def rounding_deviation_findings(deviation: Decimal, maximum: Decimal | None) -> list[Finding]:
@@ -89,6 +113,9 @@ def evaluate_single_dose(  # noqa: PLR0911, PLR0917
     setup: SingleDoseSetup | None,
     max_deviation: Decimal | None,
 ) -> SingleDoseOutcome:
+    invalid = deviation_limit_findings(max_deviation)
+    if invalid:
+        return _stop(*invalid)
     if setup is None:
         return _stop(
             Finding(
@@ -118,6 +145,19 @@ def evaluate_single_dose(  # noqa: PLR0911, PLR0917
             exact_volume,
             rounded_volume,
             Finding("not_drawable", Severity.BLOCK, "the dose is too small to draw accurately"),
+        )
+    minimum = setup.device.settable_range.lower
+    if minimum is not None and rounded_volume < minimum:
+        return _partial(
+            exact,
+            exact_volume,
+            rounded_volume,
+            Finding(
+                "below_syringe_minimum",
+                Severity.BLOCK,
+                f"{rounded_volume} is less than the syringe can set ({minimum})",
+                {"value": str(rounded_volume), "minimum": str(minimum)},
+            ),
         )
     if capacity is not None and rounded_volume > capacity:
         return _partial(

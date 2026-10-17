@@ -27,6 +27,7 @@ from doseframe.protocols import (
     ReferenceCase,
     StockSolution,
     WeightScope,
+    Workflow,
     usual_range,
 )
 from doseframe.protocols.device import Range
@@ -287,3 +288,64 @@ def test_reference_weights_in_grams_are_refused_for_single_doses() -> None:  # P
 
 def test_without_setup_the_case_fails() -> None:
     assert "reference_case_failed" in sd_codes(setup=None)
+
+
+def test_case_with_only_the_delivered_dose_over_a_hard_limit_fails() -> None:
+    # 395 mg/kg/d is below 400, but 0.5 ml (50 mg) x 3 / 0.35 kg delivers 428.6 mg/kg/d
+    assert "reference_case_failed" in sd_codes(reference_cases=(case("0.35", "395", "50", "0.5"),))
+
+
+def test_warn_level_deviation_case_passes_approval() -> None:
+    # 16.67 mg exact -> 0.2 ml = 20 mg, +20 %: above the 15 % maximum (WARN), below twice it
+    assert sd_codes(reference_cases=(case("0.5", "100", "20", "0.2"),)) == set()
+
+
+def test_unknown_stock_label_fails_the_case() -> None:
+    unknown = (replace(AMPICILLIN_CASE, stock_label="not approved"),)
+    assert "reference_case_failed" in sd_codes(reference_cases=unknown)
+
+
+def test_empty_stock_list_fails_the_case_without_raising() -> None:
+    content = ampicillin_content()
+    empty = replace(content.scheme, stock_solutions=())
+    for label in (None, AMPICILLIN_100.label):
+        result = replace(AMPICILLIN_CASE, stock_label=label).evaluate(
+            empty, content.dose_unit, SETUP
+        )
+        assert not result.passed
+        assert result.error is not None
+
+
+def test_directions_know_their_workflow() -> None:
+    assert CaseDirection.DOSE_TO_RATE.workflow is Workflow.INFUSION
+    assert CaseDirection.RATE_TO_DOSE.workflow is Workflow.INFUSION
+    assert CaseDirection.DAILY_DOSE_TO_ADMINISTRATION.workflow is Workflow.SINGLE_DOSE
+
+
+def test_a_case_never_runs_against_a_scheme_of_another_workflow() -> None:
+    infusion = adrenaline_content()
+    single = ampicillin_content()
+    assert not AMPICILLIN_CASE.evaluate(infusion.scheme, infusion.dose_unit, SETUP).passed
+    assert not CASE_A.evaluate(single.scheme, single.dose_unit, SETUP).passed
+
+
+def test_evaluate_cases_fails_a_case_with_a_weight_in_grams() -> None:
+    grams = replace(AMPICILLIN_CASE, weight=Quantity.of("3200", "g", Role.WEIGHT))
+    content = ampicillin_content(reference_cases=(grams,))
+    assert [r.passed for r in content.evaluate_cases(SETUP)] == [False]
+
+
+def test_failed_case_message_carries_the_volume_and_the_reason() -> None:
+    wrong = (replace(AMPICILLIN_CASE, expected_volume=q("1.0", "ml")),)
+    failed = [
+        f
+        for f in ampicillin_content(reference_cases=wrong).validate(ROUNDING_KEYS, SETUP)
+        if f.code == "reference_case_failed"
+    ]
+    assert "110 mg / 1 ml" in failed[0].message
+    unavailable = [
+        f
+        for f in ampicillin_content().validate(ROUNDING_KEYS, None)
+        if f.code == "reference_case_failed"
+    ]
+    assert "rounding_unavailable" in unavailable[0].message
