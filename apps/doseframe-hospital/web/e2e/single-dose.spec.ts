@@ -21,6 +21,21 @@ test("ampicillin: rounded dose, volume, deviation, calculation path, URL clean (
   }
 });
 
+test("ampicillin in English: rounded dose, volume, deviation, calculation path (AT-20)", async ({ page }) => {
+  await startCalculation(page, {
+    medication: "Ampicillin (fictitious)",
+    weight: "3.2",
+    protocol: "Ampicillin, divided daily dose",
+    language: "en",
+  });
+  await page.getByLabel("Daily dose").fill("100");
+  await expect(page.getByTestId("rounded")).toHaveText(/110 mg/);
+  await expect(page.getByText(/draw up 1\.1 ml from Ampicillin 100 mg\/ml/)).toBeVisible();
+  await expect(page.getByText(/\+3\.1 %/)).toBeVisible();
+  await page.getByText("Details").click();
+  await expect(page.getByTestId("path")).toContainText("3 administrations");
+});
+
 test("not drawable shows no number (AT-25)", async ({ page }) => {
   await startCalculation(page, { medication: "Ampicillin (fictitious)", weight: "0,3", protocol: "Ampicillin, divided daily dose" });
   await page.getByLabel("Tagesdosis").fill("0,1");

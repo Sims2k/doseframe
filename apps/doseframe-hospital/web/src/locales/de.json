@@ -575,6 +575,22 @@
     "roles": {
       "title": "Rollen",
       "body": "Bearbeitung schreibt Entwürfe, Freigabe prüft sie (nie die eigenen), Administration verwaltet Konten. Eine Person kann mehrere Rollen haben; das Vier-Augen-Prinzip gilt trotzdem."
+    },
+    "usual_range": {
+      "title": "Der übliche Bereich",
+      "body": "Der Dosisbereich, den dieses Protokoll für das eingegebene Gewicht üblicherweise vorsieht. Eine Dosis außerhalb ist nicht von sich aus falsch, die Verordnung sollte dann aber noch einmal geprüft werden."
+    },
+    "unit_conversion": {
+      "title": "Einheitenumrechnung",
+      "body": "Der Server rechnet den eingegebenen Wert in die Einheit des Protokolls um. Die Zeile darunter zeigt diesen umgerechneten Wert, damit Sie ihn mit der Verordnung vergleichen können."
+    },
+    "infused_estimate": {
+      "title": "Die geschätzte Infusionsmenge",
+      "body": "Eine Schätzung, wie viel Volumen und Wirkstoff seit dem Start gelaufen sind, unter der Annahme einer gleichbleibenden Rate. Pausen oder Ratenänderungen führen zu einer Abweichung von der tatsächlichen Menge."
+    },
+    "single_dose": {
+      "title": "Gerundete Einzeldosis",
+      "body": "Die Tagesdosis wird in gleiche Einzeldosen geteilt. Das Werkzeug rundet eine Einzeldosis auf eine Menge, die sich mit der Spritze aufziehen lässt, und zeigt, wie weit die Rundung von der genauen Menge abweicht."
     }
   },
   "login": {

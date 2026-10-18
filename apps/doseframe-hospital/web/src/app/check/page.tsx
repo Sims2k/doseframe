@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { ErrorAlert } from "@/components/error-alert";
 import { BlockedCard, FlowHeader, FlowSummary, type Patient, PatientStep, ProtocolStep } from "@/components/flows/steps";
 import { useStepFlow } from "@/components/flows/use-step-flow";
+import { Hint } from "@/components/hint";
 import { useCase, useLocale } from "@/components/providers";
 import { Percent, Q, QuantityField } from "@/components/quantity";
 import {
@@ -390,8 +391,9 @@ function Delivered({
               )}
             </div>
             {result.usual_range && (
-              <div className="mt-1 text-sm opacity-80">
+              <div className="mt-1 flex items-center gap-1 text-sm opacity-80">
                 {t("prepare.usual", { range: usualRangeText(result.usual_range, locale) })}
+                <Hint topic="usual_range" className="-my-1 text-primary-foreground/80 print:hidden" />
               </div>
             )}
           </div>
@@ -408,8 +410,9 @@ function Delivered({
         </div>
         {result.infused && (
           <div className="border-t border-primary-foreground/20 pt-3">
-            <p data-testid="infused" className="text-lg">
+            <p data-testid="infused" className="flex items-center gap-1 text-lg">
               {t("check.infused", { volume: formatQuantity(result.infused.volume, locale) })}
+              <Hint topic="infused_estimate" className="text-primary-foreground/80 print:hidden" />
             </p>
             <p className="text-sm opacity-80">
               {t("check.infused_drug", { amount: formatQuantity(result.infused.drug_amount, locale) })}

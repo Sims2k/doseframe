@@ -575,6 +575,22 @@
     "roles": {
       "title": "Roles",
       "body": "Editing writes drafts, approval reviews them (never one's own), administration manages accounts. One person can hold several roles; the four-eyes rule still applies."
+    },
+    "usual_range": {
+      "title": "The usual range",
+      "body": "The range of doses this protocol normally uses for the weight entered. A dose outside it is not wrong by itself, but it needs a second look at the prescription."
+    },
+    "unit_conversion": {
+      "title": "Unit conversion",
+      "body": "The server converts the value you typed into the protocol unit. The line below shows that converted value, so you can compare it with the prescription."
+    },
+    "infused_estimate": {
+      "title": "The infused estimate",
+      "body": "An estimate of how much volume and drug have run in since the start, assuming the rate stayed constant. Pauses or rate changes make it differ from the real amount."
+    },
+    "single_dose": {
+      "title": "Rounded single dose",
+      "body": "The daily dose is split into equal single doses. The tool rounds one dose to an amount the syringe can draw and shows how far the rounding moved it from the exact amount."
     }
   },
   "login": {

@@ -208,6 +208,7 @@ function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Matc
               preparationChanged();
             }}
             conversion={ok?.dose ?? null}
+            hintHelp="usual_range"
             hint={ok?.usual_range ? t("prepare.usual", { range: usualRangeText(ok.usual_range, locale) }) : undefined}
             onValue={(value) => {
               setDose(value);

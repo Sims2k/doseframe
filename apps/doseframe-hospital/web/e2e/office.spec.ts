@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-/** Single-dose fields in the protocol office, in German (the default), through the real interface. */
+/** Single-dose fields in the protocol office, in German (the default) and once in English, through the real interface. */
 
 async function draftFromAmpicillin(page: Page, name: string) {
   await page.goto("/login?next=/office");
@@ -69,4 +69,47 @@ test("usual-unit options follow the dose unit of the draft", async ({ page }) =>
   await page.getByLabel("Übliche Einheiten 1").click();
   await expect(page.getByRole("option", { name: "mg/kg/d", exact: true })).toBeVisible();
   await expect(page.getByRole("option", { name: "mg/kg/h", exact: true })).toHaveCount(0);
+});
+
+test("single-dose fields in English: labels, missing deviation, save and reload", async ({ page }) => {
+  await page.goto("/login?next=/office");
+  await page.getByRole("radio", { name: "English" }).click();
+  await page.getByLabel("Username", { exact: true }).fill("editor2");
+  await page.getByLabel("Password", { exact: true }).fill("dev-editor2-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "New protocol" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("combobox", { name: "Medication" }).click();
+  await page.getByRole("option", { name: "Ampicillin (fictitious)" }).click();
+  await dialog.getByLabel("Protocol name").fill("Ampicillin office fields en");
+  await dialog.getByRole("combobox", { name: "Start from" }).click();
+  await page.getByRole("option", { name: /Ampicillin, divided daily dose/ }).click();
+  await dialog.getByRole("button", { name: "Create draft" }).click();
+  await expect(page.getByRole("heading", { name: /Ampicillin office fields en/ })).toBeVisible();
+
+  await expect(page.getByText("Usual units", { exact: true })).toBeVisible();
+  await expect(page.getByText("Maximum rounding deviation (%)", { exact: true })).toBeVisible();
+  await expect(page.getByText("Doses per day", { exact: true })).toBeVisible();
+  await expect(page.getByText("Daily dose → single dose")).toBeVisible();
+
+  const deviation = page.getByLabel("Maximum rounding deviation (%)");
+  const submit = page.getByRole("button", { name: "Submit for review" });
+  await deviation.fill("");
+  await expect(page.getByText(/names no maximum rounding deviation/)).toBeVisible();
+  await expect(submit).toBeDisabled();
+
+  await deviation.fill("12");
+  await page.getByLabel("Doses per day").fill("4");
+  await page.getByLabel("Expected result: value").fill("80");
+  await page.getByLabel("Expected volume: value").fill("0.8");
+  await expect(page.getByText(/names no maximum rounding deviation/)).toBeHidden();
+  await expect(submit).toBeEnabled();
+
+  await page.getByLabel("Reason for the change").fill("Single-dose fields checked");
+  await page.getByRole("button", { name: "Save draft" }).first().click();
+  await expect(page.getByText("Draft saved.")).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByLabel("Maximum rounding deviation (%)")).toHaveValue("12");
+  await expect(page.getByLabel("Doses per day")).toHaveValue("4");
 });

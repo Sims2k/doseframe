@@ -117,6 +117,7 @@ export function SingleDosePanel({ patient, match, onNew }: { patient: Patient; m
             units={match.units.dose}
             onUnit={setDoseUnit}
             conversion={ok?.daily_dose ?? null}
+            hintHelp="usual_range"
             hint={ok?.usual_range ? t("prepare.usual", { range: usualRangeText(ok.usual_range, locale) }) : undefined}
             onValue={setDose}
           />
@@ -201,8 +202,9 @@ function MainAnswer({ result }: { result: SingleDoseOk }) {
   return (
     <Card className="gap-0 overflow-hidden py-0">
       <div className="bg-primary px-6 py-6 text-primary-foreground sm:px-8">
-        <div className="text-xs font-medium uppercase tracking-[0.14em] opacity-75">
-          {t("single.per_administration")}
+        <div className="flex items-center gap-1 text-xs font-medium uppercase tracking-[0.14em]">
+          <span className="opacity-75">{t("single.per_administration")}</span>
+          <Hint topic="single_dose" className="text-primary-foreground/80 print:hidden" />
         </div>
         <div data-testid="rounded" className="mt-1 font-mono text-5xl font-medium tracking-tight sm:text-6xl">
           <Q q={result.rounded} />

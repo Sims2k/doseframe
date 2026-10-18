@@ -56,6 +56,7 @@ export function QuantityField({
   name,
   size = "default",
   help,
+  hintHelp,
   initial = "",
   units,
   onUnit,
@@ -64,6 +65,8 @@ export function QuantityField({
   label: string;
   /** A (?) next to the label that explains the concept. */
   help?: HintTopic;
+  /** A (?) next to the `hint` line. */
+  hintHelp?: HintTopic;
   /** The text the field starts with, e.g. when a person steps back. */
   initial?: string;
   /** The selected unit. With `units` and `onUnit` it is chosen from a menu; the typed text stays (V2-19). */
@@ -124,11 +127,21 @@ export function QuantityField({
         </InputGroupAddon>
       </InputGroup>
       {showConversion ? (
-        <p data-testid="conversion" className="text-sm text-muted-foreground">
-          = <Q q={conversion} /> ({t("units.protocol_unit")})
+        <p data-testid="conversion" className="flex items-center gap-1 text-sm text-muted-foreground">
+          <span>
+            = <Q q={conversion} /> ({t("units.protocol_unit")})
+          </span>
+          <Hint topic="unit_conversion" className="-my-1" />
         </p>
       ) : null}
-      {error ? <FieldError>{error}</FieldError> : hint ? <FieldDescription>{hint}</FieldDescription> : null}
+      {error ? (
+        <FieldError>{error}</FieldError>
+      ) : hint ? (
+        <FieldDescription className="flex items-center gap-1">
+          <span>{hint}</span>
+          {hintHelp && <Hint topic={hintHelp} className="-my-1" />}
+        </FieldDescription>
+      ) : null}
     </Field>
   );
 }
