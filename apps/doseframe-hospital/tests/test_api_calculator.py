@@ -32,6 +32,8 @@ def test_medications_list_only_what_is_in_use(client: TestClient) -> None:
     names = [m["name"] for m in client.get("/api/medications").json()]
     assert names == [
         "Adrenalin (fictitious)",
+        "Ampicillin (fictitious)",
+        "Coffeincitrat (fictitious)",
         "Example drug B (fictitious)",
         "Insulin (fictitious)",
         "Midazolam (fictitious)",

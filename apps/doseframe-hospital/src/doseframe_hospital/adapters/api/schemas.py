@@ -58,6 +58,14 @@ class ReverseCheckIn(Strict):
     request_id: StrictStr | None = REQUEST_ID
 
 
+class SingleDoseIn(Strict):
+    version_id: StrictStr
+    weight: QuantityIn
+    daily_dose: QuantityIn
+    stock_label: StrictStr | None = None
+    request_id: StrictStr | None = REQUEST_ID
+
+
 class LoginIn(Strict):
     username: StrictStr = Field(max_length=100)
     password: StrictStr = Field(max_length=200)

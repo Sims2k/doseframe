@@ -26,6 +26,7 @@ from doseframe import (
     Quantity,
     Range,
     ReverseCheckResult,
+    SingleDoseResult,
     StockSolution,
     Unavailable,
     UnitOptions,
@@ -229,6 +230,42 @@ def reverse_check(result: ReverseCheckResult | Unavailable) -> JsonObj:
         "dose_views": [quantity(v) for v in result.dose_views],
         "usual_range": range_(result.usual_range),
         "infused": _infused(result.infused),
+        "findings": [finding(f) for f in result.findings],
+    }
+
+
+def single_dose(result: SingleDoseResult | Unavailable) -> JsonObj:
+    if isinstance(result, Unavailable):
+        return unavailable(result)
+    if not result.is_usable():
+        return blocked(result.version, result.findings)
+    p = result.preparation
+    return {
+        "status": "ok",
+        "version": version_ref(result.version),
+        "trace": trace(result.version),
+        "weight": quantity(result.weight),
+        "weight_kg": quantity(result.weight.to("kg")),
+        "daily_dose_entered": quantity(result.daily_dose_entered),
+        "daily_dose": quantity(result.daily_dose),
+        "stock": stock(result.stock),
+        "exact": derivation(result.exact),
+        "exact_volume": quantity(result.exact_volume),
+        "rounded": quantity(result.rounded),
+        "rounded_volume": quantity(result.rounded_volume),
+        "deviation_pct": _maybe(result.deviation_pct),
+        "preparation": None
+        if p is None
+        else {
+            "stock": stock(p.stock),
+            "amount": quantity(p.amount),
+            "volume": quantity(p.volume),
+            "steps": [
+                {"kind": s.kind.value, "substance": s.substance, "volume": quantity(s.volume)}
+                for s in p.steps
+            ],
+        },
+        "usual_range": range_(result.usual_range),
         "findings": [finding(f) for f in result.findings],
     }
 

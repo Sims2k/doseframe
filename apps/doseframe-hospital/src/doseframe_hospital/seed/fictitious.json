@@ -66,6 +66,40 @@
         "value": "0.01",
         "unit": "ml/h"
       }
+    },
+    {
+      "id": "syringe-2",
+      "name": "Spritze 2 ml, 0,1-ml-Schritte (fictitious)",
+      "step_size": {
+        "value": "0.1",
+        "unit": "ml"
+      },
+      "settable_range": {
+        "lower": null,
+        "upper": {
+          "value": "2",
+          "unit": "ml"
+        }
+      },
+      "approved_range": null,
+      "low_rate_warning_below": null
+    },
+    {
+      "id": "syringe-1",
+      "name": "Spritze 1 ml, 0,1-ml-Schritte (fictitious)",
+      "step_size": {
+        "value": "0.1",
+        "unit": "ml"
+      },
+      "settable_range": {
+        "lower": null,
+        "upper": {
+          "value": "1",
+          "unit": "ml"
+        }
+      },
+      "approved_range": null,
+      "low_rate_warning_below": null
     }
   ],
   "medications": [
@@ -580,6 +614,194 @@
             "fictitious": true,
             "usual_dose_units": ["µg/kg/min"],
             "max_rounding_deviation_pct": null
+          },
+          "publish": true
+        }
+      ]
+    },
+    {
+      "name": "Ampicillin (fictitious)",
+      "active_ingredient": "Ampicillin",
+      "trade_names": [],
+      "protocols": [
+        {
+          "name": "Ampicillin, divided daily dose",
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "10",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "mg/kg/d",
+            "scheme": {
+              "kind": "single_dose",
+              "diluent": "Aqua ad inj.",
+              "stock_solutions": [
+                {
+                  "label": "Ampicillin 100 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "100",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": null,
+              "doses_per_day": 3
+            },
+            "reference_cases": [
+              {
+                "direction": "daily_dose_to_administration",
+                "weight": {
+                  "value": "3.2",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "100",
+                  "unit": "mg/kg/d"
+                },
+                "expected": {
+                  "value": "110",
+                  "unit": "mg"
+                },
+                "stock_label": "Ampicillin 100 mg/ml (fictitious)",
+                "expected_volume": {
+                  "value": "1.1",
+                  "unit": "ml"
+                }
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "50",
+                  "unit": "mg/kg/d"
+                },
+                "upper": {
+                  "value": "200",
+                  "unit": "mg/kg/d"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "400",
+                  "unit": "mg/kg/d"
+                }
+              }
+            ],
+            "rounding_policy_key": "nearest_step",
+            "device_profile_id": "syringe-2",
+            "notes": [],
+            "source": "",
+            "fictitious": true,
+            "usual_dose_units": [],
+            "max_rounding_deviation_pct": "15"
+          },
+          "publish": true
+        }
+      ]
+    },
+    {
+      "name": "Coffeincitrat (fictitious)",
+      "active_ingredient": "Coffeincitrat",
+      "trade_names": [],
+      "protocols": [
+        {
+          "name": "Coffeincitrat, divided daily dose",
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "10",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "mg/kg/d",
+            "scheme": {
+              "kind": "single_dose",
+              "diluent": "Aqua ad inj.",
+              "stock_solutions": [
+                {
+                  "label": "Coffeincitrat 20 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "20",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": null,
+              "doses_per_day": 2
+            },
+            "reference_cases": [
+              {
+                "direction": "daily_dose_to_administration",
+                "weight": {
+                  "value": "0.76",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "10",
+                  "unit": "mg/kg/d"
+                },
+                "expected": {
+                  "value": "4",
+                  "unit": "mg"
+                },
+                "stock_label": "Coffeincitrat 20 mg/ml (fictitious)",
+                "expected_volume": {
+                  "value": "0.2",
+                  "unit": "ml"
+                }
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "5",
+                  "unit": "mg/kg/d"
+                },
+                "upper": {
+                  "value": "20",
+                  "unit": "mg/kg/d"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "40",
+                  "unit": "mg/kg/d"
+                }
+              }
+            ],
+            "rounding_policy_key": "nearest_step",
+            "device_profile_id": "syringe-1",
+            "notes": [],
+            "source": "",
+            "fictitious": true,
+            "usual_dose_units": [],
+            "max_rounding_deviation_pct": "15"
           },
           "publish": true
         }

@@ -182,9 +182,28 @@ class TestProtocolOffice:
         names = [m["name"] for m in client.get("/api/office/medications").json()]
         assert "Noradrenalin (fictitious)" in names
 
+    def test_single_dose_draft_survives_saving(self, client: TestClient) -> None:  # AT-32
+        login(client, "editor")
+        ampicillin = find(client, "Ampicillin, divided daily dose")
+        base_id = ampicillin["versions"][0]["version_id"]
+        draft = client.post(f"/api/versions/{base_id}/derive-draft").json()
+        response = client.put(
+            f"/api/versions/{draft['id']}",
+            json={"content": draft["content"], "change_reason": "same content, saved again"},
+        )
+        assert response.status_code == 200, response.text
+        content = client.get(f"/api/versions/{draft['id']}").json()["content"]
+        assert content["max_rounding_deviation_pct"] == "15"
+        assert content["scheme"]["kind"] == "single_dose"
+        [case] = content["reference_cases"]
+        assert case["direction"] == "daily_dose_to_administration"
+        assert case["expected_volume"] == qty("1.1", "ml")
+
     def test_device_profiles(self, client: TestClient) -> None:
         login(client, "editor")
-        [profile] = client.get("/api/device-profiles").json()
+        profile = next(
+            p for p in client.get("/api/device-profiles").json() if p["id"] == "perfusor-space-50"
+        )
         profile["low_rate_warning_below"] = qty("0.05", "ml/h")
         saved = client.put("/api/device-profiles", json={"profile": profile}).json()
         assert saved["low_rate_warning_below"] == qty("0.05", "ml/h")

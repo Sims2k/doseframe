@@ -112,11 +112,11 @@ def test_protocols_by_medication(container: DoseframeContainer) -> None:
 
 
 def test_device_profiles_are_updated_in_place(container: DoseframeContainer) -> None:
-    [profile] = container.repo.list_device_profiles()
+    profile = next(p for p in container.repo.list_device_profiles() if p.id == "perfusor-space-50")
     renamed = replace(profile, name="Renamed pump")
     at = container.clock.now()
     container.repo.save_device_profile(DeviceProfileChange(renamed, at, "someone"))
-    assert container.repo.list_device_profiles() == [renamed]
+    assert renamed in container.repo.list_device_profiles()
     history = container.repo.device_profile_history(profile.id)
     assert [(c.profile.name, c.actor) for c in history][-1] == ("Renamed pump", "someone")
     assert len(history) == 2  # the seed saved it first

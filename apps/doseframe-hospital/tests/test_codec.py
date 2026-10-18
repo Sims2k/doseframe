@@ -7,13 +7,23 @@ from decimal import Decimal
 from typing import Any
 
 import pytest
-from app_support import adrenaline_like
+from app_support import adrenaline_like, ampicillin_json
 
-from doseframe import DeviceProfile, VersionContent, parse_unit
+from doseframe import (
+    CaseDirection,
+    DeviceProfile,
+    SingleDoseScheme,
+    SingleDoseSetup,
+    VersionContent,
+    default_registry,
+    parse_unit,
+)
 from doseframe_hospital.adapters.persistence.codec import CodecError, ContentCodec
+from doseframe_hospital.infrastructure.container import DoseframeContainer
 from doseframe_hospital.seed.loader import seed_data
 
 CODEC = ContentCodec()
+REGISTRY = default_registry()
 
 
 @pytest.fixture
@@ -31,7 +41,23 @@ def test_seed_contents_round_trip(raw: dict[str, Any]) -> None:
     assert isinstance(content, VersionContent)
     assert content.fictitious
     assert CODEC.encode(content) == raw
-    assert all(f.severity.name != "BLOCK" for f in content.validate({"none", "nearest_pump_step"}))
+    profiles = {p["id"]: CODEC.decode(DeviceProfile, p) for p in seed_data()["device_profiles"]}
+    setup = SingleDoseSetup(
+        REGISTRY.get(content.rounding_policy_key), profiles.get(content.device_profile_id)
+    )
+    assert all(f.severity.name != "BLOCK" for f in content.validate(REGISTRY.keys(), setup))
+
+
+def test_single_dose_content_round_trips(container: DoseframeContainer) -> None:
+    content = CODEC.decode_content(ampicillin_json(container))
+    assert isinstance(content.scheme, SingleDoseScheme)
+    assert content.scheme.doses_per_day == 3
+    assert content.max_rounding_deviation_pct == Decimal("15")
+    [case] = content.reference_cases
+    assert case.direction is CaseDirection.DAILY_DOSE_TO_ADMINISTRATION
+    assert case.stock_label == "Ampicillin 100 mg/ml (fictitious)"
+    assert str(case.expected_volume) == "1.1 ml"
+    assert CODEC.encode(content) == ampicillin_json(container)
 
 
 def test_device_profile_round_trip() -> None:

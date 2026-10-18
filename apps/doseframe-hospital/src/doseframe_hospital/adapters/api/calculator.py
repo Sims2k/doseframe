@@ -10,10 +10,15 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Response
 
-from doseframe import CalculationRequest, ReverseCheckRequest, Role
+from doseframe import CalculationRequest, ReverseCheckRequest, Role, SingleDoseRequest
 from doseframe_hospital.adapters.api import presenters
 from doseframe_hospital.adapters.api.deps import Container, require_ward_access
-from doseframe_hospital.adapters.api.schemas import CalculationIn, MatchIn, ReverseCheckIn
+from doseframe_hospital.adapters.api.schemas import (
+    CalculationIn,
+    MatchIn,
+    ReverseCheckIn,
+    SingleDoseIn,
+)
 
 router = APIRouter(prefix="/api", tags=["calculator"], dependencies=[Depends(require_ward_access)])
 
@@ -68,6 +73,22 @@ def reverse_checks(
         running_for=_opt(body.running_for, "running_for", Role.DURATION),
     )
     out = presenters.reverse_check(container.check.execute(request))
+    out["request_id"] = body.request_id
+    return out
+
+
+@router.post("/single-dose-calculations")
+def single_dose_calculations(
+    body: SingleDoseIn, container: Container, response: Response
+) -> dict[str, Any]:
+    _no_store(response)
+    request = SingleDoseRequest(
+        version_id=body.version_id,
+        weight=body.weight.to_quantity("weight", Role.WEIGHT),
+        daily_dose=body.daily_dose.to_quantity("daily_dose", Role.DOSE),
+        stock_label=body.stock_label,
+    )
+    out = presenters.single_dose(container.single_dose.execute(request))
     out["request_id"] = body.request_id
     return out
 

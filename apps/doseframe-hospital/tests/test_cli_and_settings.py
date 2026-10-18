@@ -51,7 +51,7 @@ def test_cli_seed_and_create_user(
 ) -> None:
     monkeypatch.setenv("DOSEFRAME_DATABASE_URL", f"sqlite:///{tmp_path / 'cli.db'}")
     assert cli.main(["seed"]) == 0
-    assert "loaded 5 fictitious protocols" in capsys.readouterr().out
+    assert "loaded 7 fictitious protocols" in capsys.readouterr().out
     monkeypatch.setenv("DOSEFRAME_NEW_PASSWORD", "a-long-enough-password")
     assert (
         cli.main(
