@@ -130,11 +130,15 @@
     "draw_from": "from {{substance}}",
     "fill_up_to": "Fill up with {{substance}} to"
   },
+  "findings_single": {
+    "delivered_dose_above_limit": "The delivered daily dose {{value}} is above the limit {{limit}}. Check the dose and the syringe now."
+  },
   "single": {
     "daily_dose": "Daily dose",
     "per_administration": "Dose per administration",
     "exact": "exact {{exact}} ({{deviation}})",
-    "draw": "draw up {{volume}} from {{stock}}"
+    "draw": "draw up {{volume}} from {{stock}}",
+    "doses_per_day": "Administrations per day: {{count}}"
   },
   "path": {
     "administrations": "administrations"
@@ -578,7 +582,7 @@
     },
     "usual_range": {
       "title": "The usual range",
-      "body": "The range of doses this protocol normally uses for the weight entered. A dose outside it is not wrong by itself, but it needs a second look at the prescription."
+      "body": "The range of doses this protocol normally uses. A dose outside it is not wrong by itself."
     },
     "unit_conversion": {
       "title": "Unit conversion",

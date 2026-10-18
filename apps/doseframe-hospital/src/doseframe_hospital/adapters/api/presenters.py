@@ -265,6 +265,7 @@ def single_dose(result: SingleDoseResult | Unavailable) -> JsonObj:
                 for s in p.steps
             ],
         },
+        "doses_per_day": result.doses_per_day,
         "usual_range": range_(result.usual_range),
         "findings": [finding(f) for f in result.findings],
     }

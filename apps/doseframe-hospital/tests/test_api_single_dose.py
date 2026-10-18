@@ -36,6 +36,7 @@ def test_ampicillin_over_http(client: TestClient, ampicillin: str) -> None:  # A
     assert out["rounded"] == {"value": "110", "unit": "mg"}
     assert out["rounded_volume"] == {"value": "1.1", "unit": "ml"}
     assert out["deviation_pct"].startswith("3.1")
+    assert out["doses_per_day"] == 3
 
 
 def test_not_drawable_has_no_numbers(client: TestClient, ampicillin: str) -> None:  # AT-25
@@ -49,9 +50,14 @@ def test_not_drawable_has_no_numbers(client: TestClient, ampicillin: str) -> Non
     ).json()
     assert out["status"] == "blocked"
     assert "rounded" not in out
-    assert not {"exact", "exact_volume", "rounded_volume", "deviation_pct", "preparation"} & set(
-        out
-    )
+    assert not {
+        "exact",
+        "exact_volume",
+        "rounded_volume",
+        "deviation_pct",
+        "preparation",
+        "doses_per_day",
+    } & set(out)
 
 
 def test_warn_only_dose_is_ok_with_findings(client: TestClient, ampicillin: str) -> None:

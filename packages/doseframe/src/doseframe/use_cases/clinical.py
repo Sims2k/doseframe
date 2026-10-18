@@ -367,6 +367,7 @@ class CalculateSingleDoseUseCase:
             rounded_volume=outcome.rounded_volume if outcome is not None else None,
             deviation_pct=outcome.deviation_pct if outcome is not None else None,
             preparation=outcome.preparation if outcome is not None else None,
+            doses_per_day=scheme.doses_per_day,
             usual_range=usual_range(content.limits),
             findings=findings,
         )

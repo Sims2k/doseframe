@@ -128,11 +128,11 @@ export function SingleDosePanel({ patient, match, onNew }: { patient: Patient; m
         {ok ? (
           <div data-current="true" className="flex flex-col gap-4">
             <MainAnswer result={ok} />
-            <Findings findings={ok.findings} only={["block", "warn"]} />
+            <Findings findings={ok.findings} only={["block", "warn"]} scope="single" />
             <Details result={ok} />
           </div>
         ) : live.current?.status === "blocked" ? (
-          <BlockedCard findings={live.current.findings} />
+          <BlockedCard findings={live.current.findings} scope="single" />
         ) : live.current?.status === "unavailable" ? (
           <div data-testid="unavailable">
             <UnavailablePanel result={live.current} />
@@ -212,6 +212,9 @@ function MainAnswer({ result }: { result: SingleDoseOk }) {
         <div className="mt-2 text-sm opacity-75">
           {t("result.for")} <Q q={result.daily_dose} /> · <Q q={result.weight_kg} />
         </div>
+        <div data-testid="doses-per-day" className="text-sm opacity-75">
+          {t("single.doses_per_day", { count: String(result.doses_per_day) })}
+        </div>
       </div>
       <div className="flex flex-col gap-1 px-6 py-5 sm:px-8">
         <p data-testid="draw" className="text-lg">
@@ -252,9 +255,10 @@ async function copyResult(r: SingleDoseOk, t: T, locale: Locale) {
     `${t("prepare.trace", { name: r.version.protocol_name, number: String(r.trace.version_number) })}${r.version.fictitious ? ` (${t("fictitious")})` : ""}`,
     `${t("single.daily_dose")}: ${q(r.daily_dose)}${r.daily_dose_entered.unit !== r.daily_dose.unit ? ` (${q(r.daily_dose_entered)})` : ""} · ${t("weight")}: ${q(r.weight_kg)}`,
     `${t("single.per_administration")}: ${q(r.rounded)}`,
+    t("single.doses_per_day", { count: String(r.doses_per_day) }),
     drawLine(r, t, locale),
     exactLine(r, t, locale),
-    ...r.findings.filter((f) => f.severity !== "info").map((f) => `! ${findingText(f, t, locale)}`),
+    ...r.findings.filter((f) => f.severity !== "info").map((f) => `! ${findingText(f, t, locale, "single")}`),
     t("prepare.not_checked"),
     t("result.disclaimer"),
   ];

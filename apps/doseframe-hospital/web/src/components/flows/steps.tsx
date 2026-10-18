@@ -80,7 +80,15 @@ export function FlowSummary({
 }
 
 /** A blocked result: no numbers, only what to check. */
-export function BlockedCard({ findings, children }: { findings: Finding[]; children?: ReactNode }) {
+export function BlockedCard({
+  findings,
+  scope,
+  children,
+}: {
+  findings: Finding[];
+  scope?: "single";
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
   return (
     <Card className="border-destructive/30" data-testid="findings">
@@ -89,7 +97,7 @@ export function BlockedCard({ findings, children }: { findings: Finding[]; child
           {t("result.blocked_title")}
           <Hint topic="unit_block" />
         </h2>
-        <Findings findings={findings} only={["block", "warn"]} />
+        <Findings findings={findings} only={["block", "warn"]} scope={scope} />
         {children}
       </CardContent>
     </Card>

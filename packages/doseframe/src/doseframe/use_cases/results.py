@@ -92,6 +92,7 @@ class SingleDoseResult:
     rounded_volume: Quantity | None
     deviation_pct: Decimal | None
     preparation: DosePreparation | None
+    doses_per_day: int
     usual_range: Range | None
     findings: tuple[Finding, ...]
 

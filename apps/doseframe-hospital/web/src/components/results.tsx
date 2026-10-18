@@ -17,11 +17,14 @@ const ALERT = { block: "destructive", warn: "warning", info: "default" } as cons
 type T = (key: string, options?: Record<string, string>) => string;
 
 /** A finding in the person's language, its numbers in the language's notation. */
-export function findingText(finding: Finding, t: T, locale: Locale): string {
-  return t(`findings.${finding.code}`, {
-    ...localizeParams(finding.params, locale),
+export function findingText(finding: Finding, t: T, locale: Locale, scope?: "single"): string {
+  const params = localizeParams(finding.params, locale);
+  const general = t(`findings.${finding.code}`, {
+    ...params,
     defaultValue: localizeNumbers(finding.message, locale),
   });
+  // A divided dose has no pump: its own wording, where one exists, replaces the general text.
+  return scope === "single" ? t(`findings_single.${finding.code}`, { ...params, defaultValue: general }) : general;
 }
 
 /**
@@ -31,9 +34,11 @@ export function findingText(finding: Finding, t: T, locale: Locale): string {
 export function Findings({
   findings,
   only,
+  scope,
 }: {
   findings: Finding[];
   only?: Finding["severity"][];
+  scope?: "single";
 }) {
   const { t } = useTranslation();
   const locale = useLocale();
@@ -50,7 +55,7 @@ export function Findings({
               <AlertDescription>
                 <span>
                   <span className="sr-only">{t(`severity.${f.severity}`)}: </span>
-                  {findingText(f, t, locale)}
+                  {findingText(f, t, locale, scope)}
                   {f.severity !== "info" && (
                     <Hint topic={f.severity === "block" ? "unit_block" : "limits"} className="-my-1 ml-1 print:hidden" />
                   )}

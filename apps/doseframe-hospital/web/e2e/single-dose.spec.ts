@@ -8,10 +8,11 @@ test("ampicillin: rounded dose, volume, deviation, calculation path, URL clean (
   page.on("framenavigated", (f) => urls.push(f.url()));
   await startCalculation(page, { medication: "Ampicillin (fictitious)", weight: "3,2", protocol: "Ampicillin, divided daily dose" });
   await expect(page.getByText("Einzeldosis (aufgeteilte Tagesdosis)")).toBeVisible();
-  await page.getByLabel("Tagesdosis").fill("100");
+  await page.getByLabel("Tagesdosis", { exact: true }).fill("100");
   await expect(page.getByTestId("rounded")).toHaveText(/110 mg/);
   await expect(page.getByText(/1,1 ml aus Ampicillin 100 mg\/ml/)).toBeVisible();
   await expect(page.getByText(/\+3,1 %/)).toBeVisible();
+  await expect(page.getByTestId("doses-per-day")).toHaveText("Gaben pro Tag: 3");
   await page.getByText("Details").click();
   await expect(page.getByTestId("path")).toContainText("3 Gaben");
   // Path, query and fragment only: the test server's own port is 3100.
@@ -28,17 +29,18 @@ test("ampicillin in English: rounded dose, volume, deviation, calculation path (
     protocol: "Ampicillin, divided daily dose",
     language: "en",
   });
-  await page.getByLabel("Daily dose").fill("100");
+  await page.getByLabel("Daily dose", { exact: true }).fill("100");
   await expect(page.getByTestId("rounded")).toHaveText(/110 mg/);
   await expect(page.getByText(/draw up 1\.1 ml from Ampicillin 100 mg\/ml/)).toBeVisible();
   await expect(page.getByText(/\+3\.1 %/)).toBeVisible();
+  await expect(page.getByTestId("doses-per-day")).toHaveText("Administrations per day: 3");
   await page.getByText("Details").click();
   await expect(page.getByTestId("path")).toContainText("3 administrations");
 });
 
 test("not drawable shows no number (AT-25)", async ({ page }) => {
   await startCalculation(page, { medication: "Ampicillin (fictitious)", weight: "0,3", protocol: "Ampicillin, divided daily dose" });
-  await page.getByLabel("Tagesdosis").fill("0,1");
+  await page.getByLabel("Tagesdosis", { exact: true }).fill("0,1");
   await expect(page.getByText(/nicht genau aufziehbar/i)).toBeVisible();
   await expect(page.getByTestId("rounded")).toHaveCount(0);
 });
@@ -46,7 +48,7 @@ test("not drawable shows no number (AT-25)", async ({ page }) => {
 test("reload drops the case and starts over", async ({ page }) => {
   await startCalculation(page, { medication: "Ampicillin (fictitious)", weight: "3,2", protocol: "Ampicillin, divided daily dose" });
   await page.reload();
-  await expect(page.getByLabel("Tagesdosis")).toHaveCount(0);
+  await expect(page.getByLabel("Tagesdosis", { exact: true })).toHaveCount(0);
 });
 
 test("divided dose in English: previous result only while pending, never current, copied or printed (V2-20)", async ({
@@ -59,7 +61,7 @@ test("divided dose in English: previous result only while pending, never current
     language: "en",
   });
   await expect(page.getByText("Single dose (divided daily dose)")).toBeVisible();
-  await page.getByLabel("Daily dose").fill("100");
+  await page.getByLabel("Daily dose", { exact: true }).fill("100");
   await expect(page.locator("[data-current='true']").getByTestId("rounded")).toHaveText(/110 mg/);
   await expect(page.getByText(/draw up 1\.1 ml from Ampicillin 100 mg\/ml/)).toBeVisible();
   await expect(page.getByText(/\+3\.1 %/)).toBeVisible();
@@ -73,7 +75,7 @@ test("divided dose in English: previous result only while pending, never current
     await route.continue();
   });
   try {
-    await page.getByLabel("Daily dose").fill("150");
+    await page.getByLabel("Daily dose", { exact: true }).fill("150");
     const previous = page.getByRole("group", { name: "previous result" });
     await expect(previous).toBeVisible();
     await expect(previous.getByTestId("rounded")).toHaveText(/110 mg/);

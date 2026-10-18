@@ -125,6 +125,7 @@ export type SingleDoseOk = {
     volume: Quantity;
     steps: { kind: string; substance: string; volume: Quantity }[];
   } | null;
+  doses_per_day: number;
   usual_range: UsualRange | null;
   findings: Finding[];
 };

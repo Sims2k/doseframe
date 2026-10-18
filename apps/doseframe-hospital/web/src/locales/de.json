@@ -130,11 +130,15 @@
     "draw_from": "aus {{substance}} aufziehen",
     "fill_up_to": "Mit {{substance}} auffüllen auf"
   },
+  "findings_single": {
+    "delivered_dose_above_limit": "Die verabreichte Tagesdosis {{value}} liegt über der Grenze {{limit}}. Bitte Dosis und Spritze jetzt prüfen."
+  },
   "single": {
     "daily_dose": "Tagesdosis",
     "per_administration": "Dosis pro Gabe",
     "exact": "exakt {{exact}} ({{deviation}})",
-    "draw": "{{volume}} aus {{stock}} aufziehen"
+    "draw": "{{volume}} aus {{stock}} aufziehen",
+    "doses_per_day": "Gaben pro Tag: {{count}}"
   },
   "path": {
     "administrations": "Gaben"
@@ -578,7 +582,7 @@
     },
     "usual_range": {
       "title": "Der übliche Bereich",
-      "body": "Der Dosisbereich, den dieses Protokoll für das eingegebene Gewicht üblicherweise vorsieht. Eine Dosis außerhalb ist nicht von sich aus falsch, die Verordnung sollte dann aber noch einmal geprüft werden."
+      "body": "Der Dosisbereich, den dieses Protokoll üblicherweise vorsieht. Eine Dosis außerhalb ist nicht von sich aus falsch."
     },
     "unit_conversion": {
       "title": "Einheitenumrechnung",
