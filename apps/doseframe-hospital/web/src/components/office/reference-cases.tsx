@@ -6,7 +6,7 @@ import { ChoiceRow, type Ctx, QuantityRow } from "@/components/office/protocol-f
 import { useLocale } from "@/components/providers";
 import { Badge } from "@/components/ui/badge";
 import type { Finding, Quantity } from "@/lib/api";
-import { exact } from "@/lib/json-path";
+import { at, exact, type Obj } from "@/lib/json-path";
 import { cn } from "@/lib/utils";
 
 /** The live result of one reference case while a draft is edited. */
@@ -18,7 +18,7 @@ export type CaseResult = {
 };
 export type Evaluation = { submittable: boolean; findings: Finding[]; cases: CaseResult[] };
 
-const DIRECTIONS = ["dose_to_rate", "rate_to_dose"] as const;
+const DIRECTIONS = ["dose_to_rate", "rate_to_dose", "daily_dose_to_administration"] as const;
 
 export function CasesSummary({ evaluation }: { evaluation: Evaluation }) {
   const { t } = useTranslation();
@@ -35,6 +35,8 @@ export function CaseEditor({ ctx, index, result }: { ctx: Ctx; index: number; re
   const { t } = useTranslation();
   const locale = useLocale();
   const path = ["reference_cases", index];
+  const administration = at(ctx.value, [...path, "direction"]) === "daily_dose_to_administration";
+  const stocks = (at(ctx.value, ["scheme", "stock_solutions"]) as Obj[] | undefined) ?? [];
   return (
     <div className="flex flex-col gap-3">
       <div className={cn("grid gap-3", ctx.readOnly ? "grid-cols-2" : "sm:grid-cols-2")}>
@@ -47,6 +49,17 @@ export function CaseEditor({ ctx, index, result }: { ctx: Ctx; index: number; re
         <QuantityRow ctx={ctx} path={[...path, "weight"]} stacked />
         <QuantityRow ctx={ctx} path={[...path, "input"]} stacked />
         <QuantityRow ctx={ctx} path={[...path, "expected"]} stacked />
+        {administration && (
+          <>
+            <ChoiceRow
+              ctx={ctx}
+              path={[...path, "stock_label"]}
+              options={stocks.map((s) => ({ value: String(s.label), label: String(s.label) }))}
+              stacked
+            />
+            <QuantityRow ctx={ctx} path={[...path, "expected_volume"]} stacked />
+          </>
+        )}
       </div>
       {result && (
         <div

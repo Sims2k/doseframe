@@ -8,9 +8,11 @@ import {
   type Ctx,
   DateRow,
   ListRow,
+  NumberRow,
   QuantityRow,
   SwitchRow,
   TextRow,
+  UsualUnitsRow,
 } from "@/components/office/protocol-form-rows";
 import { CaseEditor, CasesSummary, type Evaluation } from "@/components/office/reference-cases";
 import { Findings } from "@/components/results";
@@ -34,7 +36,7 @@ export type DeviceProfile = { id: string; name: string };
 const OPTIONAL_QUANTITIES = new Set(["lower", "upper", "reference_rate", "step_size", "low_rate_warning_below"]);
 const TARGETS = ["dose", "rate", "withdrawal_volume", "setting"] as const;
 const SEVERITIES = [2, 3] as const;
-const ROUNDING = ["none", "nearest_pump_step"] as const;
+const ROUNDING = ["none", "nearest_pump_step", "nearest_step"] as const;
 const SECTION_KEYS = new Set([
   "weight_scope",
   "dose_unit",
@@ -42,6 +44,8 @@ const SECTION_KEYS = new Set([
   "limits",
   "reference_cases",
   "rounding_policy_key",
+  "max_rounding_deviation_pct",
+  "usual_dose_units",
   "device_profile_id",
   "notes",
   "source",
@@ -73,6 +77,7 @@ export function ProtocolForm({
     set: (path, next) => onChange(setAt(value, path, next)),
   };
   const scheme = (at(value, ["scheme"]) ?? {}) as Obj;
+  const singleDose = scheme.kind === "single_dose";
   const schemeKeys = Object.keys(scheme).filter((k) => k !== "kind" && k !== "stock_solutions");
   const others = value && typeof value === "object" && !Array.isArray(value)
     ? Object.keys(value).filter((k) => !SECTION_KEYS.has(k))
@@ -80,10 +85,11 @@ export function ProtocolForm({
 
   return (
     <div className="flex flex-col gap-4">
-      <Section ctx={ctx} title={t("form.scope")} description={t("form.scope_text")} paths={[["weight_scope"], ["dose_unit"]]} hint="weight">
+      <Section ctx={ctx} title={t("form.scope")} description={t("form.scope_text")} paths={[["weight_scope"], ["dose_unit"], ["usual_dose_units"]]} hint="weight">
         <QuantityRow ctx={ctx} path={["weight_scope", "lower"]} optional />
         <QuantityRow ctx={ctx} path={["weight_scope", "upper"]} optional />
         <TextRow ctx={ctx} path={["dose_unit"]} mono hint="dose_unit" />
+        <UsualUnitsRow ctx={ctx} path={["usual_dose_units"]} doseUnit={String(at(value, ["dose_unit"]) ?? "")} />
       </Section>
 
       <Section
@@ -96,6 +102,7 @@ export function ProtocolForm({
         {schemeKeys.map((key) => {
           const path = ["scheme", key];
           const item = scheme[key];
+          if (key === "doses_per_day") return <NumberRow key={key} ctx={ctx} path={path} integer />;
           if (isQuantity(item) || (item === null && OPTIONAL_QUANTITIES.has(key))) {
             return <QuantityRow key={key} ctx={ctx} path={path} optional={OPTIONAL_QUANTITIES.has(key)} />;
           }
@@ -180,7 +187,7 @@ export function ProtocolForm({
         ctx={ctx}
         title={t("form.pump")}
         description={t("form.pump_text")}
-        paths={[["device_profile_id"], ["rounding_policy_key"]]}
+        paths={[["device_profile_id"], ["rounding_policy_key"], ["max_rounding_deviation_pct"]]}
         hint="no_rounding"
       >
         <ChoiceRow
@@ -193,6 +200,7 @@ export function ProtocolForm({
           path={["rounding_policy_key"]}
           options={ROUNDING.map((v) => ({ value: v, label: t(`form.rounding.${v}`) }))}
         />
+        {singleDose && <NumberRow ctx={ctx} path={["max_rounding_deviation_pct"]} />}
       </Section>
 
       <Section

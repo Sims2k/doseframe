@@ -286,7 +286,15 @@
     "unknown_scheme": "Unbekanntes Zubereitungsschema.",
     "invalid_content": "Der Protokollinhalt ist unvollständig oder ungültig.",
     "title": "Hinweise",
-    "justification": "Begründung: {{text}}"
+    "justification": "Begründung: {{text}}",
+    "weight_unit_not_kg": "Ein Gewicht im Protokoll muss in kg gespeichert sein (Referenzfall {{case}}).",
+    "weight_scope_open": "Der Gewichtsbereich braucht eine untere und eine obere Grenze.",
+    "reference_case_direction": "Referenzfall {{case}}: Die Richtung passt nicht zu diesem Protokoll.",
+    "reference_case_volume_missing": "Referenzfall {{case}}: Das erwartete Volumen fehlt.",
+    "usual_range_missing": "Das Protokoll braucht genau eine Warngrenze der Dosis mit unterer und oberer Schranke (üblicher Bereich).",
+    "dose_upper_block_missing": "Das Protokoll braucht eine sperrende Dosisgrenze mit oberer Schranke.",
+    "usual_range_outside_limits": "Der übliche Bereich liegt außerhalb einer sperrenden Grenze.",
+    "usual_unit_invalid": "Höchstens drei übliche Einheiten, und sie müssen zur Dosiseinheit passen."
   },
   "office": {
     "test_server": "Testserver: Protokolle, Konten und Verlauf können bei einem Update zurückgesetzt werden.",
@@ -462,7 +470,12 @@
     "source": "Quelle",
     "fictitious": "Fiktive Daten",
     "value": "Wert",
-    "unit": "Einheit"
+    "unit": "Einheit",
+    "usual_dose_units": "Übliche Einheiten",
+    "max_rounding_deviation_pct": "Maximale Rundungsabweichung (%)",
+    "doses_per_day": "Gaben pro Tag",
+    "stock_label": "Ausgangslösung",
+    "expected_volume": "Erwartetes Volumen"
   },
   "flow": {
     "patient": "Patient",
@@ -604,11 +617,13 @@
     },
     "rounding": {
       "none": "Keine Rundung (genaue Rate zeigen)",
-      "nearest_pump_step": "Nächster Pumpenschritt"
+      "nearest_pump_step": "Nächster Pumpenschritt",
+      "nearest_step": "Nächster Schritt (ohne Mindestschritt)"
     },
     "direction": {
       "dose_to_rate": "Dosis → Laufrate",
-      "rate_to_dose": "Laufrate → Dosis"
+      "rate_to_dose": "Laufrate → Dosis",
+      "daily_dose_to_administration": "Tagesdosis → Einzelgabe"
     },
     "label": {
       "severity": "Bei Überschreitung"

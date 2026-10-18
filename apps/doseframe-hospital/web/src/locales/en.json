@@ -286,7 +286,15 @@
     "unknown_scheme": "Unknown preparation scheme.",
     "invalid_content": "The protocol content is not complete or not valid.",
     "title": "Findings",
-    "justification": "Justification: {{text}}"
+    "justification": "Justification: {{text}}",
+    "weight_unit_not_kg": "A weight in the protocol must be stored in kg (reference case {{case}}).",
+    "weight_scope_open": "The weight range needs both a lower and an upper limit.",
+    "reference_case_direction": "Reference case {{case}}: the direction does not fit this protocol.",
+    "reference_case_volume_missing": "Reference case {{case}}: the expected volume is missing.",
+    "usual_range_missing": "The protocol needs exactly one warning dose limit with a lower and an upper bound (the usual range).",
+    "dose_upper_block_missing": "The protocol needs a blocking dose limit with an upper bound.",
+    "usual_range_outside_limits": "The usual range lies outside a blocking limit.",
+    "usual_unit_invalid": "At most three usual units, and they must fit the dose unit."
   },
   "office": {
     "test_server": "Test server: protocols, accounts and history may be reset by an update.",
@@ -462,7 +470,12 @@
     "source": "Source",
     "fictitious": "Fictitious data",
     "value": "value",
-    "unit": "unit"
+    "unit": "unit",
+    "usual_dose_units": "Usual units",
+    "max_rounding_deviation_pct": "Maximum rounding deviation (%)",
+    "doses_per_day": "Doses per day",
+    "stock_label": "Stock solution",
+    "expected_volume": "Expected volume"
   },
   "flow": {
     "patient": "Patient",
@@ -604,11 +617,13 @@
     },
     "rounding": {
       "none": "No rounding (show exact rate)",
-      "nearest_pump_step": "Nearest pump step"
+      "nearest_pump_step": "Nearest pump step",
+      "nearest_step": "Nearest step (no minimum step)"
     },
     "direction": {
       "dose_to_rate": "Dose → rate",
-      "rate_to_dose": "Rate → dose"
+      "rate_to_dose": "Rate → dose",
+      "daily_dose_to_administration": "Daily dose → single dose"
     },
     "label": {
       "severity": "When exceeded"

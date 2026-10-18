@@ -1,7 +1,7 @@
 "use client";
 
 import { PlusIcon, Trash2Icon } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Hint } from "@/components/hint";
 import { useLocale } from "@/components/providers";
@@ -12,6 +12,7 @@ import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { api, type UnitOptions } from "@/lib/api";
 import { formatDate } from "@/lib/dates";
 import type { HintTopic } from "@/lib/hints";
 import { at, exact, isQuantity, type Json, type Path } from "@/lib/json-path";
@@ -248,6 +249,118 @@ export function ChoiceRow({
             ))}
           </SelectContent>
         </Select>
+      )}
+    </Row>
+  );
+}
+
+/**
+ * A number typed as text. A decimal stays a string (decimals travel as strings, P-02); an integer
+ * is a JSON number. An empty field is null, so the server reports the missing value.
+ */
+export function NumberRow({
+  ctx,
+  path,
+  integer,
+  hint,
+}: {
+  ctx: Ctx;
+  path: Path;
+  integer?: boolean;
+  hint?: HintTopic;
+}) {
+  const { t } = useTranslation();
+  const raw = at(ctx.value, path);
+  const text = raw === null || raw === undefined ? "" : String(raw);
+  return (
+    <Row ctx={ctx} path={path} hint={hint}>
+      {ctx.readOnly ? (
+        text ? <span className="font-mono tabular-nums">{text}</span> : <Empty />
+      ) : (
+        <Input
+          aria-label={fieldLabel(t, path)}
+          inputMode={integer ? "numeric" : "decimal"}
+          className="w-28 bg-card font-mono tabular-nums"
+          value={text}
+          onChange={(e) => {
+            if (integer) {
+              const digits = e.target.value.replace(/\D/g, "");
+              ctx.set(path, digits === "" ? null : Number(digits));
+            } else {
+              const decimal = e.target.value.replace(",", ".").trim();
+              ctx.set(path, decimal === "" ? null : decimal);
+            }
+          }}
+        />
+      )}
+    </Row>
+  );
+}
+
+const NO_UNIT = "__none";
+const USUAL_UNIT_SLOTS = 3;
+
+/**
+ * Up to three usual units of the dose unit's kind (V2-02). The choices come from the server and
+ * follow the draft's dose unit; the dose unit itself is always offered and is not listed here.
+ */
+export function UsualUnitsRow({ ctx, path, doseUnit }: { ctx: Ctx; path: Path; doseUnit: string }) {
+  const { t } = useTranslation();
+  const raw = at(ctx.value, path);
+  const chosen = Array.isArray(raw) ? raw.map(String) : [];
+  const [offered, setOffered] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (ctx.readOnly || !doseUnit) return;
+    let active = true;
+    const timer = setTimeout(() => {
+      api<UnitOptions>(`/office/unit-options?dose_unit=${encodeURIComponent(doseUnit)}`)
+        .then((o) => {
+          if (active) setOffered([...o.usual, ...o.more]);
+        })
+        .catch(() => {
+          if (active) setOffered([]);
+        });
+    }, 300);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [ctx.readOnly, doseUnit]);
+
+  const label = fieldLabel(t, path);
+  const choose = (slot: number, unit: string) => {
+    const next = [...chosen];
+    if (unit === NO_UNIT) next.splice(slot, 1);
+    else next[slot] = unit;
+    ctx.set(path, next);
+  };
+  return (
+    <Row ctx={ctx} path={path}>
+      {ctx.readOnly ? (
+        chosen.length > 0 ? <span className="font-mono">{chosen.join(", ")}</span> : <Empty />
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {Array.from({ length: Math.min(chosen.length + 1, USUAL_UNIT_SLOTS) }, (_, slot) => {
+            const current = chosen[slot];
+            const options = [...new Set([...(current ? [current] : []), ...offered])];
+            return (
+              <Select key={slot} value={current ?? undefined} onValueChange={(v) => choose(slot, v)}>
+                <SelectTrigger aria-label={`${label} ${slot + 1}`} className="w-40 bg-card font-mono">
+                  <SelectValue placeholder="—" />
+                </SelectTrigger>
+                <SelectContent>
+                  {current && <SelectItem value={NO_UNIT}>{t("office.clear")}</SelectItem>}
+                  {options.map((u) => (
+                    <SelectItem key={u} value={u} className="font-mono">
+                      {u}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            );
+          })}
+        </div>
       )}
     </Row>
   );
