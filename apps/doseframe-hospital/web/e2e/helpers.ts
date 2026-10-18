@@ -13,6 +13,7 @@ const WORDS = {
     next: /Weiter/,
     use: "Diese Version verwenden",
     prepare: "Neuen Perfusor vorbereiten",
+    singleDose: "Einzeldosis (aufgeteilte Tagesdosis)",
     dose: "Dosis",
     labelAmount: "Wirkstoffmenge laut Etikett",
     labelVolume: "Endvolumen laut Etikett",
@@ -28,6 +29,7 @@ const WORDS = {
     next: /Continue/,
     use: "Use this version",
     prepare: "Prepare a new perfusor",
+    singleDose: "Single dose (divided daily dose)",
     dose: "Dose",
     labelAmount: "Drug amount on the label",
     labelVolume: "Final volume on the label",
@@ -61,7 +63,7 @@ async function chooseProtocol(
     .click();
 }
 
-/** Open the prepare panel for a protocol; with `dose`, enter it in the protocol's unit. */
+/** Open the prepare panel (or the divided-dose panel) for a protocol; with `dose`, enter it in the protocol's unit. */
 export async function startCalculation(
   page: Page,
   {
@@ -74,7 +76,9 @@ export async function startCalculation(
 ) {
   const w = WORDS[language];
   await chooseProtocol(page, "/calculate", medication, weight, protocol, language);
-  await expect(page.getByRole("heading", { name: w.prepare })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: w.prepare }).or(page.getByRole("heading", { name: w.singleDose })),
+  ).toBeVisible();
   if (dose !== undefined) await page.getByLabel(w.dose, { exact: true }).fill(dose);
 }
 

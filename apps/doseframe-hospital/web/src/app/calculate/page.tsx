@@ -24,8 +24,8 @@ import {
   UnavailablePanel,
   usualRangeText,
 } from "@/components/results";
+import { SingleDosePanel } from "@/components/single-dose-panel";
 import { useEscapeBack } from "@/components/stepper";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -70,7 +70,9 @@ export default function CalculatePage() {
 
   return (
     <div key={flow.round} className="flex flex-col gap-6">
-      <FlowHeader steps={steps} step={step} heading={t(`calculate.heading_${step}`)} />
+      <FlowHeader steps={steps} step={step} heading={
+          step === 2 && route?.workflow === "single_dose" ? t("calculate.heading_single_dose") : t(`calculate.heading_${step}`)
+        } />
 
       {patient && step === 1 && <FlowSummary patient={patient} match={null} onChange={restart} />}
 
@@ -87,12 +89,7 @@ export default function CalculatePage() {
         <PreparePanel key={match.version.version_id} patient={patient} match={match} onNew={restart} />
       )}
       {step === 2 && patient && match && route?.workflow === "single_dose" && (
-        <>
-          <FlowSummary patient={patient} match={match} onChange={restart} />
-          <Alert variant="warning">
-            <AlertDescription>{t("prepare.single_dose_pending")}</AlertDescription>
-          </Alert>
-        </>
+        <SingleDosePanel key={match.version.version_id} patient={patient} match={match} onNew={restart} />
       )}
     </div>
   );

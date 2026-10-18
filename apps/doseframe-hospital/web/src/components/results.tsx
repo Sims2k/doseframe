@@ -88,6 +88,18 @@ export function UnavailablePanel({ result }: { result: Unavailable }) {
   );
 }
 
+/** One operand of a step; a plain count (unit "1") is followed by what it counts. */
+function Operand({ q }: { q: Quantity }) {
+  const { t } = useTranslation();
+  const locale = useLocale();
+  if (q.unit !== "1") return <Q q={q} digits={6} />;
+  return (
+    <span className="whitespace-nowrap">
+      <span className="font-mono tabular-nums">{formatDecimal(q.value, locale, 6)}</span> {t("path.administrations")}
+    </span>
+  );
+}
+
 /** The calculation path: every step keeps its unit, so a second person can recalculate. */
 export function CalculationPath({ derivation }: { derivation: Derivation | null }) {
   const { t } = useTranslation();
@@ -100,11 +112,11 @@ export function CalculationPath({ derivation }: { derivation: Derivation | null 
           <span>
             {step.operation === "convert" ? (
               <>
-                <Q q={step.operands[0]} digits={6} /> →{" "}
+                <Operand q={step.operands[0]} /> →{" "}
               </>
             ) : (
               <>
-                <Q q={step.operands[0]} digits={6} /> {step.operation} <Q q={step.operands[1]} digits={6} /> ={" "}
+                <Operand q={step.operands[0]} /> {step.operation} <Operand q={step.operands[1]} /> ={" "}
               </>
             )}
             <strong>

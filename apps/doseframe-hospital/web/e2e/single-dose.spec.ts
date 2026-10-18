@@ -1,0 +1,77 @@
+import { expect, test } from "@playwright/test";
+import { startCalculation } from "./helpers";
+
+/** The divided-dose panel: rounded dose, volume, deviation, path (AT-20, AT-25, AT-11, V2-20). */
+
+test("ampicillin: rounded dose, volume, deviation, calculation path, URL clean (AT-20, AT-11)", async ({ page }) => {
+  const urls: string[] = [];
+  page.on("framenavigated", (f) => urls.push(f.url()));
+  await startCalculation(page, { medication: "Ampicillin (fictitious)", weight: "3,2", protocol: "Ampicillin, divided daily dose" });
+  await expect(page.getByText("Einzeldosis (aufgeteilte Tagesdosis)")).toBeVisible();
+  await page.getByLabel("Tagesdosis").fill("100");
+  await expect(page.getByTestId("rounded")).toHaveText(/110 mg/);
+  await expect(page.getByText(/1,1 ml aus Ampicillin 100 mg\/ml/)).toBeVisible();
+  await expect(page.getByText(/\+3,1 %/)).toBeVisible();
+  await page.getByText("Details").click();
+  await expect(page.getByTestId("path")).toContainText("3 Gaben");
+  // Path, query and fragment only: the test server's own port is 3100.
+  for (const url of urls) {
+    const { pathname, search, hash } = new URL(url);
+    expect(pathname + search + hash).not.toMatch(/3[.,]2|100|weight=|dose=/);
+  }
+});
+
+test("not drawable shows no number (AT-25)", async ({ page }) => {
+  await startCalculation(page, { medication: "Ampicillin (fictitious)", weight: "0,3", protocol: "Ampicillin, divided daily dose" });
+  await page.getByLabel("Tagesdosis").fill("0,1");
+  await expect(page.getByText(/nicht genau aufziehbar/i)).toBeVisible();
+  await expect(page.getByTestId("rounded")).toHaveCount(0);
+});
+
+test("reload drops the case and starts over", async ({ page }) => {
+  await startCalculation(page, { medication: "Ampicillin (fictitious)", weight: "3,2", protocol: "Ampicillin, divided daily dose" });
+  await page.reload();
+  await expect(page.getByLabel("Tagesdosis")).toHaveCount(0);
+});
+
+test("divided dose in English: previous result only while pending, never current, copied or printed (V2-20)", async ({
+  page,
+}) => {
+  await startCalculation(page, {
+    medication: "Ampicillin (fictitious)",
+    weight: "3.2",
+    protocol: "Ampicillin, divided daily dose",
+    language: "en",
+  });
+  await expect(page.getByText("Single dose (divided daily dose)")).toBeVisible();
+  await page.getByLabel("Daily dose").fill("100");
+  await expect(page.locator("[data-current='true']").getByTestId("rounded")).toHaveText(/110 mg/);
+  await expect(page.getByText(/draw up 1\.1 ml from Ampicillin 100 mg\/ml/)).toBeVisible();
+  await expect(page.getByText(/\+3\.1 %/)).toBeVisible();
+  await expect(page.getByText(/version \d/i)).toBeHidden();
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/single-dose-calculations", async (route) => {
+    await held;
+    await route.continue();
+  });
+  try {
+    await page.getByLabel("Daily dose").fill("150");
+    const previous = page.getByRole("group", { name: "previous result" });
+    await expect(previous).toBeVisible();
+    await expect(previous.getByTestId("rounded")).toHaveText(/110 mg/);
+    await expect(page.locator("[data-current='true']")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Copy" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Print" })).toBeDisabled();
+    await page.emulateMedia({ media: "print" });
+    await expect(page.locator("[data-current='false']")).toBeHidden();
+    await expect(page.getByText("No current result")).toBeVisible();
+    await page.emulateMedia({ media: "screen" });
+  } finally {
+    release();
+  }
+  await expect(page.locator("[data-current='true']").getByTestId("rounded")).toHaveText(/160 mg/);
+  await expect(page.locator("[data-current='false']")).toHaveCount(0);
+});

@@ -36,10 +36,10 @@ export function Q({
   );
 }
 
-export function Percent({ value }: { value: string | null | undefined }) {
+export function Percent({ value, decimals }: { value: string | null | undefined; decimals?: number }) {
   const locale = useLocale();
   if (value == null) return <span className="text-muted-foreground">—</span>;
-  return <span className="whitespace-nowrap font-mono tabular-nums">{formatPercent(value, locale)}</span>;
+  return <span className="whitespace-nowrap font-mono tabular-nums">{formatPercent(value, locale, decimals)}</span>;
 }
 
 /**

@@ -73,7 +73,8 @@
     "dose": "Prescribed dose",
     "heading_0": "Who is it for?",
     "heading_1": "Which protocol?",
-    "heading_2": "Prepare a new perfusor"
+    "heading_2": "Prepare a new perfusor",
+    "heading_single_dose": "Single dose (divided daily dose)"
   },
   "prepare": {
     "weight": "Weight",
@@ -129,7 +130,18 @@
     "draw_from": "from {{substance}}",
     "fill_up_to": "Fill up with {{substance}} to"
   },
+  "single": {
+    "daily_dose": "Daily dose",
+    "per_administration": "Dose per administration",
+    "exact": "exact {{exact}} ({{deviation}})",
+    "draw": "draw up {{volume}} from {{stock}}"
+  },
+  "path": {
+    "administrations": "administrations"
+  },
   "steps": {
+    "daily_amount": "amount per day",
+    "per_administration": "per administration",
     "dose_for_weight": "Dose for this weight",
     "per_hour": "Per hour instead of per minute or day",
     "to_volume": "Millilitres instead of drug amount",
@@ -245,6 +257,16 @@
     "setting_below_low_rate_threshold": "The setting {{value}} is below {{threshold}}.",
     "review_overdue": "The review date {{review_due}} has passed. The approving physician has been reminded.",
     "unknown_rounding_policy": "The protocol names a rounding rule that is not available.",
+    "not_drawable": "The dose is too small to draw up accurately. Please use the fallback procedure.",
+    "below_syringe_minimum": "{{value}} is less than the syringe can set ({{minimum}}). Please use the fallback procedure.",
+    "above_syringe_capacity": "{{value}} does not fit in the syringe ({{capacity}}). Please check the dose and the weight.",
+    "rounding_deviation_high": "Rounding changes the dose by {{deviation_pct}} % (limit {{maximum}} %). Please check that this amount should be given.",
+    "rounding_deviation_missing": "The protocol names no maximum rounding deviation. The protocol must be corrected.",
+    "rounding_deviation_invalid": "The protocol's maximum rounding deviation ({{maximum}}) is invalid. The protocol must be corrected.",
+    "syringe_profile_missing": "No syringe profile on file: the dose cannot be rounded. Please use the fallback procedure.",
+    "syringe_profile_incomplete": "The syringe profile {{device}} is incomplete (step and capacity in ml are missing). Please use the fallback procedure.",
+    "rounding_unavailable": "No rounding is available for this protocol. Please use the fallback procedure.",
+    "no_stock_solution": "The protocol names no approved stock solution. Please use the fallback procedure.",
     "label_incomplete": "Enter both drug amount and final volume from the label, or neither.",
     "label_concentration_differs": "The label gives {{label}}, the protocol {{protocol}}. Check the syringe: is it the right preparation?",
     "prepared_for_other_weight": "This syringe was prepared for {{implied_weight}}; the patient now weighs {{weight}}. The dose is calculated with the label.",

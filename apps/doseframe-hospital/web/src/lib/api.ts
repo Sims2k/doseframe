@@ -104,6 +104,32 @@ export type CalculationOk = {
 };
 export type CalculationResponse = CalculationOk | Blocked | Unavailable;
 
+export type SingleDoseOk = {
+  status: "ok";
+  request_id: string;
+  version: VersionRef;
+  trace: Trace;
+  weight: Quantity;
+  weight_kg: Quantity;
+  daily_dose_entered: Quantity;
+  daily_dose: Quantity;
+  stock: Stock;
+  exact: Derivation;
+  exact_volume: Quantity;
+  rounded: Quantity;
+  rounded_volume: Quantity;
+  deviation_pct: string | null;
+  preparation: {
+    stock: Stock;
+    amount: Quantity;
+    volume: Quantity;
+    steps: { kind: string; substance: string; volume: Quantity }[];
+  } | null;
+  usual_range: UsualRange | null;
+  findings: Finding[];
+};
+export type SingleDoseResponse = SingleDoseOk | Blocked | Unavailable;
+
 export type ReverseCheckOk = {
   status: "ok";
   request_id: string;
