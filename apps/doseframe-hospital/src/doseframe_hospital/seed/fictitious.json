@@ -704,7 +704,7 @@
             "rounding_policy_key": "nearest_step",
             "device_profile_id": "syringe-2",
             "notes": [],
-            "source": "",
+            "source": "Fictitious example for development - not a clinical protocol",
             "fictitious": true,
             "usual_dose_units": [],
             "max_rounding_deviation_pct": "15"
@@ -798,7 +798,7 @@
             "rounding_policy_key": "nearest_step",
             "device_profile_id": "syringe-1",
             "notes": [],
-            "source": "",
+            "source": "Fictitious example for development - not a clinical protocol",
             "fictitious": true,
             "usual_dose_units": [],
             "max_rounding_deviation_pct": "15"

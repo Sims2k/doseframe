@@ -81,6 +81,7 @@ def test_single_dose_values_leave_no_trace(
         },
     )
     assert response.status_code == 200
+    assert response.json()["status"] == "ok"
     assert response.headers["cache-control"] == "no-store"
 
     logged = "\n".join(record.getMessage() for record in caplog.records)
@@ -88,7 +89,7 @@ def test_single_dose_values_leave_no_trace(
     for marker in ("3.2468", "101.3579"):
         assert marker not in logged
         assert marker.encode() not in stored
-        assert marker not in path
+        assert marker not in str(response.request.url)
 
 
 def test_unexpected_errors_do_not_echo_data(

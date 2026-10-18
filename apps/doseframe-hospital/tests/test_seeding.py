@@ -7,13 +7,15 @@ from typing import Any
 
 import pytest
 from app_support import FakeClock
+from sqlalchemy import update
 
 from doseframe import StateName, UserRole
+from doseframe_hospital.adapters.persistence.tables import app_meta
 from doseframe_hospital.infrastructure.container import DoseframeContainer
 from doseframe_hospital.infrastructure.seeding import SeedStateError, ensure_seed
 from doseframe_hospital.infrastructure.settings import Settings
 from doseframe_hospital.seed import loader
-from doseframe_hospital.seed.loader import load_seed, seed_mark
+from doseframe_hospital.seed.loader import expected_mark, load_seed, seed_mark
 
 
 @pytest.fixture
@@ -117,7 +119,7 @@ def test_a_failure_before_the_first_medication_is_detected(
     monkeypatch.undo()
     disposable = replace(hosted, disposable_database=True)
     ensure_seed(DoseframeContainer.build(disposable, clock), disposable)
-    assert seed_mark(DoseframeContainer.build(disposable, clock)) == "complete:bootstrap"
+    assert seed_mark(DoseframeContainer.build(disposable, clock)) == expected_mark("bootstrap")
 
 
 def test_a_real_admin_account_is_not_a_development_account(
@@ -154,3 +156,29 @@ def test_a_failure_creating_the_second_account_deactivates_the_first(
     accounts = container.users.all()
     assert [a.username for a in accounts] == ["seed-autor"]
     assert not accounts[0].active
+
+
+def test_an_old_seed_version_is_reset_and_reloaded(settings: Settings, clock: FakeClock) -> None:
+    old = DoseframeContainer.build(settings, clock)
+    load_seed(old, dev_accounts=True)
+    with old.engine.begin() as conn:
+        conn.execute(update(app_meta).where(app_meta.c.key == "seed").values(value="complete:dev"))
+    old.engine.dispose()
+    disposable = replace(settings, disposable_database=True)
+    assert ensure_seed(DoseframeContainer.build(disposable, clock), disposable) == (
+        "loaded 7 fictitious protocols"
+    )
+    fresh = DoseframeContainer.build(disposable, clock)
+    assert seed_mark(fresh) == expected_mark("dev")
+    assert len(fresh.repo.list_protocols()) == 7
+
+
+def test_an_old_seed_version_is_refused_when_not_disposable(
+    settings: Settings, clock: FakeClock
+) -> None:
+    old = DoseframeContainer.build(settings, clock)
+    load_seed(old, dev_accounts=True)
+    with old.engine.begin() as conn:
+        conn.execute(update(app_meta).where(app_meta.c.key == "seed").values(value="complete:dev"))
+    with pytest.raises(SeedStateError, match=r"complete:dev.*complete:dev:v"):
+        ensure_seed(DoseframeContainer.build(settings, clock), settings)

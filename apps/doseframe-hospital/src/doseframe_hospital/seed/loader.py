@@ -48,6 +48,15 @@ def seed_data() -> dict[str, Any]:
     return json.loads(text)
 
 
+# Raise this when the seed content changes: a database marked with another version is reset
+# (disposable) or refused, so it never keeps an out-of-date seed.
+SEED_VERSION = 2
+
+
+def expected_mark(mode: str) -> str:
+    return f"complete:{mode}:v{SEED_VERSION}"
+
+
 BOOTSTRAP = (
     ("seed-autor", "Seed: Autor", frozenset({UserRole.EDITOR})),
     ("seed-freigabe", "Seed: Freigabe", frozenset({UserRole.APPROVER})),
@@ -95,7 +104,7 @@ def mark_seed(container: SeedTarget, mode: str) -> None:
     """Record that seeding finished; written last, so a partial seed has no mark."""
     with container.engine.begin() as conn:
         conn.execute(delete(app_meta).where(app_meta.c.key == "seed"))
-        conn.execute(insert(app_meta).values(key="seed", value=f"complete:{mode}"))
+        conn.execute(insert(app_meta).values(key="seed", value=expected_mark(mode)))
 
 
 def seed_mark(container: SeedTarget) -> str | None:

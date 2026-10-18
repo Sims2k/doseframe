@@ -9,7 +9,7 @@ from __future__ import annotations
 from doseframe_hospital.infrastructure.container import DoseframeContainer
 from doseframe_hospital.infrastructure.database import reset_disposable
 from doseframe_hospital.infrastructure.settings import Settings
-from doseframe_hospital.seed.loader import load_seed, seed_data, seed_mark
+from doseframe_hospital.seed.loader import expected_mark, load_seed, seed_data, seed_mark
 
 
 class SeedStateError(RuntimeError):
@@ -34,12 +34,15 @@ def ensure_seed(container: DoseframeContainer, settings: Settings) -> str:
         or container.repo.list_device_profiles()
         or container.repo.list_medications()
     )
-    if mark == f"complete:{mode}" and not (mode == "bootstrap" and dev_present):
+    if mark == expected_mark(mode) and not (mode == "bootstrap" and dev_present):
         return "seed already complete"
     if mark is None and not has_content:
         return load_seed(container, dev_accounts=settings.seed_dev_accounts)
     if not settings.disposable_database:
-        raise SeedStateError(f"database seeded as {mark or 'incomplete'}, configured {mode}")
+        raise SeedStateError(
+            f"database seed mark is {mark or 'incomplete'!r}, configured {expected_mark(mode)!r}; "
+            "reset the database to reseed it"
+        )
     container.engine.dispose()
     reset_disposable(settings.database_url)
     fresh = DoseframeContainer.build(settings, container.clock)

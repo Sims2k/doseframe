@@ -45,4 +45,4 @@ The `create-user` command asks for the password interactively, or reads `DOSEFRA
 
 ## Reset
 
-A schema bump or a seed mismatch resets the disposable database. A reset removes protocols, office accounts and history. Recreate the office accounts afterwards with `doseframe-hospital create-user` (see above).
+A schema bump, a seed mismatch or a change to the seed content (`SEED_VERSION` in `seed/loader.py`) resets the disposable database. A database that is not disposable refuses to start and `SeedStateError` names the mark found and the mark configured. A reset removes protocols, office accounts and history. Recreate the office accounts afterwards with `doseframe-hospital create-user` (see above).

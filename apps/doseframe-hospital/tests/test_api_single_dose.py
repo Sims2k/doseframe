@@ -54,6 +54,23 @@ def test_not_drawable_has_no_numbers(client: TestClient, ampicillin: str) -> Non
     )
 
 
+def test_warn_only_dose_is_ok_with_findings(client: TestClient, ampicillin: str) -> None:
+    """250 mg/kg/d is above the usual range (WARN), below the block limit: numbers and a finding."""
+    out = client.post(
+        "/api/single-dose-calculations",
+        json={
+            "version_id": ampicillin,
+            "weight": qty("2.0", "kg"),
+            "daily_dose": qty("250", "mg/kg/d"),
+        },
+    ).json()
+    assert out["status"] == "ok"
+    assert out["rounded"] is not None
+    assert out["preparation"] is not None
+    assert out["findings"]
+    assert {f["severity"] for f in out["findings"]} == {"warn"}
+
+
 def test_infusion_version_is_unavailable_here(client: TestClient) -> None:
     out = client.post(
         "/api/single-dose-calculations",
