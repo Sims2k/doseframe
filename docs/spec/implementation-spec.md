@@ -548,6 +548,8 @@ To be carried into the LaTeX sources (team documentation first, then assignment 
 | Is the PyPI name `doseframe` free; is publishing needed? | Simon | the library is used from the workspace; no publication in v1 |
 | Portuguese interface and reviewers of the interface texts | Simon, course | EN and DE only |
 
+Version 2 open questions and decisions: see `docs/spec/version-2-design.md` (design, section 9 for what is deferred), `docs/spec/version-2-design-review.md` and `docs/spec/version-2-plan-review.md` (the two reviews) and `docs/spec/version-2-plan.md` (the implementation plan).
+
 ---
 
 ## 17. Implementation status (5 October 2026)
@@ -577,4 +579,6 @@ Found during implementation and handled:
 - A review before merging moved rules that had crept into the API routers back where they belong: what a person may do with a version (`ProtocolVersion.permitted`, `ProtocolOffice.version_detail`), account rules (`AccountAdministration`, which also stops an admin from locking themselves out), and name resolution (one query per response instead of one per person). It also added optimistic locking, the device-profile change history, the ward-code screen, and an access log without addresses.
 
 Not built in v1, by decision: `VialSizeRounding`, the Portuguese interface, email reminders, and offline operation.
+
+Version 2 (October 2026) is specified in `docs/spec/version-2-design.md`, reviewed in `docs/spec/version-2-design-review.md` and `docs/spec/version-2-plan-review.md`, and built following `docs/spec/version-2-plan.md`. It adds the prepare and check perfusor flows, unit conversion, the infused estimate, the usual range, divided daily doses, office fields, hints, the English interface and the hosted deployment configuration. Deferred: age-dependent limits, doses per administration, one-off and loading doses, storing a running perfusor per bed, database migrations, and automated deployments.
 
