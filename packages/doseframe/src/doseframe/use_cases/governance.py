@@ -10,7 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 
-from doseframe.findings import Finding
+from doseframe.findings import Finding, Severity
 from doseframe.protocols import (
     Actor,
     CaseResult,
@@ -18,6 +18,7 @@ from doseframe.protocols import (
     DeviceProfileChange,
     FieldChange,
     GovernanceError,
+    GuardFailedError,
     Medication,
     Operation,
     PermissionDeniedError,
@@ -295,11 +296,31 @@ class ProtocolOffice:
     # --- device profiles --------------------------------------------------------------------
 
     def save_device_profile(self, user_id: str, profile: DeviceProfile) -> DeviceProfile:
-        """Saved at once, with who and when kept in the profile's history."""
+        """Edit unused profiles; an approval makes the referenced profile immutable."""
         actor = self._actor(user_id, UserRole.EDITOR)
         if not profile.name.strip():
             raise GovernanceError("a device profile needs a name")
         with self._repo.transaction():
+            if self._repo.get_device_profile(profile.id) == profile:
+                return profile  # an idempotent save must not rewrite approval history
+            if any(
+                version.content.device_profile_id == profile.id
+                and version.state not in {StateName.DRAFT, StateName.IN_REVIEW}
+                for protocol in self._repo.list_protocols()
+                for version in self._repo.versions_of(protocol.id)
+            ):
+                raise GuardFailedError(
+                    "an approved protocol uses this device; "
+                    "create a new profile and approve a new protocol version",
+                    [
+                        Finding(
+                            "device_profile_in_use",
+                            Severity.BLOCK,
+                            "create a new profile and approve a new protocol version",
+                            {"device": profile.name},
+                        )
+                    ],
+                )
             self._repo.save_device_profile(
                 DeviceProfileChange(profile, self._clock.now(), actor.user_id)
             )

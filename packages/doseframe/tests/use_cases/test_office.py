@@ -187,12 +187,14 @@ def test_first_version_diff_lists_everything(world: World) -> None:
 
 
 def test_device_profiles(world: World) -> None:
-    updated = replace(PUMP, low_rate_warning_below=q("0.05", "ml/h"))
+    original = replace(PUMP, id="unused-pump")
+    world.office.save_device_profile(EDITOR.user_id, original)
+    updated = replace(original, low_rate_warning_below=q("0.05", "ml/h"))
     world.office.save_device_profile(EDITOR.user_id, updated)
-    assert world.repo.get_device_profile("demo-pump") == updated
-    history = world.office.device_profile_history(APPROVER.user_id, "demo-pump")
+    assert world.repo.get_device_profile("unused-pump") == updated
+    history = world.office.device_profile_history(APPROVER.user_id, "unused-pump")
     assert [(c.profile, c.actor) for c in history] == [
-        (PUMP, EDITOR.user_id),
+        (original, EDITOR.user_id),
         (updated, EDITOR.user_id),
     ]
     assert history[-1].at == world.clock.now()

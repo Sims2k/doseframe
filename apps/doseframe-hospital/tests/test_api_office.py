@@ -204,6 +204,8 @@ class TestProtocolOffice:
         profile = next(
             p for p in client.get("/api/device-profiles").json() if p["id"] == "perfusor-space-50"
         )
+        profile["id"] = "unused-pump"
+        assert client.put("/api/device-profiles", json={"profile": profile}).status_code == 200
         profile["low_rate_warning_below"] = qty("0.05", "ml/h")
         saved = client.put("/api/device-profiles", json={"profile": profile}).json()
         assert saved["low_rate_warning_below"] == qty("0.05", "ml/h")
@@ -348,3 +350,23 @@ def test_unit_options_for_a_draft_dose_unit(client: TestClient) -> None:
     assert (
         client.get("/api/office/unit-options", params={"dose_unit": "nonsense"}).status_code == 422
     )
+
+
+def test_approved_syringe_edit_is_refused_without_changing_the_dose(client: TestClient) -> None:
+    vid = version_for(client, "Ampicillin", "3.2")
+    body = {"version_id": vid, "weight": qty("3.2", "kg"), "daily_dose": qty("100", "mg/kg/d")}
+    before = client.post("/api/single-dose-calculations", json=body).json()
+    assert before["rounded"] == qty("110", "mg")
+    login(client, "editor")
+    profile = next(p for p in client.get("/api/device-profiles").json() if p["id"] == "syringe-2")
+    history = client.get("/api/device-profiles/syringe-2/history").json()
+    # An unchanged PUT is harmless; changing a scale requires a new profile and approval.
+    assert client.put("/api/device-profiles", json={"profile": profile}).status_code == 200
+    profile["step_size"] = qty("0.5", "ml")
+    response = client.put("/api/device-profiles", json={"profile": profile})
+    assert response.status_code == 409
+    assert response.json()["error"]["findings"][0]["code"] == "device_profile_in_use"
+    assert client.get("/api/device-profiles/syringe-2/history").json() == history
+    after = client.post("/api/single-dose-calculations", json=body).json()
+    assert after["rounded"] == qty("110", "mg")
+    assert after["trace"] == before["trace"]

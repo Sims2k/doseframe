@@ -202,3 +202,44 @@ def test_weight_change_keeps_the_label(world: World, fixture_id: str) -> None:  
     halved = light.delivered_dose.value.value / 2
     heavy_value = heavy.delivered_dose.value.value
     assert heavy_value.quantize(Decimal("1E-6")) == halved.quantize(Decimal("1E-6"))
+
+
+@pytest.mark.parametrize("fixture_id", ["individual", "insulin"])
+@pytest.mark.parametrize("weight", ["3", "3.4"])
+def test_label_dilution_is_checked_independently_of_implied_weight(
+    world: World,
+    fixture_id: str,
+    weight: str,
+) -> None:
+    amount, _ = LABELS[fixture_id]
+    result = check(
+        world,
+        version_id=getattr(world, fixture_id),
+        weight=q(weight, "kg"),
+        rate=q("1", "ml/h"),
+        label_drug_amount=amount,
+        label_final_volume=q("5", "ml"),
+    )
+    assert result.is_usable()
+    assert result.implied_preparation_weight == q("3", "kg")
+    assert "label_concentration_differs" in codes(result)
+    assert ("prepared_for_other_weight" in codes(result)) == (weight != "3")
+
+
+@pytest.mark.parametrize("fixture_id", ["individual", "insulin"])
+def test_equivalent_matching_label_has_no_dilution_or_weight_warning(
+    world: World,
+    fixture_id: str,
+) -> None:
+    amount, _ = LABELS[fixture_id]
+    if fixture_id == "individual":
+        amount = amount.to("µg")
+    result = check(
+        world,
+        version_id=getattr(world, fixture_id),
+        weight=q("3", "kg"),
+        label_drug_amount=amount,
+        label_final_volume=q("50", "ml"),
+    )
+    assert "label_concentration_differs" not in codes(result)
+    assert "prepared_for_other_weight" not in codes(result)

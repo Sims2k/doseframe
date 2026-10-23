@@ -40,8 +40,11 @@ class DeviceProfile:
 
 @dataclass(frozen=True, slots=True)
 class DeviceProfileChange:
-    """One saved state of a device profile: who saved it and when. Profiles are not versioned
-    like protocol content yet, so this record is how a change to pump limits can be traced."""
+    """One saved state of an unused profile: who saved it and when.
+
+    The office makes a profile immutable once a protocol approval references it. New settings
+    require a new profile ID and protocol approval; the history records edits before first use.
+    """
 
     profile: DeviceProfile
     at: datetime

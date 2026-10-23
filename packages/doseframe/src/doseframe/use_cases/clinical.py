@@ -5,11 +5,17 @@ Nothing here logs, stores or caches a weight, dose, rate or result (BE-03).
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from typing import cast
 
-from doseframe.calculation import Derivation, StructuralError, deviation_pct, estimate_infused
+from doseframe.calculation import (
+    CalculationStrategy,
+    Derivation,
+    StructuralError,
+    deviation_pct,
+    estimate_infused,
+)
 from doseframe.checks import CheckChain, CheckContext, CheckMode
 from doseframe.findings import INCOMPATIBLE_UNIT, UNIT_ROLE, Finding, Severity
 from doseframe.protocols import (
@@ -224,17 +230,13 @@ class CalculateRateUseCase:
                 problems.append(problem(exc))
 
         device = device_of(self._repo, version)
-        suggested = suggested_dose = suggested_deviation = None
+        suggested = None
         if exact is not None:
             try:
                 policy = self._registry.get(content.rounding_policy_key)
                 suggested = policy.round(exact.value, device)
             except UnknownRoundingPolicyError as exc:
                 problems.append(Finding("unknown_rounding_policy", Severity.BLOCK, str(exc)))
-            if suggested is not None:
-                suggested_dose, suggested_deviation = _dose_and_deviation(
-                    strategy.rate_to_dose(suggested, weight, content.dose_unit).value, dose
-                )
 
         dose_at_setting: Derivation | None = None
         deviation: Decimal | None = None
@@ -261,7 +263,9 @@ class CalculateRateUseCase:
             review_due=content.review_due,
             problems=tuple(problems),
         )
-        findings = tuple(self._chain.run(ctx))
+        suggested, suggested_dose, suggested_deviation, findings = self._check_suggestion(
+            ctx, suggested, strategy
+        )
         return CalculationResult(
             version=version_ref(self._repo, version, self._clock),
             weight=weight,
@@ -279,8 +283,30 @@ class CalculateRateUseCase:
             deviation_pct=deviation,
             usual_range=usual_range(content.limits),
             dose_views=views(dose_at_setting.value if dose_at_setting else None, content),
-            findings=findings,
+            findings=tuple(findings),
         )
+
+    def _check_suggestion(
+        self, ctx: CheckContext, suggested: Quantity | None, strategy: CalculationStrategy
+    ) -> tuple[Quantity | None, Quantity | None, Decimal | None, list[Finding]]:
+        """A suggestion must pass the same checks as a setting entered by the clinician."""
+        findings = self._chain.run(ctx)
+        if suggested is None:
+            return None, None, None, findings
+        assert ctx.dose is not None
+        try:
+            suggested_dose, suggested_deviation = _dose_and_deviation(
+                strategy.rate_to_dose(suggested, ctx.weight, ctx.expected_dose_unit).value, ctx.dose
+            )
+            suggestion_findings = self._chain.run(
+                replace(ctx, rate=suggested, setting=suggested, delivered_dose=suggested_dose)
+            )
+        except (StructuralError, UnitError):
+            return None, None, None, [*findings, _suggestion_unavailable()]
+        if any(f.blocks for f in suggestion_findings):
+            return None, None, None, [*findings, _suggestion_unavailable()]
+        findings += [f for f in suggestion_findings if f not in findings]
+        return suggested, suggested_dose, suggested_deviation, findings
 
 
 @dataclass(frozen=True, slots=True)
@@ -531,6 +557,14 @@ def _choose_stock(
     return None
 
 
+def _suggestion_unavailable() -> Finding:
+    return Finding(
+        "suggestion_unavailable",
+        Severity.WARN,
+        "the rounded pump suggestion violates a protocol or device limit",
+    )
+
+
 def _dose_and_deviation(dose_at: Quantity, prescribed: Quantity) -> tuple[Quantity, Decimal]:
     return dose_at, deviation_pct(dose_at, prescribed)
 
@@ -563,24 +597,24 @@ def _label_notices(
     """Compare the label with the protocol: a factor of ten shows here (RP-02, AT-06)."""
     if label is None or protocol is None or not label.unit.is_compatible(protocol.unit):
         return []
-    if implied_weight is not None:
-        if implied_weight == weight:
-            return []
-        return [
+    findings: list[Finding] = []
+    if implied_weight is not None and implied_weight != weight:
+        findings.append(
             Finding(
                 "prepared_for_other_weight",
                 Severity.WARN,
                 f"the syringe was prepared for {implied_weight}, the patient weighs {weight}",
                 {"implied_weight": str(implied_weight), "weight": str(weight)},
             )
-        ]
+        )
     if label == protocol:
-        return []
-    return [
+        return findings
+    findings.append(
         Finding(
             "label_concentration_differs",
             Severity.WARN,
             f"label {label.to(protocol.unit)} differs from the protocol's {protocol}",
             {"label": str(label.to(protocol.unit)), "protocol": str(protocol)},
         )
-    ]
+    )
+    return findings

@@ -269,6 +269,8 @@
     "rounding_deviation_invalid": "Die größte Rundungsabweichung des Protokolls ({{maximum}}) ist ungültig. Das Protokoll muss korrigiert werden.",
     "syringe_profile_missing": "Kein Spritzenprofil hinterlegt: Die Dosis kann nicht gerundet werden. Bitte das Ersatzverfahren verwenden.",
     "syringe_profile_incomplete": "Das Spritzenprofil {{device}} ist unvollständig (Schrittweite und Fassungsvermögen in ml fehlen). Bitte das Ersatzverfahren verwenden.",
+    "device_profile_in_use": "Dieses Geräteprofil wird von einem freigegebenen Protokoll verwendet. Für andere Geräteeinstellungen ein neues Profil anlegen und eine neue Protokollversion freigeben.",
+    "suggestion_unavailable": "Kein Vorschlag für die Pumpeneinstellung: Durch Rundung würde eine Protokoll- oder Gerätegrenze verletzt. Zubereitung und Pumpeneinstellungen prüfen.",
     "rounding_unavailable": "Für dieses Protokoll ist keine Rundung verfügbar. Bitte das Ersatzverfahren verwenden.",
     "no_stock_solution": "Das Protokoll nennt keine freigegebene Ausgangslösung. Bitte das Ersatzverfahren verwenden.",
     "label_incomplete": "Bitte Wirkstoffmenge und Endvolumen vom Etikett eingeben, oder keines von beiden.",

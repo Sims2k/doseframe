@@ -269,6 +269,8 @@
     "rounding_deviation_invalid": "The protocol's maximum rounding deviation ({{maximum}}) is invalid. The protocol must be corrected.",
     "syringe_profile_missing": "No syringe profile on file: the dose cannot be rounded. Please use the fallback procedure.",
     "syringe_profile_incomplete": "The syringe profile {{device}} is incomplete (step and capacity in ml are missing). Please use the fallback procedure.",
+    "device_profile_in_use": "This device profile is used by an approved protocol. Create a new profile and approve a new protocol version to change the device settings.",
+    "suggestion_unavailable": "No pump setting is suggested because rounding would violate a protocol or device limit. Check the preparation and pump settings.",
     "rounding_unavailable": "No rounding is available for this protocol. Please use the fallback procedure.",
     "no_stock_solution": "The protocol names no approved stock solution. Please use the fallback procedure.",
     "label_incomplete": "Enter both drug amount and final volume from the label, or neither.",
