@@ -48,8 +48,8 @@ export function SingleDosePanel({ patient, match, onNew }: { patient: Patient; m
   const stocks = version.stock_solutions;
   const weightUnits = { default: match.units.weight[0] ?? "kg", usual: match.units.weight.slice(1), more: [] };
 
-  const [weight, setWeight] = useState<string | null>(patient.weight);
-  const [weightUnit, setWeightUnit] = useState(weightUnits.default);
+  const [weight, setWeight] = useState<string | null>(patient.weight.value);
+  const [weightUnit, setWeightUnit] = useState(patient.weight.unit);
   const [dose, setDose] = useState<string | null>(null);
   const [doseUnit, setDoseUnit] = useState(match.units.dose.default);
   const [stock, setStock] = useState(stocks[0]?.label ?? "");
@@ -84,7 +84,7 @@ export function SingleDosePanel({ patient, match, onNew }: { patient: Patient; m
           units={weightUnits}
           onUnit={setWeightUnit}
           conversion={ok?.weight_kg ?? null}
-          initial={formatDecimal(patient.weight, locale, 34)}
+          initial={formatDecimal(patient.weight.value, locale, 34)}
           onValue={setWeight}
         />
         {stocks.length > 1 && (

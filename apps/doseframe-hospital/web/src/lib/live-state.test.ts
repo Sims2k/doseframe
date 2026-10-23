@@ -5,6 +5,14 @@ type R = { status: "ok"; request_id: string; n: number };
 const reply = (id: string, n: number): R => ({ status: "ok", request_id: id, n });
 
 describe("live state", () => {
+  it("does not export an earlier reply while the same inputs are being revalidated", () => {
+    let s = receive(start(empty<R>(), "a", "k1"), reply("a", 1));
+    s = start(s, "b", "k1");
+    expect(current(s, "k1")).toBeNull();
+    s = receive(s, reply("b", 2));
+    expect(current(s, "k1")?.n).toBe(2);
+  });
+
   it("shows a result only for the inputs it belongs to", () => {
     let s = start(empty<R>(), "a", "k1");
     s = receive(s, reply("a", 1));

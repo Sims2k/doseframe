@@ -5,7 +5,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "@/components/error-alert";
 import { Hint } from "@/components/hint";
-import { useCase } from "@/components/providers";
+import { useCase, useLocale } from "@/components/providers";
 import { Q, QuantityField } from "@/components/quantity";
 import { Findings } from "@/components/results";
 import { KeyHints, StepSummary, Stepper } from "@/components/stepper";
@@ -18,10 +18,11 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle }
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Spinner } from "@/components/ui/spinner";
 import { api, errorCode, type Finding, type Match, post, type Quantity } from "@/lib/api";
+import { formatDecimal } from "@/lib/numbers";
 
 export type Medication = { id: string; name: string };
-/** What the first step asks: the medication and the weight in kg. */
-export type Patient = { medication: Medication; weight: string };
+/** Keep the entered value and unit together; conversion belongs to the backend. */
+export type Patient = { medication: Medication; weight: Quantity };
 
 /** The stepper, the question of the current step, and the key reminder. */
 export function FlowHeader({ steps, step, heading }: { steps: string[]; step: number; heading: string }) {
@@ -60,7 +61,7 @@ export function FlowSummary({
     <div className="flex flex-col gap-3">
       <StepSummary onChange={onChange} changeLabel={t("flow.change")}>
         <strong>{patient.medication.name}</strong>
-        <Q q={weight === undefined ? { value: patient.weight, unit: "kg" } : weight} />
+        <Q q={weight === undefined ? patient.weight : weight} />
         {match && (
           <>
             <span className="text-muted-foreground">·</span>
@@ -109,21 +110,25 @@ export function PatientStep({
   onNext,
   initial,
 }: {
-  onNext: (medication: Medication, weight: string) => void;
+  onNext: (medication: Medication, weight: Quantity) => void;
   /** What was entered before stepping back. */
-  initial?: { medication: Medication; weight: string } | null;
+  initial?: Patient | null;
 }) {
   const { t } = useTranslation();
+  const locale = useLocale();
+  const { setCalculation } = useCase();
   const [medications, setMedications] = useState<Medication[] | null>(null);
   const [chosen, setChosen] = useState<string>(initial?.medication.id ?? "");
-  const [weight, setWeight] = useState<string | null>(initial?.weight ?? null);
+  const [weight, setWeight] = useState<string | null>(initial?.weight.value ?? null);
+  const [weightUnit, setWeightUnit] = useState(initial?.weight.unit ?? "kg");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    setCalculation(null);
     api<Medication[]>("/medications")
       .then(setMedications)
       .catch((e: unknown) => setError(errorCode(e)));
-  }, []);
+  }, [setCalculation]);
 
   const medication = medications?.find((m) => m.id === chosen);
   return (
@@ -131,7 +136,7 @@ export function PatientStep({
       className="flex flex-col gap-8"
       onSubmit={(event) => {
         event.preventDefault();
-        if (medication && weight) onNext(medication, weight);
+        if (medication && weight) onNext(medication, { value: weight, unit: weightUnit });
       }}
     >
       {error && <ErrorAlert code={error} />}
@@ -154,10 +159,12 @@ export function PatientStep({
       <div className="max-w-xs">
         <QuantityField
           label={t("weight")}
-          unit="kg"
+          unit={weightUnit}
+          units={{ default: "kg", usual: ["g"], more: [] }}
+          onUnit={setWeightUnit}
           name="weight"
           help="weight"
-          initial={initial?.weight}
+          initial={initial ? formatDecimal(initial.weight.value, locale, 34) : ""}
           autoFocus={Boolean(initial)}
           onValue={setWeight}
         />
@@ -182,7 +189,7 @@ export function ProtocolStep({
   onConfirm,
 }: {
   medication: Medication;
-  weight: string;
+  weight: Quantity;
   onConfirm: (match: Match) => void;
 }) {
   const { t } = useTranslation();
@@ -193,7 +200,7 @@ export function ProtocolStep({
   useEffect(() => {
     post<{ matches: Match[] }>("/protocol-matches", {
       medication_id: medication.id,
-      weight: { value: weight, unit: "kg" },
+      weight,
     })
       .then((r) => setMatches(r.matches))
       .catch((e: unknown) => setError(errorCode(e)));
@@ -236,7 +243,7 @@ export function ProtocolStep({
               <Button className="w-full sm:w-auto" autoFocus={index === 0} onClick={() => {
                   setRoute({
                     versionId: m.version.version_id,
-                    weight: { value: weight, unit: "kg" },
+                    weight,
                     workflow: m.workflow,
                   });
                   onConfirm(m);

@@ -100,13 +100,19 @@ class ReferenceCase:
                 codes = "; ".join(f.code for f in outcome.findings)
                 return CaseResult(self, rounded, passed=False, error=codes)
             delivered = delivered_daily_dose(rounded, scheme.doses_per_day, self.weight, dose_unit)
-            hard = [
-                limit
+            values = {
+                LimitTarget.DOSE: (self.input, delivered),
+                LimitTarget.WITHDRAWAL_VOLUME: (rounded_volume,),
+            }
+            if any(
+                limit.violated_by(value)
                 for limit in limits
-                if limit.target is LimitTarget.DOSE and limit.severity is Severity.BLOCK
-            ]
-            if any(limit.violated_by(v) for limit in hard for v in (self.input, delivered)):
-                return CaseResult(self, rounded, passed=False, error="outside a hard dose limit")
+                if limit.severity is Severity.BLOCK
+                for value in values.get(limit.target, ())
+            ):
+                return CaseResult(
+                    self, rounded, passed=False, error="outside a hard protocol limit"
+                )
             passed = _matches(rounded.to(self.expected.unit), self.expected) and _matches(
                 rounded_volume, self.expected_volume
             )

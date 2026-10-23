@@ -29,7 +29,7 @@ export function fail<R>(s: LiveState<R>, id: string, code: string): LiveState<R>
 }
 
 export function current<R>(s: LiveState<R>, key: string | null): R | null {
-  return key !== null && s.lastKey === key && s.error === null ? s.last : null;
+  return key !== null && s.lastKey === key && s.pendingId === null && s.error === null ? s.last : null;
 }
 
 export function previous<R>(s: LiveState<R>, key: string | null): R | null {

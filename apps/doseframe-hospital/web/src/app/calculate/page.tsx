@@ -53,15 +53,16 @@ const NEW_PREPARATION_MS = 3000;
  */
 export default function CalculatePage() {
   const { t } = useTranslation();
-  const { route, setRoute } = useCase();
+  const { route, setRoute, setCalculation } = useCase();
   const flow = useStepFlow<null>();
   const { step, patient, match } = flow;
   const steps = [t("flow.patient"), t("flow.protocol"), t("flow.prepare")];
   const { restart: restartFlow, back: backFlow } = flow;
   const restart = useCallback(() => {
+    setCalculation(null);
     setRoute(null);
     restartFlow();
-  }, [setRoute, restartFlow]);
+  }, [setRoute, setCalculation, restartFlow]);
   const back = useCallback(() => {
     if (step === 2) setRoute(null);
     backFlow();
@@ -111,8 +112,8 @@ function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Matc
   const stocks = version.stock_solutions;
   const weightUnits = { default: match.units.weight[0] ?? "kg", usual: match.units.weight.slice(1), more: [] };
 
-  const [weight, setWeight] = useState<string | null>(patient.weight);
-  const [weightUnit, setWeightUnit] = useState(weightUnits.default);
+  const [weight, setWeight] = useState<string | null>(patient.weight.value);
+  const [weightUnit, setWeightUnit] = useState(patient.weight.unit);
   const [dose, setDose] = useState<string | null>(null);
   const [doseUnit, setDoseUnit] = useState(match.units.dose.default);
   const [stock, setStock] = useState(stocks[0]?.label ?? "");
@@ -132,6 +133,10 @@ function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Matc
         }
       : null;
   const live = useLiveResult<CalculationBody, CalculationResponse>("/calculations", body);
+  const inputKey = JSON.stringify(body);
+  useEffect(() => {
+    setCalculation(null);
+  }, [inputKey, setCalculation]);
   const ok = live.current?.status === "ok" ? live.current : null;
   const previous = live.pending && live.previous?.status === "ok" ? live.previous : null;
 
@@ -165,7 +170,7 @@ function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Matc
             preparationChanged();
           }}
           conversion={ok?.weight_kg ?? null}
-          initial={formatDecimal(patient.weight, locale, 34)}
+          initial={formatDecimal(patient.weight.value, locale, 34)}
           onValue={(value) => {
             setWeight(value);
             preparationChanged();

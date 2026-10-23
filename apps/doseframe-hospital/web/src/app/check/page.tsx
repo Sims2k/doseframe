@@ -197,8 +197,8 @@ function CheckPanel({
   const weightUnits = { default: match.units.weight[0] ?? "kg", usual: match.units.weight.slice(1), more: [] };
   const runningUnits = { default: "h", usual: ["min"], more: [] };
 
-  const [weight, setWeight] = useState<string | null>(patient.weight);
-  const [weightUnit, setWeightUnit] = useState(weightUnits.default);
+  const [weight, setWeight] = useState<string | null>(patient.weight.value);
+  const [weightUnit, setWeightUnit] = useState(patient.weight.unit);
   const [rate, setRate] = useState<string | null>(null);
   const [runningFor, setRunningFor] = useState<string | null>(null);
   const [runningUnit, setRunningUnit] = useState(runningUnits.default);
@@ -268,7 +268,7 @@ function CheckPanel({
           units={weightUnits}
           onUnit={setWeightUnit}
           conversion={ok?.weight_kg ?? null}
-          initial={formatDecimal(patient.weight, locale, 34)}
+          initial={formatDecimal(patient.weight.value, locale, 34)}
           onValue={setWeight}
         />
         <QuantityField

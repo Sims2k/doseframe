@@ -6,6 +6,7 @@ from dataclasses import replace
 from decimal import Decimal
 from typing import Any
 
+import pytest
 from support import (
     AMPICILLIN_100,
     AMPICILLIN_CASE,
@@ -269,6 +270,25 @@ def test_excessive_deviation_case_fails() -> None:  # P-03
 
 def test_case_above_a_hard_dose_limit_fails() -> None:
     assert "reference_case_failed" in sd_codes(reference_cases=(case("1", "500", "170", "1.7"),))
+
+
+@pytest.mark.parametrize("bound", ["lower", "upper"])
+def test_single_dose_reference_obeys_hard_withdrawal_limits(bound: str) -> None:
+    content = ampicillin_content()
+    limit = Limit(
+        LimitTarget.WITHDRAWAL_VOLUME,
+        Severity.BLOCK,
+        "fictitious withdrawal constraint",
+        lower=q("1.2", "ml") if bound == "lower" else None,
+        upper=q("1", "ml") if bound == "upper" else None,
+    )
+    assert "reference_case_failed" in sd_codes(limits=(*content.limits, limit))
+
+
+def test_single_dose_reference_allows_withdrawal_warning() -> None:
+    content = ampicillin_content()
+    limit = Limit(LimitTarget.WITHDRAWAL_VOLUME, Severity.WARN, "fictitious", upper=q("1", "ml"))
+    assert sd_codes(limits=(*content.limits, limit)) == set()
 
 
 def test_single_dose_needs_a_valid_maximum_deviation() -> None:
