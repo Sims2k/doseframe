@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -45,5 +46,14 @@ def container(app: FastAPI) -> DoseframeContainer:
 
 @pytest.fixture
 def client(app: FastAPI) -> Iterator[TestClient]:
+    with TestClient(app) as c:
+        yield c
+
+
+@pytest.fixture
+def locked_client(settings: Settings, clock: FakeClock) -> Iterator[TestClient]:
+    """An app that asks for the ward code before the calculator answers."""
+    app = create_app(replace(settings, ward_access_token="ward-7-code"), clock)
+    load_seed(app.state.container)
     with TestClient(app) as c:
         yield c

@@ -10,6 +10,11 @@
     "office": "Protocol office",
     "open": "Open menu"
   },
+  "units": {
+    "more": "More units",
+    "protocol_unit": "protocol unit",
+    "choose": "Unit: {{unit}}"
+  },
   "home": {
     "title": "Perfusor calculation",
     "lead": "Turns a prescribed dose into a syringe preparation and a pump rate, with every step and unit visible, and checks a running pump in reverse.",
@@ -25,8 +30,11 @@
   "weight": "Weight",
   "concentration": "Concentration",
   "version_short": "version {{number}}",
-  "fictitious": "fictitious",
+  "fictitious": "Fictitious test data",
+  "single_dose": "Single dose",
   "review_overdue": "review overdue",
+  "review_in_progress": "Protocol under review. Please ask the senior physician.",
+  "review_in_progress_short": "Protocol under review",
   "notes": "Approved notes",
   "optional": "optional",
   "new_calculation": "New calculation",
@@ -62,15 +70,37 @@
     "confirm": "Use this version"
   },
   "calculate": {
-    "stock": "Stock solution (drug strength)",
     "dose": "Prescribed dose",
-    "dose_hint": "Exactly in this unit; another unit is refused, not converted.",
-    "setting": "Pump setting to check",
-    "run": "Calculate",
     "heading_0": "Who is it for?",
     "heading_1": "Which protocol?",
-    "heading_2": "Which dose was prescribed?",
-    "heading_3": "Prepare and set"
+    "heading_2": "Prepare a new perfusor",
+    "heading_single_dose": "Single dose (divided daily dose)"
+  },
+  "prepare": {
+    "weight": "Weight",
+    "dose": "Dose",
+    "usual": "usual: {{range}}",
+    "stock": "Stock solution",
+    "setting": "Pump setting",
+    "setting_hint": "optional: shows what another setting delivers; the prescribed dose stays",
+    "rate": "Rate",
+    "for": "for {{dose}} · {{weight}}",
+    "preparation": "Preparation",
+    "product": "Product",
+    "amount": "Amount",
+    "draw": "Draw up",
+    "diluent": "Diluent",
+    "new_preparation": "New preparation",
+    "in_usual_range": "within the protocol's usual range for {{weight}}",
+    "dose_at_setting": "Dose delivered at this setting",
+    "previous": "previous result",
+    "calculating": "calculating",
+    "no_current": "No current result",
+    "not_checked": "Age and gestational age are not checked.",
+    "trace": "Protocol {{name}} · version {{number}}",
+    "device": "Pump profile",
+    "cross_check": "Cross-check",
+    "single_dose_pending": "This view is not available yet for single-dose protocols. Please use the fallback procedure."
   },
   "result": {
     "blocked_title": "No result: please check",
@@ -79,18 +109,12 @@
     "setting": "Pump setting",
     "dose_at_setting": "Dose at this setting",
     "deviation": "Deviation",
-    "no_rounding_note": "The protocol names no rounding rule, so the tool suggests no setting; it shows what your setting delivers.",
     "disclaimer": "A calculated value, not a measurement at the patient. The second-person check follows the ward's procedure.",
-    "open_cross_check": "Open cross-check",
     "syringe": "Prepare the syringe",
     "pump": "Set the pump",
     "for": "For",
-    "change_dose": "Change the dose",
     "path_title": "How it was calculated",
     "details_title": "Details",
-    "setting_title": "Check a pump setting",
-    "setting_hint": "if the pump cannot take the exact rate",
-    "setting_run": "Check setting",
     "copy": "Copy",
     "copied": "Result copied for the cross-check.",
     "print": "Print",
@@ -106,7 +130,22 @@
     "draw_from": "from {{substance}}",
     "fill_up_to": "Fill up with {{substance}} to"
   },
+  "findings_single": {
+    "delivered_dose_above_limit": "The delivered daily dose {{value}} is above the limit {{limit}}. Check the dose and the syringe now."
+  },
+  "single": {
+    "daily_dose": "Daily dose",
+    "per_administration": "Dose per administration",
+    "exact": "exact {{exact}} ({{deviation}})",
+    "draw": "draw up {{volume}} from {{stock}}",
+    "doses_per_day": "Administrations per day: {{count}}"
+  },
+  "path": {
+    "administrations": "administrations"
+  },
   "steps": {
+    "daily_amount": "amount per day",
+    "per_administration": "per administration",
     "dose_for_weight": "Dose for this weight",
     "per_hour": "Per hour instead of per minute or day",
     "to_volume": "Millilitres instead of drug amount",
@@ -122,8 +161,13 @@
     "prescribed": "Prescribed dose",
     "label_amount": "Drug amount on the label",
     "label_volume": "Final volume on the label",
-    "label_hint": "for an individually prepared syringe",
-    "run": "Calculate delivered dose",
+    "label_hint": "Leave empty if the syringe was prepared as the protocol says.",
+    "label_locked": "Label",
+    "label_protocol": "Concentration from the protocol",
+    "label_next": "Continue",
+    "running_for": "running for",
+    "infused": "approx. {{volume}} (at constant rate)",
+    "infused_drug": "containing approx. {{amount}} of drug",
     "delivered": "Delivered dose (calculated)",
     "compared": "Compared with",
     "concentration_used": "Concentration used",
@@ -134,8 +178,8 @@
     "label_title": "Values from the syringe label",
     "heading_0": "Which pump do you check?",
     "heading_1": "Which protocol?",
-    "heading_2": "What does the pump show?",
-    "heading_3": "What does the pump show?"
+    "heading_2": "What is on the label?",
+    "heading_3": "Check a running perfusor"
   },
   "cross": {
     "title": "Cross-check",
@@ -217,6 +261,18 @@
     "setting_below_low_rate_threshold": "The setting {{value}} is below {{threshold}}.",
     "review_overdue": "The review date {{review_due}} has passed. The approving physician has been reminded.",
     "unknown_rounding_policy": "The protocol names a rounding rule that is not available.",
+    "not_drawable": "The dose is too small to draw up accurately. Please use the fallback procedure.",
+    "below_syringe_minimum": "{{value}} is less than the syringe can set ({{minimum}}). Please use the fallback procedure.",
+    "above_syringe_capacity": "{{value}} does not fit in the syringe ({{capacity}}). Please check the dose and the weight.",
+    "rounding_deviation_high": "Rounding changes the dose by {{deviation_pct}} % (limit {{maximum}} %). Please check that this amount should be given.",
+    "rounding_deviation_missing": "The protocol names no maximum rounding deviation. The protocol must be corrected.",
+    "rounding_deviation_invalid": "The protocol's maximum rounding deviation ({{maximum}}) is invalid. The protocol must be corrected.",
+    "syringe_profile_missing": "No syringe profile on file: the dose cannot be rounded. Please use the fallback procedure.",
+    "syringe_profile_incomplete": "The syringe profile {{device}} is incomplete (step and capacity in ml are missing). Please use the fallback procedure.",
+    "device_profile_in_use": "This device profile is used by an approved protocol. Create a new profile and approve a new protocol version to change the device settings.",
+    "suggestion_unavailable": "No pump setting is suggested because rounding would violate a protocol or device limit. Check the preparation and pump settings.",
+    "rounding_unavailable": "No rounding is available for this protocol. Please use the fallback procedure.",
+    "no_stock_solution": "The protocol names no approved stock solution. Please use the fallback procedure.",
     "label_incomplete": "Enter both drug amount and final volume from the label, or neither.",
     "label_concentration_differs": "The label gives {{label}}, the protocol {{protocol}}. Check the syringe: is it the right preparation?",
     "prepared_for_other_weight": "This syringe was prepared for {{implied_weight}}; the patient now weighs {{weight}}. The dose is calculated with the label.",
@@ -236,9 +292,18 @@
     "unknown_scheme": "Unknown preparation scheme.",
     "invalid_content": "The protocol content is not complete or not valid.",
     "title": "Findings",
-    "justification": "Justification: {{text}}"
+    "justification": "Justification: {{text}}",
+    "weight_unit_not_kg": "A weight in the protocol must be stored in kg (reference case {{case}}).",
+    "weight_scope_open": "The weight range needs both a lower and an upper limit.",
+    "reference_case_direction": "Reference case {{case}}: the direction does not fit this protocol.",
+    "reference_case_volume_missing": "Reference case {{case}}: the expected volume is missing.",
+    "usual_range_missing": "The protocol needs exactly one warning dose limit with a lower and an upper bound (the usual range).",
+    "dose_upper_block_missing": "The protocol needs a blocking dose limit with an upper bound.",
+    "usual_range_outside_limits": "The usual range lies outside a blocking limit.",
+    "usual_unit_invalid": "At most three usual units, and they must fit the dose unit."
   },
   "office": {
+    "test_server": "Test server: protocols, accounts and history may be reset by an update.",
     "protocols": "Protocols",
     "users": "Accounts",
     "username": "Username",
@@ -411,13 +476,19 @@
     "source": "Source",
     "fictitious": "Fictitious data",
     "value": "value",
-    "unit": "unit"
+    "unit": "unit",
+    "usual_dose_units": "Usual units",
+    "max_rounding_deviation_pct": "Maximum rounding deviation (%)",
+    "doses_per_day": "Doses per day",
+    "stock_label": "Stock solution",
+    "expected_volume": "Expected volume"
   },
   "flow": {
     "patient": "Patient",
     "protocol": "Protocol",
-    "dose": "Dose",
+    "prepare": "Prepare",
     "pump": "Pump",
+    "label": "Label",
     "result": "Result",
     "change": "Change",
     "steps": "Steps",
@@ -436,8 +507,8 @@
       "body": "Only published versions whose weight range contains this weight are offered. Confirming one ties every number on the next screens to exactly that version."
     },
     "dose_unit": {
-      "title": "The dose unit",
-      "body": "Enter the dose in the unit the protocol prescribes, for example µg/kg/min. A dose in another unit (per hour, per day) is refused rather than converted, because silent conversions are a known cause of sixtyfold errors."
+      "title": "The prescribed unit",
+      "body": "Enter the dose as prescribed and choose its unit at the right of the field. If it differs from the protocol unit, the line below shows the same value in the protocol unit, as the server converted it. Please compare that line with the prescription."
     },
     "stock": {
       "title": "Stock solution",
@@ -452,8 +523,8 @@
       "body": "How much drug each millilitre of the finished syringe contains. It belongs on the label, and the pump rate is based on it."
     },
     "setting": {
-      "title": "Checking a pump setting",
-      "body": "If the pump cannot take the exact rate, enter the setting you intend to use. The tool shows the dose that setting really delivers and how far it is from the prescription."
+      "title": "What a setting delivers",
+      "body": "If the pump cannot take the exact rate, enter the setting you intend to use. The tool shows the dose that setting really delivers and how far it is from the prescription. The prescribed dose and the preparation stay unchanged."
     },
     "deviation": {
       "title": "Deviation",
@@ -510,6 +581,22 @@
     "roles": {
       "title": "Roles",
       "body": "Editing writes drafts, approval reviews them (never one's own), administration manages accounts. One person can hold several roles; the four-eyes rule still applies."
+    },
+    "usual_range": {
+      "title": "The usual range",
+      "body": "The range of doses this protocol normally uses. A dose outside it is not wrong by itself."
+    },
+    "unit_conversion": {
+      "title": "Unit conversion",
+      "body": "The server converts the value you typed into the protocol unit. The line below shows that converted value, so you can compare it with the prescription."
+    },
+    "infused_estimate": {
+      "title": "The infused estimate",
+      "body": "An estimate of how much volume and drug have run in since the start, assuming the rate stayed constant. Pauses or rate changes make it differ from the real amount."
+    },
+    "single_dose": {
+      "title": "Rounded single dose",
+      "body": "The daily dose is split into equal single doses. The tool rounds one dose to an amount the syringe can draw and shows how far the rounding moved it from the exact amount."
     }
   },
   "login": {
@@ -552,11 +639,13 @@
     },
     "rounding": {
       "none": "No rounding (show exact rate)",
-      "nearest_pump_step": "Nearest pump step"
+      "nearest_pump_step": "Nearest pump step",
+      "nearest_step": "Nearest step (no minimum step)"
     },
     "direction": {
       "dose_to_rate": "Dose → rate",
-      "rate_to_dose": "Rate → dose"
+      "rate_to_dose": "Rate → dose",
+      "daily_dose_to_administration": "Daily dose → single dose"
     },
     "label": {
       "severity": "When exceeded"

@@ -93,7 +93,7 @@ def test_withdrawn_published_is_not_revived() -> None:
 
 def test_diff_shows_only_changes() -> None:
     before = adrenaline_content()
-    after = adrenaline_content(weight_scope=WeightScope(None, q("12", "kg")), notes=())
+    after = adrenaline_content(weight_scope=WeightScope(q("0.3", "kg"), q("12", "kg")), notes=())
     changes = {c.path: (c.before, c.after) for c in diff_contents(before, after)}
     assert changes == {
         "weight_scope.upper": ("10 kg", "12 kg"),
@@ -115,7 +115,7 @@ def test_flatten() -> None:
     assert flat["scheme.kind"] == "standard_concentration"
     assert flat["scheme.final_volume"] == "50 ml"
     assert flat["dose_unit"] == "µg/kg/min"
-    assert flat["weight_scope.lower"] == "—"
+    assert flat["weight_scope.lower"] == "0.3 kg"
     assert flat["review_due"] == "2027-10-01"
     assert flat["limits[1].severity"] == "2"
     assert flat["fictitious"] == "True"

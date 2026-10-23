@@ -14,6 +14,7 @@ from sqlalchemy import Engine
 from doseframe import (
     AvailabilityGate,
     CalculateRateUseCase,
+    CalculateSingleDoseUseCase,
     CheckChain,
     CheckRunningPerfusorUseCase,
     Clock,
@@ -44,6 +45,7 @@ class DoseframeContainer:
     chain: CheckChain
     match: MatchProtocolsUseCase
     calculate: CalculateRateUseCase
+    single_dose: CalculateSingleDoseUseCase
     check: CheckRunningPerfusorUseCase
     office: ProtocolOffice
 
@@ -51,6 +53,7 @@ class DoseframeContainer:
         return ApiServices(
             match=self.match,
             calculate=self.calculate,
+            single_dose=self.single_dose,
             check=self.check,
             office=self.office,
             users=self.users,
@@ -65,12 +68,12 @@ class DoseframeContainer:
 
     @classmethod
     def build(cls, settings: Settings, clock: Clock | None = None) -> DoseframeContainer:
-        engine = create_database(settings.database_url)
+        engine = create_database(settings.database_url, disposable=settings.disposable_database)
         clock = clock or SystemClock(settings.timezone)
         codec = ContentCodec(default_schemes())
         repo = SqlProtocolRepository(engine, codec)
         users = SqlUserDirectory(engine)
-        registry = default_registry()  # "none" (the default) and "nearest_pump_step"
+        registry = default_registry()  # "none", "nearest_pump_step", "nearest_step"
         chain = CheckChain()  # mandatory UnitCheck and LimitCheck; no hospital checks in v1
         gate = AvailabilityGate(repo, clock, settings.default_fallback)
         return cls(
@@ -84,6 +87,7 @@ class DoseframeContainer:
             chain=chain,
             match=MatchProtocolsUseCase(repo, clock),
             calculate=CalculateRateUseCase(repo, gate, registry, chain, clock),
+            single_dose=CalculateSingleDoseUseCase(repo, gate, registry, chain, clock),
             check=CheckRunningPerfusorUseCase(repo, gate, chain, clock),
             office=ProtocolOffice(repo, users, clock, registry),
         )

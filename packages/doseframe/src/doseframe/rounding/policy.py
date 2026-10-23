@@ -26,18 +26,24 @@ class NoAutoRounding:
         return None
 
 
-class NearestPumpStepRounding:
-    """The nearest multiple of the pump's step size, from the device profile."""
+class NearestStepRounding:
+    """The nearest multiple of the device's step: a pump's setting step or a syringe's scale.
+
+    `floor_one_step` keeps a running infusion from rounding to zero. Single doses switch it off,
+    so a dose too small to draw rounds to 0 ml and is blocked instead of multiplied (V2-18).
+    """
+
+    def __init__(self, floor_one_step: bool = True) -> None:
+        self._floor = floor_one_step
 
     def round(self, value: Quantity, device: DeviceProfile | None) -> Quantity | None:
         if device is None or device.step_size is None:
             return None
         step = device.step_size
         in_steps = CONTEXT.divide(value.to(step.unit).value, step.value)
-        # Never round a running infusion down to zero: the smallest setting is one step.
-        steps = max(
-            in_steps.quantize(Decimal(1), rounding=ROUND_HALF_EVEN, context=CONTEXT), Decimal(1)
-        )
+        steps = in_steps.quantize(Decimal(1), rounding=ROUND_HALF_EVEN, context=CONTEXT)
+        if self._floor:
+            steps = max(steps, Decimal(1))
         return Quantity(CONTEXT.multiply(steps, step.value), step.unit).to(value.unit)
 
 
@@ -71,7 +77,8 @@ class RoundingPolicyRegistry:
 
 
 def default_registry() -> RoundingPolicyRegistry:
-    """A registry with the framework's default rules: "none" and "nearest_pump_step"."""
+    """The framework's rules: "none" (default), "nearest_pump_step" (floor), "nearest_step"."""
     registry = RoundingPolicyRegistry()
-    registry.register("nearest_pump_step", NearestPumpStepRounding())
+    registry.register("nearest_pump_step", NearestStepRounding(floor_one_step=True))
+    registry.register("nearest_step", NearestStepRounding(floor_one_step=False))
     return registry

@@ -15,18 +15,22 @@ PLUG_INS = {
     "StandardConcentrationScheme",
     "IndividualPreparationScheme",
     "TwoStepPreparationScheme",
+    "SingleDoseScheme",
+    "DividedDailyDoseStrategy",
     "StandardConcentrationStrategy",
     "IndividualPreparationStrategy",
     "TwoStepPreparationStrategy",
     "NoAutoRounding",
-    "NearestPumpStepRounding",
+    "NearestStepRounding",
 }
 KEYS = {
     "standard_concentration",
     "individual_preparation",
     "two_step_preparation",
+    "single_dose",
     "none",
     "nearest_pump_step",
+    "nearest_step",
 }
 
 
@@ -65,3 +69,12 @@ def test_the_rule_detects_a_violation() -> None:
     nodes = list(ast.walk(bad))
     assert any(_compares_with_key(n) for n in nodes)
     assert any(_isinstance_on_plug_in(n) for n in nodes)
+
+
+def test_detector_flags_the_new_names() -> None:
+    tree = ast.parse(
+        "if isinstance(rule, NearestStepRounding): pass\nif key == 'nearest_step': pass\n"
+        "isinstance(s, SingleDoseScheme)"
+    )
+    flagged = [n for n in ast.walk(tree) if _isinstance_on_plug_in(n) or _compares_with_key(n)]
+    assert len(flagged) == 3

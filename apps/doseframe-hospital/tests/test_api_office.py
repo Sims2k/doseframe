@@ -116,7 +116,7 @@ class TestProtocolOffice:
 
         login(client, "approver")
         diff = client.get(f"/api/versions/{draft['id']}/diff").json()
-        assert diff == [{"path": "weight_scope.upper", "before": "—", "after": "5 kg"}]
+        assert diff == [{"path": "weight_scope.upper", "before": "150 kg", "after": "5 kg"}]
         detail = client.get(f"/api/versions/{draft['id']}").json()
         assert detail["may"]["review"] is True
         assert detail["approval_reasons"] == {
@@ -182,9 +182,30 @@ class TestProtocolOffice:
         names = [m["name"] for m in client.get("/api/office/medications").json()]
         assert "Noradrenalin (fictitious)" in names
 
+    def test_single_dose_draft_survives_saving(self, client: TestClient) -> None:  # AT-32
+        login(client, "editor")
+        ampicillin = find(client, "Ampicillin, divided daily dose")
+        base_id = ampicillin["versions"][0]["version_id"]
+        draft = client.post(f"/api/versions/{base_id}/derive-draft").json()
+        response = client.put(
+            f"/api/versions/{draft['id']}",
+            json={"content": draft["content"], "change_reason": "same content, saved again"},
+        )
+        assert response.status_code == 200, response.text
+        content = client.get(f"/api/versions/{draft['id']}").json()["content"]
+        assert content["max_rounding_deviation_pct"] == "15"
+        assert content["scheme"]["kind"] == "single_dose"
+        [case] = content["reference_cases"]
+        assert case["direction"] == "daily_dose_to_administration"
+        assert case["expected_volume"] == qty("1.1", "ml")
+
     def test_device_profiles(self, client: TestClient) -> None:
         login(client, "editor")
-        [profile] = client.get("/api/device-profiles").json()
+        profile = next(
+            p for p in client.get("/api/device-profiles").json() if p["id"] == "perfusor-space-50"
+        )
+        profile["id"] = "unused-pump"
+        assert client.put("/api/device-profiles", json={"profile": profile}).status_code == 200
         profile["low_rate_warning_below"] = qty("0.05", "ml/h")
         saved = client.put("/api/device-profiles", json={"profile": profile}).json()
         assert saved["low_rate_warning_below"] == qty("0.05", "ml/h")
@@ -319,3 +340,33 @@ class TestWardAccess:
 
     def test_open_by_default(self, client: TestClient) -> None:
         assert client.get("/api/auth/ward").json() == {"required": False, "unlocked": True}
+
+
+def test_unit_options_for_a_draft_dose_unit(client: TestClient) -> None:
+    login(client, "editor")
+    out = client.get("/api/office/unit-options", params={"dose_unit": "mg/kg/h"}).json()
+    assert out["default"] == "mg/kg/h"
+    assert "µg/kg/min" in out["more"]
+    assert (
+        client.get("/api/office/unit-options", params={"dose_unit": "nonsense"}).status_code == 422
+    )
+
+
+def test_approved_syringe_edit_is_refused_without_changing_the_dose(client: TestClient) -> None:
+    vid = version_for(client, "Ampicillin", "3.2")
+    body = {"version_id": vid, "weight": qty("3.2", "kg"), "daily_dose": qty("100", "mg/kg/d")}
+    before = client.post("/api/single-dose-calculations", json=body).json()
+    assert before["rounded"] == qty("110", "mg")
+    login(client, "editor")
+    profile = next(p for p in client.get("/api/device-profiles").json() if p["id"] == "syringe-2")
+    history = client.get("/api/device-profiles/syringe-2/history").json()
+    # An unchanged PUT is harmless; changing a scale requires a new profile and approval.
+    assert client.put("/api/device-profiles", json={"profile": profile}).status_code == 200
+    profile["step_size"] = qty("0.5", "ml")
+    response = client.put("/api/device-profiles", json={"profile": profile})
+    assert response.status_code == 409
+    assert response.json()["error"]["findings"][0]["code"] == "device_profile_in_use"
+    assert client.get("/api/device-profiles/syringe-2/history").json() == history
+    after = client.post("/api/single-dose-calculations", json=body).json()
+    assert after["rounded"] == qty("110", "mg")
+    assert after["trace"] == before["trace"]

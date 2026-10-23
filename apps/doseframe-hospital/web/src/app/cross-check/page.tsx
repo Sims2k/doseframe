@@ -1,18 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "@/components/error-alert";
 import { Hint } from "@/components/hint";
 import { useCase } from "@/components/providers";
 import { Percent, Q, QuantityField } from "@/components/quantity";
+import { BlockedCard } from "@/components/flows/steps";
+import { DetailsFold, Findings, UnavailablePanel } from "@/components/results";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
-import { errorCode, post, type ReverseCheckResponse } from "@/lib/api";
+import { type CalculationOk, errorCode, post, type ReverseCheckResponse } from "@/lib/api";
 import { sameDecimal } from "@/lib/numbers";
 
 /**
@@ -23,10 +25,6 @@ import { sameDecimal } from "@/lib/numbers";
 export default function CrossCheckPage() {
   const { t } = useTranslation();
   const { calculation } = useCase();
-  const [readRate, setReadRate] = useState<string | null>(null);
-  const [check, setCheck] = useState<ReverseCheckResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
 
   if (!calculation) {
     return (
@@ -44,40 +42,58 @@ export default function CrossCheckPage() {
     );
   }
 
+  return <Countercheck key={JSON.stringify(calculation)} calculation={calculation} />;
+}
+
+/** A different case gets a fresh form; pending comparisons cannot survive an edit or unmount. */
+function Countercheck({ calculation }: { calculation: CalculationOk }) {
+  const { t } = useTranslation();
+  const [readRate, setReadRate] = useState<string | null>(null);
+  const [check, setCheck] = useState<ReverseCheckResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), []);
+
   const c = calculation;
   const expected = c.setting ?? c.exact_rate.value;
   const compare = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!readRate || busy) return;
+    const controller = new AbortController();
+    pending.current = controller;
     setBusy(true);
+    setCheck(null);
     setError(null);
     try {
-      setCheck(
-        await post<ReverseCheckResponse>("/reverse-checks", {
-          version_id: c.version.version_id,
-          weight: c.weight,
-          rate: { value: readRate, unit: "ml/h" },
-          prescribed_dose: c.dose,
-        }),
-      );
+      const reply = await post<ReverseCheckResponse>("/reverse-checks", {
+        version_id: c.version.version_id,
+        weight: c.weight,
+        rate: { value: readRate, unit: "ml/h" },
+        prescribed_dose: c.dose,
+      }, controller.signal);
+      if (!controller.signal.aborted && pending.current === controller) setCheck(reply);
     } catch (e) {
-      setError(errorCode(e));
+      if (!controller.signal.aborted && pending.current === controller) setError(errorCode(e));
     } finally {
-      setBusy(false);
+      if (pending.current === controller) {
+        pending.current = null;
+        setBusy(false);
+      }
     }
   };
   const matches = readRate !== null && sameDecimal(readRate, expected.value);
 
   const rows: [string, React.ReactNode][] = [
     [t("medication"), c.version.medication_name],
-    [t("cross.protocol"), `${c.version.protocol_name} · ${t("version_short", { number: c.version.number })}`],
+    [t("cross.protocol"), c.version.protocol_name],
     [t("weight"), <Q key="w" q={c.weight} />],
     [t("cross.stock"), c.stock?.label ?? "—"],
     [t("preparation.drug_amount"), <Q key="a" q={c.preparation?.drug_amount} />],
     [t("preparation.final_volume"), <Q key="v" q={c.preparation?.final_volume} />],
     [t("preparation.final_concentration"), <Q key="c" q={c.preparation?.final_concentration} />],
-    [t("calculate.dose"), <Q key="d" q={c.dose} />],
-    [t("result.exact_rate"), <Q key="r" q={c.exact_rate.value} digits={6} />],
+    [t("calculate.dose"), <span key="d" data-testid="cross-dose"><Q q={c.dose} /></span>],
+    [t("result.exact_rate"), <span key="r" data-testid="cross-rate"><Q q={c.exact_rate.value} digits={6} /></span>],
     [t("result.setting"), <Q key="s" q={c.setting} />],
     [t("result.dose_at_setting"), <Q key="ds" q={c.dose_at_setting?.value} />],
     [t("result.deviation"), <Percent key="p" value={c.deviation_pct} />],
@@ -89,7 +105,7 @@ export default function CrossCheckPage() {
         {t("cross.title")}
         <Hint topic="cross_check" className="size-8 [&_svg]:size-5" />
       </h1>
-      <Card>
+      {(!check || check.status === "ok") && <Card>
         <CardHeader>
           <CardTitle>{t("cross.values")}</CardTitle>
           <CardDescription>{t("cross.values_text")}</CardDescription>
@@ -107,7 +123,12 @@ export default function CrossCheckPage() {
             </TableBody>
           </Table>
         </CardContent>
-      </Card>
+      </Card>}
+      <DetailsFold>
+        <p className="text-sm">
+          {t("prepare.trace", { name: c.version.protocol_name, number: String(c.trace.version_number) })}
+        </p>
+      </DetailsFold>
       <Card>
         <CardHeader>
           <CardTitle>{t("cross.second_title")}</CardTitle>
@@ -121,6 +142,9 @@ export default function CrossCheckPage() {
               unit="ml/h"
               name="read_rate"
               onValue={(v) => {
+                pending.current?.abort();
+                pending.current = null;
+                setBusy(false);
                 setReadRate(v);
                 setCheck(null);
                 setError(null);
@@ -134,7 +158,10 @@ export default function CrossCheckPage() {
           </div>
           </form>
           {error && <ErrorAlert code={error} />}
-          {check && readRate && (
+          {check?.status === "blocked" && <BlockedCard findings={check.findings} />}
+          {check?.status === "unavailable" && <UnavailablePanel result={check} />}
+          {check?.status === "ok" && <Findings findings={check.findings} only={["warn", "block"]} />}
+          {check?.status === "ok" && readRate && (
             <Alert variant={matches ? "success" : "warning"}>
               <AlertTitle>{matches ? t("cross.same") : t("cross.different")}</AlertTitle>
               <AlertDescription>

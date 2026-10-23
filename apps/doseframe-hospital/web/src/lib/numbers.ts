@@ -88,14 +88,14 @@ export function formatDecimal(value: string, locale: Locale, significant = 4): s
   return locale === "de" ? rounded.replace(".", ",") : rounded;
 }
 
-/** A deviation in percent with sign and two decimal places, e.g. "+4.17 %". */
-export function formatPercent(value: string, locale: Locale): string {
+/** A deviation in percent with sign and (by default) two decimal places, e.g. "+4.17 %". */
+export function formatPercent(value: string, locale: Locale, decimals = 2): string {
   const negative = value.startsWith("-");
   const [whole, fraction = ""] = (negative ? value.slice(1) : value).split(".");
-  const cents = roundSignificant(`${whole}.${fraction}`, whole.replace(/^0+/, "").length + 2);
+  const cents = roundSignificant(`${whole}.${fraction}`, whole.replace(/^0+/, "").length + decimals);
   const [w, f = ""] = cents.split(".");
-  const fixed = `${w}.${(f + "00").slice(0, 2)}`;
-  const isZero = /^0\.00$/.test(fixed);
+  const fixed = `${w}.${(f + "0".repeat(decimals)).slice(0, decimals)}`;
+  const isZero = /^0\.0*$/.test(fixed);
   const sign = isZero ? "±" : negative ? "−" : "+";
   const text = locale === "de" ? fixed.replace(".", ",") : fixed;
   return `${sign}${text} %`;

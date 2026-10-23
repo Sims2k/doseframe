@@ -11,12 +11,26 @@ from doseframe.calculation import StructuralError
 from doseframe.findings import Severity
 from doseframe.protocols import (
     IndividualPreparationScheme,
+    InfusionScheme,
+    SingleDoseScheme,
     StandardConcentrationScheme,
     StepKind,
     StockSolution,
     TwoStepPreparationScheme,
+    Workflow,
+    default_schemes,
 )
-from doseframe.units import UnitRoleError, unit
+from doseframe.units import Quantity, UnitError, UnitRoleError, unit
+
+
+def test_the_three_default_schemes_are_infusions(
+    example_a_scheme: StandardConcentrationScheme,
+    example_b_scheme: IndividualPreparationScheme,
+    example_e_scheme: TwoStepPreparationScheme,
+) -> None:
+    for scheme in (example_a_scheme, example_b_scheme, example_e_scheme):
+        assert isinstance(scheme, InfusionScheme)
+        assert scheme.workflow is Workflow.INFUSION
 
 
 class TestStockStrengths:
@@ -250,9 +264,42 @@ def test_scheme_registry() -> None:
         "standard_concentration",
         "individual_preparation",
         "two_step_preparation",
+        "single_dose",
     }
     with pytest.raises(StructuralError):
         registry.get("bsa")
     with pytest.raises(ValueError, match="already"):
         registry.register(StandardConcentrationScheme)
     assert SchemeRegistry().keys() == frozenset()
+
+
+AMPICILLIN = StockSolution("Ampicillin 100 mg/ml (fictitious)", q("100", "mg/ml"))
+
+
+def ampicillin_scheme(doses: object = 3) -> SingleDoseScheme:
+    return SingleDoseScheme(
+        diluent="Aqua ad inj.",
+        stock_solutions=(AMPICILLIN,),
+        doses_per_day=doses,  # ty: ignore[invalid-argument-type]
+    )
+
+
+def test_prepare_dose_draws_neat() -> None:
+    p = ampicillin_scheme().prepare_dose(q("110", "mg"), AMPICILLIN)
+    assert p.volume == q("1.1", "ml")
+    assert [s.kind for s in p.steps] == [StepKind.DRAW]
+
+
+@pytest.mark.parametrize("amount", [q("0", "mg"), q("-5", "mg"), q("1", "ml"), q("5", "IU")])
+def test_prepare_dose_refuses_bad_amounts(amount: Quantity) -> None:
+    with pytest.raises((StructuralError, UnitError)):
+        ampicillin_scheme().prepare_dose(amount, AMPICILLIN)
+
+
+@pytest.mark.parametrize("doses", [0, -1, True, 2.5, "3"])
+def test_doses_per_day_must_be_a_positive_integer(doses: object) -> None:
+    assert "doses_per_day" in {f.params.get("field") for f in ampicillin_scheme(doses).validate()}
+
+
+def test_the_registry_knows_the_single_dose_scheme() -> None:
+    assert default_schemes().get("single_dose") is SingleDoseScheme

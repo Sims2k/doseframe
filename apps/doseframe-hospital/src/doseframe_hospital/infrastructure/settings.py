@@ -24,6 +24,9 @@ class Settings:
     cors_origins: tuple[str, ...] = ("http://localhost:3000",)
     secure_cookies: bool = False
     timezone: str = "Europe/Berlin"
+    disposable_database: bool = False
+    seed_dev_accounts: bool = True
+    seed_on_start: bool = False
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> Settings:
@@ -48,6 +51,9 @@ class Settings:
             else defaults.cors_origins,
             secure_cookies=e.get("DOSEFRAME_SECURE_COOKIES", "false").lower() == "true",
             timezone=e.get("DOSEFRAME_TIMEZONE", defaults.timezone),
+            disposable_database=e.get("DOSEFRAME_DISPOSABLE_DATABASE", "false").lower() == "true",
+            seed_dev_accounts=e.get("DOSEFRAME_SEED_DEV_ACCOUNTS", "true").lower() == "true",
+            seed_on_start=e.get("DOSEFRAME_SEED_ON_START", "false").lower() == "true",
         )
 
 

@@ -64,6 +64,8 @@ describe("formatting", () => {
     expect(formatPercent("-12.5", "en")).toBe("−12.50 %");
     expect(formatPercent("0", "en")).toBe("±0.00 %");
     expect(formatPercent("0.001", "en")).toBe("±0.00 %");
+    expect(formatPercent("3.125", "de", 1)).toBe("+3,1 %");
+    expect(formatPercent("-0.04", "en", 1)).toBe("±0.0 %");
   });
 });
 

@@ -10,6 +10,11 @@
     "office": "Protokollpflege",
     "open": "Menü öffnen"
   },
+  "units": {
+    "more": "Weitere Einheiten",
+    "protocol_unit": "Protokolleinheit",
+    "choose": "Einheit: {{unit}}"
+  },
   "home": {
     "title": "Perfusorberechnung",
     "lead": "Übersetzt eine verordnete Dosis in Spritzenzubereitung und Laufrate, mit jedem Schritt und jeder Einheit sichtbar, und prüft eine laufende Pumpe rückwärts.",
@@ -25,8 +30,11 @@
   "weight": "Gewicht",
   "concentration": "Konzentration",
   "version_short": "Version {{number}}",
-  "fictitious": "fiktiv",
+  "fictitious": "Fiktive Testdaten",
+  "single_dose": "Einzeldosis",
   "review_overdue": "Prüfdatum überschritten",
+  "review_in_progress": "Protokoll wird überprüft. Rückfragen an die Oberärztin / den Oberarzt.",
+  "review_in_progress_short": "Protokoll wird überprüft",
   "notes": "Freigegebene Hinweise",
   "optional": "optional",
   "new_calculation": "Neue Berechnung",
@@ -62,15 +70,37 @@
     "confirm": "Diese Version verwenden"
   },
   "calculate": {
-    "stock": "Ausgangslösung (Wirkstärke)",
     "dose": "Verordnete Dosis",
-    "dose_hint": "Genau in dieser Einheit; eine andere wird abgelehnt, nicht umgerechnet.",
-    "setting": "Zu prüfende Pumpeneinstellung",
-    "run": "Berechnen",
     "heading_0": "Für wen?",
     "heading_1": "Welches Protokoll?",
-    "heading_2": "Welche Dosis ist verordnet?",
-    "heading_3": "Vorbereiten und einstellen"
+    "heading_2": "Neuen Perfusor vorbereiten",
+    "heading_single_dose": "Einzeldosis (aufgeteilte Tagesdosis)"
+  },
+  "prepare": {
+    "weight": "Gewicht",
+    "dose": "Dosis",
+    "usual": "üblich: {{range}}",
+    "stock": "Stammlösung",
+    "setting": "Pumpeneinstellung",
+    "setting_hint": "optional: zeigt, was eine andere Einstellung abgibt; die verordnete Dosis bleibt",
+    "rate": "Laufrate",
+    "for": "für {{dose}} · {{weight}}",
+    "preparation": "Zubereitung",
+    "product": "Produkt",
+    "amount": "Menge",
+    "draw": "Aufziehen",
+    "diluent": "Lösungsmittel",
+    "new_preparation": "Neue Zubereitung",
+    "in_usual_range": "im üblichen Bereich des Protokolls für {{weight}}",
+    "dose_at_setting": "Abgegebene Dosis bei dieser Einstellung",
+    "previous": "vorheriges Ergebnis",
+    "calculating": "wird berechnet",
+    "no_current": "Kein aktuelles Ergebnis",
+    "not_checked": "Alter und Gestationsalter werden nicht geprüft.",
+    "trace": "Protokoll {{name}} · Version {{number}}",
+    "device": "Pumpenprofil",
+    "cross_check": "Gegenkontrolle",
+    "single_dose_pending": "Für Einzeldosis-Protokolle gibt es diese Ansicht noch nicht. Bitte das Ersatzverfahren verwenden."
   },
   "result": {
     "blocked_title": "Kein Ergebnis: bitte prüfen",
@@ -79,18 +109,12 @@
     "setting": "Pumpeneinstellung",
     "dose_at_setting": "Rechnerische Dosis bei dieser Einstellung",
     "deviation": "Abweichung",
-    "no_rounding_note": "Das Protokoll nennt keine Rundungsregel; deshalb schlägt das Werkzeug keine Einstellung vor, sondern zeigt, was Ihre Einstellung ergibt.",
     "disclaimer": "Ein rechnerischer Wert, keine Messung am Patienten. Die Gegenkontrolle erfolgt nach dem Stationsstandard.",
-    "open_cross_check": "Gegenkontrolle öffnen",
     "syringe": "Spritze vorbereiten",
     "pump": "Pumpe einstellen",
     "for": "Für",
-    "change_dose": "Dosis ändern",
     "path_title": "Rechenweg",
     "details_title": "Details",
-    "setting_title": "Pumpeneinstellung prüfen",
-    "setting_hint": "wenn die Pumpe die genaue Rate nicht annimmt",
-    "setting_run": "Einstellung prüfen",
     "copy": "Kopieren",
     "copied": "Ergebnis für die Gegenkontrolle kopiert.",
     "print": "Drucken",
@@ -106,7 +130,22 @@
     "draw_from": "aus {{substance}} aufziehen",
     "fill_up_to": "Mit {{substance}} auffüllen auf"
   },
+  "findings_single": {
+    "delivered_dose_above_limit": "Die verabreichte Tagesdosis {{value}} liegt über der Grenze {{limit}}. Bitte Dosis und Spritze jetzt prüfen."
+  },
+  "single": {
+    "daily_dose": "Tagesdosis",
+    "per_administration": "Dosis pro Gabe",
+    "exact": "exakt {{exact}} ({{deviation}})",
+    "draw": "{{volume}} aus {{stock}} aufziehen",
+    "doses_per_day": "Gaben pro Tag: {{count}}"
+  },
+  "path": {
+    "administrations": "Gaben"
+  },
   "steps": {
+    "daily_amount": "Menge pro Tag",
+    "per_administration": "pro Gabe",
     "dose_for_weight": "Dosis für dieses Gewicht",
     "per_hour": "Pro Stunde statt pro Minute oder Tag",
     "to_volume": "Milliliter statt Wirkstoffmenge",
@@ -122,8 +161,13 @@
     "prescribed": "Verordnete Dosis",
     "label_amount": "Wirkstoffmenge laut Etikett",
     "label_volume": "Endvolumen laut Etikett",
-    "label_hint": "bei individuell zubereiteter Spritze",
-    "run": "Verabreichte Dosis berechnen",
+    "label_hint": "Leer lassen, wenn die Spritze nach Protokoll zubereitet ist.",
+    "label_locked": "Etikett",
+    "label_protocol": "Konzentration laut Protokoll",
+    "label_next": "Weiter",
+    "running_for": "läuft seit",
+    "infused": "ca. {{volume}} (bei gleichbleibender Rate)",
+    "infused_drug": "darin ca. {{amount}} Wirkstoff",
     "delivered": "Rechnerische Dosis",
     "compared": "Verglichen mit",
     "concentration_used": "Verwendete Konzentration",
@@ -134,8 +178,8 @@
     "label_title": "Werte vom Spritzenetikett",
     "heading_0": "Welche Pumpe prüfen Sie?",
     "heading_1": "Welches Protokoll?",
-    "heading_2": "Was zeigt die Pumpe?",
-    "heading_3": "Was zeigt die Pumpe?"
+    "heading_2": "Was steht auf dem Etikett?",
+    "heading_3": "Laufenden Perfusor prüfen"
   },
   "cross": {
     "title": "Gegenkontrolle",
@@ -217,6 +261,18 @@
     "setting_below_low_rate_threshold": "Die Einstellung {{value}} liegt unter {{threshold}}.",
     "review_overdue": "Das Prüfdatum {{review_due}} ist überschritten. Die freigebende Ärztin oder der Arzt wird erinnert.",
     "unknown_rounding_policy": "Das Protokoll nennt eine Rundungsregel, die nicht verfügbar ist.",
+    "not_drawable": "Die Dosis ist nicht genau aufziehbar: sie ist zu klein für die Spritze. Bitte das Ersatzverfahren verwenden.",
+    "below_syringe_minimum": "{{value}} liegt unter dem, was die Spritze einstellen kann ({{minimum}}). Bitte das Ersatzverfahren verwenden.",
+    "above_syringe_capacity": "{{value}} passt nicht in die Spritze ({{capacity}}). Bitte Dosis und Gewicht prüfen.",
+    "rounding_deviation_high": "Das Runden verändert die Dosis um {{deviation_pct}} % (Grenze {{maximum}} %). Bitte prüfen, ob diese Menge gegeben werden soll.",
+    "rounding_deviation_missing": "Das Protokoll nennt keine größte Rundungsabweichung. Das Protokoll muss korrigiert werden.",
+    "rounding_deviation_invalid": "Die größte Rundungsabweichung des Protokolls ({{maximum}}) ist ungültig. Das Protokoll muss korrigiert werden.",
+    "syringe_profile_missing": "Kein Spritzenprofil hinterlegt: Die Dosis kann nicht gerundet werden. Bitte das Ersatzverfahren verwenden.",
+    "syringe_profile_incomplete": "Das Spritzenprofil {{device}} ist unvollständig (Schrittweite und Fassungsvermögen in ml fehlen). Bitte das Ersatzverfahren verwenden.",
+    "device_profile_in_use": "Dieses Geräteprofil wird von einem freigegebenen Protokoll verwendet. Für andere Geräteeinstellungen ein neues Profil anlegen und eine neue Protokollversion freigeben.",
+    "suggestion_unavailable": "Kein Vorschlag für die Pumpeneinstellung: Durch Rundung würde eine Protokoll- oder Gerätegrenze verletzt. Zubereitung und Pumpeneinstellungen prüfen.",
+    "rounding_unavailable": "Für dieses Protokoll ist keine Rundung verfügbar. Bitte das Ersatzverfahren verwenden.",
+    "no_stock_solution": "Das Protokoll nennt keine freigegebene Ausgangslösung. Bitte das Ersatzverfahren verwenden.",
     "label_incomplete": "Bitte Wirkstoffmenge und Endvolumen vom Etikett eingeben, oder keines von beiden.",
     "label_concentration_differs": "Das Etikett ergibt {{label}}, das Protokoll {{protocol}}. Bitte die Spritze prüfen: ist es die richtige Zubereitung?",
     "prepared_for_other_weight": "Diese Spritze wurde für {{implied_weight}} zubereitet; das Kind wiegt jetzt {{weight}}. Die Dosis ist mit dem Etikett berechnet.",
@@ -236,9 +292,18 @@
     "unknown_scheme": "Unbekanntes Zubereitungsschema.",
     "invalid_content": "Der Protokollinhalt ist unvollständig oder ungültig.",
     "title": "Hinweise",
-    "justification": "Begründung: {{text}}"
+    "justification": "Begründung: {{text}}",
+    "weight_unit_not_kg": "Ein Gewicht im Protokoll muss in kg gespeichert sein (Referenzfall {{case}}).",
+    "weight_scope_open": "Der Gewichtsbereich braucht eine untere und eine obere Grenze.",
+    "reference_case_direction": "Referenzfall {{case}}: Die Richtung passt nicht zu diesem Protokoll.",
+    "reference_case_volume_missing": "Referenzfall {{case}}: Das erwartete Volumen fehlt.",
+    "usual_range_missing": "Das Protokoll braucht genau eine Warngrenze der Dosis mit unterer und oberer Schranke (üblicher Bereich).",
+    "dose_upper_block_missing": "Das Protokoll braucht eine sperrende Dosisgrenze mit oberer Schranke.",
+    "usual_range_outside_limits": "Der übliche Bereich liegt außerhalb einer sperrenden Grenze.",
+    "usual_unit_invalid": "Höchstens drei übliche Einheiten, und sie müssen zur Dosiseinheit passen."
   },
   "office": {
+    "test_server": "Testserver: Protokolle, Konten und Verlauf können bei einem Update zurückgesetzt werden.",
     "protocols": "Protokolle",
     "users": "Konten",
     "username": "Benutzername",
@@ -411,13 +476,19 @@
     "source": "Quelle",
     "fictitious": "Fiktive Daten",
     "value": "Wert",
-    "unit": "Einheit"
+    "unit": "Einheit",
+    "usual_dose_units": "Übliche Einheiten",
+    "max_rounding_deviation_pct": "Maximale Rundungsabweichung (%)",
+    "doses_per_day": "Gaben pro Tag",
+    "stock_label": "Ausgangslösung",
+    "expected_volume": "Erwartetes Volumen"
   },
   "flow": {
     "patient": "Patient",
     "protocol": "Protokoll",
-    "dose": "Dosis",
+    "prepare": "Vorbereiten",
     "pump": "Pumpe",
+    "label": "Etikett",
     "result": "Ergebnis",
     "change": "Ändern",
     "steps": "Schritte",
@@ -436,8 +507,8 @@
       "body": "Angeboten werden nur veröffentlichte Versionen, deren Gewichtsbereich dieses Gewicht enthält. Mit der Bestätigung beruhen alle folgenden Zahlen auf genau dieser Version."
     },
     "dose_unit": {
-      "title": "Die Dosiseinheit",
-      "body": "Geben Sie die Dosis in der Einheit des Protokolls ein, zum Beispiel µg/kg/min. Eine Dosis in einer anderen Einheit (pro Stunde, pro Tag) wird abgelehnt statt umgerechnet, weil stille Umrechnungen eine bekannte Ursache sechzigfacher Fehler sind."
+      "title": "Die Einheit der Verordnung",
+      "body": "Geben Sie die Dosis so ein, wie sie verordnet ist, und wählen Sie die Einheit rechts im Feld. Weicht sie von der Protokolleinheit ab, zeigt die Zeile darunter denselben Wert in der Protokolleinheit, wie der Server ihn umgerechnet hat. Bitte diese Zeile mit der Verordnung vergleichen."
     },
     "stock": {
       "title": "Ausgangslösung",
@@ -452,8 +523,8 @@
       "body": "Wie viel Wirkstoff jeder Milliliter der fertigen Spritze enthält. Sie gehört auf das Etikett, und die Laufrate beruht auf ihr."
     },
     "setting": {
-      "title": "Pumpeneinstellung prüfen",
-      "body": "Nimmt die Pumpe die genaue Rate nicht an, geben Sie die geplante Einstellung ein. Das Werkzeug zeigt, welche Dosis sie wirklich abgibt und wie weit diese von der Verordnung abweicht."
+      "title": "Was eine Einstellung abgibt",
+      "body": "Nimmt die Pumpe die genaue Rate nicht an, geben Sie die geplante Einstellung ein. Das Werkzeug zeigt, welche Dosis sie wirklich abgibt und wie weit diese von der Verordnung abweicht. Die verordnete Dosis und die Zubereitung bleiben unverändert."
     },
     "deviation": {
       "title": "Abweichung",
@@ -510,6 +581,22 @@
     "roles": {
       "title": "Rollen",
       "body": "Bearbeitung schreibt Entwürfe, Freigabe prüft sie (nie die eigenen), Administration verwaltet Konten. Eine Person kann mehrere Rollen haben; das Vier-Augen-Prinzip gilt trotzdem."
+    },
+    "usual_range": {
+      "title": "Der übliche Bereich",
+      "body": "Der Dosisbereich, den dieses Protokoll üblicherweise vorsieht. Eine Dosis außerhalb ist nicht von sich aus falsch."
+    },
+    "unit_conversion": {
+      "title": "Einheitenumrechnung",
+      "body": "Der Server rechnet den eingegebenen Wert in die Einheit des Protokolls um. Die Zeile darunter zeigt diesen umgerechneten Wert, damit Sie ihn mit der Verordnung vergleichen können."
+    },
+    "infused_estimate": {
+      "title": "Die geschätzte Infusionsmenge",
+      "body": "Eine Schätzung, wie viel Volumen und Wirkstoff seit dem Start gelaufen sind, unter der Annahme einer gleichbleibenden Rate. Pausen oder Ratenänderungen führen zu einer Abweichung von der tatsächlichen Menge."
+    },
+    "single_dose": {
+      "title": "Gerundete Einzeldosis",
+      "body": "Die Tagesdosis wird in gleiche Einzeldosen geteilt. Das Werkzeug rundet eine Einzeldosis auf eine Menge, die sich mit der Spritze aufziehen lässt, und zeigt, wie weit die Rundung von der genauen Menge abweicht."
     }
   },
   "login": {
@@ -552,11 +639,13 @@
     },
     "rounding": {
       "none": "Keine Rundung (genaue Rate zeigen)",
-      "nearest_pump_step": "Nächster Pumpenschritt"
+      "nearest_pump_step": "Nächster Pumpenschritt",
+      "nearest_step": "Nächster Schritt (ohne Mindestschritt)"
     },
     "direction": {
       "dose_to_rate": "Dosis → Laufrate",
-      "rate_to_dose": "Laufrate → Dosis"
+      "rate_to_dose": "Laufrate → Dosis",
+      "daily_dose_to_administration": "Tagesdosis → Einzelgabe"
     },
     "label": {
       "severity": "Bei Überschreitung"

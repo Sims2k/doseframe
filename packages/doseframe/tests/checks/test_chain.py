@@ -43,7 +43,7 @@ def ctx() -> CheckContext:
         mode=CheckMode.CALCULATION,
         today=TODAY,
         expected_dose_unit=unit("µg/kg/min"),
-        weight_scope=WeightScope(None, q("10", "kg")),
+        weight_scope=WeightScope(q("0.3", "kg"), q("10", "kg")),
         weight=q("2.4", "kg"),
         dose=q("0.02", "µg/kg/min"),
         rate=q("0.096", "ml/h"),

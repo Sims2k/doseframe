@@ -35,8 +35,10 @@ describe("translations", () => {
   });
 
   it("every hint topic has a title and a body", () => {
-    const all = new Set(keys(en));
-    const missing = HINTS.flatMap((topic) => [`hints.${topic}.title`, `hints.${topic}.body`]).filter((k) => !all.has(k));
-    expect(missing).toEqual([]);
+    const wanted = HINTS.flatMap((topic) => [`hints.${topic}.title`, `hints.${topic}.body`]);
+    for (const [language, locale] of [["en", en], ["de", de]] as const) {
+      const all = new Set(keys(locale));
+      expect({ language, missing: wanted.filter((k) => !all.has(k)) }).toEqual({ language, missing: [] });
+    }
   });
 });

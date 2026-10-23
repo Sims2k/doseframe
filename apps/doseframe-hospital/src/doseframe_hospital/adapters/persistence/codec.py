@@ -8,9 +8,11 @@ scheme registry, so no code branches on the kind of scheme.
 from __future__ import annotations
 
 import dataclasses
+import re
 import types
 import typing
 from datetime import date
+from decimal import Decimal
 from enum import Enum
 from typing import Any, Union, get_args, get_origin, get_type_hints
 
@@ -27,6 +29,8 @@ from doseframe import (
 )
 
 type Json = dict[str, Any] | list[Any] | str | int | bool | None
+
+_DECIMAL = re.compile(r"-?\d+(\.\d+)?")
 
 
 class CodecError(DoseframeError):
@@ -45,6 +49,8 @@ class ContentCodec:
                 return value
             case Quantity():
                 return {"value": format_decimal(value.value), "unit": value.unit.symbol}
+            case Decimal():
+                return format_decimal(value)
             case Unit():
                 return value.symbol
             case Enum():
@@ -86,6 +92,11 @@ class ContentCodec:
             )
         if tp is Quantity:
             return self._quantity(data, path)
+        if tp is Decimal:
+            text = _expect(data, str, path)
+            if not _DECIMAL.fullmatch(text):
+                raise CodecError(f"{path}: a decimal is written as a string like '15' or '0.5'")
+            return Decimal(text)
         if tp is Unit:
             return _guard(path, lambda: parse_unit(_expect(data, str, path)))
         if tp is date:

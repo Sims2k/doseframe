@@ -21,7 +21,6 @@ export type VersionRef = {
   protocol_id: string;
   protocol_name: string;
   medication_name: string;
-  number: number;
   scheme_kind: string;
   dose_unit: string;
   weight_scope: { lower: Quantity | null; upper: Quantity | null };
@@ -29,6 +28,8 @@ export type VersionRef = {
   notes: string[];
   fictitious: boolean;
   review_overdue: boolean;
+  /** The pump profile the protocol names; carries any unconfirmed-limit note (V2-08). */
+  device_name: string | null;
 };
 
 export type PreparationStep = {
@@ -51,24 +52,43 @@ export type Preparation = {
   steps: PreparationStep[];
 };
 
+export type Trace = { version_id: string; version_number: number };
+export type UsualRange = { lower: Quantity; upper: Quantity };
+export type UnitOptions = { default: string; usual: string[]; more: string[] };
+
 export type Match = {
   version: VersionRef;
+  workflow: "infusion" | "single_dose";
+  units: { dose: UnitOptions; weight: string[] };
   concentration: Quantity | null;
   reference_dose: Quantity | null;
 };
 
 export type Unavailable = {
   status: "unavailable";
+  request_id: string;
   reason: string;
   fallback_note: string;
   since: string | null;
 };
-export type Blocked = { status: "blocked"; version: VersionRef; findings: Finding[] };
+export type Blocked = {
+  status: "blocked";
+  request_id: string;
+  trace: Trace;
+  version: VersionRef;
+  findings: Finding[];
+};
 
 export type CalculationOk = {
   status: "ok";
+  request_id: string;
+  trace: Trace;
   version: VersionRef;
+  dose_entered: Quantity;
   weight: Quantity;
+  weight_kg: Quantity;
+  usual_range: UsualRange | null;
+  dose_views: Quantity[];
   dose: Quantity;
   stock: Stock | null;
   preparation: Preparation | null;
@@ -84,10 +104,43 @@ export type CalculationOk = {
 };
 export type CalculationResponse = CalculationOk | Blocked | Unavailable;
 
+export type SingleDoseOk = {
+  status: "ok";
+  request_id: string;
+  version: VersionRef;
+  trace: Trace;
+  weight: Quantity;
+  weight_kg: Quantity;
+  daily_dose_entered: Quantity;
+  daily_dose: Quantity;
+  stock: Stock;
+  exact: Derivation;
+  exact_volume: Quantity;
+  rounded: Quantity;
+  rounded_volume: Quantity;
+  deviation_pct: string | null;
+  preparation: {
+    stock: Stock;
+    amount: Quantity;
+    volume: Quantity;
+    steps: { kind: string; substance: string; volume: Quantity }[];
+  } | null;
+  doses_per_day: number;
+  usual_range: UsualRange | null;
+  findings: Finding[];
+};
+export type SingleDoseResponse = SingleDoseOk | Blocked | Unavailable;
+
 export type ReverseCheckOk = {
   status: "ok";
+  request_id: string;
+  trace: Trace;
   version: VersionRef;
   weight: Quantity;
+  weight_kg: Quantity;
+  dose_views: Quantity[];
+  usual_range: UsualRange | null;
+  infused: { volume: Quantity; drug_amount: Quantity; estimate: true } | null;
   rate: Quantity;
   concentration: Quantity | null;
   concentration_source: "label" | "protocol";
@@ -139,9 +192,11 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
       headers: { "Content-Type": "application/json", ...(init.headers ?? {}) },
     });
   } catch {
+    if (init.signal?.aborted) throw new DOMException("aborted", "AbortError");
     throw new ApiError(0, null);
   }
   const body = await response.json().catch(() => null);
+  if (init.signal?.aborted) throw new DOMException("aborted", "AbortError");
   if (!response.ok) {
     const error = new ApiError(response.status, body as ApiErrorBody | null);
     if (error.code === "session_expired" && typeof window !== "undefined") {
@@ -155,8 +210,8 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   return body as T;
 }
 
-export const post = <T>(path: string, body: unknown) =>
-  api<T>(path, { method: "POST", body: JSON.stringify(body) });
+export const post = <T>(path: string, body: unknown, signal?: AbortSignal) =>
+  api<T>(path, { method: "POST", body: JSON.stringify(body), signal });
 export const put = <T>(path: string, body: unknown) =>
   api<T>(path, { method: "PUT", body: JSON.stringify(body) });
 export const patch = <T>(path: string, body: unknown) =>

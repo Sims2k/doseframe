@@ -7,9 +7,16 @@ from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
 
-from doseframe.calculation import Derivation
+from doseframe.calculation import Derivation, InfusedEstimate
 from doseframe.findings import Finding, blocking
-from doseframe.protocols import Preparation, StockSolution, WeightScope
+from doseframe.protocols import (
+    DosePreparation,
+    Preparation,
+    Range,
+    StockSolution,
+    WeightScope,
+    Workflow,
+)
 from doseframe.units import Quantity, Unit
 
 
@@ -23,12 +30,15 @@ class VersionRef:
     medication_name: str
     number: int
     scheme_kind: str
+    workflow: Workflow
     dose_unit: Unit
+    usual_dose_units: tuple[Unit, ...]
     weight_scope: WeightScope
     stock_solutions: tuple[StockSolution, ...]
     notes: tuple[str, ...]
     fictitious: bool
     review_overdue: bool
+    device_name: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,6 +57,7 @@ class CalculationResult:
     version: VersionRef
     weight: Quantity
     dose: Quantity
+    dose_entered: Quantity
     stock: StockSolution | None
     preparation: Preparation | None
     concentration: Derivation | None
@@ -57,11 +68,37 @@ class CalculationResult:
     setting: Quantity | None
     dose_at_setting: Derivation | None
     deviation_pct: Decimal | None
+    usual_range: Range | None
+    dose_views: tuple[Quantity, ...]
     findings: tuple[Finding, ...]
 
     def is_usable(self) -> bool:
         """False when any finding blocks; then no number may be shown."""
         return not blocking(self.findings) and self.exact_rate is not None
+
+
+@dataclass(frozen=True, slots=True)
+class SingleDoseResult:
+    """A divided daily dose: the exact amount, the amount that can be drawn up, the deviation."""
+
+    version: VersionRef
+    weight: Quantity
+    daily_dose_entered: Quantity
+    daily_dose: Quantity
+    stock: StockSolution | None
+    exact: Derivation | None
+    exact_volume: Quantity | None
+    rounded: Quantity | None
+    rounded_volume: Quantity | None
+    deviation_pct: Decimal | None
+    preparation: DosePreparation | None
+    doses_per_day: int
+    usual_range: Range | None
+    findings: tuple[Finding, ...]
+
+    def is_usable(self) -> bool:
+        """False when any finding blocks; then no number may be shown."""
+        return not blocking(self.findings) and self.rounded is not None
 
 
 class ConcentrationSource(StrEnum):
@@ -84,6 +121,9 @@ class ReverseCheckResult:
     prescribed_dose: Quantity | None
     deviation_pct: Decimal | None
     findings: tuple[Finding, ...]
+    dose_views: tuple[Quantity, ...] = ()
+    usual_range: Range | None = None
+    infused: InfusedEstimate | None = None
 
     def is_usable(self) -> bool:
         return not blocking(self.findings) and self.delivered_dose is not None
@@ -95,6 +135,7 @@ class UnusableReason(StrEnum):
     NOT_PUBLISHED = "not_published"
     NOT_FOUND = "not_found"
     STORAGE_UNAVAILABLE = "storage_unavailable"
+    WRONG_WORKFLOW = "wrong_workflow"
 
 
 @dataclass(frozen=True, slots=True)

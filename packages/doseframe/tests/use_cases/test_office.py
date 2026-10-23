@@ -5,13 +5,26 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
-from support import ADMIN, APPROVER, EDITOR, EDITOR_2, adrenaline_content, q
+from support import (
+    ADMIN,
+    APPROVER,
+    EDITOR,
+    EDITOR_2,
+    SYRINGE_1ML,
+    SYRINGE_2ML,
+    adrenaline_content,
+    ampicillin_content,
+    q,
+)
 from world import PUMP, World, build_world, medication_id
 
+from doseframe.findings import Severity
 from doseframe.protocols import (
     GovernanceError,
     GuardFailedError,
     IllegalTransitionError,
+    Limit,
+    LimitTarget,
     Operation,
     PermissionDeniedError,
     StateName,
@@ -30,6 +43,8 @@ def test_list_protocols(world: World) -> None:
     assert [o.protocol.name for o in overview] == [
         "Adrenalin < 10 kg",
         "Adrenalin ≥ 10 kg",
+        "Ampicillin, divided",
+        "Coffeincitrat, divided",
         "Example B, individual",
         "Insulin, two-step",
     ]
@@ -52,7 +67,7 @@ def test_change_review_publish_cycle(world: World) -> None:
     draft = world.office.derive_draft(EDITOR_2.user_id, world.adrenaline_low)
     assert draft.number == 2
     assert draft.based_on == world.adrenaline_low
-    new_content = adrenaline_content(weight_scope=WeightScope(None, q("12", "kg")))
+    new_content = adrenaline_content(weight_scope=WeightScope(q("0.3", "kg"), q("12", "kg")))
     world.office.edit_draft(EDITOR_2.user_id, draft.id, content=new_content, change_reason="range")
     changes = {c.path: (c.before, c.after) for c in world.office.diff(APPROVER.user_id, draft.id)}
     assert changes == {"weight_scope.upper": ("10 kg", "12 kg")}
@@ -139,7 +154,11 @@ def test_version_detail_offers_no_second_change(world: World) -> None:
 
 def test_lists_for_the_office(world: World) -> None:
     assert {m.name for m in world.office.list_medications(APPROVER.user_id)} >= {"Adrenalin"}
-    assert world.office.list_device_profiles(EDITOR.user_id) == [PUMP]
+    assert world.office.list_device_profiles(EDITOR.user_id) == [
+        PUMP,
+        SYRINGE_2ML,
+        SYRINGE_1ML,
+    ]
     with pytest.raises(PermissionDeniedError):
         world.office.list_medications(ADMIN.user_id)
     with pytest.raises(PermissionDeniedError):
@@ -168,12 +187,14 @@ def test_first_version_diff_lists_everything(world: World) -> None:
 
 
 def test_device_profiles(world: World) -> None:
-    updated = replace(PUMP, low_rate_warning_below=q("0.05", "ml/h"))
+    original = replace(PUMP, id="unused-pump")
+    world.office.save_device_profile(EDITOR.user_id, original)
+    updated = replace(original, low_rate_warning_below=q("0.05", "ml/h"))
     world.office.save_device_profile(EDITOR.user_id, updated)
-    assert world.repo.get_device_profile("demo-pump") == updated
-    history = world.office.device_profile_history(APPROVER.user_id, "demo-pump")
+    assert world.repo.get_device_profile("unused-pump") == updated
+    history = world.office.device_profile_history(APPROVER.user_id, "unused-pump")
     assert [(c.profile, c.actor) for c in history] == [
-        (PUMP, EDITOR.user_id),
+        (original, EDITOR.user_id),
         (updated, EDITOR.user_id),
     ]
     assert history[-1].at == world.clock.now()
@@ -181,3 +202,39 @@ def test_device_profiles(world: World) -> None:
         world.office.save_device_profile(EDITOR.user_id, replace(PUMP, name=""))
     with pytest.raises(PermissionDeniedError):
         world.office.save_device_profile(ADMIN.user_id, PUMP)
+
+
+BLOCK_ONLY = Limit(LimitTarget.DOSE, Severity.BLOCK, "x", upper=q("2", "µg/kg/min"))
+
+
+def test_office_refuses_submission_without_plausibility(world: World) -> None:  # AT-18
+    medication = world.office.create_medication(EDITOR.user_id, name="X", active_ingredient="x")
+    draft = world.office.create_protocol(
+        EDITOR.user_id,
+        medication_id=medication.id,
+        name="X",
+        content=adrenaline_content(limits=(BLOCK_ONLY,)),
+    )
+    with pytest.raises(GuardFailedError) as refused:
+        world.office.submit(EDITOR.user_id, draft.id)
+    assert "usual_range_missing" in {f.code for f in refused.value.findings}
+
+
+def test_office_publishes_single_dose_protocols(world: World) -> None:
+    assert world.repo.get_version(world.ampicillin).state.value == "published"
+    assert world.repo.get_version(world.caffeine).state.value == "published"
+
+
+def test_office_blocks_approval_when_the_syringe_profile_is_missing(
+    world: World,
+) -> None:  # AT-18, P-04
+    medication = world.office.create_medication(EDITOR.user_id, name="Y", active_ingredient="y")
+    draft = world.office.create_protocol(
+        EDITOR.user_id,
+        medication_id=medication.id,
+        name="Y",
+        content=ampicillin_content(device_profile_id="nowhere"),
+    )
+    with pytest.raises(GuardFailedError) as refused:
+        world.office.submit(EDITOR.user_id, draft.id)
+    assert "syringe_profile_missing" in {f.code for f in refused.value.findings}

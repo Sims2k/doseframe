@@ -16,11 +16,14 @@ from typing import ClassVar
 
 from doseframe.calculation import (
     CalculationStrategy,
+    DividedDailyDoseStrategy,
     IndividualPreparationStrategy,
+    SingleDoseStrategy,
     StandardConcentrationStrategy,
     StructuralError,
     TwoStepPreparationStrategy,
 )
+from doseframe.calculation.relation import require_positive
 from doseframe.findings import UNIT_ROLE, Finding, Severity
 from doseframe.units import Quantity, Role, Unit, UnitError, is_allowed
 
@@ -35,6 +38,13 @@ class StockSolution:
 
     label: str
     strength: Quantity
+
+
+class Workflow(StrEnum):
+    """The clinical workflow a scheme belongs to; a use case refuses a scheme of another one."""
+
+    INFUSION = "infusion"
+    SINGLE_DOSE = "single_dose"
 
 
 class StepKind(StrEnum):
@@ -75,25 +85,27 @@ class Preparation:
         return total
 
 
+@dataclass(frozen=True, slots=True)
+class DosePreparation:
+    """How one dose is drawn up from a made-up product, such as 110 mg from 100 mg/ml = 1.1 ml."""
+
+    stock: StockSolution
+    amount: Quantity
+    volume: Quantity
+    steps: tuple[PreparationStep, ...]
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class PreparationScheme(ABC):
     """Abstract base of all preparation schemes. Subclasses declare their own fields."""
 
     key: ClassVar[str]
+    workflow: ClassVar[Workflow]
 
-    final_volume: Quantity
     diluent: str
     stock_solutions: tuple[StockSolution, ...]
     concentration_unit: Unit | None = None
     """The approved unit for showing the final concentration, such as µg/ml for 1.5 mg in 50 ml."""
-
-    @abstractmethod
-    def create_strategy(self) -> CalculationStrategy:
-        """Factory method: the calculation strategy that belongs to this scheme."""
-
-    @abstractmethod
-    def prepare(self, weight: Quantity, stock: StockSolution) -> Preparation:
-        """How the syringe is drawn up for this weight, from the chosen stock solution."""
 
     def validate(self) -> list[Finding]:
         """Findings about the scheme's own data. A BLOCK here prevents approval (guard G1).
@@ -101,7 +113,7 @@ class PreparationScheme(ABC):
         Subclasses call this as `PreparationScheme.validate(self)`: a zero-argument `super()`
         fails inside slotted dataclasses on early Python 3.13 patch releases.
         """
-        findings = _check_quantity(self.final_volume, Role.VOLUME, "final_volume")
+        findings: list[Finding] = []
         if not self.diluent.strip():
             findings.append(_missing("diluent"))
         if not self.stock_solutions:
@@ -135,17 +147,6 @@ class PreparationScheme(ABC):
                 return stock
         raise StructuralError("unknown_stock", f"{label!r} is not an approved stock solution")
 
-    def reference_dose(self) -> Quantity | None:
-        """The dose per kg at the reference rate, for schemes that have one."""
-        return None
-
-    def implied_preparation_weight(self, drug_amount: Quantity) -> Quantity | None:
-        """The weight a syringe with this drug amount was prepared for, if the amount scales.
-
-        For a standard concentration the amount does not depend on weight, so there is none.
-        """
-        return None
-
     def shown(self, concentration: Quantity) -> Quantity:
         """A concentration in the approved display unit, or in drug unit per ml."""
         if self.concentration_unit is not None:
@@ -160,7 +161,40 @@ class PreparationScheme(ABC):
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class StandardConcentrationScheme(PreparationScheme):
+class InfusionScheme(PreparationScheme):
+    """A syringe for a perfusor, filled up to a final volume; its strategy gives a pump rate."""
+
+    workflow: ClassVar[Workflow] = Workflow.INFUSION
+
+    final_volume: Quantity
+
+    @abstractmethod
+    def create_strategy(self) -> CalculationStrategy:
+        """Factory method: the calculation strategy that belongs to this scheme."""
+
+    @abstractmethod
+    def prepare(self, weight: Quantity, stock: StockSolution) -> Preparation:
+        """How the syringe is drawn up for this weight, from the chosen stock solution."""
+
+    def validate(self) -> list[Finding]:
+        return _check_quantity(self.final_volume, Role.VOLUME, "final_volume") + (
+            PreparationScheme.validate(self)  # not super(): see PreparationScheme.validate
+        )
+
+    def reference_dose(self) -> Quantity | None:
+        """The dose per kg at the reference rate, for schemes that have one."""
+        return None
+
+    def implied_preparation_weight(self, drug_amount: Quantity) -> Quantity | None:
+        """The weight a syringe with this drug amount was prepared for, if the amount scales.
+
+        For a standard concentration the amount does not depend on weight, so there is none.
+        """
+        return None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class StandardConcentrationScheme(InfusionScheme):
     """A fixed drug amount made up to the final volume: the same syringe for every patient."""
 
     key: ClassVar[str] = "standard_concentration"
@@ -180,7 +214,7 @@ class StandardConcentrationScheme(PreparationScheme):
         return _single_step(self, stock, self.drug_amount, self.final_concentration)
 
     def validate(self) -> list[Finding]:
-        findings = PreparationScheme.validate(self)  # not super(): see PreparationScheme.validate
+        findings = InfusionScheme.validate(self)  # not super(): see PreparationScheme.validate
         findings += _check_quantity(self.drug_amount, Role.DRUG_AMOUNT, "drug_amount")
         if findings:
             return findings
@@ -190,7 +224,7 @@ class StandardConcentrationScheme(PreparationScheme):
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class IndividualPreparationScheme(PreparationScheme):
+class IndividualPreparationScheme(InfusionScheme):
     """A drug amount per kg of body weight made up to the final volume.
 
     With the same factor and final volume, the reference rate (often 1 ml/h) gives the same dose
@@ -222,7 +256,7 @@ class IndividualPreparationScheme(PreparationScheme):
         return (drug_amount / self.preparation_factor).to("kg")
 
     def validate(self) -> list[Finding]:
-        findings = PreparationScheme.validate(self)  # not super(): see PreparationScheme.validate
+        findings = InfusionScheme.validate(self)  # not super(): see PreparationScheme.validate
         findings += _check_quantity(
             self.preparation_factor, Role.PREPARATION_FACTOR, "preparation_factor"
         )
@@ -236,7 +270,7 @@ class IndividualPreparationScheme(PreparationScheme):
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class TwoStepPreparationScheme(PreparationScheme):
+class TwoStepPreparationScheme(InfusionScheme):
     """A stock solution is diluted first, then a per-kg amount of it is made up to the final volume.
 
     Step 1: `dilution_product_volume` of the product + `dilution_diluent_volume` of
@@ -313,7 +347,7 @@ class TwoStepPreparationScheme(PreparationScheme):
         return (drug_amount / self.preparation_factor).to("kg")
 
     def validate(self) -> list[Finding]:
-        findings = PreparationScheme.validate(self)  # not super(): see PreparationScheme.validate
+        findings = InfusionScheme.validate(self)  # not super(): see PreparationScheme.validate
         findings += _check_quantity(
             self.dilution_product_volume, Role.VOLUME, "dilution_product_volume"
         )
@@ -342,11 +376,50 @@ class TwoStepPreparationScheme(PreparationScheme):
         return findings
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SingleDoseScheme(PreparationScheme):
+    """A divided daily dose drawn neat from a made-up product (for example 100 mg/ml).
+
+    `diluent` names the solvent the product is made up with; the dose itself is not diluted.
+    """
+
+    key: ClassVar[str] = "single_dose"
+    workflow: ClassVar[Workflow] = Workflow.SINGLE_DOSE
+
+    doses_per_day: int
+
+    def create_strategy(self) -> SingleDoseStrategy:
+        return DividedDailyDoseStrategy(self.doses_per_day)
+
+    def prepare_dose(self, amount: Quantity, stock: StockSolution) -> DosePreparation:
+        self._require_known(stock)
+        require_positive(amount, Role.DRUG_AMOUNT, "amount")
+        mismatch = _check_amount_matches(amount, stock)
+        if mismatch:
+            raise StructuralError("stock_does_not_match", mismatch[0].message)
+        volume = (amount / stock.strength).to("ml")
+        step = PreparationStep(StepKind.DRAW, stock.label, volume, amount=amount)
+        return DosePreparation(stock, amount, volume, (step,))
+
+    def validate(self) -> list[Finding]:
+        findings = PreparationScheme.validate(self)  # not super(): see PreparationScheme.validate
+        if type(self.doses_per_day) is not int or self.doses_per_day < 1:
+            findings.append(
+                Finding(
+                    "not_positive",
+                    Severity.BLOCK,
+                    "doses_per_day must be a positive integer",
+                    {"field": "doses_per_day"},
+                )
+            )
+        return findings
+
+
 # --- helpers --------------------------------------------------------------------------------
 
 
 def _single_step(
-    scheme: PreparationScheme, stock: StockSolution, amount: Quantity, concentration: Quantity
+    scheme: InfusionScheme, stock: StockSolution, amount: Quantity, concentration: Quantity
 ) -> Preparation:
     try:
         draw = amount / stock.strength
@@ -472,12 +545,13 @@ class SchemeRegistry:
 
 
 def default_schemes() -> SchemeRegistry:
-    """The three schemes shipped with the framework."""
+    """The schemes shipped with the framework."""
     registry = SchemeRegistry()
     for scheme in (
         StandardConcentrationScheme,
         IndividualPreparationScheme,
         TwoStepPreparationScheme,
+        SingleDoseScheme,
     ):
         registry.register(scheme)
     return registry

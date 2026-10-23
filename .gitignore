@@ -25,3 +25,9 @@ dist/
 # Local databases
 *.sqlite3
 *.db
+
+# Rendered PDF pages for visual checks (docs/documentation/tools/render_pages.py)
+.render/
+
+# Local secrets
+.env

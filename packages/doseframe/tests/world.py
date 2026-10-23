@@ -13,8 +13,12 @@ from support import (
     EDITOR,
     EDITOR_2,
     INSULIN_U100,
+    SYRINGE_1ML,
+    SYRINGE_2ML,
     TODAY,
     adrenaline_content,
+    ampicillin_content,
+    caffeine_content,
     q,
 )
 
@@ -39,6 +43,7 @@ from doseframe.units import unit
 from doseframe.use_cases import (
     AvailabilityGate,
     CalculateRateUseCase,
+    CalculateSingleDoseUseCase,
     CheckRunningPerfusorUseCase,
     MatchProtocolsUseCase,
     ProtocolOffice,
@@ -62,12 +67,15 @@ class World:
     office: ProtocolOffice
     match: MatchProtocolsUseCase
     calculate: CalculateRateUseCase
+    single_dose: CalculateSingleDoseUseCase
     check: CheckRunningPerfusorUseCase
     chain: CheckChain
     adrenaline_low: str = ""
     adrenaline_high: str = ""
     individual: str = ""
     insulin: str = ""
+    ampicillin: str = ""
+    caffeine: str = ""
 
     def publish(self, medication_id: str, name: str, content: VersionContent) -> str:
         version = self.office.create_protocol(
@@ -91,6 +99,7 @@ def build_world(today: date = TODAY) -> World:
         office=ProtocolOffice(repo, users, clock, registry),
         match=MatchProtocolsUseCase(repo, clock),
         calculate=CalculateRateUseCase(repo, gate, registry, chain, clock),
+        single_dose=CalculateSingleDoseUseCase(repo, gate, registry, chain, clock),
         check=CheckRunningPerfusorUseCase(repo, gate, chain, clock),
         chain=chain,
     )
@@ -108,6 +117,16 @@ def build_world(today: date = TODAY) -> World:
         EDITOR.user_id, name="Insulin", active_ingredient="Insulin human"
     )
     world.insulin = world.publish(insulin.id, "Insulin, two-step", _insulin())
+    world.office.save_device_profile(EDITOR.user_id, SYRINGE_2ML)
+    world.office.save_device_profile(EDITOR.user_id, SYRINGE_1ML)
+    ampicillin = world.office.create_medication(
+        EDITOR.user_id, name="Ampicillin", active_ingredient="Ampicillin"
+    )
+    world.ampicillin = world.publish(ampicillin.id, "Ampicillin, divided", ampicillin_content())
+    caffeine = world.office.create_medication(
+        EDITOR.user_id, name="Coffeincitrat", active_ingredient="Coffeincitrat"
+    )
+    world.caffeine = world.publish(caffeine.id, "Coffeincitrat, divided", caffeine_content())
     return world
 
 
@@ -117,7 +136,7 @@ def medication_id(world: World, name: str) -> str:
 
 def _adrenaline_high() -> VersionContent:
     return adrenaline_content(
-        weight_scope=WeightScope(q("10", "kg"), None),
+        weight_scope=WeightScope(q("10", "kg"), q("150", "kg")),
         scheme=StandardConcentrationScheme(
             drug_amount=q("15", "mg"),
             final_volume=q("50", "ml"),
@@ -141,7 +160,7 @@ def _adrenaline_high() -> VersionContent:
 
 def _individual() -> VersionContent:
     return VersionContent(
-        weight_scope=WeightScope(None, None),
+        weight_scope=WeightScope(q("0.3", "kg"), q("150", "kg")),
         dose_unit=unit("µg/kg/min"),
         scheme=IndividualPreparationScheme(
             preparation_factor=q("0.3", "mg/kg"),
@@ -156,6 +175,16 @@ def _individual() -> VersionContent:
                 CaseDirection.RATE_TO_DOSE, q("3", "kg"), q("1", "ml/h"), q("0.1", "µg/kg/min")
             ),
         ),
+        limits=(
+            Limit(
+                LimitTarget.DOSE,
+                Severity.WARN,
+                "fictitious",
+                lower=q("0.05", "µg/kg/min"),
+                upper=q("0.5", "µg/kg/min"),
+            ),
+            Limit(LimitTarget.DOSE, Severity.BLOCK, "fictitious", upper=q("1", "µg/kg/min")),
+        ),
         review_due=date(2027, 10, 1),
         device_profile_id="demo-pump",
         fictitious=True,
@@ -164,7 +193,7 @@ def _individual() -> VersionContent:
 
 def _insulin() -> VersionContent:
     return VersionContent(
-        weight_scope=WeightScope(None, None),
+        weight_scope=WeightScope(q("0.3", "kg"), q("150", "kg")),
         dose_unit=unit("IU/kg/h"),
         scheme=TwoStepPreparationScheme(
             stock_solutions=(INSULIN_U100,),
@@ -182,7 +211,16 @@ def _insulin() -> VersionContent:
                 CaseDirection.RATE_TO_DOSE, q("3", "kg"), q("1", "ml/h"), q("0.1", "IU/kg/h")
             ),
         ),
-        limits=(Limit(LimitTarget.DOSE, Severity.WARN, "fictitious", upper=q("0.1", "IU/kg/h")),),
+        limits=(
+            Limit(
+                LimitTarget.DOSE,
+                Severity.WARN,
+                "fictitious",
+                lower=q("0.01", "IU/kg/h"),
+                upper=q("0.1", "IU/kg/h"),
+            ),
+            Limit(LimitTarget.DOSE, Severity.BLOCK, "fictitious", upper=q("0.2", "IU/kg/h")),
+        ),
         review_due=date(2027, 10, 1),
         device_profile_id="demo-pump",
         fictitious=True,

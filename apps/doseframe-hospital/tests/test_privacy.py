@@ -6,10 +6,12 @@ import logging
 from pathlib import Path
 
 import pytest
-from app_support import qty, version_for
+from app_support import ampicillin_json, publish_through_office, qty, version_for
 from fastapi.testclient import TestClient
 
-MARKERS = ["2.4321", "0.0213579", "0.0987"]
+from doseframe_hospital.infrastructure.container import DoseframeContainer
+
+MARKERS = ["2.4321", "0.0213579", "0.0987", "3.7654"]
 
 
 def test_case_values_leave_no_trace(
@@ -38,7 +40,16 @@ def test_case_values_leave_no_trace(
         "/api/calculations",
         {"version_id": vid, "weight": {"value": 2.4321, "unit": "kg"}, "dose": dose},
     )
-    post("/api/reverse-checks", {"version_id": vid, "weight": weight, "rate": rate})
+    post(
+        "/api/reverse-checks",
+        {
+            "version_id": vid,
+            "weight": weight,
+            "rate": rate,
+            "running_for": qty(MARKERS[3], "h"),
+            "request_id": "r-1",
+        },
+    )
 
     logged = "\n".join(record.getMessage() for record in caplog.records)
     stored = db_path.read_bytes()
@@ -46,6 +57,39 @@ def test_case_values_leave_no_trace(
         assert marker not in logged
         assert marker.encode() not in stored
         assert all(marker not in url for url in urls)
+
+
+def test_single_dose_values_leave_no_trace(
+    client: TestClient,
+    container: DoseframeContainer,
+    db_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    version_id = publish_through_office(
+        client, container, "Ampicillin privacy", ampicillin_json(container)
+    )
+    weight, daily_dose = qty("3.2468", "kg"), qty("101.3579", "mg/kg/d")
+    caplog.set_level(logging.DEBUG)
+    path = "/api/single-dose-calculations"
+    response = client.post(
+        path,
+        json={
+            "version_id": version_id,
+            "weight": weight,
+            "daily_dose": daily_dose,
+            "request_id": "p-1",
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == "ok"
+    assert response.headers["cache-control"] == "no-store"
+
+    logged = "\n".join(record.getMessage() for record in caplog.records)
+    stored = db_path.read_bytes()
+    for marker in ("3.2468", "101.3579"):
+        assert marker not in logged
+        assert marker.encode() not in stored
+        assert marker not in str(response.request.url)
 
 
 def test_unexpected_errors_do_not_echo_data(

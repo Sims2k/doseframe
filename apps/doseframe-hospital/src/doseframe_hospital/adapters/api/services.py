@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from doseframe import (
     CalculateRateUseCase,
+    CalculateSingleDoseUseCase,
     CheckRunningPerfusorUseCase,
     Clock,
     MatchProtocolsUseCase,
@@ -20,6 +21,7 @@ from doseframe_hospital.adapters.persistence.users import AccountAdministration,
 class ApiServices:
     match: MatchProtocolsUseCase
     calculate: CalculateRateUseCase
+    single_dose: CalculateSingleDoseUseCase
     check: CheckRunningPerfusorUseCase
     office: ProtocolOffice
     users: SqlUserDirectory

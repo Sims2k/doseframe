@@ -9,7 +9,7 @@ from support import q
 
 from doseframe.protocols.device import DeviceProfile
 from doseframe.rounding import (
-    NearestPumpStepRounding,
+    NearestStepRounding,
     NoAutoRounding,
     RoundingPolicy,
     RoundingPolicyRegistry,
@@ -19,6 +19,7 @@ from doseframe.rounding import (
 from doseframe.units import CONTEXT, Quantity
 
 PUMP = DeviceProfile("pump", "Demo pump", step_size=q("0.01", "ml/h"))
+SYRINGE = DeviceProfile("syringe-1", "Spritze 1 ml", step_size=q("0.1", "ml"))
 
 
 def test_no_auto_rounding_suggests_nothing() -> None:
@@ -30,17 +31,28 @@ def test_no_auto_rounding_suggests_nothing() -> None:
     [("0.096", "0.10"), ("0.094", "0.09"), ("0.095", "0.10"), ("0.105", "0.10"), ("1.234", "1.23")],
 )
 def test_nearest_pump_step(exact: str, setting: str) -> None:
-    rounded = NearestPumpStepRounding().round(q(exact, "ml/h"), PUMP)
-    assert rounded == q(setting, "ml/h")
+    assert NearestStepRounding().round(q(exact, "ml/h"), PUMP) == q(setting, "ml/h")
 
 
-def test_never_rounds_to_zero() -> None:
-    assert NearestPumpStepRounding().round(q("0.002", "ml/h"), PUMP) == q("0.01", "ml/h")
+def test_the_pump_rule_never_rounds_to_zero() -> None:
+    assert NearestStepRounding().round(q("0.002", "ml/h"), PUMP) == q("0.01", "ml/h")
+
+
+def test_a_draw_volume_rounds_to_the_syringe_step() -> None:
+    rule = NearestStepRounding(floor_one_step=False)
+    assert rule.round(q("1.0667", "ml"), SYRINGE) == q("1.1", "ml")
+    assert rule.round(q("0.19", "ml"), SYRINGE) == q("0.2", "ml")
+
+
+def test_without_floor_a_tiny_volume_rounds_to_zero() -> None:
+    assert NearestStepRounding(floor_one_step=False).round(q("0.001", "ml"), SYRINGE) == q(
+        "0", "ml"
+    )
 
 
 def test_no_step_means_no_suggestion() -> None:
-    assert NearestPumpStepRounding().round(q("0.096", "ml/h"), None) is None
-    assert NearestPumpStepRounding().round(q("0.096", "ml/h"), DeviceProfile("x", "x")) is None
+    assert NearestStepRounding().round(q("0.096", "ml/h"), None) is None
+    assert NearestStepRounding().round(q("0.096", "ml/h"), DeviceProfile("x", "x")) is None
 
 
 class RoundUpToHalfMl:
@@ -71,4 +83,7 @@ def test_registry() -> None:
         registry.register("none", NoAutoRounding())
     with pytest.raises(ValueError, match="empty"):
         registry.register(" ", NoAutoRounding())
-    assert default_registry().keys() == {"none", "nearest_pump_step"}
+
+
+def test_registry_keys() -> None:
+    assert default_registry().keys() == frozenset({"none", "nearest_pump_step", "nearest_step"})

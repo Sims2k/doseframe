@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "@/components/error-alert";
 import { Hint } from "@/components/hint";
+import { useCase, useLocale } from "@/components/providers";
 import { Q, QuantityField } from "@/components/quantity";
 import { Findings } from "@/components/results";
 import { KeyHints, StepSummary, Stepper } from "@/components/stepper";
@@ -16,11 +17,12 @@ import { FieldContent, FieldLabel, FieldLegend, FieldSet, FieldTitle, Field } fr
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Spinner } from "@/components/ui/spinner";
-import { api, errorCode, type Finding, type Match, post } from "@/lib/api";
+import { api, errorCode, type Finding, type Match, post, type Quantity } from "@/lib/api";
+import { formatDecimal } from "@/lib/numbers";
 
 export type Medication = { id: string; name: string };
-/** What the first step asks: the medication and the weight in kg. */
-export type Patient = { medication: Medication; weight: string };
+/** Keep the entered value and unit together; conversion belongs to the backend. */
+export type Patient = { medication: Medication; weight: Quantity };
 
 /** The stepper, the question of the current step, and the key reminder. */
 export function FlowHeader({ steps, step, heading }: { steps: string[]; step: number; heading: string }) {
@@ -36,48 +38,67 @@ export function FlowHeader({ steps, step, heading }: { steps: string[]; step: nu
   );
 }
 
-/** The patient and the confirmed protocol, in one line with a way back to the start. */
+/**
+ * The patient and the confirmed protocol, in one line with a way back to the start. The protocol
+ * appears by name only; its version stays in the details, copy and print (V2-08).
+ */
 export function FlowSummary({
   patient,
   match,
+  weight,
   showConcentration,
   onChange,
 }: {
   patient: Patient;
   match: Match | null;
+  /** The weight as entered on a panel, when it can change there; `null` while it is invalid. */
+  weight?: Quantity | null;
   showConcentration?: boolean;
   onChange: () => void;
 }) {
   const { t } = useTranslation();
   return (
-    <StepSummary onChange={onChange} changeLabel={t("flow.change")}>
-      <strong>{patient.medication.name}</strong>
-      <Q q={{ value: patient.weight, unit: "kg" }} />
-      {match && (
-        <>
-          <span className="text-muted-foreground">·</span>
-          <span>
-            {match.version.protocol_name} · {t("version_short", { number: match.version.number })}
-          </span>
-          {showConcentration && match.concentration && <Q q={match.concentration} />}
-          {match.version.fictitious && <Badge variant="soft">{t("fictitious")}</Badge>}
-        </>
+    <div className="flex flex-col gap-3">
+      <StepSummary onChange={onChange} changeLabel={t("flow.change")}>
+        <strong>{patient.medication.name}</strong>
+        <Q q={weight === undefined ? patient.weight : weight} />
+        {match && (
+          <>
+            <span className="text-muted-foreground">·</span>
+            <span>{match.version.protocol_name}</span>
+            {showConcentration && match.concentration && <Q q={match.concentration} />}
+            {match.version.fictitious && <Badge variant="soft">{t("fictitious")}</Badge>}
+          </>
+        )}
+      </StepSummary>
+      {match?.version.review_overdue && (
+        <Alert variant="warning">
+          <AlertDescription>{t("review_in_progress")}</AlertDescription>
+        </Alert>
       )}
-    </StepSummary>
+    </div>
   );
 }
 
 /** A blocked result: no numbers, only what to check. */
-export function BlockedCard({ findings, children }: { findings: Finding[]; children?: ReactNode }) {
+export function BlockedCard({
+  findings,
+  scope,
+  children,
+}: {
+  findings: Finding[];
+  scope?: "single";
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
   return (
-    <Card className="border-destructive/30">
+    <Card className="border-destructive/30" data-testid="findings">
       <CardContent className="flex flex-col gap-4">
         <h2 className="flex items-center gap-1 text-xl font-semibold">
           {t("result.blocked_title")}
           <Hint topic="unit_block" />
         </h2>
-        <Findings findings={findings} only={["block", "warn"]} />
+        <Findings findings={findings} only={["block", "warn"]} scope={scope} />
         {children}
       </CardContent>
     </Card>
@@ -89,21 +110,25 @@ export function PatientStep({
   onNext,
   initial,
 }: {
-  onNext: (medication: Medication, weight: string) => void;
+  onNext: (medication: Medication, weight: Quantity) => void;
   /** What was entered before stepping back. */
-  initial?: { medication: Medication; weight: string } | null;
+  initial?: Patient | null;
 }) {
   const { t } = useTranslation();
+  const locale = useLocale();
+  const { setCalculation } = useCase();
   const [medications, setMedications] = useState<Medication[] | null>(null);
   const [chosen, setChosen] = useState<string>(initial?.medication.id ?? "");
-  const [weight, setWeight] = useState<string | null>(initial?.weight ?? null);
+  const [weight, setWeight] = useState<string | null>(initial?.weight.value ?? null);
+  const [weightUnit, setWeightUnit] = useState(initial?.weight.unit ?? "kg");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    setCalculation(null);
     api<Medication[]>("/medications")
       .then(setMedications)
       .catch((e: unknown) => setError(errorCode(e)));
-  }, []);
+  }, [setCalculation]);
 
   const medication = medications?.find((m) => m.id === chosen);
   return (
@@ -111,7 +136,7 @@ export function PatientStep({
       className="flex flex-col gap-8"
       onSubmit={(event) => {
         event.preventDefault();
-        if (medication && weight) onNext(medication, weight);
+        if (medication && weight) onNext(medication, { value: weight, unit: weightUnit });
       }}
     >
       {error && <ErrorAlert code={error} />}
@@ -134,10 +159,12 @@ export function PatientStep({
       <div className="max-w-xs">
         <QuantityField
           label={t("weight")}
-          unit="kg"
+          unit={weightUnit}
+          units={{ default: "kg", usual: ["g"], more: [] }}
+          onUnit={setWeightUnit}
           name="weight"
           help="weight"
-          initial={initial?.weight}
+          initial={initial ? formatDecimal(initial.weight.value, locale, 34) : ""}
           autoFocus={Boolean(initial)}
           onValue={setWeight}
         />
@@ -152,24 +179,28 @@ export function PatientStep({
   );
 }
 
-/** Step 2: the published versions for this weight. The person confirms one (ST-03). */
+/**
+ * Step 2: the published versions for this weight, by name. The person confirms one (ST-03); the
+ * choice goes into the in-memory case, never into the address bar (P-01).
+ */
 export function ProtocolStep({
   medication,
   weight,
   onConfirm,
 }: {
   medication: Medication;
-  weight: string;
+  weight: Quantity;
   onConfirm: (match: Match) => void;
 }) {
   const { t } = useTranslation();
+  const { setRoute } = useCase();
   const [matches, setMatches] = useState<Match[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     post<{ matches: Match[] }>("/protocol-matches", {
       medication_id: medication.id,
-      weight: { value: weight, unit: "kg" },
+      weight,
     })
       .then((r) => setMatches(r.matches))
       .catch((e: unknown) => setError(errorCode(e)));
@@ -196,9 +227,10 @@ export function ProtocolStep({
             <ItemContent>
               <ItemTitle className="font-serif text-lg">{m.version.protocol_name}</ItemTitle>
               <ItemDescription className="flex flex-wrap items-center gap-2">
-                {t(`scheme.${m.version.scheme_kind}`)} · {t("version_short", { number: m.version.number })}
+                {t(`scheme.${m.version.scheme_kind}`)}
+                {m.workflow === "single_dose" && <Badge variant="outline">{t("single_dose")}</Badge>}
                 {m.version.fictitious && <Badge variant="soft">{t("fictitious")}</Badge>}
-                {m.version.review_overdue && <Badge variant="warning">{t("review_overdue")}</Badge>}
+                {m.version.review_overdue && <Badge variant="warning">{t("review_in_progress_short")}</Badge>}
               </ItemDescription>
             </ItemContent>
             {m.concentration && (
@@ -208,7 +240,14 @@ export function ProtocolStep({
               </div>
             )}
             <ItemActions className="w-full sm:w-auto">
-              <Button className="w-full sm:w-auto" autoFocus={index === 0} onClick={() => onConfirm(m)}>
+              <Button className="w-full sm:w-auto" autoFocus={index === 0} onClick={() => {
+                  setRoute({
+                    versionId: m.version.version_id,
+                    weight,
+                    workflow: m.workflow,
+                  });
+                  onConfirm(m);
+                }}>
                 {t("picker.confirm")}
               </Button>
             </ItemActions>

@@ -10,7 +10,7 @@
 \fill[mutedColor!12] (0.35,-2.3) rectangle (7.05,-2.8);
 \node[anchor=west, font=\sffamily\tiny\bfseries] at (0.45,-2.55) {\tr{FIELD}{FELD}};
 \node[anchor=west, font=\sffamily\tiny\bfseries] at (2.75,-2.55) {\tr{V7 PUBLISHED}{V7 FREIGEGEBEN}};
-\node[anchor=west, font=\sffamily\tiny\bfseries] at (4.95,-2.55) {\tr{V8 PROPOSED}{V8 NEU}};
+\node[anchor=west, font=\sffamily\tiny\bfseries] at (4.8,-2.55) {\tr{V8 PROPOSED}{V8 NEU}};
 \foreach \lab/\old/\new/\chg [count=\i from 0] in {
   {\tr{Concentration}{Konzentration}}/{30\,\textmu g/ml}/{30\,\textmu g/ml}/0,
   {\tr{Weight range}{Gewichtsbereich}}/{1--10\,kg}/{\tr{0.5--10\,kg}{0,5--10\,kg}}/1,
@@ -21,13 +21,13 @@
   \ifnum\chg=1 \fill[wfWarn!10] (0.35,\yy) rectangle (7.05,\yy-0.5);\fi
   \node[anchor=west, font=\sffamily\tiny, text=mutedColor] at (0.45,\yy-0.25) {\lab};
   \node[anchor=west, font=\sffamily\scriptsize] at (2.75,\yy-0.25) {\old};
-  \ifnum\chg=1 \node[anchor=west, font=\sffamily\scriptsize\bfseries] at (4.95,\yy-0.25) {\new};
-  \else \node[anchor=west, font=\sffamily\scriptsize] at (4.95,\yy-0.25) {\new};\fi
+  \ifnum\chg=1 \node[anchor=west, font=\sffamily\scriptsize\bfseries] at (4.8,\yy-0.25) {\new};
+  \else \node[anchor=west, font=\sffamily\scriptsize] at (4.8,\yy-0.25) {\new};\fi
 }
 \draw[wfLine] (0.35,-2.3) rectangle (7.05,-5.3);
 \wfmark{(-0.3,-3.8)}{1}
-\draw[wfok] (0.35,-5.6) rectangle (7.05,-6.2);
-\node[anchor=west, font=\sffamily\scriptsize, text=investigateColor!50!black] at (0.5,-5.9) {$\checkmark$ \tr{Reference cases: 3 of 3 give the expected result}{Referenzf\"alle: 3 von 3 ergeben das erwartete Ergebnis}};
+\draw[wfok] (0.35,-5.5) rectangle (7.05,-6.3);
+\node[anchor=west, font=\sffamily\scriptsize, text=investigateColor!50!black, text width=6.3cm, align=left, inner sep=1pt] at (0.5,-5.9) {$\checkmark$ \tr{Reference cases: 3 of 3 give the expected result}{Referenzf\"alle: 3 von 3 ergeben das erwartete Ergebnis}};
 \wfmark{(-0.3,-5.9)}{2}
 \wfnote{(0.35,-6.5)}{6.7}{\tr{You are not the author of this version and hold the approver role, so you may approve it. Every required field is filled.}{Sie sind nicht Autor:in dieser Version und haben die Freigaberolle. Alle Pflichtfelder sind ausgef\"ullt.}}
 \wfmark{(-0.3,-6.8)}{3}

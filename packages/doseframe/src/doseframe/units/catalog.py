@@ -21,6 +21,8 @@ G = Atom("g", Dimension.DRUG_MASS, Decimal(1))
 IU = Atom("IU", Dimension.DRUG_ACTIVITY, Decimal(1))
 ML = Atom("ml", Dimension.VOLUME, Decimal(1))
 KG = Atom("kg", Dimension.BODY_MASS, Decimal(1))
+G_BODY = Atom("g", Dimension.BODY_MASS, Decimal("1E-3"))
+"""Body mass in grams, for the weight field only (760 g). Drug grams stay `G`."""
 MIN = Atom("min", Dimension.TIME, Decimal(1))
 H = Atom("h", Dimension.TIME, Decimal(60))
 D = Atom("d", Dimension.TIME, Decimal(1440))
@@ -52,9 +54,19 @@ DOSE_AMOUNT_ATOMS = frozenset({NG, UG, MG, IU})
 FACTOR_AMOUNT_ATOMS = frozenset({UG, MG, IU})
 TIME_ATOMS = frozenset({MIN, H, D})
 
+_WEIGHT_ATOMS: MappingProxyType[str, Atom] = MappingProxyType({"kg": KG, "g": G_BODY})
 
-def parse_unit(text: str) -> Unit:
-    """Parse a symbol such as ``µg/kg/min``. Every atom after a slash divides."""
+
+def parse_unit(text: str, role: Role | None = None) -> Unit:
+    """Parse a symbol such as ``µg/kg/min``. Every atom after a slash divides.
+
+    With `Role.WEIGHT` the symbol is a body mass: "g" means body grams, not drug grams.
+    """
+    if role is Role.WEIGHT:
+        atom = _WEIGHT_ATOMS.get(text.strip())
+        if atom is None:
+            raise UnknownUnitError(f"{text!r} is not a weight unit")
+        return Unit(((atom, 1),))
     parts = [part.strip() for part in text.strip().split("/")]
     if not parts or any(not part for part in parts):
         raise UnknownUnitError(f"not a unit: {text!r}")
@@ -86,6 +98,7 @@ class Role(StrEnum):
     DRUG_AMOUNT = "drug_amount"
     VOLUME = "volume"
     RATE = "rate"
+    DURATION = "duration"
 
 
 def is_allowed(u: Unit, role: Role) -> bool:
@@ -117,7 +130,8 @@ def is_absolute_dose(u: Unit) -> bool:
 
 _ROLE_RULES: MappingProxyType[Role, Callable[[Unit], bool]] = MappingProxyType(
     {
-        Role.WEIGHT: lambda u: u.terms == ((KG, 1),),
+        Role.WEIGHT: lambda u: u.terms in (((KG, 1),), ((G_BODY, 1),)),
+        Role.DURATION: lambda u: u.terms in (((MIN, 1),), ((H, 1),)),
         Role.VOLUME: lambda u: u.terms == ((ML, 1),),
         Role.RATE: lambda u: u.terms == ((ML, 1), (H, -1)),
         Role.DRUG_AMOUNT: lambda u: (

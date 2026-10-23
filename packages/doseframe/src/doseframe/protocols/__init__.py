@@ -15,20 +15,29 @@ from doseframe.protocols.errors import (
     IllegalTransitionError,
     PermissionDeniedError,
 )
-from doseframe.protocols.limits import Limit, LimitTarget, WeightScope
+from doseframe.protocols.limits import Limit, LimitTarget, WeightScope, usual_range
 from doseframe.protocols.model import Actor, Medication, Protocol, UserRole
 from doseframe.protocols.reference import CaseDirection, CaseResult, ReferenceCase
 from doseframe.protocols.schemes import (
+    DosePreparation,
     IndividualPreparationScheme,
+    InfusionScheme,
     Preparation,
     PreparationScheme,
     PreparationStep,
     SchemeRegistry,
+    SingleDoseScheme,
     StandardConcentrationScheme,
     StepKind,
     StockSolution,
     TwoStepPreparationScheme,
+    Workflow,
     default_schemes,
+)
+from doseframe.protocols.single_dose import (
+    SingleDoseOutcome,
+    SingleDoseSetup,
+    evaluate_single_dose,
 )
 from doseframe.protocols.version import (
     EventKind,
@@ -46,12 +55,14 @@ __all__ = [
     "CaseResult",
     "DeviceProfile",
     "DeviceProfileChange",
+    "DosePreparation",
     "EventKind",
     "FieldChange",
     "GovernanceError",
     "GuardFailedError",
     "IllegalTransitionError",
     "IndividualPreparationScheme",
+    "InfusionScheme",
     "LifecycleEvent",
     "LifecycleState",
     "Limit",
@@ -67,6 +78,9 @@ __all__ = [
     "Range",
     "ReferenceCase",
     "SchemeRegistry",
+    "SingleDoseOutcome",
+    "SingleDoseScheme",
+    "SingleDoseSetup",
     "StandardConcentrationScheme",
     "StateName",
     "StepKind",
@@ -75,8 +89,11 @@ __all__ = [
     "UserRole",
     "VersionContent",
     "WeightScope",
+    "Workflow",
     "activate_due",
     "default_schemes",
     "diff_contents",
+    "evaluate_single_dose",
     "flatten",
+    "usual_range",
 ]

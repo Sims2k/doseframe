@@ -4,10 +4,12 @@ from __future__ import annotations
 
 from doseframe.use_cases.clinical import (
     CalculateRateUseCase,
+    CalculateSingleDoseUseCase,
     CalculationRequest,
     CheckRunningPerfusorUseCase,
     MatchProtocolsUseCase,
     ReverseCheckRequest,
+    SingleDoseRequest,
 )
 from doseframe.use_cases.gate import AvailabilityGate, VersionUnusableError, activate
 from doseframe.use_cases.governance import (
@@ -31,6 +33,7 @@ from doseframe.use_cases.results import (
     ConcentrationSource,
     ProtocolMatch,
     ReverseCheckResult,
+    SingleDoseResult,
     Unavailable,
     UnusableReason,
     VersionRef,
@@ -40,6 +43,7 @@ __all__ = [
     "ApprovalReasons",
     "AvailabilityGate",
     "CalculateRateUseCase",
+    "CalculateSingleDoseUseCase",
     "CalculationRequest",
     "CalculationResult",
     "CheckRunningPerfusorUseCase",
@@ -56,6 +60,8 @@ __all__ = [
     "RepositoryUnavailableError",
     "ReverseCheckRequest",
     "ReverseCheckResult",
+    "SingleDoseRequest",
+    "SingleDoseResult",
     "Unavailable",
     "UnusableReason",
     "UserDirectory",

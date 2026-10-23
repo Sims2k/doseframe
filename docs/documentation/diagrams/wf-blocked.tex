@@ -1,32 +1,59 @@
-% Wireframe, bedside failure paths: a BLOCK finding from the check chain, and a version that is no longer usable
-% (availability gate). Both screens show no numbers. All values are fictitious demo data.
+% Wireframe, bedside failure paths (version 2). No screen shows a number.
+% Top: a perfusor dose above the hard limit (check chain), a withdrawn protocol (availability gate).
+% Bottom: a single dose that rounds to 0 ml (AT-25) and one above the syringe's capacity (AT-26).
+% All values are fictitious demo data; bedside screens show the protocol name, never a version number.
 \begin{tikzpicture}[font=\sffamily\scriptsize]
-% ---- screen 1: blocked by a check ----
-\wfscreen{7.4}{9.4}{Doseframe \textperiodcentered{} \tr{New perfusor}{Neuer Perfusor}}
-\draw[wfLine, rounded corners=2pt] (0.35,-1.2) rectangle (7.05,-1.75);
-\node[anchor=west, font=\sffamily\scriptsize] at (0.5,-1.475) {Adrenalin \textperiodcentered{} v7 \textperiodcentered{} \tr{2.4}{2,4}\,kg \textperiodcentered{} 30\,\textmu g/ml};
-\wffield{(0.35,-2.4)}{3.6}{\tr{Prescribed dose}{Verordnete Dosis}}{\tr{20}{20}}{\textmu g/kg/min}
-\wfmark{(-0.3,-2.65)}{1}
-\draw[wfwarn] (0.35,-3.25) rectangle (7.05,-5.85);
-\node[wftext, text width=6.4cm, text=wfWarn!80!black] at (0.5,-3.4) {\textbf{\tr{No result: the dose is above the hard limit}{Kein Ergebnis: Dosis \"uber der Sperrgrenze}}\\[3pt]
-{\color{inkColor}\tr{Entered 20\,\textmu g/kg/min. Hard limit of protocol v7: 2\,\textmu g/kg/min.}{Eingegeben 20\,\textmu g/kg/min. Sperrgrenze von Protokoll v7: 2\,\textmu g/kg/min.}}\\[3pt]
-{\color{inkColor}\tr{Check: was the dose prescribed in \textmu g/kg/min, or per hour? 20 per hour is 0.33 per minute.}{Pr\"ufen Sie: Wurde die Dosis in \textmu g/kg/min verordnet oder pro Stunde? 20 pro Stunde sind 0,33 pro Minute.}}};
-\wfmark{(-0.3,-4.5)}{2}
-\wfnote{(0.35,-6.15)}{6.7}{\tr{A blocking finding stops the check chain. No rate is shown, so no wrong rate can be set.}{Ein sperrender Befund beendet die Pr\"ufkette. Es wird keine Rate gezeigt, also kann keine falsche eingestellt werden.}}
-\wfbutton{(0.35,-8.55)}{6.7}{\tr{Correct the dose}{Dosis korrigieren}}
+% ---- screen 1: perfusor dose blocked ----
+\wfscreen{7.4}{6.6}{Doseframe \textperiodcentered{} \tr{New perfusor}{Neuer Perfusor}}
+\draw[wfLine, rounded corners=2pt] (0.35,-1.15) rectangle (7.05,-1.6);
+\node[anchor=west, font=\sffamily\scriptsize] at (0.5,-1.375) {Adrenalin \textperiodcentered{} Adrenalin < 10\,kg \textperiodcentered{} \tr{2.4}{2,4}\,kg};
+\wffield{(0.35,-2.25)}{3.6}{\tr{Prescribed dose}{Verordnete Dosis}}{20}{\textmu g/kg/min $\vee$}
+\wfmark{(-0.3,-2.5)}{1}
+\draw[wfwarn] (0.35,-3.0) rectangle (7.05,-5.55);
+\node[wftext, text width=6.4cm, text=wfWarn!80!black] at (0.5,-3.15) {\textbf{\tr{No result: the dose is above the hard limit}{Kein Ergebnis: Dosis \"uber der Sperrgrenze}}\\[3pt]
+{\color{inkColor}\tr{Entered 20\,\textmu g/kg/min. Hard limit of the protocol: 2\,\textmu g/kg/min.}{Eingegeben 20\,\textmu g/kg/min. Sperrgrenze des Protokolls: 2\,\textmu g/kg/min.}}\\[3pt]
+{\color{inkColor}\tr{Check: was the dose prescribed per hour? Then choose \textmu g/kg/h at the unit button.}{Pr\"ufen Sie: Wurde die Dosis pro Stunde verordnet? Dann am Einheitenknopf \textmu g/kg/h w\"ahlen.}}};
+\wfmark{(-0.3,-4.2)}{2}
+\wfbutton{(0.35,-5.85)}{6.7}{\tr{Correct the dose}{Dosis korrigieren}}
 
-\draw[-{Latex[length=2.5mm]}, actColor, line width=1pt, dashed] (7.45,-7.6) -- (7.95,-7.6);
-
-% ---- screen 2: version no longer usable ----
+% ---- screen 2: protocol no longer usable ----
 \begin{scope}[xshift=8cm]
-\wfscreen{7.4}{9.4}{Doseframe \textperiodcentered{} \tr{New perfusor}{Neuer Perfusor}}
-\draw[wfwarn] (0.35,-1.2) rectangle (7.05,-4.3);
-\node[wftext, text width=6.4cm, text=wfWarn!80!black] at (0.5,-1.35) {\textbf{\tr{Protocol v7 is no longer in use}{Protokoll v7 ist nicht mehr g\"ultig}}\\[3pt]
+\wfscreen{7.4}{6.6}{Doseframe \textperiodcentered{} \tr{New perfusor}{Neuer Perfusor}}
+\draw[wfwarn] (0.35,-1.15) rectangle (7.05,-4.0);
+\node[wftext, text width=6.4cm, text=wfWarn!80!black] at (0.5,-1.3) {\textbf{\tr{The protocol Adrenalin < 10\,kg is no longer in use}{Das Protokoll Adrenalin < 10\,kg ist nicht mehr g\"ultig}}\\[3pt]
 {\color{inkColor}\tr{It was withdrawn on 02.10.2026 at 14:05.}{Es wurde am 02.10.2026 um 14:05 zur\"uckgezogen.}}\\[3pt]
 {\color{inkColor}\textbf{\tr{Use instead:}{Verwenden Sie stattdessen:}} \tr{paper table Adrenalin 1--10\,kg, and call the doctor on duty.}{Papiertabelle Adrenalin 1--10\,kg, und rufen Sie die diensthabende \"Arztin oder den Arzt an.}}};
-\wfmark{(-0.3,-2.75)}{3}
-\wfnote{(0.35,-4.6)}{6.7}{\tr{The availability gate reloads the version before every calculation. If it is withdrawn, or its status cannot be confirmed, the answer contains no numbers.}{Das Werkzeug l\"adt die Version vor jeder Rechnung neu. Ist sie zur\"uckgezogen oder ihr Status nicht pr\"ufbar, enth\"alt die Antwort keine Zahlen.}}
-\wfmark{(-0.3,-4.9)}{4}
-\wfbuttonalt{(0.35,-8.55)}{6.7}{\tr{Back to protocol choice}{Zur\"uck zur Protokollwahl}}
+\wfmark{(-0.3,-2.55)}{3}
+\wfnote{(0.35,-4.3)}{6.7}{\tr{The protocol is reloaded before every calculation. If it is withdrawn, or its status cannot be confirmed, the answer contains no numbers, and numbers shown before disappear.}{Das Werkzeug l\"adt das Protokoll vor jeder Rechnung neu. Ist es zur\"uckgezogen oder sein Status nicht pr\"ufbar, enth\"alt die Antwort keine Zahlen, und schon angezeigte Zahlen verschwinden.}}
+\wfmark{(-0.3,-4.6)}{4}
+\wfbuttonalt{(0.35,-5.85)}{6.7}{\tr{Back to protocol choice}{Zur\"uck zur Protokollwahl}}
+\end{scope}
+
+% ---- screen 3: single dose that cannot be drawn up accurately ----
+\begin{scope}[yshift=-7.2cm]
+\wfscreen{7.4}{6.6}{Doseframe \textperiodcentered{} \tr{Single dose}{Einzeldosis}}
+\draw[wfLine, rounded corners=2pt] (0.35,-1.15) rectangle (7.05,-1.6);
+\node[anchor=west, font=\sffamily\scriptsize] at (0.5,-1.375) {\tr{Caffeine citrate}{Coffeincitrat} \textperiodcentered{} \tr{760\,g = 0.76\,kg}{760\,g = 0,76\,kg}};
+\wffield{(0.35,-2.25)}{3.6}{\tr{Daily dose}{Tagesdosis}}{1}{mg/kg/d $\vee$}
+\wfmark{(-0.3,-2.5)}{5}
+\draw[wfwarn] (0.35,-3.0) rectangle (7.05,-5.55);
+\node[wftext, text width=6.4cm, text=wfWarn!80!black] at (0.5,-3.15) {\textbf{\tr{No result: cannot be drawn up accurately}{Kein Ergebnis: nicht genau aufziehbar}}\\[3pt]
+{\color{inkColor}\tr{The volume per administration would round to 0\,ml (1\,ml syringe, 0.1\,ml steps).}{Das Volumen je Gabe w\"urde auf 0\,ml gerundet (1-ml-Spritze, 0,1-ml-Schritte).}}\\[3pt]
+{\color{inkColor}\tr{Check the daily dose: entered 1\,mg/kg/d.}{Pr\"ufen Sie die Tagesdosis: eingegeben 1\,mg/kg/d.}}};
+\wfbutton{(0.35,-5.85)}{6.7}{\tr{Correct the dose}{Dosis korrigieren}}
+\end{scope}
+
+% ---- screen 4: single dose above the syringe's capacity ----
+\begin{scope}[xshift=8cm, yshift=-7.2cm]
+\wfscreen{7.4}{6.6}{Doseframe \textperiodcentered{} \tr{Single dose}{Einzeldosis}}
+\draw[wfLine, rounded corners=2pt] (0.35,-1.15) rectangle (7.05,-1.6);
+\node[anchor=west, font=\sffamily\scriptsize] at (0.5,-1.375) {Ampicillin \textperiodcentered{} \tr{3.2}{3,2}\,kg};
+\wffield{(0.35,-2.25)}{3.6}{\tr{Daily dose}{Tagesdosis}}{1000}{mg/kg/d $\vee$}
+\wfmark{(-0.3,-2.5)}{6}
+\draw[wfwarn] (0.35,-3.0) rectangle (7.05,-5.55);
+\node[wftext, text width=6.4cm, text=wfWarn!80!black] at (0.5,-3.15) {\textbf{\tr{No result: does not fit the syringe}{Kein Ergebnis: passt nicht in die Spritze}}\\[3pt]
+{\color{inkColor}\tr{The volume per administration is above the capacity of the 2\,ml syringe. The daily dose is also above the protocol's hard limit.}{Das Volumen je Gabe liegt \"uber dem Fassungsverm\"ogen der 2-ml-Spritze. Die Tagesdosis liegt auch \"uber der Sperrgrenze des Protokolls.}}\\[3pt]
+{\color{inkColor}\tr{Check: 1000 instead of 100\,mg/kg/d?}{Pr\"ufen Sie: 1000 statt 100\,mg/kg/d?}}};
+\wfbutton{(0.35,-5.85)}{6.7}{\tr{Correct the dose}{Dosis korrigieren}}
 \end{scope}
 \end{tikzpicture}

@@ -21,5 +21,9 @@ export const HINTS = [
   "reference_cases",
   "withdraw",
   "roles",
+  "usual_range",
+  "unit_conversion",
+  "infused_estimate",
+  "single_dose",
 ] as const;
 export type HintTopic = (typeof HINTS)[number];

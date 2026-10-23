@@ -1,22 +1,32 @@
 % Framework class diagram, part 1: protocol governance (domain layer).
-% Spec: DA-01 (data groups), DA-03/DA-06 (versions), PU-01 (device), PR-02 (limits).
+% Spec: DA-01 (data groups), DA-03/DA-06 (versions), PU-01 (device), PR-02 (limits);
+% version 2: design 2.2 (VersionContent fields), 2.4 (two scheme branches), 2.7 (reference cases).
+% Classes are placed by their centre (anchor=center), so every connector runs horizontally or vertically.
+% ProtocolVersion shows the approved content fields (VersionContent in the code) directly.
 \begin{tikzpicture}
-\umlclass[x=0, y=0, fill=frameworkFill]{Medication}{
+\tikzset{
+  mult/.style={font=\sffamily\scriptsize, text=inkColor, inner sep=1.5pt},
+  bus/.style={draw=inkColor, line width=0.4pt}}
+% ---- top row ----
+\umlclass[x=2.5, y=0, anchor=center, fill=frameworkFill]{Medication}{
   name : str \\ active\_ingredient : str}{}
-\umlclass[x=6, y=0, fill=frameworkFill]{Protocol}{
+\umlclass[x=7, y=0, anchor=center, fill=frameworkFill]{Protocol}{
   name : str}{}
-\umlclass[x=12, y=0, fill=frameworkFill]{WeightScope}{
+\umlclass[x=14.2, y=0, anchor=center, fill=frameworkFill]{WeightScope}{
   lower : Quantity \\ upper : Quantity}{
   + contains(weight : Quantity) : bool}
 
-\umlclass[x=6, y=-5.2, fill=frameworkFill]{ProtocolVersion}{
+% ---- middle row ----
+\umlclass[x=7, y=-6.6, anchor=center, fill=frameworkFill]{ProtocolVersion}{
   number : int \\
   based\_on : version\_id [0..1] \\
   author : UserRef \\
   reviewer : UserRef [0..1] \\
   effective\_from : date \\
   review\_due : date \\
-  rounding\_policy\_key : str}{
+  rounding\_policy\_key : str \\
+  usual\_dose\_units : list[Unit] \\
+  max\_rounding\_deviation\_pct : Decimal [0..1]}{
   + derive\_draft(author) : ProtocolVersion \\
   + submit(actor) \\
   + reject(reviewer, reason : str) \\
@@ -25,57 +35,91 @@
   + supersede() \{by activation\} \\
   + withdraw(actor, reason, fallback\_note) \\
   + is\_usable() : bool}
-\umlabstract[x=13.8, y=-5.2, fill=frameworkFill]{LifecycleState}{}{
+\umlabstract[x=14.2, y=-6.6, anchor=center, fill=frameworkFill]{LifecycleState}{}{
   + submit(v : ProtocolVersion) \\
   + reject(v, reason) \\
   + approve(v, reviewer) \\
   + publish(v, today) \\
   + supersede(v) \\
   + withdraw(v, reason)}
-\umlinterface[x=-2.6, y=-4.6, fill=frameworkFill]{ProtocolRepository}{}{
+\umlinterface[x=-3, y=-3.9, anchor=center, fill=frameworkFill]{ProtocolRepository}{}{
   + versions\_of(protocol\_id : str) : list[ProtocolVersion] \\
   + get\_version(version\_id : str) : ProtocolVersion \\
   + save\_version(version : ProtocolVersion) \\
   + \dots{} (medications, protocols, device profiles)}
+\umlclass[x=-3, y=-8.3, anchor=center, fill=frameworkFill]{ReferenceCase}{
+  direction : CaseDirection \\
+  weight : Quantity \\
+  input : Quantity \\
+  expected : Quantity \\
+  stock\_label : str [0..1] \\
+  expected\_volume : Quantity [0..1]}{}
 
-\umlabstract[x=0.5, y=-12, fill=frameworkFill]{PreparationScheme}{
-  final\_volume : Quantity \\
+% ---- bottom row: the parts of a version ----
+\umlabstract[x=3.2, y=-14.6, anchor=center, fill=frameworkFill]{PreparationScheme}{
   diluent : str \\
-  stock\_solutions : list[StockSolution]}{
-  + create\_strategy() : CalculationStrategy \\
-  + prepare(weight, stock) : Preparation \\
+  stock\_solutions : list[StockSolution] \\
+  concentration\_unit : Unit [0..1] \\
+  workflow \{class constant\}}{
   + validate() : list[Finding]}
-\umlclass[x=6, y=-12, fill=frameworkFill]{Limit}{
+\umlclass[x=8.9, y=-14.6, anchor=center, fill=frameworkFill]{Limit}{
   target : LimitTarget \\
   lower : Quantity [0..1] \\
   upper : Quantity [0..1] \\
   severity : Severity \\
   justification : str}{}
-\umlclass[x=12.6, y=-12, fill=frameworkFill]{DeviceProfile}{
+\umlclass[x=14.6, y=-14.6, anchor=center, fill=frameworkFill]{DeviceProfile}{
   step\_size : Quantity [0..1] \\
   settable\_range : Range [0..1] \\
   approved\_range : Range [0..1] \\
   low\_rate\_warning\_below : Quantity [0..1]}{}
 
-\umlclass[x=-1.8, y=-8.8, fill=frameworkFill]{ReferenceCase}{
-  direction : CaseDirection \\ weight : Quantity \\ input : Quantity \\ expected : Quantity}{}
-\umlassoc[mult1=1, mult2=0..*, pos2=0.85]{Medication}{Protocol}
-\umlcompo[geometry=|-, anchor1=60, mult=1, pos=1.8]{ProtocolVersion}{WeightScope}
+% ---- the two branches of hot-spot #3 ----
+\umlabstract[x=0.6, y=-20.8, anchor=center, fill=frameworkFill]{InfusionScheme}{
+  final\_volume : Quantity}{
+  + create\_strategy() : CalculationStrategy \\
+  + prepare(weight : Quantity, \\
+  \quad stock : StockSolution) : Preparation}
+\umlclass[x=7.4, y=-20.8, anchor=center, fill=frameworkFill]{SingleDoseScheme}{
+  doses\_per\_day : int}{
+  + create\_strategy() : SingleDoseStrategy \\
+  + prepare\_dose(amount : Quantity, \\
+  \quad stock : StockSolution) : DosePreparation}
+
+% ---- relationships, all horizontal or vertical ----
+\umlassoc[mult1=1, mult2=0..*, pos1=0.15, pos2=0.8]{Medication}{Protocol}
 \umlcompo[mult=1..*, pos=0.6]{Protocol}{ProtocolVersion}
 \umlassoc[arg2=state, mult2=1, pos2=0.8]{ProtocolVersion}{LifecycleState}
-\umldep{ProtocolRepository}{ProtocolVersion}
-\umlcompo[mult=1, pos=0.85]{ProtocolVersion}{PreparationScheme}
-\umlcompo[mult=0..*, pos=0.6]{ProtocolVersion}{Limit}
-\umlaggreg[mult=0..1, pos=0.6]{ProtocolVersion}{DeviceProfile}
-\umlcompo[mult=1..*, pos=0.8]{ProtocolVersion}{ReferenceCase}
+\draw[tikzuml dependency] (ProtocolRepository.east) -- (ProtocolRepository.east -| ProtocolVersion.west);
+\draw[tikzuml composition] (ProtocolVersion.west |- ReferenceCase.east) -- (ReferenceCase.east)
+  node[mult, pos=0.85, below] {1..*};
+% weight scope: up from the version's top edge, then right
+\draw[tikzuml composition] (9.3,0 |- ProtocolVersion.north) -- (9.3,0 |- WeightScope.west) -- (WeightScope.west)
+  node[mult, pos=0.85, below] {1};
+% scheme and limits: straight down from the version's bottom edge
+\draw[tikzuml composition] (5.0,0 |- ProtocolVersion.south) -- (5.0,0 |- PreparationScheme.north)
+  node[mult, pos=0.6, right] {1};
+\draw[tikzuml composition] (ProtocolVersion.south -| Limit.north) -- (Limit.north)
+  node[mult, pos=0.6, right] {0..*};
+% device profile: right from the version's side, then down
+\draw[tikzuml aggregation] (ProtocolVersion.east |- 0,-9.6) -| (DeviceProfile.north)
+  node[mult, pos=0.92, right] {0..1};
+% generalization tree into PreparationScheme
+\foreach \c in {InfusionScheme, SingleDoseScheme} \draw[bus] (\c.north) -- (\c.north |- 0,-18.7);
+\draw[bus] (InfusionScheme.north |- 0,-18.7) -- (SingleDoseScheme.north |- 0,-18.7);
+\draw[bus, -{Triangle[open, length=2.6mm, width=2.4mm]}] (PreparationScheme.south |- 0,-18.7) -- (PreparationScheme.south);
 
-\umlnote[x=13.8, y=-8.4, width=4.2cm]{LifecycleState}{State pattern: one subclass per state (Draft, InReview, Approved, Published, Superseded, Withdrawn), see Figure~\ref{fig:lifecycle}.}
-\umlnote[x=0.5, y=-15.4, width=5cm]{PreparationScheme}{Hot-spot \#3. The framework ships three default subclasses, mapped from stored data by a SchemeRegistry (Figure~\ref{fig:class-instance}). create\_strategy() is a factory method.}
-\umlnote[x=-5.6, y=-1.4, width=4.2cm]{ProtocolRepository}{Hot-spot \#5. Only signatures: every hospital implements storage itself (here SqlProtocolRepository, Figure~\ref{fig:class-instance}).}
+% ---- notes, attached straight ----
+\umlnote[x=-3, y=-0.5, width=4.4cm]{ProtocolRepository}{Hot-spot \#5. Only signatures: every hospital implements storage itself (here SqlProtocolRepository, Figure~\ref{fig:class-instance}).}
+\umlnote[x=14.2, y=-2.9, width=4.4cm]{LifecycleState}{State pattern: one subclass per state (Draft, InReview, Approved, Published, Superseded, Withdrawn), see Figure~\ref{fig:lifecycle}.}
+\umlnote[x=-3, y=-12.2, width=4.4cm]{ReferenceCase}{CaseDirection: dose\_to\_rate and rate\_to\_dose (infusion); \mbox{daily\_dose\_to\_administration} (single dose), which checks the rounded amount and expected\_volume.}
+\umlnote[x=-3.6, y=-14.6, width=3.6cm, geometry=--, anchor1=east, anchor2=west]{PreparationScheme}{Hot-spot \#3. workflow is infusion or single\_dose; a use case refuses a version of the other workflow.}
+\umlnote[x=13.6, y=-20.8, width=4.6cm, geometry=--, anchor1=west, anchor2=east]{SingleDoseScheme}{Two branches. InfusionScheme has three default subclasses, mapped from stored data by a SchemeRegistry (Figure~\ref{fig:class-instance}). create\_strategy() is a factory method in both branches.}
 \ptag{ProtocolRepository}{Repository}
 \ptag{ProtocolVersion}{Prototype}
 \ptag{LifecycleState}{State}
-\ptag{PreparationScheme}{Factory Method}
+\ptag{InfusionScheme}{Factory Method}
+\ptag{SingleDoseScheme}{Factory Method}
 % Clean Architecture roles (ring and role, Robert C. Martin; DDD for value object and domain service)
 \rtag{Medication}{1}{entity}
 \rtag{Protocol}{1}{entity}
@@ -84,6 +128,8 @@
 \rtag{LifecycleState}{1}{entity state}
 \rtag{ProtocolRepository}{2}{gateway (port)}
 \rtag{PreparationScheme}{1}{value object}
+\rtag{InfusionScheme}{1}{value object}
+\rtag{SingleDoseScheme}{1}{value object}
 \rtag{Limit}{1}{value object}
 \rtag{DeviceProfile}{1}{value object}
 \rtag{ReferenceCase}{1}{value object}

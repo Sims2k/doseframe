@@ -77,12 +77,13 @@ def create_app(settings: Settings | None = None, clock: Clock | None = None) -> 
     )
 
     @app.get("/api/health", tags=["health"])
-    def health() -> dict[str, str]:
+    def health() -> dict[str, str | bool]:
+        disposable = settings.disposable_database
         try:
             container.repo.list_medications()
         except RepositoryUnavailableError:
-            return {"status": "degraded", "storage": "unavailable"}
-        return {"status": "ok", "storage": "ok"}
+            return {"status": "degraded", "storage": "unavailable", "disposable": disposable}
+        return {"status": "ok", "storage": "ok", "disposable": disposable}
 
     app.include_router(calculator.router)
     app.include_router(office.auth)
