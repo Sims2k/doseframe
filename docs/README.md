@@ -34,3 +34,7 @@ for d in doseframe-documentation doseframe-klinik doseframe-assignment; do
   pdflatex $d.tex && pdflatex $d.tex
 done
 ```
+
+## Current clinician testing guide
+
+[`clinical-testing/doseframe-klinik-testleitfaden.pdf`](clinical-testing/doseframe-klinik-testleitfaden.pdf) is Fassung 5: the German V2 testing guide with real screenshots, an initial unassisted task, fictional walkthroughs, fillable feedback questions and a detailed account of how earlier clinician responses shaped the implementation. The test link and shared code are provided separately. See [`clinical-testing/README.md`](clinical-testing/README.md) for sources, build and screenshot verification. The Fassung 4 PDF/Word files remain historical records.
