@@ -21,7 +21,7 @@ from doseframe.checks import (
 )
 from doseframe.protocols.device import DeviceProfile, Range
 from doseframe.protocols.limits import Limit, LimitTarget, WeightScope
-from doseframe.units import unit
+from doseframe.units.catalog import unit
 
 TODAY = date(2026, 10, 6)
 PUMP = DeviceProfile(
@@ -205,6 +205,11 @@ class TestHotSpot:
         chain.append(ward)
         chain.run(replace(ctx, weight=q("12", "kg")))
         assert ward.calls == 0
+
+    @pytest.mark.parametrize("replacement", [None, (), (WardCheck(),)])
+    def test_constructor_cannot_replace_mandatory_checks(self, replacement: object) -> None:
+        with pytest.raises(TypeError, match="mandatory"):
+            CheckChain(mandatory=replacement)  # ty: ignore[unknown-argument]
 
     def test_mandatory_checks_cannot_be_removed_through_the_api(self) -> None:
         chain = CheckChain()
