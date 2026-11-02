@@ -5,7 +5,7 @@ The code is outside this folder: the library in `packages/doseframe`, the hospit
 | Folder | What it holds | Edit? |
 |---|---|---|
 | `documentation/` | Three PDFs from one LaTeX source (see below). New diagrams go in `diagrams/`. | Yes |
-| `presentations/` | Talks derived from the documentation: `design-review/` (HTML deck), `clinical-interview/` (EN and DE interview slides), and `final/` (final course presentation: HTML deck `index.html`, `build.py` for its SVG diagrams, `speaker-script.md`, and `speaker-notes/` as a printable PDF). | Yes |
+| `presentations/` | [Assignment 2 intermediate materials](presentations/assignment-2-intermediate/site/index.html): fourteen slides (≈ 13 min with live demo), speaker notes with demo runbook, and the tailnet index of all documents for 3 November. `final/` preserves the **first-assignment** presentation from 6 October; `design-review/` and `clinical-interview/` hold the earlier decks. | Yes |
 | `spec/` | `implementation-spec.md`: the agreed basis for the implementation (decisions, domain model, API, milestones). | Yes |
 | `research/` | Inputs the project is based on: `specification/` (clinical specification and interview guide, German), `hospital-sources/` (the hospital's original tables, read-only), `canvas-notes/` (working notes for the course canvas and the benchmark research). | Specification and notes only |
 | `idiation/` | The initial conversation the idea came from (German), kept verbatim as raw material, not a reviewed specification. | No |
