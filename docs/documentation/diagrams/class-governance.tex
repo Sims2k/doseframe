@@ -88,21 +88,21 @@
 
 % ---- relationships, all horizontal or vertical ----
 \umlassoc[mult1=1, mult2=0..*, pos1=0.15, pos2=0.8]{Medication}{Protocol}
-\umlcompo[mult=1..*, pos=0.6]{Protocol}{ProtocolVersion}
-\umlassoc[arg2=state, mult2=1, pos2=0.8]{ProtocolVersion}{LifecycleState}
+\umlcompo[mult1=1, mult2=0..*, pos1=0.15, pos2=0.8]{Protocol}{ProtocolVersion}
+\umlcompo[arg2=state, mult1=1, mult2=1, pos1=0.2, pos2=0.8]{ProtocolVersion}{LifecycleState}
 \draw[tikzuml dependency] (ProtocolRepository.east) -- (ProtocolRepository.east -| ProtocolVersion.west);
-\draw[tikzuml composition] (ProtocolVersion.west |- ReferenceCase.east) -- (ReferenceCase.east)
-  node[mult, pos=0.85, below] {1..*};
+\draw[tikzuml aggregation] (ProtocolVersion.west |- ReferenceCase.east) node[mult, below left] {0..*} -- (ReferenceCase.east)
+  node[mult, pos=0.85, below] {0..*};
 % weight scope: up from the version's top edge, then right
-\draw[tikzuml composition] (9.3,0 |- ProtocolVersion.north) -- (9.3,0 |- WeightScope.west) -- (WeightScope.west)
+\draw[tikzuml aggregation] (9.3,0 |- ProtocolVersion.north) node[mult, above right] {0..*} -- (9.3,0 |- WeightScope.west) -- (WeightScope.west)
   node[mult, pos=0.85, below] {1};
 % scheme and limits: straight down from the version's bottom edge
-\draw[tikzuml composition] (5.0,0 |- ProtocolVersion.south) -- (5.0,0 |- PreparationScheme.north)
+\draw[tikzuml aggregation] (5.0,0 |- ProtocolVersion.south) node[mult, below right] {0..*} -- (5.0,0 |- PreparationScheme.north)
   node[mult, pos=0.6, right] {1};
-\draw[tikzuml composition] (ProtocolVersion.south -| Limit.north) -- (Limit.north)
+\draw[tikzuml aggregation] (ProtocolVersion.south -| Limit.north) node[mult, below right] {0..*} -- (Limit.north)
   node[mult, pos=0.6, right] {0..*};
 % device profile: right from the version's side, then down
-\draw[tikzuml aggregation] (ProtocolVersion.east |- 0,-9.6) -| (DeviceProfile.north)
+\draw[tikzuml aggregation] (ProtocolVersion.east |- 0,-9.6) node[mult, above right] {0..*} -| (DeviceProfile.north)
   node[mult, pos=0.92, right] {0..1};
 % generalization tree into PreparationScheme
 \foreach \c in {InfusionScheme, SingleDoseScheme} \draw[bus] (\c.north) -- (\c.north |- 0,-18.7);

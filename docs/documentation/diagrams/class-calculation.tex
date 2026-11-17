@@ -102,12 +102,12 @@
 \umldep{CalculateRateUseCase}{RoundingPolicyRegistry}
 \draw[tikzuml dependency] (1.4,0 |- CalculateRateUseCase.south) |- (CheckChain.west);
 \umldep{CalculateRateUseCase}{CalculationResult}
-\umlcompo[mult=0..*, pos=0.5]{CalculationResult}{Finding}
-\umlassoc[mult2=0..*, pos2=0.75]{RoundingPolicyRegistry}{RoundingPolicy}
-\umlaggreg[mult=1..*, pos=0.5]{CheckChain}{Check}
+\umlaggreg[mult1=0..*, mult2=0..*, pos1=0.2, pos2=0.8]{CalculationResult}{Finding}
+\umlassoc[mult1=0..*, mult2=1..*, pos1=0.2, pos2=0.8]{RoundingPolicyRegistry}{RoundingPolicy}
+\umlaggreg[mult1=0..*, mult2=2..*, pos1=0.2, pos2=0.8]{CheckChain}{Check}
 \umlimpl[geometry=|-]{UnitCheck}{Check}
 \umlimpl[geometry=|-]{LimitCheck}{Check}
-\umlcompo[mult=1, pos=0.8]{Quantity}{Unit}
+\umlassoc[mult1=0..*, mult2=1, pos1=0.2, pos2=0.8]{Quantity}{Unit}
 % both rounding rules realize RoundingPolicy through one tree on the right
 \foreach \c in {NoAutoRounding, NearestStepRounding} \draw[bus, dashed] (\c.east) -- (18.4,0 |- \c.east);
 \draw[bus, dashed] (18.4,0 |- NearestStepRounding.east) -- (18.4,0 |- RoundingPolicy.east);
@@ -126,7 +126,7 @@
 \node[anchor=west]  at ($(evalsd.south)!0.5!(ReferenceCase.north)+(0.15,0)$) {\guillemotleft calls\guillemotright};
 \end{scope}
 
-\umlnote[x=3.4, y=-19.6, width=4.4cm]{UnitCheck}{Hot-spot \#4. UnitCheck and LimitCheck are mandatory and run first; an instance can only append() its own checks. run() stops at the first BLOCK finding.}
+\umlnote[x=3.4, y=-19.6, width=4.4cm]{UnitCheck}{Kernel prefix: UnitCheck then LimitCheck, both mandatory. Hot-spot \#4 only appends further checks. run() stops at the first BLOCK finding.}
 \umlnote[x=10.0, y=-19.6, width=4.4cm]{LimitCheck}{Structural rules are fixed BLOCK findings: withdrawal volume above final volume, weight outside scope, concentration not positive. Also reads the device profile and the review date.}
 \umlnote[x=-1.8, y=-20.2, width=4.0cm]{CalculateSingleDoseUseCase}{Uses AvailabilityGate, RoundingPolicyRegistry and CheckChain as above. Refuses a version of the infusion workflow (wrong\_workflow).}
 \umlnote[x=6.5, y=-30.0, width=4.4cm]{ReferenceCase}{ReferenceCase.evaluate() (Figure~\ref{fig:class-governance}) calls the same function as the bedside, so a case that would block at the bedside cannot pass approval.}

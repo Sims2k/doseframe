@@ -6,7 +6,6 @@ and cannot be removed or reordered. A hospital can only append its own checks.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from typing import Protocol, runtime_checkable
 
 from doseframe.checks.context import CheckContext, CheckMode
@@ -75,8 +74,8 @@ class LimitCheck:
 class CheckChain:
     """Runs the mandatory checks, then the appended ones; stops after the first BLOCK."""
 
-    def __init__(self, mandatory: Sequence[Check] | None = None) -> None:
-        self._checks: list[Check] = list(mandatory or (UnitCheck(), LimitCheck()))
+    def __init__(self) -> None:
+        self._checks: list[Check] = [UnitCheck(), LimitCheck()]
 
     def append(self, check: Check) -> None:
         self._checks.append(check)

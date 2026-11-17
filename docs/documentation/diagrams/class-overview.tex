@@ -1,6 +1,6 @@
 % Unified class diagram: every class of the three detailed class diagrams, names only.
 % Fill and border say what a class is: frozen spot, hot-spot, default plug-in, or instance.
-% Attributes, operations, and multiplicities are in class-governance, class-calculation, and class-instance.
+% Attributes and operations are in class-governance, class-calculation, and class-instance.
 % Built on its own as doseframe-class-overview.pdf (A3) and shown as a full page in both documents.
 % Classes are placed by their centre (anchor=center), so every connector runs horizontally or vertically.
 \begin{tikzpicture}[font=\sffamily\small]
@@ -12,6 +12,7 @@
   bus/.style={draw=inkColor, line width=0.4pt},
   inh/.style={bus, -{Triangle[open, length=2.6mm, width=2.4mm]}},
   wire/.style={draw=inkColor, dashed, line width=0.4pt, -{Straight Barb[length=1.6mm]}},
+  mult/.style={font=\sffamily\scriptsize, text=inkColor, inner sep=1.5pt},
   stereo/.style={font=\sffamily\scriptsize, inner sep=1.5pt}}
 % hot-spot number, above the class's top right corner
 \newcommand{\hs}[2]{\node[font=\sffamily\scriptsize\bfseries, text=white, fill=patternColor, rounded corners=1pt,
@@ -31,14 +32,14 @@
 \umlsimpleclass[x=10.5, y=-7.5, anchor=center, frozen]{DeviceProfile}
 \umlsimpleclass[x=-4.2, y=-7.5, anchor=center, inst]{SqlProtocolRepository}
 
-\umlassoc{Medication}{Protocol}
-\umlcompo{Protocol}{ProtocolVersion}
-\draw[tikzuml composition] (8.2,0 |- ProtocolVersion.north) |- (WeightScope.west);
-\umlassoc[arg2=state]{ProtocolVersion}{LifecycleState}
+\umlassoc[mult1=1, mult2=0..*, pos1=0.15, pos2=0.8]{Medication}{Protocol}
+\umlcompo[mult1=1, mult2=0..*, pos1=0.15, pos2=0.8]{Protocol}{ProtocolVersion}
+\draw[tikzuml aggregation] (8.2,0 |- ProtocolVersion.north) node[mult, above right] {0..*} |- (WeightScope.west) node[mult, pos=0.85, right] {1};
+\umlcompo[arg2=state, mult1=1, mult2=1, pos1=0.2, pos2=0.8]{ProtocolVersion}{LifecycleState}
 \umldep{ProtocolRepository}{ProtocolVersion}
-\draw[tikzuml composition] (5.7,0 |- ProtocolVersion.south) |- (0,-5.6) -- (ReferenceCase.north);
-\draw[tikzuml composition] (6.2,0 |- ProtocolVersion.south) |- (4.0,-6.1) -- (Limit.north);
-\draw[tikzuml aggregation] (8.0,0 |- ProtocolVersion.south) |- (10.5,-6.1) -- (DeviceProfile.north);
+\draw[tikzuml aggregation] (5.7,0 |- ProtocolVersion.south) node[mult, below left] {0..*} |- (0,-5.6) -- (ReferenceCase.north) node[mult, pos=0.85, right] {0..*};
+\draw[tikzuml aggregation] (6.2,0 |- ProtocolVersion.south) node[mult, below right] {0..*} |- (4.0,-6.1) -- (Limit.north) node[mult, pos=0.85, right] {0..*};
+\draw[tikzuml aggregation] (8.0,0 |- ProtocolVersion.south) node[mult, below right] {0..*} |- (10.5,-6.1) -- (DeviceProfile.north) node[mult, pos=0.85, right] {0..1};
 \umlimpl{SqlProtocolRepository}{ProtocolRepository}
 % the six states share one generalization arrow (tree notation)
 \foreach \s in {Draft, InReview, Approved, Published, Superseded, Withdrawn} \draw[bus] (\s.west) -- (18.2,0 |- \s.west);
@@ -59,7 +60,7 @@
 \umlsimpleclass[x=4.5, y=-22.5, anchor=center, type=interface, hot]{CalculationStrategy}
 \umlsimpleclass[x=16.5, y=-22.5, anchor=center, type=interface, hot]{SingleDoseStrategy}
 
-\umlcompo{ProtocolVersion}{PreparationScheme}
+\umlaggreg[mult1=0..*, mult2=1, pos1=0.15, pos2=0.85]{ProtocolVersion}{PreparationScheme}
 \draw[bus] (InfusionScheme.north) -- (InfusionScheme.north |- 0,-12.1) -- (SingleDoseScheme.north |- 0,-12.1) -- (SingleDoseScheme.north);
 \draw[inh] (PreparationScheme.south |- 0,-12.1) -- (PreparationScheme.south);
 \foreach \c in {StandardConcentrationScheme, IndividualPreparationScheme, TwoStepPreparationScheme}
@@ -93,8 +94,8 @@
 \umlsimpleclass[x=44, y=-10.8, anchor=center, frozen]{Unit}
 \umlsimpleclass[x=28.4, y=-14.2, anchor=center, plug]{NoAutoRounding}
 \umlsimpleclass[x=33.4, y=-14.2, anchor=center, plug]{NearestStepRounding}
-\umlsimpleclass[x=37.4, y=-14.2, anchor=center, plug]{UnitCheck}
-\umlsimpleclass[x=40.8, y=-14.2, anchor=center, plug]{LimitCheck}
+\umlsimpleclass[x=37.4, y=-14.2, anchor=center, frozen]{UnitCheck}
+\umlsimpleclass[x=40.8, y=-14.2, anchor=center, frozen]{LimitCheck}
 \umlsimpleclass[x=30, y=-18.5, anchor=center, frozen]{CalculateSingleDoseUseCase}
 \umlsimpleclass[x=38, y=-18.5, anchor=center, type=function, name=evalsd, frozen]{evaluate\_single\_dose}
 \umlsimpleclass[x=30, y=-21.6, anchor=center, frozen]{SingleDoseResult}
@@ -105,10 +106,10 @@
 \umldep{CalculateRateUseCase}{RoundingPolicyRegistry}
 \draw[tikzuml dependency] (32.2,0 |- CalculateRateUseCase.south) |- (39,-5.25) -- (CheckChain.north);
 \umldep{CalculateRateUseCase}{CalculationResult}
-\umlcompo{CalculationResult}{Finding}
-\umlassoc{RoundingPolicyRegistry}{RoundingPolicy}
-\umlaggreg{CheckChain}{Check}
-\umlcompo{Quantity}{Unit}
+\umlaggreg[mult1=0..*, mult2=0..*, pos1=0.2, pos2=0.8]{CalculationResult}{Finding}
+\umlassoc[mult1=0..*, mult2=1..*, pos1=0.2, pos2=0.8]{RoundingPolicyRegistry}{RoundingPolicy}
+\umlaggreg[mult1=0..*, mult2=2..*, pos1=0.2, pos2=0.8]{CheckChain}{Check}
+\umlassoc[mult1=0..*, mult2=1, pos1=0.2, pos2=0.8]{Quantity}{Unit}
 \draw[bus, dashed] (NoAutoRounding.north) -- (NoAutoRounding.north |- 0,-12.6) -- (NearestStepRounding.north |- 0,-12.6) -- (NearestStepRounding.north);
 \draw[bus, dashed, -{Triangle[open, length=2.6mm, width=2.4mm]}] (RoundingPolicy.south |- 0,-12.6) -- (RoundingPolicy.south);
 \draw[bus, dashed] (UnitCheck.north) -- (UnitCheck.north |- 0,-12.6) -- (LimitCheck.north |- 0,-12.6) -- (LimitCheck.north);
@@ -148,7 +149,7 @@
 \begin{scope}[every node/.style={font=\sffamily\small}, box/.style={minimum width=1.1cm, minimum height=0.5cm}]
 \node[anchor=west, font=\sffamily\small\bfseries] (l0) at (-8,-27.4) {Legend};
 \node[frozen, box, right=0.6cm of l0] (b1) {};  \node[right=0.15cm of b1] (l1) {frozen spot: same in every hospital};
-\node[hot, box, right=0.9cm of l1] (b2) {};     \node[right=0.15cm of b2] (l2) {hot-spot: interface or abstract class a hospital fills};
+\node[hot, box, right=0.9cm of l1] (b2) {};     \node[right=0.15cm of b2] (l2) {hot-spot: extension contract or overridable factory};
 \node[plug, box, right=0.9cm of l2] (b3) {};    \node[right=0.15cm of b3] (l3) {default plug-in: shipped by the framework, replaceable};
 \node[inst, box, right=0.9cm of l3] (b5) {};    \node[right=0.15cm of b5] (l5) {Doseframe instance: this hospital's code};
 \end{scope}
