@@ -4,22 +4,23 @@ The code is outside this folder: the library in `packages/doseframe`, the hospit
 
 | Folder | What it holds | Edit? |
 |---|---|---|
-| `documentation/` | Three PDFs from one LaTeX source (see below). New diagrams go in `diagrams/`. | Yes |
+| `documentation/` | Shared LaTeX sources for the team, clinic, technical assignment and CBL reports (see below). New diagrams go in `diagrams/`. | Yes |
 | `presentations/` | [Assignment 2 intermediate materials](presentations/assignment-2-intermediate/site/index.html): fourteen slides (25-minute slot with live demo), speaker notes with demo runbook, and the tailnet index of all documents for 3 November. `final/` preserves the **first-assignment** presentation from 6 October; `design-review/` and `clinical-interview/` hold the earlier decks. | Yes |
 | `spec/` | `implementation-spec.md`: the agreed basis for the implementation (decisions, domain model, API, milestones). | Yes |
 | `research/` | Inputs the project is based on: `specification/` (clinical specification and interview guide, German), `hospital-sources/` (the hospital's original tables, read-only), `canvas-notes/` (working notes for the course canvas and the benchmark research). | Specification and notes only |
 | `idiation/` | The initial conversation the idea came from (German), kept verbatim as raw material, not a reviewed specification. | No |
 | `course/` | Lecture material from the course (PDF, Portuguese). | No |
 
-## The three documents
+## The reports
 
 | Main file | Reader | Language | Text in |
 |---|---|---|---|
 | `doseframe-documentation.tex` | project team; the full record, changed first | English | `chapters/` |
 | `doseframe-klinik.tex` | doctors and nurses at the hospital | German | `klinik/` |
-| `doseframe-assignment.tex` | professor | English | `assignment/` |
+| `doseframe-assignment.tex` | professor; Assignment 2 technical report and canvases | English | `assignment/` |
+| `doseframe-cbl.tex` | professor; Engage, Investigate, Act and inquiry trail | English | `cbl/` |
 
-All three share `preamble.tex`, `diagrams/` and `shared/`. Figures switch language with `\tr{English}{Deutsch}`; wireframe commands (`\wfscreen`, `\wffield`, ...) are documented in `preamble.tex`.
+All reports share `preamble.tex`, `diagrams/` and `shared/`. Figures switch language with `\tr{English}{Deutsch}`; wireframe commands (`\wfscreen`, `\wffield`, ...) are documented in `preamble.tex`.
 
 Other files in `documentation/`:
 
@@ -30,11 +31,17 @@ Other files in `documentation/`:
 Build from `documentation/` (run each twice for cross-references):
 
 ```sh
-for d in doseframe-documentation doseframe-klinik doseframe-assignment; do
+for d in doseframe-documentation doseframe-klinik doseframe-assignment doseframe-cbl; do
   pdflatex $d.tex && pdflatex $d.tex
 done
 ```
 
-## Current clinician testing guide
+## Assignment 2 and the first MVP
 
-[`clinical-testing/doseframe-klinik-testleitfaden.pdf`](clinical-testing/doseframe-klinik-testleitfaden.pdf) is Fassung 5: the German V2 testing guide with real screenshots, an initial unassisted task, fictional walkthroughs, fillable feedback questions and a detailed account of how earlier clinician responses shaped the implementation. The test link and shared code are provided separately. See [`clinical-testing/README.md`](clinical-testing/README.md) for sources, build and screenshot verification. The Fassung 4 PDF/Word files remain historical records.
+The current sent test version is the **first MVP**; V1/V2 are historical development labels. The unchanged first submission is [`course/doseframe-assignment.pdf`](course/doseframe-assignment.pdf). The updated technical report is [`documentation/doseframe-assignment.pdf`](documentation/doseframe-assignment.pdf), accompanied by [`documentation/doseframe-cbl.pdf`](documentation/doseframe-cbl.pdf).
+
+[`reviews/assignment-2/development-history.md`](reviews/assignment-2/development-history.md) records before/after evidence and commits; the reports share `documentation/shared/cbl-traceability.tex` and `mvp-evolution.tex`. The class-model chapters share `framework-classification.tex`. [`../examples/README.md`](../examples/README.md) explains the fictitious second-clinic example. Mandatory check protection and that example are local changes until explicitly deployed.
+
+## Clinician testing package
+
+The latest **sent** package (26 October) contains the German guide and a separate Word answer form, explicitly including nursing tasks. No usage responses have been received as of 29 October. Keep unaided attempts separate from guided walkthroughs. The current remote package is recorded at [commit 61639d22](https://github.com/Sims2k/doseframe/commit/61639d220bb50c7e5c8871156e1b94ea5afa050d); this checkout predates that update, so its local testing-guide PDF/README are an older snapshot. The Fassung 4.1 clinical background report rebuilt here is distinct from that sent test guide. Do not infer that rebuilding these reports changes the hosted application or the files already sent.

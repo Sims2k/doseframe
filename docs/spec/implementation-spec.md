@@ -9,13 +9,15 @@ Nothing built from this specification is a medical device. All protocol data in 
 
 ---
 
+This is the historical V1 implementation baseline. For the current first MVP, V2 supersedes its fixed-unit input rule and adds divided daily doses; it does not imply that those changes were present in V1. The current supported reuse domain is medication calculation and preparation across hospitals.
+
 ## 1. Decisions taken in the brainstorming of 5 October 2026
 
 | ID | Topic | Decision |
 |---|---|---|
 | D-01 | Order of work | Framework core first, with worked examples A–D as passing tests. Then the FastAPI app, then the Next.js frontend. |
 | D-02 | Repositories | One repository, a uv workspace: `packages/doseframe` (public library, rings 1–2) and `apps/doseframe-hospital` (instance, rings 3–4). The ring boundary is enforced by import-linter. A split into two repositories is possible later without code changes. |
-| D-03 | Generality | Perfusor-specific names as in the class diagrams. Reuse means "another hospital doing perfusor calculations", not "another domain". |
+| D-03 | Generality | Perfusor-specific names as in the class diagrams. Historical V1 scope: another hospital doing perfusor calculations. The current MVP broadens this to medication calculation and preparation, including divided daily doses; arbitrary clinical domains are not claimed. |
 | D-04 | Weight range | `WeightScope` belongs to `ProtocolVersion`, not to `Protocol`. A new version may change the range. |
 | D-05 | Drug strengths | Each preparation scheme lists one or more approved stock solutions (`StockSolution`). The user picks one; it stays visible; withdrawal and fill-up volumes follow from it. |
 | D-06 | Reverse check of an individual syringe | The user enters the label values (drug amount, final volume). The tool compares them with what the protocol would give and shows the preparation weight they imply. |
@@ -580,5 +582,5 @@ Found during implementation and handled:
 
 Not built in v1, by decision: `VialSizeRounding`, the Portuguese interface, email reminders, and offline operation.
 
-Version 2 (October 2026) is specified in `docs/spec/version-2-design.md`, reviewed in `docs/spec/version-2-design-review.md` and `docs/spec/version-2-plan-review.md`, and built following `docs/spec/version-2-plan.md`. It adds the prepare and check perfusor flows, unit conversion, the infused estimate, the usual range, divided daily doses, office fields, hints, the English interface and the hosted deployment configuration. Deferred: age-dependent limits, doses per administration, one-off and loading doses, storing a running perfusor per bed, database migrations, and automated deployments.
+Version 2 (October 2026) is specified in `docs/spec/version-2-design.md`, reviewed in `docs/spec/version-2-design-review.md` and `docs/spec/version-2-plan-review.md`, and built following `docs/spec/version-2-plan.md`. It refines the existing prepare and check perfusor flows and adds unit conversion, the infused estimate, the usual range, divided daily doses, office fields, hints, the English interface and the hosted deployment configuration. Deferred: age-dependent limits, doses per administration, one-off and loading doses, storing a running perfusor per bed, database migrations, and automated deployments.
 

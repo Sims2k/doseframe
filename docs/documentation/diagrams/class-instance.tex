@@ -62,6 +62,8 @@
   \draw[bus] (\c.north) -- (\c.north |- 0,-3.9);
 \draw[bus] (StandardConcentrationScheme.north |- 0,-3.9) -- (TwoStepPreparationScheme.north |- 0,-3.9);
 \draw[inh] (InfusionScheme.south |- 0,-3.9) -- (InfusionScheme.south);
+% SingleDoseScheme is a shipped concrete, overridable factory in hot-spot #3.
+% Creation dependencies and interface realizations have no multiplicities.
 % factory methods and realizations
 \umldep{StandardConcentrationScheme}{StandardConcentrationStrategy}
 \umldep{IndividualPreparationScheme}{IndividualPreparationStrategy}

@@ -31,3 +31,8 @@ dist/
 
 # Local secrets
 .env
+
+# Local operator state, nested clones and agent transcripts (may hold secrets)
+runtime/
+repo/
+codex-session-*.md

@@ -32,7 +32,7 @@
 \node[zone] at (0.3,-5.55) {CALCULATION SAFETY};
 \tl{-6.2}{Units on every value}{exact decimals; insulin units (IU) never become mg}
 \tl{-7.15}{Availability gate}{no usable, approved version, no numbers}
-\tl{-8.1}{Check chain \textcolor{patternColor}{(Chain of Responsibility)}}{unit and limit checks always run; a BLOCK finding stops}
+\tl{-8.1}{Check chain \textcolor{patternColor}{(Chain of Responsibility)}}{UnitCheck, then LimitCheck; fixed prefix, stop on BLOCK}
 \tl{-9.05}{Exact value and deviation}{any rounded value comes with its deviation in \%}
 \tl{-10.0}{Structural rules}{drawn-up volume above final volume: always BLOCK}
 
@@ -63,12 +63,10 @@
 \node[plug] (p32) at (16.4,-7.4) {InfusionScheme: IndividualPreparation};
 \node[plug] (p33) at (16.4,-8.1) {InfusionScheme: TwoStepPreparation};
 \node[plug] (p34) at (16.4,-8.8) {SingleDoseScheme \textcolor{mutedColor}{(divided daily dose)}};
-\node[plug] (p41) at (16.4,-9.8) {UnitCheck \textcolor{mutedColor}{(mandatory)}};
-\node[plug] (p42) at (16.4,-10.5) {LimitCheck \textcolor{mutedColor}{(mandatory)}};
-\node[hplug, dashed] (p43) at (16.4,-11.2) {hospital checks \textcolor{mutedColor}{(none yet)}};
+\node[hplug, dashed] (p43) at (16.4,-10.2) {additional clinic checks \textcolor{mutedColor}{(append only)}};
 \node[hplug] (p51) at (16.4,-12.8) {SqlProtocolRepository \textcolor{mutedColor}{(no default)}};
 
-\foreach \n/\ps in {1/{p11,p12,p13,p14}, 2/{p21,p22,p23}, 3/{p31,p32,p33,p34}, 4/{p41,p42,p43}, 5/{p51}} {
+\foreach \n/\ps in {1/{p11,p12,p13,p14}, 2/{p21,p22,p23}, 3/{p31,p32,p33,p34}, 4/{p43}, 5/{p51}} {
   \coordinate (j\n) at ($(s\n.east)+(4.6,0)$);
   \draw[cable] (s\n.east) -- (j\n);
   \foreach \p in \ps \draw[cable] (j\n) |- (\p.west);
@@ -82,6 +80,6 @@
 \node[chip, right=0.25cm of c1] (c2) {rounding rule per protocol\\(perfusors: none; single doses:\\syringe step, max.\ deviation)};
 \node[chip, right=0.25cm of c2] (c3) {approver role:\\physicians};
 \node[chip, right=0.25cm of c3] (c4) {fallback:\\paper table};
-\node[chip, right=0.25cm of c4] (c5) {pump profiles\\(warn below 0.1\,ml/h)};
+\node[chip, right=0.25cm of c4] (c5) {pump profiles\\warning threshold\\unconfirmed};
 \node[chip, right=0.25cm of c5] (c6) {web router,\\Next.js screens};
 \end{tikzpicture}

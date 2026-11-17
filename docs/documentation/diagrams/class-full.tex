@@ -90,18 +90,18 @@
   + \dots{} (medications, protocols, device profiles)}
 
 \umlassoc[mult1=1, mult2=0..*, pos1=0.15, pos2=0.8]{Medication}{Protocol}
-\umlcompo[mult=1..*, pos=0.6]{Protocol}{ProtocolVersion}
-\umlassoc[arg2=state, mult2=1, pos2=0.8]{ProtocolVersion}{LifecycleState}
+\umlcompo[mult1=1, mult2=0..*, pos1=0.15, pos2=0.8]{Protocol}{ProtocolVersion}
+\umlcompo[arg2=state, mult1=1, mult2=1, pos1=0.2, pos2=0.8]{ProtocolVersion}{LifecycleState}
 \draw[tikzuml dependency] (ProtocolRepository.east) -- (ProtocolRepository.east -| ProtocolVersion.west);
-\draw[tikzuml composition] (ProtocolVersion.west |- ReferenceCase.east) -- (ReferenceCase.east)
-  node[mult, pos=0.85, below] {1..*};
-\draw[tikzuml composition] (9.3,0 |- ProtocolVersion.north) -- (9.3,0 |- WeightScope.west) -- (WeightScope.west)
+\draw[tikzuml aggregation] (ProtocolVersion.west |- ReferenceCase.east) node[mult, below left] {0..*} -- (ReferenceCase.east)
+  node[mult, pos=0.85, below] {0..*};
+\draw[tikzuml aggregation] (9.3,0 |- ProtocolVersion.north) node[mult, above right] {0..*} -- (9.3,0 |- WeightScope.west) -- (WeightScope.west)
   node[mult, pos=0.85, below] {1};
-\draw[tikzuml composition] (5.0,0 |- ProtocolVersion.south) -- (5.0,0 |- PreparationScheme.north)
+\draw[tikzuml aggregation] (5.0,0 |- ProtocolVersion.south) node[mult, below right] {0..*} -- (5.0,0 |- PreparationScheme.north)
   node[mult, pos=0.6, right] {1};
-\draw[tikzuml composition] (ProtocolVersion.south -| Limit.north) -- (Limit.north)
+\draw[tikzuml aggregation] (ProtocolVersion.south -| Limit.north) node[mult, below right] {0..*} -- (Limit.north)
   node[mult, pos=0.6, right] {0..*};
-\draw[tikzuml aggregation] (ProtocolVersion.east |- 0,-9.6) -| (DeviceProfile.north)
+\draw[tikzuml aggregation] (ProtocolVersion.east |- 0,-9.6) node[mult, above right] {0..*} -| (DeviceProfile.north)
   node[mult, pos=0.92, right] {0..1};
 \umlimpl{SqlProtocolRepository}{ProtocolRepository}
 \foreach \s in {Draft, InReview, Approved, Published, Superseded, Withdrawn} \draw[bus] (\s.west) -- (19.0,0 |- \s.west);
@@ -197,9 +197,9 @@
   + run(ctx : CheckContext) : list[Finding]}
 \umlinterface[x=6.5, y=-13.0, anchor=center, hot]{Check}{}{
   + check(ctx : CheckContext) : list[Finding]}
-\umlclass[x=3.4, y=-16.3, anchor=center, plug]{UnitCheck}{}{
+\umlclass[x=3.4, y=-16.3, anchor=center, frozen]{UnitCheck}{}{
   + check(ctx : CheckContext) : list[Finding]}
-\umlclass[x=10.0, y=-16.3, anchor=center, plug]{LimitCheck}{}{
+\umlclass[x=10.0, y=-16.3, anchor=center, frozen]{LimitCheck}{}{
   + check(ctx : CheckContext) : list[Finding]}
 \umlclass[x=14.5, y=0.9, anchor=center, frozen]{Quantity}{
   value : Decimal \\ unit : Unit}{
@@ -257,12 +257,12 @@
 \umldep{CalculateRateUseCase}{RoundingPolicyRegistry}
 \draw[tikzuml dependency] (1.4,0 |- CalculateRateUseCase.south) |- (CheckChain.west);
 \umldep{CalculateRateUseCase}{CalculationResult}
-\umlcompo[mult=0..*, pos=0.5]{CalculationResult}{Finding}
-\umlassoc[mult2=0..*, pos2=0.75]{RoundingPolicyRegistry}{RoundingPolicy}
-\umlaggreg[mult=1..*, pos=0.5]{CheckChain}{Check}
+\umlaggreg[mult1=0..*, mult2=0..*, pos1=0.2, pos2=0.8]{CalculationResult}{Finding}
+\umlassoc[mult1=0..*, mult2=1..*, pos1=0.2, pos2=0.8]{RoundingPolicyRegistry}{RoundingPolicy}
+\umlaggreg[mult1=0..*, mult2=2..*, pos1=0.2, pos2=0.8]{CheckChain}{Check}
 \umlimpl[geometry=|-]{UnitCheck}{Check}
 \umlimpl[geometry=|-]{LimitCheck}{Check}
-\umlcompo[mult=1, pos=0.8]{Quantity}{Unit}
+\umlassoc[mult1=0..*, mult2=1, pos1=0.2, pos2=0.8]{Quantity}{Unit}
 \foreach \c in {NoAutoRounding, NearestStepRounding} \draw[bus, dashed] (\c.east) -- (18.4,0 |- \c.east);
 \draw[bus, dashed] (18.4,0 |- NearestStepRounding.east) -- (18.4,0 |- RoundingPolicy.east);
 \draw[bus, dashed, -{Triangle[open, length=2.6mm, width=2.4mm]}] (18.4,0 |- RoundingPolicy.east) -- (RoundingPolicy.east);
@@ -280,7 +280,7 @@
 \draw[wire] ($(DoseframeContainer.north)+(0.6,0)$) -- ($(DoseframeContainer.north |- 0,5.6)+(0.6,0)$) -| (20.6,-14.6) -| (13.8,0 |- NearestStepRounding.south);
 \draw[wire] ($(DoseframeContainer.north)+(1.0,0)$) -- ($(DoseframeContainer.north |- 0,5.0)+(1.0,0)$) -| (20.0,-14.0) -| (15.2,0 |- NearestStepRounding.south);
 
-\umlnote[x=3.4, y=-19.6, width=4.4cm]{UnitCheck}{Hot-spot \#4. UnitCheck and LimitCheck are mandatory and run first; an instance can only append() its own checks. run() stops at the first BLOCK finding.}
+\umlnote[x=3.4, y=-19.6, width=4.4cm]{UnitCheck}{Kernel prefix: UnitCheck then LimitCheck, both mandatory. Hot-spot \#4 only appends further checks. run() stops at the first BLOCK finding.}
 \umlnote[x=10.0, y=-19.6, width=4.4cm]{LimitCheck}{Structural rules are fixed BLOCK findings: withdrawal volume above final volume, weight outside scope, concentration not positive.}
 \umlnote[x=-1.8, y=-20.2, width=4.0cm]{CalculateSingleDoseUseCase}{Uses AvailabilityGate, RoundingPolicyRegistry and CheckChain as above. Refuses a version of the infusion workflow (wrong\_workflow).}
 
@@ -364,7 +364,7 @@
 \begin{scope}[every node/.style={font=\sffamily\normalsize}, box/.style={minimum width=1.1cm, minimum height=0.5cm}]
 \node[anchor=west, font=\sffamily\normalsize\bfseries] (l0) at (-18.4,-46) {Legend};
 \node[frozen, box, right=0.6cm of l0] (b1) {};  \node[right=0.15cm of b1] (l1) {frozen spot};
-\node[hot, box, right=0.8cm of l1] (b2) {};     \node[right=0.15cm of b2] (l2) {hot-spot: a hospital adds its own class};
+\node[hot, box, right=0.8cm of l1] (b2) {};     \node[right=0.15cm of b2] (l2) {hot-spot: contract or overridable factory};
 \node[plug, box, right=0.8cm of l2] (b3) {};    \node[right=0.15cm of b3] (l3) {default plug-in, replaceable};
 \node[inst, box, right=0.8cm of l3] (b5) {};    \node[right=0.15cm of b5] (l5) {Doseframe instance};
 \node[right=0.8cm of l5, font=\sffamily\tiny\bfseries, text=white, fill=patternColor, rounded corners=1pt, inner sep=1.6pt] (t1) {Strategy};
