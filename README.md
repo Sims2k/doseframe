@@ -71,5 +71,9 @@ make e2e              # Playwright on a fresh seeded database, in German and Eng
 Every change must pass these. The import contracts keep the rings: the library imports no web
 or database code, the app uses only the library's public API, and adapters never import the
 infrastructure. An AST test forbids choosing behaviour by the kind of a plug-in. GitHub Actions
-(`.github/workflows/ci.yml`) runs the same checks in a Python, a web and an end-to-end job on every
-push and pull request.
+(`.github/workflows/ci.yml`) runs the same checks in a Python, a web and an end-to-end job on branch
+pushes, pull requests and version-tag release runs.
+
+## Framework releases
+
+See the [release runbook](docs/releases.md) for staging, promotion and recovery.
