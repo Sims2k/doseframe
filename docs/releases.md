@@ -1,6 +1,7 @@
 # Doseframe package releases
 
-The first release is `doseframe` 0.1.0 Alpha. The source repository and its GitHub
+The first release is `doseframe` 0.1.1 Alpha. Version 0.1.0 exists only on TestPyPI:
+a checksum-order bug stopped its tag run after staging, so it was never promoted. The source repository and its GitHub
 Release notes stay private. Publishing a package makes the distributions available
 on the corresponding package index.
 
@@ -85,7 +86,7 @@ dist=$(mktemp -d)
 make release-build DIST="$dist"
 uvx --from 'twine>=6.1' --with 'packaging>=24.2' twine check --strict "$dist"/*
 for file in "$dist"/*; do
-  make release-smoke VERSION=0.1.0 CANDIDATE="$file"
+  make release-smoke VERSION=0.1.1 CANDIDATE="$file"
 done
 uv run python -m pytest tests/release -q
 ```
@@ -95,7 +96,7 @@ with refreshed tag and `origin/main` refs and the original artifact in
 `candidate`.
 
 ```sh
-tag=v0.1.0
+tag=v0.1.1
 sha=$(git rev-parse "refs/tags/$tag^{commit}")
 curl --fail --retry 5 --retry-all-errors --max-time 20 --retry-delay 3 \
   "https://test.pypi.org/pypi/doseframe/${tag#v}/json" -o index.json

@@ -209,7 +209,7 @@ def check_checksums(dist: Path, checksums: Path, tag: str, sha: str) -> dict[str
     hashes = local_hashes(dist, version_for(tag))
     lines = checksums.read_text().splitlines()
     expected = checksum_lines(tag, sha, hashes)
-    if lines[:2] != expected[:2] or sorted(lines[2:]) != expected[2:]:
+    if lines[:2] != expected[:2] or sorted(lines[2:]) != sorted(expected[2:]):
         raise ValueError("SHA256SUMS must match the tag, commit and both original files")
     return hashes
 

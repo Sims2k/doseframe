@@ -170,8 +170,25 @@ def test_wheel_rejects_a_nul_in_an_archive_name(tmp_path):
         check_archives(tmp_path, VERSION)
 
 
+def sha256(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
 @pytest.mark.parametrize(
-    "fault", ["", "missing", "digest", "duplicate", "extra", "json", "tag", "sha", "local", "path"]
+    "fault",
+    [
+        "",
+        "hash-order",
+        "missing",
+        "digest",
+        "duplicate",
+        "extra",
+        "json",
+        "tag",
+        "sha",
+        "local",
+        "path",
+    ],
 )
 def test_verify_index_matches_original_bytes(tmp_path, fault):
     dist = tmp_path / "dist"
@@ -181,8 +198,12 @@ def test_verify_index_matches_original_bytes(tmp_path, fault):
         f"# commit: {SHA if fault != 'sha' else 'b' * 40}",
     ]
     files = []
+    # v0.1.0 failed when the wheel hash sorted after the sdist hash; "hash-order" forces that.
+    salt = 0
+    while fault == "hash-order" and sha256(f"{WHEEL}{salt}") < sha256(f"{SDIST}{salt}"):
+        salt += 1
     for name in (WHEEL, SDIST):
-        content = name.encode()
+        content = f"{name}{salt}".encode() if fault == "hash-order" else name.encode()
         (dist / name).write_bytes(content)
         digest = hashlib.sha256(content).hexdigest()
         lines.append(f"{digest}  {name}")
@@ -203,7 +224,7 @@ def test_verify_index_matches_original_bytes(tmp_path, fault):
     checksums.write_text("\n".join(lines) + "\n")
     index = tmp_path / "index.json"
     index.write_text("{" if fault == "json" else json.dumps({"urls": files}))
-    if fault:
+    if fault not in ("", "hash-order"):
         with pytest.raises(ValueError, match=r"index|SHA256SUMS"):
             verify_hashes(dist, checksums, index, TAG, SHA)
     else:
