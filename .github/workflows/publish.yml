@@ -1,0 +1,247 @@
+name: Publish doseframe
+
+on:
+  push:
+    tags: ['v*']
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: doseframe-${{ github.event_name }}-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ github.ref_name }}
+  RELEASE_SENDER: ${{ github.event.sender.login }}
+  RERUN_ACTOR: ${{ github.triggering_actor }}
+  PRERELEASE: ${{ github.event.release.prerelease }}
+  TEST_INDEX: https://test.pypi.org
+  PROD_INDEX: https://pypi.org
+
+jobs:
+  identity:
+    if: github.event_name != 'push' || !github.event.deleted
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.identity.outputs.version }}
+    steps:
+      - &checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - &release-actor
+        name: Require the owner to publish or rerun a stable release
+        if: github.event_name == 'release'
+        run: |
+          test "$RELEASE_SENDER" = Sims2k
+          test "$RERUN_ACTOR" = Sims2k
+          test "$PRERELEASE" = false
+      - &identity
+        name: Refresh and check the tag and main
+        id: identity
+        shell: bash
+        run: |
+          [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          git fetch --no-tags origin "+refs/tags/$TAG:refs/tags/$TAG" \
+            '+refs/heads/main:refs/remotes/origin/main'
+          sha=$(git rev-parse "${GITHUB_SHA}^{commit}")
+          version=$(python3 scripts/check_release.py identity --tag "$TAG" --sha "$sha")
+          printf 'SHA=%s\nVERSION=%s\n' "$sha" "$version" >> "$GITHUB_ENV"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+  ci:
+    if: github.event_name == 'push'
+    needs: identity
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - &setup-uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - *identity
+      - name: Require a new version on both indexes before building
+        run: |
+          for index in "$TEST_INDEX" "$PROD_INDEX"; do
+            status=$(curl --silent --show-error --max-time 20 --output /dev/null \
+              --write-out '%{http_code}' "$index/pypi/doseframe/$VERSION/json")
+            if [ "$status" != 404 ]; then
+              printf 'Expected 404 from %s for %s, received %s\n' "$index" "$VERSION" "$status" >&2
+              exit 1
+            fi
+          done
+      - name: Build, validate and smoke-test the originals
+        run: |
+          uv python install 3.13
+          mkdir -p candidate/dist
+          make release-build DIST="$PWD/candidate/dist"
+          uvx --from 'twine>=6.1' --with 'packaging>=24.2' twine check --strict candidate/dist/*
+          python3 scripts/check_release.py archives --tag "$TAG" --sha "$SHA" \
+            --dist candidate/dist --checksums candidate/SHA256SUMS
+          for file in "$PWD"/candidate/dist/*; do
+            make release-smoke VERSION="$VERSION" CANDIDATE="$file"
+          done
+      - &save-candidate
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: doseframe-candidate
+          path: candidate/
+          if-no-files-found: error
+
+  upload-testpypi:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - *checkout
+      - &restore-candidate
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: doseframe-candidate
+          path: candidate
+      - *identity
+      - &check-candidate
+        name: Match the original checksums and current identity
+        run: |
+          python3 scripts/check_release.py archives --tag "$TAG" --sha "$SHA" \
+            --dist candidate/dist --checksums candidate/recomputed
+          cmp candidate/SHA256SUMS candidate/recomputed
+      - uses: pypa/gh-action-pypi-publish@ed0c53931b1dc9bd32cbe73a98c7f6766f8a527e # v1.13.0
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          packages-dir: candidate/dist/
+          skip-existing: true
+
+  verify-testpypi:
+    needs: upload-testpypi
+    runs-on: ubuntu-latest
+    env:
+      INDEX: https://test.pypi.org
+    steps:
+      - *checkout
+      - *setup-uv
+      - *restore-candidate
+      - *identity
+      - &verify-index
+        name: Verify exact index bytes and smoke-test the published version
+        run: |
+          # The JSON API and simple index can lag a fresh upload by minutes; retry for up to 10.
+          for attempt in $(seq 20); do
+            if curl --fail --silent --show-error --max-time 20 \
+                 "$INDEX/pypi/doseframe/$VERSION/json" -o index.json &&
+               python3 scripts/check_release.py hashes --tag "$TAG" --sha "$SHA" \
+                 --dist candidate/dist --checksums candidate/SHA256SUMS --index-json index.json &&
+               make release-smoke VERSION="$VERSION" CANDIDATE="doseframe==$VERSION" INDEX_URL="$INDEX/simple"; then
+              exit 0
+            fi
+            echo "Attempt $attempt failed; retrying in 30 s"
+            sleep 30
+          done
+          exit 1
+
+  draft:
+    needs: verify-testpypi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - *checkout
+      - *restore-candidate
+      - *identity
+      - *check-candidate
+      - name: Create the draft GitHub Release for the existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" candidate/dist/*.whl candidate/dist/*.tar.gz \
+            candidate/SHA256SUMS --draft --verify-tag --title "$TAG" --generate-notes
+
+  validate-release:
+    if: github.event_name == 'release'
+    needs: identity
+    runs-on: ubuntu-latest
+    steps:
+      - *release-actor
+      - *checkout
+      - *identity
+      - name: Download the three expected assets from the event release ID
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ github.event.release.id }}
+        shell: bash
+        run: |
+          [[ "$RELEASE_ID" =~ ^[0-9]+$ ]]
+          endpoint="repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID"
+          gh api "$endpoint" | jq -e --arg tag "$TAG" \
+            '.tag_name == $tag and .draft == false and .prerelease == false'
+          gh api --paginate --slurp "$endpoint/assets" | jq -e 'add' > assets.json
+          wheel="doseframe-$VERSION-py3-none-any.whl"
+          source="doseframe-$VERSION.tar.gz"
+          jq -e --arg wheel "$wheel" --arg source "$source" '
+            ([.[].name] | sort) == ([$wheel, $source, "SHA256SUMS"] | sort) and
+            all(.[]; .state == "uploaded" and (.id | type) == "number")
+          ' assets.json
+          mkdir -p candidate/dist
+          for name in "$wheel" "$source" SHA256SUMS; do
+            asset_id=$(jq -er --arg name "$name" '.[] | select(.name == $name) | .id' assets.json)
+            [[ "$asset_id" =~ ^[0-9]+$ ]]
+            if [ "$name" = SHA256SUMS ]; then
+              destination=candidate/SHA256SUMS
+            else
+              destination="candidate/dist/$name"
+            fi
+            gh api -H 'Accept: application/octet-stream' \
+              "repos/$GITHUB_REPOSITORY/releases/assets/$asset_id" > "$destination"
+          done
+      - *check-candidate
+      - name: Verify the original bytes are staged on TestPyPI
+        run: |
+          curl --fail --retry 5 --retry-all-errors --max-time 20 --retry-delay 3 \
+            "$TEST_INDEX/pypi/doseframe/$VERSION/json" -o index.json
+          python3 scripts/check_release.py hashes --tag "$TAG" --sha "$SHA" \
+            --dist candidate/dist --checksums candidate/SHA256SUMS --index-json index.json
+          rm candidate/recomputed
+      - *save-candidate
+
+  upload-pypi:
+    needs: validate-release
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - *release-actor
+      - *checkout
+      - *restore-candidate
+      - *identity
+      - *check-candidate
+      - uses: pypa/gh-action-pypi-publish@ed0c53931b1dc9bd32cbe73a98c7f6766f8a527e # v1.13.0
+        with:
+          packages-dir: candidate/dist/
+          skip-existing: true
+
+  verify-pypi:
+    needs: upload-pypi
+    runs-on: ubuntu-latest
+    env:
+      INDEX: https://pypi.org
+    steps:
+      - *release-actor
+      - *checkout
+      - *setup-uv
+      - *restore-candidate
+      - *identity
+      - *verify-index
+      - name: Report a failed post-upload check
+        if: failure()
+        run: echo "::error::PyPI may already contain some files. Check both published hashes before rerunning."

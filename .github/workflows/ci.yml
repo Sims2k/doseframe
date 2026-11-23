@@ -2,14 +2,22 @@ name: CI
 
 on:
   push:
+    branches: ['**']
+    tags-ignore: ['v*']
   pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
   python:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: true
       - run: uv python install
@@ -20,6 +28,8 @@ jobs:
       - run: uv run lint-imports
       - run: uv run coverage run -m pytest
       - run: uv run coverage report
+      - run: uv run python -m pytest --doctest-glob='README.md' packages/doseframe/README.md -q
+      - run: uv run python -m pytest tests/release -q
 
   web:
     runs-on: ubuntu-latest
@@ -27,11 +37,13 @@ jobs:
       run:
         working-directory: apps/doseframe-hospital/web
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         with:
           version: 10
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
           cache: pnpm
@@ -48,15 +60,17 @@ jobs:
       run:
         working-directory: apps/doseframe-hospital/web
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       - run: uv python install
       - run: uv sync
         working-directory: .
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         with:
           version: 10
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
           cache: pnpm

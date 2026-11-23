@@ -9,9 +9,27 @@ selected or extended through their contracts. Every `CheckChain()` begins with `
 `LimitCheck`; a clinic can append checks but cannot replace that prefix through the constructor.
 A hospital supplies protocol data, storage and interface wiring.
 
-See `examples/second_clinic.py` in the repository for a fictitious extension example.
+## Installation
+
+Doseframe requires Python 3.13 or newer and has no runtime dependencies.
+
+```sh
+python -m pip install doseframe
+```
+
+## Quickstart
+
+This fictitious example converts a weight-based rate to a volume per hour.
+
+```pycon
+>>> from doseframe import Quantity, __version__
+>>> __version__
+'0.1.0'
+>>> rate = (Quantity.of("0.02", "µg/kg/min") * Quantity.of("2.4", "kg")).to("µg/h")
+>>> str(rate / Quantity.of("30", "µg/ml"))
+'0.096 ml/h'
+
+```
 
 > **Not a medical device.** This library is a study project. It has no clinical validation
 > or conformity assessment and must not be used to guide the treatment of a patient.
-
-See `docs/spec/implementation-spec.md` in the repository for the design.

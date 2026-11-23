@@ -1,19 +1,28 @@
 [project]
 name = "doseframe"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "A transparent, unit-safe dose calculation framework for perfusors. Not a medical device."
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = []
+authors = [{name = "Simon Bernbeck"}]
+license = "MIT"
+license-files = ["LICENSE"]
 classifiers = [
-    "Development Status :: 2 - Pre-Alpha",
+    "Development Status :: 3 - Alpha",
     "Programming Language :: Python :: 3.13",
     "Typing :: Typed",
 ]
 
 [build-system]
-requires = ["hatchling>=1.25"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/doseframe"]
+
+[tool.hatch.build]
+exclude = ["**/__pycache__", "**/*.py[co]"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/doseframe", "pyproject.toml", "README.md", "LICENSE"]
