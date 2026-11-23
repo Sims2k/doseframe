@@ -134,11 +134,19 @@ jobs:
       - &verify-index
         name: Verify exact index bytes and smoke-test the published version
         run: |
-          curl --fail --retry 5 --retry-all-errors --max-time 20 --retry-delay 3 \
-            "$INDEX/pypi/doseframe/$VERSION/json" -o index.json
-          python3 scripts/check_release.py hashes --tag "$TAG" --sha "$SHA" \
-            --dist candidate/dist --checksums candidate/SHA256SUMS --index-json index.json
-          make release-smoke VERSION="$VERSION" CANDIDATE="doseframe==$VERSION" INDEX_URL="$INDEX/simple"
+          # The JSON API and simple index can lag a fresh upload by minutes; retry for up to 10.
+          for attempt in $(seq 20); do
+            if curl --fail --silent --show-error --max-time 20 \
+                 "$INDEX/pypi/doseframe/$VERSION/json" -o index.json &&
+               python3 scripts/check_release.py hashes --tag "$TAG" --sha "$SHA" \
+                 --dist candidate/dist --checksums candidate/SHA256SUMS --index-json index.json &&
+               make release-smoke VERSION="$VERSION" CANDIDATE="doseframe==$VERSION" INDEX_URL="$INDEX/simple"; then
+              exit 0
+            fi
+            echo "Attempt $attempt failed; retrying in 30 s"
+            sleep 30
+          done
+          exit 1
 
   draft:
     needs: verify-testpypi
