@@ -24,7 +24,7 @@ This fictitious example converts a weight-based rate to a volume per hour.
 ```pycon
 >>> from doseframe import Quantity, __version__
 >>> __version__
-'0.1.0'
+'0.1.1'
 >>> rate = (Quantity.of("0.02", "µg/kg/min") * Quantity.of("2.4", "kg")).to("µg/h")
 >>> str(rate / Quantity.of("30", "µg/ml"))
 '0.096 ml/h'
