@@ -356,7 +356,11 @@ def test_approved_syringe_edit_is_refused_without_changing_the_dose(client: Test
     vid = version_for(client, "Ampicillin", "3.2")
     body = {"version_id": vid, "weight": qty("3.2", "kg"), "daily_dose": qty("100", "mg/kg/d")}
     before = client.post("/api/single-dose-calculations", json=body).json()
-    assert before["rounded"] == qty("110", "mg")
+    assert before["offers_choice"] is True
+    assert [option["amount"] for option in before["options"]] == [
+        qty("100", "mg"),
+        qty("110", "mg"),
+    ]
     login(client, "editor")
     profile = next(p for p in client.get("/api/device-profiles").json() if p["id"] == "syringe-2")
     history = client.get("/api/device-profiles/syringe-2/history").json()
@@ -368,5 +372,5 @@ def test_approved_syringe_edit_is_refused_without_changing_the_dose(client: Test
     assert response.json()["error"]["findings"][0]["code"] == "device_profile_in_use"
     assert client.get("/api/device-profiles/syringe-2/history").json() == history
     after = client.post("/api/single-dose-calculations", json=body).json()
-    assert after["rounded"] == qty("110", "mg")
+    assert after["options"] == before["options"]
     assert after["trace"] == before["trace"]
