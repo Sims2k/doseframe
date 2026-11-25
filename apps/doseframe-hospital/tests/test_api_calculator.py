@@ -307,3 +307,34 @@ def test_reverse_check_estimate_over_http(client: TestClient) -> None:  # AT-19
         "estimate": True,
     }
     assert out["weight_kg"] == {"value": "2.4", "unit": "kg"}
+
+
+def test_label_amount_units_and_conversion(client: TestClient) -> None:
+    body = {
+        "version_id": version_for(client, "Adrenalin", "2.4"),
+        "weight": qty("2.4", "kg"),
+        "rate": qty("0.01", "ml/h"),
+        "label_final_volume": qty("50", "ml"),
+    }
+    doses = []
+    for amount in (qty("30", "mg"), qty("30000", "µg")):
+        out = client.post("/api/reverse-checks", json={**body, "label_drug_amount": amount}).json()
+        assert out["status"] == "ok", out
+        doses.append(out["delivered_dose"]["value"])
+    assert doses[0] == doses[1]
+    out = client.post(
+        "/api/reverse-checks",
+        json={
+            **body,
+            "version_id": version_for(client, "Insulin", "2.4"),
+            "label_drug_amount": qty("30000", "µg"),
+        },
+    ).json()
+    assert out["status"] == "blocked"
+    out = client.post(
+        "/api/label-amount-conversions",
+        json={"amount": qty("30000", "µg"), "target_unit": "mg", "request_id": "label-1"},
+    )
+    assert out.status_code == 200
+    assert out.headers["cache-control"] == "no-store"
+    assert out.json() == {"amount": qty("30", "mg"), "request_id": "label-1"}

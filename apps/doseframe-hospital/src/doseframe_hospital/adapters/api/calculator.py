@@ -10,11 +10,20 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Response
 
-from doseframe import CalculationRequest, ReverseCheckRequest, Role, SingleDoseRequest
+from doseframe import (
+    CalculationRequest,
+    DoseframeError,
+    Quantity,
+    ReverseCheckRequest,
+    Role,
+    SingleDoseRequest,
+)
 from doseframe_hospital.adapters.api import presenters
 from doseframe_hospital.adapters.api.deps import Container, require_ward_access
+from doseframe_hospital.adapters.api.errors import ApiError
 from doseframe_hospital.adapters.api.schemas import (
     CalculationIn,
+    LabelAmountConversionIn,
     MatchIn,
     ReverseCheckIn,
     SingleDoseIn,
@@ -56,6 +65,18 @@ def calculations(body: CalculationIn, container: Container, response: Response) 
     out = presenters.calculation(container.calculate.execute(request))
     out["request_id"] = body.request_id
     return out
+
+
+@router.post("/label-amount-conversions")
+def label_amount_conversion(body: LabelAmountConversionIn, response: Response) -> dict[str, Any]:
+    _no_store(response)
+    amount = body.amount.to_quantity("amount", Role.DRUG_AMOUNT)
+    try:
+        target = Quantity.of("1", body.target_unit, Role.DRUG_AMOUNT).unit
+        converted = amount.to(target)
+    except DoseframeError:
+        raise ApiError(422, "invalid_quantity", "incompatible label amount units") from None
+    return {"amount": presenters.quantity(converted), "request_id": body.request_id}
 
 
 @router.post("/reverse-checks")

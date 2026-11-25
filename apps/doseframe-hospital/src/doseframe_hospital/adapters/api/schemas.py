@@ -47,6 +47,12 @@ class CalculationIn(Strict):
     request_id: StrictStr | None = REQUEST_ID
 
 
+class LabelAmountConversionIn(Strict):
+    amount: QuantityIn
+    target_unit: StrictStr = Field(max_length=32)
+    request_id: StrictStr | None = REQUEST_ID
+
+
 class ReverseCheckIn(Strict):
     version_id: StrictStr
     weight: QuantityIn

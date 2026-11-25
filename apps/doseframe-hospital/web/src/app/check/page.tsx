@@ -30,7 +30,7 @@ import { formatDecimal, formatPercent, formatQuantity, type Locale } from "@/lib
 import { useLiveResult } from "@/lib/use-live-result";
 
 /** What the syringe label says; both are empty when the syringe was prepared as the protocol says. */
-type Label = { amount: string | null; volume: string | null };
+type Label = { amount: Quantity | null; volume: string | null };
 
 type CheckBody = {
   version_id: string;
@@ -61,7 +61,10 @@ export default function CheckPage() {
     restartFlow();
   }, [setRoute, restartFlow]);
   const back = useCallback(() => {
-    if (step === 2) setRoute(null);
+    if (step === 2) {
+      setRoute(null);
+      setLastLabel(null);
+    }
     backFlow();
   }, [step, setRoute, backFlow]);
   useEscapeBack(step > 0 ? back : null);
@@ -126,10 +129,18 @@ function amountUnitOf(match: Match): string {
 function LabelStep({ match, initial, onNext }: { match: Match; initial: Label | null; onNext: (label: Label) => void }) {
   const { t } = useTranslation();
   const locale = useLocale();
-  const [amount, setAmount] = useState<string | null>(initial?.amount ?? null);
+  const stockUnit = amountUnitOf(match);
+  const units = stockUnit === "IU" ? undefined : { default: stockUnit, usual: ["mg", "µg", "g"], more: [] };
+  const [amount, setAmount] = useState<string | null>(initial?.amount?.value ?? null);
+  const [amountUnit, setAmountUnit] = useState(initial?.amount?.unit ?? stockUnit);
   const [volume, setVolume] = useState<string | null>(initial?.volume ?? null);
   const [amountInvalid, setAmountInvalid] = useState(false);
   const [volumeInvalid, setVolumeInvalid] = useState(false);
+  const enteredAmount = amount === null ? null : { value: amount, unit: amountUnit };
+  const conversion = useLiveResult<{ amount: Quantity; target_unit: string }, { amount: Quantity }>(
+    "/label-amount-conversions",
+    enteredAmount && amountUnit !== stockUnit ? { amount: enteredAmount, target_unit: stockUnit } : null,
+  );
   const complete = !amountInvalid && !volumeInvalid && (amount === null) === (volume === null);
   const text = (value: string | null | undefined) => (value ? formatDecimal(value, locale, 34) : "");
   return (
@@ -137,7 +148,7 @@ function LabelStep({ match, initial, onNext }: { match: Match; initial: Label | 
       className="flex flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault();
-        if (complete) onNext({ amount, volume });
+        if (complete) onNext({ amount: enteredAmount, volume });
       }}
     >
       <div>
@@ -147,9 +158,12 @@ function LabelStep({ match, initial, onNext }: { match: Match; initial: Label | 
       <div className="grid gap-4 sm:grid-cols-2">
         <QuantityField
           label={t("check.label_amount")}
-          unit={amountUnitOf(match)}
+          unit={amountUnit}
+          units={units}
+          onUnit={setAmountUnit}
+          conversion={conversion.current?.amount}
           name="label_amount"
-          initial={text(initial?.amount)}
+          initial={text(initial?.amount?.value)}
           onValue={setAmount}
           onInvalid={setAmountInvalid}
         />
@@ -193,7 +207,6 @@ function CheckPanel({
 }) {
   const { t } = useTranslation();
   const locale = useLocale();
-  const amountUnit = amountUnitOf(match);
   const weightUnits = { default: match.units.weight[0] ?? "kg", usual: match.units.weight.slice(1), more: [] };
   const runningUnits = { default: "h", usual: ["min"], more: [] };
 
@@ -215,7 +228,7 @@ function CheckPanel({
           version_id: versionId,
           weight: { value: weight, unit: weightUnit },
           rate: { value: rate, unit: "ml/h" },
-          label_drug_amount: label.amount ? { value: label.amount, unit: amountUnit } : null,
+          label_drug_amount: label.amount,
           label_final_volume: label.volume ? { value: label.volume, unit: "ml" } : null,
           prescribed_dose: prescribed ? { value: prescribed, unit: doseUnit } : null,
           running_for: runningFor ? { value: runningFor, unit: runningUnit } : null,
@@ -226,7 +239,7 @@ function CheckPanel({
   const previous = live.pending && live.previous?.status === "ok" ? live.previous : null;
   const labelText =
     label.amount && label.volume
-      ? `${formatQuantity({ value: label.amount, unit: amountUnit }, locale)} / ${formatQuantity({ value: label.volume, unit: "ml" }, locale)}`
+      ? `${formatQuantity(label.amount, locale, 34)} / ${formatQuantity({ value: label.volume, unit: "ml" }, locale)}`
       : t("check.label_protocol");
 
   return (

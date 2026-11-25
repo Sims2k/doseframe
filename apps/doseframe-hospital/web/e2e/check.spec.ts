@@ -117,3 +117,26 @@ test("a blocked check shows no numbers (AT-30)", async ({ page }) => {
   await expect(page.locator("[data-current]")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Kopieren" })).toBeDisabled();
 });
+
+test("a label amount keeps its entered unit through edit, request and export", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await startCheck(page, { weight: "2.4", protocol: "Adrenalin < 10 kg", labelAmount: "30000", labelVolume: "50", language: "en" });
+  await page.getByTestId("label-locked").getByRole("button").click();
+  await page.getByRole("button", { name: "Unit: mg" }).click();
+  await page.getByRole("menuitemradio", { name: "µg", exact: true }).click();
+  await expect(page.getByLabel("Drug amount on the label")).toHaveValue("30000");
+  await expect(page.getByTestId("conversion")).toContainText("30 mg");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.getByTestId("label-locked")).toContainText("30000 µg / 50 ml");
+  await page.getByTestId("label-locked").getByRole("button").click();
+  await expect(page.getByRole("button", { name: "Unit: µg" })).toBeVisible();
+  await expect(page.getByLabel("Drug amount on the label")).toHaveValue("30000");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  const request = page.waitForRequest("**/api/reverse-checks");
+  await page.getByLabel("Rate on the pump").fill("0.01");
+  expect((await request).postDataJSON().label_drug_amount).toEqual({ value: "30000", unit: "µg" });
+  await page.getByRole("button", { name: "Copy" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("30000 µg / 50 ml");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByTestId("label-locked")).toContainText("30000 µg / 50 ml");
+});
