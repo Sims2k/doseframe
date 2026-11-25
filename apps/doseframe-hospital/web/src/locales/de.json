@@ -149,6 +149,8 @@
     "dose_for_weight": "Dosis für dieses Gewicht",
     "per_hour": "Pro Stunde statt pro Minute oder Tag",
     "to_volume": "Milliliter statt Wirkstoffmenge",
+    "to_time_unit": "Zeiteinheit umrechnen",
+    "to_amount_unit": "Einheit der Wirkstoffmenge umrechnen",
     "to_amount": "Wirkstoffmenge pro Stunde",
     "per_weight": "Pro Kilogramm Körpergewicht",
     "to_dose_unit": "In der verordneten Einheit",

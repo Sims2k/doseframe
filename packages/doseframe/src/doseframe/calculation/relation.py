@@ -81,9 +81,15 @@ def rate_to_dose(
             CalculationStep("per_weight", "÷", (amount_per_hour, weight), value)
         )
     dose = value.to(dose_unit)
-    if dose.unit != value.unit:
-        derivation = derivation.then(CalculationStep("to_dose_unit", "convert", (value,), dose))
-    return derivation
+    if dose.unit == value.unit:
+        return derivation
+    source_terms, target_terms = value.unit.terms, dose_unit.terms
+    if source_terms[0] != target_terms[0] and source_terms[-1] != target_terms[-1]:
+        per_time = value.to(Unit((*source_terms[:-1], target_terms[-1])))
+        return derivation.then(CalculationStep("to_time_unit", "convert", (value,), per_time)).then(
+            CalculationStep("to_amount_unit", "convert", (per_time,), dose)
+        )
+    return derivation.then(CalculationStep("to_dose_unit", "convert", (value,), dose))
 
 
 def require_positive(q: Quantity, role: Role, name: str) -> None:

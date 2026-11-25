@@ -149,6 +149,8 @@
     "dose_for_weight": "Dose for this weight",
     "per_hour": "Per hour instead of per minute or day",
     "to_volume": "Millilitres instead of drug amount",
+    "to_time_unit": "Convert the time unit",
+    "to_amount_unit": "Convert the drug amount unit",
     "to_amount": "Drug amount per hour",
     "per_weight": "Per kilogram of body weight",
     "to_dose_unit": "In the prescribed unit",

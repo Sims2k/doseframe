@@ -140,3 +140,12 @@ test("a label amount keeps its entered unit through edit, request and export", a
   await page.emulateMedia({ media: "print" });
   await expect(page.getByTestId("label-locked")).toContainText("30000 µg / 50 ml");
 });
+
+test("reverse derivation displays time conversion before drug amount", async ({ page }) => {
+  await startCheck(page, { weight: "2.4", protocol: "Adrenalin < 10 kg", rate: "0.1", labelAmount: "1.5", labelVolume: "50", language: "en" });
+  await page.getByText("Details", { exact: true }).click();
+  const time = page.getByRole("listitem").filter({ hasText: "Convert the time unit" });
+  const amount = page.getByRole("listitem").filter({ hasText: "Convert the drug amount unit" });
+  await expect(time).toContainText("0.0000208333 mg/kg/min");
+  await expect(amount).toContainText("0.0208333 µg/kg/min");
+});
