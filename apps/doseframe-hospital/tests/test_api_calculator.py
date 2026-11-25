@@ -355,3 +355,25 @@ def test_calculation_offers_checked_neighbours_without_setting_the_pump(client: 
         "/api/calculations", json=calc_body(client, dose=qty("0.001", "µg/kg/min"))
     ).json()
     assert [step["setting"] for step in out["setting_steps"]] == [qty("0.01", "ml/h")]
+
+
+def test_unknown_syringe_cannot_default_when_approved_strengths_differ(client: TestClient) -> None:
+    body = {
+        "version_id": version_for(client, "Midazolam", "2"),
+        "weight": qty("2", "kg"),
+        "rate": qty("0.1", "ml/h"),
+    }
+    response = client.post("/api/reverse-checks", json=body).json()
+    assert response["status"] == "blocked"
+    assert "label_concentration_required" in [f["code"] for f in response["findings"]]
+    assert "delivered_dose" not in response
+
+    same_amount_and_volume = {
+        **body,
+        "label_drug_amount": qty("50", "mg"),
+        "label_final_volume": qty("50", "ml"),
+    }
+    labelled = client.post("/api/reverse-checks", json=same_amount_and_volume).json()
+    known_recipe = client.post("/api/counterchecks", json=body).json()
+    assert labelled["status"] == known_recipe["status"] == "ok"
+    assert labelled["delivered_dose"]["value"] == known_recipe["delivered_dose"]["value"]

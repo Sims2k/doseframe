@@ -60,7 +60,7 @@ export default function CalculatePage() {
   const [doseCleared, setDoseCleared] = useState(false);
   const initialDose = match ? prescriptionFor(prescription, match) : null;
   const updateDose = (dose: Quantity | null) => {
-    if (match) setPrescription(dose ? { workflow: match.version.workflow, dose } : null);
+    if (match) setPrescription(dose ? { workflow: match.workflow, dose } : null);
     setDoseCleared(false);
   };
   const steps = [t("flow.patient"), t("flow.protocol"), t("flow.prepare")];

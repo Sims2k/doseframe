@@ -120,12 +120,14 @@ export function SingleDosePanel({
           unit={weightUnit}
           units={weightUnits}
           onUnit={(unit) => {
+            setChoice(null);
             setWeightUnit(unit);
             onWeight(weight ? { value: weight, unit } : null);
           }}
           conversion={ok?.weight_kg ?? null}
           initial={formatDecimal(patient.weight.value, locale, 34)}
           onValue={(value) => {
+            setChoice(null);
             setWeight(value);
             onWeight(value ? { value, unit: weightUnit } : null);
           }}
@@ -139,7 +141,10 @@ export function SingleDosePanel({
             <select
               id={stockId}
               value={stock}
-              onChange={(event) => setStock(event.target.value)}
+              onChange={(event) => {
+                setChoice(null);
+                setStock(event.target.value);
+              }}
               className="h-11 rounded-md border border-input bg-card px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
               {stocks.map((s) => (
@@ -160,6 +165,7 @@ export function SingleDosePanel({
             unit={doseUnit}
             units={match.units.dose}
             onUnit={(unit) => {
+              setChoice(null);
               setDoseUnit(unit);
               onDose(dose ? { value: dose, unit } : null);
             }}
@@ -167,6 +173,7 @@ export function SingleDosePanel({
             hintHelp="usual_range"
             hint={ok?.usual_range ? t("prepare.usual", { range: usualRangeText(ok.usual_range, locale) }) : undefined}
             onValue={(value) => {
+              setChoice(null);
               setDose(value);
               onDose(value ? { value, unit: doseUnit } : null);
             }}
@@ -222,6 +229,9 @@ export function SingleDosePanel({
                 <Findings findings={findings} only={["block", "warn"]} scope="single" />
               </section>
             ))}
+            {live.current.fallback_note && (
+              <p className="text-sm">{t("unavailable.fallback")}: {live.current.fallback_note}</p>
+            )}
           </>
         ) : live.current?.status === "unavailable" ? (
           <div data-testid="unavailable">

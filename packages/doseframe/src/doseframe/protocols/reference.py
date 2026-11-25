@@ -100,14 +100,14 @@ class ReferenceCase:
             for option in outcome.options:
                 if option.amount is None or not option.is_usable():
                     continue
-                volume_matches = (
-                    option.volume == self.expected_volume
-                    if outcome.offers_choice
-                    else _matches(option.volume, self.expected_volume)
-                )
-                if not volume_matches or not _matches(
-                    option.amount.to(self.expected.unit), self.expected
-                ):
+                amount = option.amount.to(self.expected.unit)
+                if outcome.offers_choice:
+                    matches = amount == self.expected and option.volume == self.expected_volume
+                else:
+                    matches = _matches(amount, self.expected) and _matches(
+                        option.volume, self.expected_volume
+                    )
+                if not matches:
                     continue
                 assert option.delivered_daily_dose is not None
                 values = {

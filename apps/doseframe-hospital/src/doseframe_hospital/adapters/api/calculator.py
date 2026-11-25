@@ -49,10 +49,7 @@ def protocol_matches(body: MatchIn, container: Container, response: Response) ->
     _no_store(response)
     weight = body.weight.to_quantity("weight", Role.WEIGHT)
     matches = container.match.execute(body.medication_id, weight)
-    concentrations = [m.concentration for m in matches if m.concentration is not None]
-    requires_label = bool(concentrations) and any(
-        c != concentrations[0] for c in concentrations[1:]
-    )
+    requires_label = container.match.has_distinct_concentrations(matches)
     return {
         "matches": [
             {**presenters.match(m), "requires_label_concentration": requires_label} for m in matches
@@ -92,6 +89,21 @@ def label_amount_conversion(body: LabelAmountConversionIn, response: Response) -
 def reverse_checks(
     body: ReverseCheckIn, container: Container, response: Response
 ) -> dict[str, Any]:
+    return _reverse_check(body, container, response, require_label_if_ambiguous=True)
+
+
+@router.post("/counterchecks")
+def counterchecks(body: ReverseCheckIn, container: Container, response: Response) -> dict[str, Any]:
+    return _reverse_check(body, container, response, require_label_if_ambiguous=False)
+
+
+def _reverse_check(
+    body: ReverseCheckIn,
+    container: Container,
+    response: Response,
+    *,
+    require_label_if_ambiguous: bool,
+) -> dict[str, Any]:
     _no_store(response)
     request = ReverseCheckRequest(
         version_id=body.version_id,
@@ -102,6 +114,7 @@ def reverse_checks(
         prescribed_dose=_opt(body.prescribed_dose, "prescribed_dose", Role.DOSE),
         running_for=_opt(body.running_for, "running_for", Role.DURATION),
         comparison_rate=_opt(body.comparison_rate, "comparison_rate", Role.RATE),
+        require_label_if_ambiguous=require_label_if_ambiguous,
     )
     out = presenters.reverse_check(container.check.execute(request))
     out["request_id"] = body.request_id

@@ -66,7 +66,7 @@ function Countercheck({ calculation }: { calculation: CalculationOk }) {
     setCheck(null);
     setError(null);
     try {
-      const reply = await post<ReverseCheckResponse>("/reverse-checks", {
+      const reply = await post<ReverseCheckResponse>("/counterchecks", {
         version_id: c.version.version_id,
         weight: c.weight,
         rate: { value: readRate, unit: "ml/h" },

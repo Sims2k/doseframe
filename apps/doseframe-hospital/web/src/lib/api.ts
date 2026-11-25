@@ -146,7 +146,7 @@ export type SingleDoseOk = {
   usual_range: UsualRange | null;
   findings: Finding[];
 };
-export type SingleDoseResponse = SingleDoseOk | (Blocked & { option_findings?: Finding[][] }) | Unavailable;
+export type SingleDoseResponse = SingleDoseOk | (Blocked & { option_findings?: Finding[][]; fallback_note?: string | null }) | Unavailable;
 
 export type ReverseCheckOk = {
   status: "ok";

@@ -105,6 +105,8 @@ class SingleDoseResult:
     usual_range: Range | None
     findings: tuple[Finding, ...]
 
+    fallback_note: str | None = None
+
     @property
     def legacy_option(self) -> DoseOption | None:
         return self.options[0] if self.options and not self.offers_choice else None

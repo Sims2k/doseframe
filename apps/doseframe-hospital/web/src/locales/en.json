@@ -251,6 +251,7 @@
     "internal_error": "An unexpected error occurred on the server. Please use the fallback procedure."
   },
   "findings": {
+    "label_concentration_required": "Enter the drug amount and final volume from the syringe label because several approved concentrations are available.",
     "dose_unit_mismatch": "The dose was entered in {{entered}}, the protocol expects {{expected}}. Check the time unit and the mass unit of the prescription.",
     "unit_role": "A value has a unit that does not fit here.",
     "incompatible_unit": "The units do not fit together, for example IU and mg.",

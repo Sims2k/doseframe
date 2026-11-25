@@ -117,3 +117,17 @@ test("the syringe label is available only for the chosen dose", async ({ page })
   await expect(page.getByTestId("syringe-label")).toContainText("110 mg");
   await expect(page.getByTestId("syringe-label")).toContainText("1.1 ml");
 });
+
+test("a new text edit clears a choice even when the decimal value is unchanged", async ({ page }) => {
+  await startCalculation(page, {
+    medication: "Ampicillin (fictitious)", weight: "3.2", protocol: "Ampicillin, divided daily dose", language: "en",
+  });
+  const dose = page.getByLabel("Daily dose", { exact: true });
+  await dose.fill("100.0");
+  await page.getByRole("button", { name: /^110 mg/ }).click();
+  await expect(page.getByRole("button", { name: "Copy", exact: true })).toBeEnabled();
+  await dose.fill("100,0");
+  await expect(page.getByRole("button", { name: "Copy", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Print syringe label" })).toBeDisabled();
+  await expect(page.locator('[aria-pressed="true"]')).toHaveCount(0);
+});

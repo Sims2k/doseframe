@@ -147,3 +147,21 @@ def test_small_ampicillin_protocol_uses_its_own_syringe_profile(client: TestClie
     assert upper["volume"] == qty("1.01", "ml")
     assert upper["preparation"] is None
     assert any(f["code"] == "above_syringe_capacity" for f in upper["findings"])
+
+
+def test_all_blocked_options_list_reasons_and_fallback_without_a_dose(client: TestClient) -> None:
+    result = client.post(
+        "/api/single-dose-calculations",
+        json={
+            "version_id": version_for(client, "Ampicillin", "0.4"),
+            "weight": qty("0.4", "kg"),
+            "daily_dose": qty("30", "mg/kg/d"),
+        },
+    ).json()
+    assert result["status"] == "blocked"
+    assert result["fallback_note"]
+    assert not {"exact", "options", "rounded", "preparation"} & set(result)
+    assert [[f["code"] for f in option] for option in result["option_findings"]] == [
+        ["not_drawable"],
+        ["rounding_deviation_high"],
+    ]

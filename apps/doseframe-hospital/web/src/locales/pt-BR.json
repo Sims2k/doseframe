@@ -255,6 +255,7 @@
     "internal_error": "Ocorreu um erro inesperado no servidor. Por favor, use o procedimento de recurso."
   },
   "findings": {
+    "label_concentration_required": "Informe a quantidade de princípio ativo e o volume final do rótulo da seringa porque há mais de uma concentração aprovada.",
     "dose_unit_mismatch": "A dose foi inserida em {{entered}}, o protocolo espera {{expected}}. Verifique a unidade de tempo e a unidade de massa da prescrição.",
     "unit_role": "Um valor tem uma unidade que não se encaixa aqui.",
     "incompatible_unit": "As unidades não se encaixam, por exemplo IU e mg.",

@@ -251,6 +251,7 @@ def single_dose(result: SingleDoseResult | Unavailable) -> JsonObj:
     if not result.is_usable():
         out = blocked(result.version, result.findings)
         if result.offers_choice and result.options and not any(f.blocks for f in result.findings):
+            out["fallback_note"] = result.fallback_note
             out["option_findings"] = [
                 [finding(f) for f in option.findings] for option in result.options
             ]

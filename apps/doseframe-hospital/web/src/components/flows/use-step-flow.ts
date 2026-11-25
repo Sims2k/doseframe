@@ -4,10 +4,13 @@ import { useCallback, useState } from "react";
 import type { Patient } from "@/components/flows/steps";
 import type { Match, Quantity } from "@/lib/api";
 
-type Prescription = { workflow: Match["version"]["workflow"]; dose: Quantity };
+type Prescription = { workflow: Match["workflow"]; dose: Quantity };
 
-export function prescriptionFor(previous: Prescription | null, match: Match): Quantity | null {
-  if (!previous || previous.workflow !== match.version.workflow) return null;
+export function prescriptionFor(
+  previous: Prescription | null,
+  match: { workflow: Match["workflow"]; units: Pick<Match["units"], "dose"> },
+): Quantity | null {
+  if (!previous || previous.workflow !== match.workflow) return null;
   const units = match.units.dose;
   return [units.default, ...units.usual, ...units.more].includes(previous.dose.unit)
     ? previous.dose
@@ -38,6 +41,7 @@ export function useStepFlow<R>(onResult?: (result: R | null) => void) {
   const restart = useCallback(() => {
     setPrescription(null);
     setDraftWeight(null);
+    setLastPatient(null);
     setPatient(null);
     setMatch(null);
     setResult(null);

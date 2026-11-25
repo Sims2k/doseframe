@@ -161,12 +161,12 @@ def evaluate_single_dose(  # noqa: PLR0917
     try:
         exact = scheme.create_strategy().amount_per_administration(daily_dose, weight)
         exact_volume = scheme.prepare_dose(exact.value, stock).volume
-        candidates = getattr(setup.rounding, "candidates", None)
-        if candidates is None:
+        if offers_choice:
+            candidates = getattr(setup.rounding, "candidates", None)
+            volumes = candidates(exact_volume, setup.device) if candidates is not None else ()
+        else:
             rounded = setup.rounding.round(exact_volume, setup.device)
             volumes = () if rounded is None else (rounded,)
-        else:
-            volumes = candidates(exact_volume, setup.device)
         options = tuple(
             _evaluate_option(
                 scheme,

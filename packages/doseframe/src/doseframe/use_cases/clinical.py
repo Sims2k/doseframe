@@ -152,6 +152,13 @@ class MatchProtocolsUseCase:
                         matches.append(self._match(version, weight))
         return sorted(matches, key=lambda m: (m.version.protocol_name, m.version.number))
 
+    @staticmethod
+    def has_distinct_concentrations(matches: list[ProtocolMatch]) -> bool:
+        concentrations = [
+            match.concentration for match in matches if match.concentration is not None
+        ]
+        return any(concentration != concentrations[0] for concentration in concentrations[1:])
+
     def _match(self, version: ProtocolVersion, weight: Quantity) -> ProtocolMatch:
         ref = version_ref(self._repo, version, self._clock)
         if version.content.scheme.workflow is not Workflow.INFUSION:
@@ -432,6 +439,7 @@ class CalculateSingleDoseUseCase:
             offers_choice=offers_choice,
             doses_per_day=scheme.doses_per_day,
             usual_range=usual_range(content.limits),
+            fallback_note=self._gate.fallback_note,
             findings=findings,
         )
 
@@ -458,6 +466,7 @@ class ReverseCheckRequest:
     prescribed_dose: Quantity | None = None
     running_for: Quantity | None = None
     comparison_rate: Quantity | None = None
+    require_label_if_ambiguous: bool = False
 
 
 class CheckRunningPerfusorUseCase:
@@ -491,7 +500,7 @@ class CheckRunningPerfusorUseCase:
         except (StructuralError, UnitError) as exc:
             problems.append(problem(exc))
 
-        label = _label_concentration(request, problems)
+        label = self._read_label(version, request, problems)
         implied_weight = None
         if label is not None and request.label_drug_amount is not None:
             try:
@@ -568,6 +577,29 @@ class CheckRunningPerfusorUseCase:
             and rate.unit.is_compatible(request.comparison_rate.unit)
             else None,
         )
+
+    def _read_label(
+        self,
+        version: ProtocolVersion,
+        request: ReverseCheckRequest,
+        problems: list[Finding],
+    ) -> Quantity | None:
+        if (
+            request.require_label_if_ambiguous
+            and request.label_drug_amount is None
+            and request.label_final_volume is None
+        ):
+            matcher = MatchProtocolsUseCase(self._repo, self._clock)
+            medication_id = self._repo.get_protocol(version.protocol_id).medication_id
+            if matcher.has_distinct_concentrations(matcher.execute(medication_id, request.weight)):
+                problems.append(
+                    Finding(
+                        "label_concentration_required",
+                        Severity.BLOCK,
+                        "enter the syringe label when approved concentrations differ",
+                    )
+                )
+        return _label_concentration(request, problems)
 
 
 # --- helpers ----------------------------------------------------------------------------------

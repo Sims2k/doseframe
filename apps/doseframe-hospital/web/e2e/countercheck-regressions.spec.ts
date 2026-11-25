@@ -10,7 +10,7 @@ async function openCountercheck(page: Page) {
 for (const reason of ["withdrawn", "superseded"]) {
   test(`countercheck shows ${reason} instead of success`, async ({ page }) => {
     await openCountercheck(page);
-    await page.route("**/api/reverse-checks", async (route) => {
+    await page.route("**/api/counterchecks", async (route) => {
       const reply = await (await route.fetch()).json();
       await route.fulfill({ json: { status: "unavailable", request_id: reply.request_id, reason, fallback_note: "Use the fictitious paper table", since: null } });
     });
@@ -24,7 +24,7 @@ for (const reason of ["withdrawn", "superseded"]) {
 
 test("countercheck shows blocking findings instead of success", async ({ page }) => {
   await openCountercheck(page);
-  await page.route("**/api/reverse-checks", async (route) => {
+  await page.route("**/api/counterchecks", async (route) => {
     const reply = await (await route.fetch()).json();
     await route.fulfill({ json: { status: "blocked", request_id: reply.request_id, trace: reply.trace, version: reply.version,
       findings: [{ code: "label_incomplete", severity: "block", message: "incomplete label", params: {} }] } });
@@ -44,7 +44,7 @@ for (const restore of [false, true]) {
     const held = new Promise<void>((resolve) => { release = resolve; });
     const requested = new Promise<void>((resolve) => { received = resolve; });
     const finished = new Promise<void>((resolve) => { completed = resolve; });
-    await page.route("**/api/reverse-checks", async (route) => {
+    await page.route("**/api/counterchecks", async (route) => {
       const response = await route.fetch();
       received();
       await held;
@@ -83,7 +83,7 @@ test("leaving a countercheck discards its pending comparison", async ({ page }) 
   const held = new Promise<void>((resolve) => { release = resolve; });
   const requested = new Promise<void>((resolve) => { received = resolve; });
   const finished = new Promise<void>((resolve) => { completed = resolve; });
-  await page.route("**/api/reverse-checks", async (route) => {
+  await page.route("**/api/counterchecks", async (route) => {
     const response = await route.fetch();
     received();
     await held;

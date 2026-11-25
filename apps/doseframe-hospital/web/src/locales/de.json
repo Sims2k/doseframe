@@ -251,6 +251,7 @@
     "internal_error": "Auf dem Server ist ein unerwarteter Fehler aufgetreten. Bitte das Ersatzverfahren verwenden."
   },
   "findings": {
+    "label_concentration_required": "Geben Sie Wirkstoffmenge und Endvolumen vom Spritzenetikett ein, weil mehrere freigegebene Konzentrationen verfügbar sind.",
     "dose_unit_mismatch": "Die Dosis wurde in {{entered}} eingegeben, das Protokoll erwartet {{expected}}. Bitte Zeit- und Masseneinheit der Verordnung prüfen.",
     "unit_role": "Ein Wert hat eine Einheit, die hier nicht passt.",
     "incompatible_unit": "Die Einheiten passen nicht zusammen, zum Beispiel IE und mg.",
