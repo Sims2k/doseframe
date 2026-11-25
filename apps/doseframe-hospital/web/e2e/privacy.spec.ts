@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { startCalculation, startCheck } from "./helpers";
+import { setInterfaceLanguage, startCalculation, startCheck } from "./helpers";
 
 /** What the screens say about the data and the server (AT-11, V2-08, V2-15). */
 
@@ -38,7 +38,7 @@ for (const disposable of [true, false]) {
     });
     expect(login.ok()).toBe(true);
     await page.goto("/office");
-    await page.getByRole("radio", { name: "Deutsch" }).click();
+    await setInterfaceLanguage(page, "Deutsch");
     await expect(page.getByRole("link", { name: /Adrenalin/ }).first()).toBeVisible();
     const banner = page.getByText("Testserver: Protokolle, Konten und Verlauf können bei einem Update zurückgesetzt werden.");
     await expect(banner).toHaveCount(disposable ? 1 : 0);

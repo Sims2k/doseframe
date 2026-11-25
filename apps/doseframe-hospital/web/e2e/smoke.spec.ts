@@ -1,3 +1,4 @@
+import { setInterfaceLanguage } from "./helpers";
 import { expect, type Page, test } from "@playwright/test";
 
 /**
@@ -22,7 +23,7 @@ const EN: Labels = {
 
 async function start(page: Page, language: "de" | "en") {
   await page.goto("/calculate");
-  await page.getByRole("radio", { name: language === "de" ? "Deutsch" : "English" }).click();
+  await setInterfaceLanguage(page, language === "de" ? "Deutsch" : "English");
 }
 
 /** The prepare panel calculates as soon as weight and dose are valid; there is no button. */
@@ -96,7 +97,7 @@ test("a changed setting hides the old deviation, and a reload keeps no case (AT-
 
 test("check a running perfusor", async ({ page }) => {
   await page.goto("/check");
-  await page.getByRole("radio", { name: "English" }).click();
+  await setInterfaceLanguage(page, "English");
   await page.getByRole("radio", { name: "Adrenalin (fictitious)" }).click();
   await page.getByLabel(/^Weight$/).fill("2.4");
   await page.getByRole("button", { name: /Continue/ }).click();
@@ -108,7 +109,7 @@ test("check a running perfusor", async ({ page }) => {
 
 test("protocol office: change, four-eyes review, publication", async ({ page }) => {
   await page.goto("/office");
-  await page.getByRole("radio", { name: "English" }).click();
+  await setInterfaceLanguage(page, "English");
   const signIn = async (user: string, password: string) => {
     await page.getByLabel("Username", { exact: true }).fill(user);
     await page.getByLabel("Password", { exact: true }).fill(password);
@@ -132,7 +133,7 @@ test("protocol office: change, four-eyes review, publication", async ({ page }) 
 
 test("a hint explains a concept on tap", async ({ page }) => {
   await page.goto("/calculate");
-  await page.getByRole("radio", { name: "English" }).click();
+  await setInterfaceLanguage(page, "English");
   await page.getByRole("button", { name: "Explain: Why the weight matters" }).click();
   await expect(page.getByText(/Protocols are written for weight ranges/)).toBeVisible();
   await page.keyboard.press("Escape");
@@ -143,7 +144,7 @@ test("a hint explains a concept on tap", async ({ page }) => {
 
 test("keyboard: Enter moves on, Esc steps back and keeps the input", async ({ page }) => {
   await page.goto("/calculate");
-  await page.getByRole("radio", { name: "English" }).click();
+  await setInterfaceLanguage(page, "English");
   await page.getByRole("radio", { name: "Adrenalin (fictitious)" }).click();
   await page.getByLabel(/^Weight$/).fill("2.4");
   await page.getByLabel(/^Weight$/).press("Enter");
@@ -155,7 +156,7 @@ test("keyboard: Enter moves on, Esc steps back and keeps the input", async ({ pa
 
 test("login page remembers the username, never the password", async ({ page }) => {
   await page.goto("/office/users");
-  await page.getByRole("radio", { name: "English" }).click();
+  await setInterfaceLanguage(page, "English");
   await expect(page).toHaveURL(/\/login\?next=%2Foffice%2Fusers/);
   await page.getByLabel("Username", { exact: true }).fill("admin");
   await page.getByLabel("Password", { exact: true }).fill("dev-admin-password");
@@ -173,7 +174,7 @@ test("login page remembers the username, never the password", async ({ page }) =
 
 test("protocol office: a new protocol starts as a draft copied from a template", async ({ page }) => {
   await page.goto("/login?next=/office");
-  await page.getByRole("radio", { name: "English" }).click();
+  await setInterfaceLanguage(page, "English");
   await page.getByLabel("Username", { exact: true }).fill("editor2");
   await page.getByLabel("Password", { exact: true }).fill("dev-editor2-password");
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -186,4 +187,30 @@ test("protocol office: a new protocol starts as a draft copied from a template",
   await expect(page.getByRole("heading", { name: /Adrenalin test protocol · version 1/ })).toBeVisible();
   await expect(page.getByText("Draft", { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/of \d+ pass/)).toBeVisible();
+});
+
+test("Portuguese preview persists and decimal comma and dot send the same dose", async ({ page }) => {
+  await page.goto("/calculate");
+  await setInterfaceLanguage(page, "Português (prévia)");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
+  await expect(page.getByText("Os protocolos são fornecidos por cada hospital.")).toBeVisible();
+  await page.getByRole("radio", { name: "Midazolam (fictitious)" }).click();
+  await page.getByLabel("Peso", { exact: true }).fill("2");
+  await page.getByRole("button", { name: "Continuar" }).click();
+  const protocol = page.locator("[data-slot=item]").filter({ has: page.getByText("Midazolam 1 mg/ml", { exact: true }) });
+  await protocol.getByRole("button", { name: "Usar esta versão" }).click();
+  const values = [];
+  const rates = [];
+  for (const typed of ["0,5", "0.5"]) {
+    const dose = page.getByLabel("Dose", { exact: true });
+    await dose.fill("");
+    const reply = page.waitForResponse("**/api/calculations");
+    await dose.fill(typed);
+    const response = await reply;
+    values.push(response.request().postDataJSON().dose.value);
+    rates.push((await response.json()).exact_rate.value);
+  }
+  expect(values).toEqual(["0.5", "0.5"]);
+  expect(rates[0]).toEqual(rates[1]);
 });

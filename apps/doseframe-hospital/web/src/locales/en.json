@@ -1,4 +1,5 @@
 {
+  "common": { "protocols_from_clinic": "Protocols are provided by each hospital." },
   "demo_banner": "Demo – not for clinical use. Fictitious data only.",
   "footer": "Doseframe is a study project and not a medical device. It does not choose a therapy, does not control a pump, and stores nothing about a patient.",
   "language": "Language",

@@ -1,4 +1,5 @@
 {
+  "common": { "protocols_from_clinic": "Die Protokolle stammen vom jeweiligen Krankenhaus." },
   "demo_banner": "Demo – nicht für die klinische Anwendung. Nur fiktive Daten.",
   "footer": "Doseframe ist ein Studienprojekt und kein Medizinprodukt. Es wählt keine Therapie, steuert keine Pumpe und speichert nichts über Patientinnen und Patienten.",
   "language": "Sprache",

@@ -6,7 +6,7 @@ import { SessionProvider } from "@/components/session";
 import { Toaster } from "@/components/ui/sonner";
 import type { CalculationOk, Quantity } from "@/lib/api";
 import i18n from "@/lib/i18n";
-import type { Locale } from "@/lib/numbers";
+import { isLocale, type Locale } from "@/lib/numbers";
 
 /** The confirmed protocol version, the weight it was chosen for, and which panel follows. */
 export type CaseRoute = { versionId: string; weight: Quantity; workflow: "infusion" | "single_dose" };
@@ -34,7 +34,7 @@ const LANGUAGE_KEY = "doseframe.language"; // an interface preference, not case 
 
 export function useLocale(): Locale {
   const { i18n: instance } = useTranslation();
-  return instance.language === "en" ? "en" : "de";
+  return isLocale(instance.language) ? instance.language : "de";
 }
 
 export function setLanguage(locale: Locale): void {
@@ -54,7 +54,7 @@ export function Providers({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(LANGUAGE_KEY);
-      if (saved === "en" || saved === "de") void i18n.changeLanguage(saved);
+      if (isLocale(saved)) void i18n.changeLanguage(saved);
     } catch {
       // ignore
     }

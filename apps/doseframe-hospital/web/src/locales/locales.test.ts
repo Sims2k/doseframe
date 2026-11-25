@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { HINTS } from "../lib/hints";
 import de from "./de.json";
 import en from "./en.json";
+import ptBR from "./pt-BR.json";
 
 /** Translation check (spec Section 12): both languages have every key the interface uses. */
 function keys(obj: object, prefix = ""): string[] {
@@ -21,8 +22,9 @@ function sources(dir: string): string[] {
 }
 
 describe("translations", () => {
-  it("English and German have the same keys", () => {
+  it("the three languages have the same keys", () => {
     expect(keys(de).sort()).toEqual(keys(en).sort());
+    expect(keys(ptBR).sort()).toEqual(keys(en).sort());
   });
 
   it("every literal key used in the code exists", () => {
@@ -36,7 +38,7 @@ describe("translations", () => {
 
   it("every hint topic has a title and a body", () => {
     const wanted = HINTS.flatMap((topic) => [`hints.${topic}.title`, `hints.${topic}.body`]);
-    for (const [language, locale] of [["en", en], ["de", de]] as const) {
+    for (const [language, locale] of [["en", en], ["de", de], ["pt-BR", ptBR]] as const) {
       const all = new Set(keys(locale));
       expect({ language, missing: wanted.filter((k) => !all.has(k)) }).toEqual({ language, missing: [] });
     }

@@ -1,0 +1,672 @@
+{
+  "common": {
+    "protocols_from_clinic": "Os protocolos são fornecidos por cada hospital."
+  },
+  "demo_banner": "Demonstração – uso clínico proibido. Somente dados fictícios.",
+  "footer": "Doseframe é um projeto de estudo e não é um dispositivo médico. Não escolhe tratamentos, não controla a bomba e não armazena dados de pacientes.",
+  "language": "Idioma",
+  "nav": {
+    "label": "Navegação principal",
+    "calculate": "Preparar bomba de seringa",
+    "check": "Verificar infusão em andamento",
+    "cross_check": "Checagem independente",
+    "office": "Gestão de protocolos",
+    "open": "Abrir o menu"
+  },
+  "units": {
+    "more": "Mais unidades",
+    "protocol_unit": "unidade do protocolo",
+    "choose": "Unidade: {{unit}}"
+  },
+  "home": {
+    "title": "Cálculo para bomba de seringa",
+    "lead": "Calcule o preparo da seringa e a taxa de infusão a partir da dose prescrita, com as etapas e unidades visíveis. Confira também a dose administrada por uma bomba em funcionamento.",
+    "calculate_title": "Preparar nova seringa",
+    "calculate_text": "Escolha o protocolo pelo peso, digite a dose prescrita e veja o preparo e a taxa de infusão calculada.",
+    "check_title": "Verificar infusão em andamento",
+    "check_text": "Digite os dados da seringa e a taxa lida na bomba para conferir a dose administrada.",
+    "limits": "A ferramenta usa somente versões aprovadas e publicadas. Se o cálculo for bloqueado, consulte o procedimento alternativo indicado.",
+    "office_link": "Gestão de protocolos (acesso com login)",
+    "start": "Iniciar"
+  },
+  "medication": "Medicamento",
+  "weight": "Peso",
+  "concentration": "Concentração",
+  "version_short": "versão {{number}}",
+  "fictitious": "Dados fictícios de teste",
+  "single_dose": "Dose por administração",
+  "review_overdue": "revisão atrasada",
+  "review_in_progress": "Protocolo em revisão. Consulte o médico responsável.",
+  "review_in_progress_short": "Protocolo em revisão",
+  "notes": "Notas aprovadas",
+  "optional": "opcional",
+  "new_calculation": "Novo cálculo",
+  "loading": "Carregando",
+  "close": "Fechar",
+  "ward": {
+    "title": "Acesso da unidade",
+    "description": "A unidade usa um código compartilhado para acessar a calculadora. Digite o código uma vez neste dispositivo.",
+    "code": "Código da unidade",
+    "unlock": "Desbloquear"
+  },
+  "severity": {
+    "info": "Nota",
+    "warn": "Atenção",
+    "block": "Bloqueado"
+  },
+  "scheme": {
+    "standard_concentration": "Concentração padrão",
+    "individual_preparation": "Preparo individualizado",
+    "two_step_preparation": "Preparo em duas etapas (solução intermediária)"
+  },
+  "input": {
+    "empty": "Digite um valor.",
+    "not_a_number": "Digite um número usando algarismos e vírgula ou ponto decimal.",
+    "ambiguous": "Ambíguo: poderia ser lido como um separador de milhares. Escreva 1000 ou 1,0.",
+    "leading_zero": "Por favor, escreva um zero inicial, por exemplo 0,05.",
+    "negative": "Valores negativos não são possíveis."
+  },
+  "picker": {
+    "text": "A lista mostra apenas versões publicadas que abrangem o peso informado. Confirme a versão para continuar.",
+    "find": "Continuar",
+    "none": "Nenhum protocolo publicado abrange esse peso. Siga o procedimento alternativo.",
+    "confirm": "Usar esta versão"
+  },
+  "calculate": {
+    "dose": "Dose prescrita",
+    "heading_0": "Medicamento e peso",
+    "heading_1": "Qual protocolo usar?",
+    "heading_2": "Preparar nova seringa",
+    "heading_single_dose": "Dose por administração (dose diária fracionada)"
+  },
+  "prepare": {
+    "setting_steps": "Ajustes possíveis na bomba: escolha um",
+    "weight": "Peso",
+    "dose": "Dose",
+    "usual": "habitual: {{range}}",
+    "stock": "Solução-mãe",
+    "setting": "Ajuste da bomba",
+    "setting_hint": "Opcional. Veja a dose administrada nesse ajuste. A dose prescrita permanece a mesma.",
+    "rate": "Taxa de infusão",
+    "for": "para {{dose}} · {{weight}}",
+    "preparation": "Preparo",
+    "product": "Produto",
+    "amount": "Quantidade",
+    "draw": "Aspirar",
+    "diluent": "Diluente",
+    "new_preparation": "Novo preparo",
+    "in_usual_range": "dentro do intervalo habitual do protocolo para {{weight}}",
+    "dose_at_setting": "Dose administrada nesse ajuste",
+    "previous": "resultado anterior",
+    "calculating": "Calculando",
+    "no_current": "Nenhum resultado atual",
+    "not_checked": "A idade e a idade gestacional não são verificadas.",
+    "trace": "Protocolo {{name}} · versão {{number}}",
+    "device": "Perfil da bomba",
+    "cross_check": "Checagem independente",
+    "single_dose_pending": "Esta tela ainda não está disponível para protocolos de dose por administração. Siga o procedimento alternativo."
+  },
+  "result": {
+    "blocked_title": "Cálculo bloqueado. Confira os dados.",
+    "exact_rate": "Taxa de infusão exata",
+    "suggested": "Ajuste sugerido (regra de arredondamento aprovada)",
+    "setting": "Ajuste da bomba",
+    "dose_at_setting": "Dose nesse ajuste",
+    "deviation": "Desvio",
+    "disclaimer": "O resultado é um valor calculado. Faça a checagem independente conforme o procedimento da unidade.",
+    "syringe": "Preparar a seringa",
+    "pump": "Taxa de infusão calculada",
+    "for": "Para",
+    "path_title": "Como foi calculado",
+    "details_title": "Detalhes",
+    "copy": "Copiar",
+    "copied": "Resultado copiado para checagem independente.",
+    "print": "Imprimir",
+    "copy_failed": "A cópia não é permitida neste navegador."
+  },
+  "preparation": {
+    "dilute": "Preparar com {{substance}}",
+    "drug_amount": "Quantidade de princípio ativo",
+    "final_volume": "Volume final",
+    "final_concentration": "Concentração final",
+    "stock": "Solução-mãe",
+    "shelf_life": "Prazo de validade",
+    "draw_from": "de {{substance}}",
+    "fill_up_to": "Complete com {{substance}} até"
+  },
+  "findings_single": {
+    "delivered_dose_above_limit": "A dose diária administrada {{value}} está acima do limite {{limit}}. Verifique agora a dose e a seringa."
+  },
+  "single": {
+    "choices": "Quantidades aspiráveis: escolha uma",
+    "exact_amount": "Quantidade exata: {{amount}}",
+    "chosen_by": "Escolhido por (iniciais)",
+    "option": "Opção {{number}}",
+    "daily_dose": "Dose diária",
+    "per_administration": "Dose por administração",
+    "exact": "{{exact}} ({{deviation}})",
+    "draw": "Aspirar {{volume}} de {{stock}}",
+    "doses_per_day": "Administrações por dia: {{count}}"
+  },
+  "path": {
+    "administrations": "administração"
+  },
+  "steps": {
+    "daily_amount": "Quantidade por dia",
+    "per_administration": "por administração",
+    "dose_for_weight": "Dose para este peso",
+    "per_hour": "Conversão para horas",
+    "to_volume": "Converter quantidade de princípio ativo em volume",
+    "to_time_unit": "Converter a unidade de tempo",
+    "to_amount_unit": "Converter a unidade da quantidade de princípio ativo",
+    "to_amount": "Quantidade de princípio ativo por hora",
+    "per_weight": "Por quilograma de peso corporal",
+    "to_dose_unit": "Na unidade prescrita",
+    "drug_amount": "Quantidade do fármaco na seringa",
+    "stock_volume": "Volume de solução-mãe",
+    "final_concentration": "Concentração final"
+  },
+  "check": {
+    "rate": "Taxa de infusão na bomba",
+    "prescribed": "Dose prescrita",
+    "label_amount": "Quantidade de princípio ativo no rótulo",
+    "label_volume": "Volume final no rótulo",
+    "label_hint": "Se a seringa foi preparada conforme o protocolo, os campos podem ficar em branco.",
+    "label_locked": "Rótulo da seringa",
+    "label_protocol": "Concentração do protocolo",
+    "label_next": "Continuar",
+    "running_for": "Tempo em infusão",
+    "infused": "aprox. {{volume}} (com taxa constante)",
+    "infused_drug": "contendo aprox. {{amount}} de princípio ativo",
+    "delivered": "Dose administrada (calculada)",
+    "compared": "Em comparação com",
+    "concentration_used": "Concentração usada",
+    "source_label": "do rótulo",
+    "source_protocol": "do protocolo",
+    "protocol_concentration": "Concentração do protocolo para este peso",
+    "prepared_for": "Seringa preparada para:",
+    "label_title": "Valores do rótulo da seringa",
+    "heading_0": "Qual medicamento conferir?",
+    "heading_1": "Que protocolo?",
+    "heading_2": "O que consta no rótulo?",
+    "heading_3": "Verificar infusão em andamento"
+  },
+  "cross": {
+    "intended": "Ajuste pretendido",
+    "no_setting": "Nenhum ajuste confirmado",
+    "intended_deviation": "Desvio da dose no ajuste pretendido",
+    "read_vs_intended": "Taxa lida menos o ajuste pretendido",
+    "read_vs_calculated": "Taxa lida menos a taxa calculada",
+    "same_setting": "A taxa lida corresponde ao ajuste pretendido.",
+    "different_setting": "A taxa lida difere do ajuste pretendido.",
+    "title": "Checagem independente",
+    "empty": "Nenhum cálculo nesta janela. Calcule primeiro. Ao recarregar a página, os dados do caso são apagados.",
+    "values": "Dados para conferir",
+    "values_text": "Compare cada linha com a prescrição, o frasco e a seringa.",
+    "protocol": "Protocolo",
+    "stock": "Solução-mãe",
+    "second_title": "Segunda pessoa: leia a taxa diretamente na bomba",
+    "second_text": "Leia a taxa diretamente na bomba e digite o valor para comparar.",
+    "read_rate": "Taxa lida na bomba",
+    "compare": "Comparar",
+    "same": "A taxa lida corresponde à calculada.",
+    "different": "A taxa lida difere da calculada.",
+    "expected": "Ajuste esperado:",
+    "not_stored": "Registre a checagem conforme o procedimento da unidade."
+  },
+  "unavailable": {
+    "title": "Não é possível calcular",
+    "withdrawn": "Esta versão do protocolo foi retirada.",
+    "superseded": "Uma versão mais recente deste protocolo está em vigor. Por favor, escolha o protocolo novamente.",
+    "not_published": "Esta versão não é publicada.",
+    "not_found": "Esta versão do protocolo não existe.",
+    "storage_unavailable": "O estado do protocolo não pode ser confirmado neste momento.",
+    "since": "Desde {{since}}",
+    "fallback": "Procedimento alternativo",
+    "no_numbers": "Nenhum número é mostrado, então nenhuma taxa errada pode ser definida."
+  },
+  "errors": {
+    "generic": "Por favor, tente de novo ou use o procedimento de retirada.",
+    "network": "O servidor não pode ser alcançado. Use o procedimento de alternativo, por exemplo, a tabela de papel.",
+    "login_failed": "Nome de usuário ou senha está errado.",
+    "ward_code_wrong": "O código da unidade está errado.",
+    "too_many_attempts": "Muitas tentativas falhadas. Por favor, tente novamente em 15 minutos.",
+    "ward_locked": "Esta ala precisa do código de acesso.",
+    "not_signed_in": "Por favor, assina.",
+    "session_expired": "A sessão terminou. Por favor, assine novamente.",
+    "permission_denied": "Sua conta não tem o papel que isso precisa.",
+    "not_found": "Isto não pôde ser encontrado. Pode ter sido removido.",
+    "guard_failed": "Este passo ainda não é possível. As razões estão listadas abaixo.",
+    "changed_meanwhile": "Outra pessoa mudou esta versão. Recarregue e tente novamente.",
+    "not_allowed": "Isto não é permitido.",
+    "own_account": "Você não pode remover seu próprio acesso de administrador ou desativar-se.",
+    "invalid_content": "O conteúdo do protocolo não é completo ou não é válido.",
+    "invalid_account": "Os detalhes da conta não são válidos. Verifique o nome de usuário, a regra de senha e as funções.",
+    "storage_unavailable": "A base de dados não pode ser contactada. Por favor tente novamente mais tarde ou use o procedimento de recurso.",
+    "invalid_input": "Uma entrada não é válida.",
+    "invalid_request": "O pedido não é válido.",
+    "invalid_quantity": "Um valor tem uma unidade que não é permitida aqui.",
+    "internal_error": "Ocorreu um erro inesperado no servidor. Por favor, use o procedimento de recurso."
+  },
+  "findings": {
+    "dose_unit_mismatch": "A dose foi inserida em {{entered}}, o protocolo espera {{expected}}. Verifique a unidade de tempo e a unidade de massa da prescrição.",
+    "unit_role": "Um valor tem uma unidade que não se encaixa aqui.",
+    "incompatible_unit": "As unidades não se encaixam, por exemplo IU e mg.",
+    "invalid_input": "Uma entrada não é válida.",
+    "not_positive": "Os valores devem ser superiores a zero.",
+    "overdraw": "O volume desenhado seria maior do que o volume final. Verifique a força do fármaco e o peso.",
+    "unknown_stock": "Esta solução de reserva não é aprovada para o protocolo.",
+    "stock_does_not_match": "A solução de estoque não se encaixa na unidade de princípio ativos.",
+    "weight_out_of_scope": "{{weight}} está fora do alcance deste protocolo {{scope}}. Escolha o protocolo correspondente.",
+    "dose_above_limit": "A dose {{value}} está acima do limite {{limit}}. Verifique a prescrição, especialmente a unidade de tempo.",
+    "dose_below_limit": "A dose de {{value}} está abaixo do limite de {{limit}}.",
+    "delivered_dose_above_limit": "A dose administrada {{value}} está acima do limite {{limit}}. Verifique agora a bomba e a seringa.",
+    "delivered_dose_below_limit": "A dose administrada {{value}} está abaixo do limite {{limit}}.",
+    "rate_above_limit": "A taxa {{value}} está acima do limite {{limit}}.",
+    "rate_below_limit": "A taxa {{value}} está abaixo do limite {{limit}}.",
+    "setting_above_limit": "A configuração {{value}} está acima do limite {{limit}}.",
+    "setting_below_limit": "A configuração {{value}} está abaixo do limite {{limit}}.",
+    "withdrawal_volume_above_limit": "O volume desenhado {{value}} está acima do limite {{limit}}.",
+    "withdrawal_volume_below_limit": "O volume desenhado {{value}} está abaixo do mínimo {{limit}}; não pode ser medido de forma confiável.",
+    "limit_unit_mismatch": "Um limite do protocolo não se encaixa nesta unidade. O protocolo precisa ser corrigido.",
+    "device_not_on_file": "Nenhum perfil da bomba está no arquivo: a adequação da bomba não foi verificada.",
+    "setting_not_settable": "A bomba não pode ser ajustada para {{value}}.",
+    "setting_not_a_step": "{{value}} está entre duas etapas da bomba ({{step}}).",
+    "rate_outside_approved_range": "A taxa {{value}} está fora da gama aprovada de {{device}}.",
+    "setting_outside_approved_range": "A configuração {{value}} está fora da gama aprovada de {{device}}.",
+    "rate_below_low_rate_threshold": "A taxa {{value}} está abaixo de {{threshold}}. A entrega de taxas muito baixas é menos confiável; verifique suporte e linha.",
+    "setting_below_low_rate_threshold": "A configuração {{value}} está abaixo de {{threshold}}.",
+    "review_overdue": "A data de revisão {{review_due}} passou. O médico aprovador foi lembrado.",
+    "unknown_rounding_policy": "O protocolo nomeia uma regra de arredondamento que não está disponível.",
+    "not_drawable": "A dose é demasiado pequena para ser elaborada com precisão. Por favor utilize o procedimento de recurso.",
+    "below_syringe_minimum": "{{value}} é menos do que a seringa pode definir ({{minimum}}). Por favor, utilize o procedimento alternativo.",
+    "above_syringe_capacity": "{{value}} não se encaixa na seringa ({{capacity}}). Verifique por favor a dose e o peso.",
+    "rounding_deviation_high": "O arredondamento altera a dose por {{deviation_pct}} % (limite {{maximum}} %). Verifique se esta quantidade deve ser administrada.",
+    "rounding_deviation_missing": "Os nomes do protocolo não têm desvio de arredondamento máximo. O protocolo deve ser corrigido.",
+    "rounding_deviation_invalid": "O desvio máximo de arredondamento do protocolo ({{maximum}}) é inválido. O protocolo deve ser corrigido.",
+    "syringe_profile_missing": "Sem perfil da seringa no ficheiro: a dose não pode ser arredondada. Por favor, utilize o procedimento de recuperação.",
+    "syringe_profile_incomplete": "O perfil da seringa {{device}} está incompleto (falta de passo e capacidade em ml). Por favor, utilize o procedimento de recuperação.",
+    "device_profile_in_use": "Este perfil do dispositivo é usado por um protocolo aprovado. Crie um novo perfil e aprove uma nova versão do protocolo para alterar as configurações do dispositivo.",
+    "suggestion_unavailable": "Nenhuma configuração da bomba é sugerida porque arredondamento violaria um protocolo ou limite do dispositivo. Verifique as configurações de preparação e bomba.",
+    "rounding_unavailable": "Não está disponível nenhum arredondamento para este protocolo. Por favor, use o procedimento de procedimento alternativo.",
+    "no_stock_solution": "Os nomes do protocolo não são uma solução de stock aprovada. Por favor, use o procedimento de recurso.",
+    "label_incomplete": "Digite a quantidade de princípio ativo e o volume final do rótulo, ou nenhum deles.",
+    "label_concentration_differs": "O rótulo dá {{label}}, o protocolo {{protocol}}. Verifique a seringa: é a preparação certa?",
+    "prepared_for_other_weight": "Esta seringa foi preparada para {{implied_weight}}; o paciente agora pesa {{weight}}. A dose é calculada com o rótulo.",
+    "missing_field": "Um campo obrigatório está vazio.",
+    "duplicate_stock": "Duas soluções de ações têm o mesmo nome.",
+    "two_step_single_stock": "Uma preparação de dois passos nomeia exatamente um produto.",
+    "dose_unit_does_not_match_stock": "A unidade de dose não se encaixa na solução-mãe.",
+    "invalid_weight_scope": "O intervalo de peso não é válido.",
+    "limit_without_justification": "Cada limite precisa de uma justificação escrita.",
+    "limit_severity": "Um limite adverte ou bloqueia.",
+    "limit_without_bound": "Um limite precisa de um limite inferior ou superior.",
+    "limit_bounds_reversed": "O limite inferior de um limite está acima do limite superior.",
+    "no_reference_case": "É necessário, pelo menos, um caso de referência.",
+    "reference_case_units": "Um caso de referência usa unidades que não se encaixam no protocolo.",
+    "reference_case_out_of_scope": "Um caso de referência encontra-se fora da faixa de peso.",
+    "reference_case_failed": "Caso de referência {{case}}: esperado {{expected}}, calculado {{computed}}.",
+    "unknown_scheme": "Um esquema de preparação desconhecido.",
+    "invalid_content": "O conteúdo do protocolo não é completo ou não é válido.",
+    "title": "Resultados",
+    "justification": "Justificação: {{text}}",
+    "weight_unit_not_kg": "Um peso no protocolo deve ser armazenado em kg (caso de referência {{case}}).",
+    "weight_scope_open": "A faixa de peso precisa de um limite inferior e superior.",
+    "reference_case_direction": "Caso de referência {{case}}: a direção não se encaixa neste protocolo.",
+    "reference_case_volume_missing": "Caso de referência {{case}}: falta o volume esperado.",
+    "usual_range_missing": "O protocolo necessita exatamente de um limite de dose de aviso com um limite inferior e superior (o intervalo habitual).",
+    "dose_upper_block_missing": "O protocolo necessita de um limite de dose de bloqueio com ligação superior.",
+    "usual_range_outside_limits": "O alcance habitual fica fora do limite de bloqueio.",
+    "usual_unit_invalid": "No máximo três unidades habituais, e devem ajustar-se à unidade de dose."
+  },
+  "office": {
+    "test_server": "Servidor de teste: protocolos, contas e histórico podem ser reiniciados por uma atualização.",
+    "protocols": "Protocolos",
+    "users": "Contas",
+    "username": "Nome de usuário",
+    "password": "Senha",
+    "login": "Iniciar sessão",
+    "logout": "Sair",
+    "overdue_title": "Data de revisão passada – por favor, reveja:",
+    "review_due": "revisão devida",
+    "author": "Autor",
+    "reviewer": "Revisor",
+    "effective_from": "Válido de",
+    "based_on": "baseado em",
+    "lifecycle": "Ciclo de vida",
+    "derive": "Iniciar uma mudança",
+    "derive_hint": "A versão publicada é copiada para um novo rascunho; a versão publicada em si nunca é editada.",
+    "changes": "O que mudou",
+    "reason": "Motivo da alteração",
+    "field": "Campo",
+    "before": "Antes",
+    "after": "Após",
+    "reference_cases_text": "Foram trabalhados exemplos com resultados conhecidos, recalculados com esses valores.",
+    "computed": "Calculado",
+    "passed": "passado",
+    "failed": "falhou",
+    "edit": "Editar rascunho",
+    "content": "Conteúdo",
+    "edit_hint": "Campos alterados são destacados. Os casos de referência são recalculados enquanto você digita.",
+    "save": "Salvar rascunho",
+    "submit": "Submeter para revisão",
+    "saved": "Rascunho salvo.",
+    "submitted": "Submetido para revisão.",
+    "review": "Revisão",
+    "review_hint": "Uma pessoa diferente com o papel de aprovação revê e aprova.",
+    "approve": "Aprovar",
+    "approved": "Aprovado.",
+    "reject": "Rejeitar",
+    "reject_reason": "Justificação da rejeição",
+    "rejected": "Mandado de volta para o autor.",
+    "withdraw": "Retirar a versão",
+    "withdraw_hint": "Faz efeito imediatamente, também em telas abertas. Equipe clínica, em seguida, ver o procedimento alternativo em vez de números.",
+    "withdrawn": "Versão retirada.",
+    "fallback": "Recuo",
+    "history": "Histórico",
+    "clear": "Remover valor",
+    "set": "Definir",
+    "add": "Adicionar",
+    "remove": "Remover",
+    "admin_only": "Apenas administradores gerenciam contas.",
+    "users_hint": "A administração da conta não concede nenhum direito sobre o conteúdo médico.",
+    "display_name": "Nome",
+    "roles": "Funções",
+    "active": "Activo",
+    "new_user": "Nova conta",
+    "create_user": "Criar conta",
+    "why": {
+      "not_author": "Você não escreveu esta mudança",
+      "approver_role": "Você tem o papel de aprovador",
+      "complete": "Todos os campos obrigatórios são completos e consistentes",
+      "cases_pass": "Todos os casos de referência dão o seu resultado esperado"
+    },
+    "tab": {
+      "review": "Reavaliar",
+      "drafts": "Rascunhos",
+      "active": "Em uso",
+      "all": "Tudo"
+    },
+    "tab_empty": {
+      "review": "Nenhuma versão está à espera de revisão.",
+      "drafts": "Nenhum rascunho está sendo escrito.",
+      "active": "Nenhuma versão é publicada ou agendada.",
+      "all": "Ainda não existem versões do protocolo."
+    },
+    "nothing_here": "Nada aqui.",
+    "user_updated": "{{name}} actualizado.",
+    "user_created": "Conta para o {{name}} criado.",
+    "new_user_hint": "A pessoa entra com este nome de usuário e senha.",
+    "no_protocol_role_title": "Sem papel de protocolo",
+    "no_protocol_role": "Esta conta gerencia apenas contas. A edição e aprovação de protocolos precisa do papel de editor ou aprovador, que um administrador pode conceder.",
+    "you": "Você.",
+    "user_activated": "{{name}} pode iniciar sessão novamente.",
+    "user_deactivated": "{{name}} não pode mais entrar.",
+    "active_hint": "Uma conta inativa não pode entrar; seu nome permanece no histórico das versões em que trabalhou. Você não pode desativar sua própria conta.",
+    "password_rule": "Pelo menos 10 caracteres.",
+    "role_text": {
+      "editor": "Escreve rascunhos e submete-os para revisão.",
+      "approver": "Revisões e aprova alterações escritas por outros.",
+      "admin": "Gerencia contas; não há direitos sobre o conteúdo médico."
+    },
+    "more_actions": "Mais acções",
+    "previous_version": "Versão anterior",
+    "ready_to_submit": "Completo, todos os casos de referência passam",
+    "not_ready": "Ainda não está pronto para enviar: ver os casos de referência",
+    "unsaved": "Alterações não salvas",
+    "reject_text": "O rascunho volta para o seu autor com a sua razão.",
+    "fallback_text": "O que os funcionários devem fazer em vez disso, por exemplo, a tabela de papel.",
+    "cancel": "Cancelar",
+    "no_changes": "Sem alterações ainda",
+    "no_changes_text": "Este rascunho ainda corresponde à versão em que se baseia.",
+    "new_protocol": "Novo protocolo",
+    "new_protocol_text": "Um novo protocolo começa como um rascunho copiado de um existente. Adapte os valores e os casos de referência e, em seguida, submeta-o para revisão.",
+    "create_draft": "Criar rascunho",
+    "choose": "Escolher...",
+    "new_medication": "Nova medicação...",
+    "medication_name": "Nome do medicamento",
+    "active_ingredient": "Ingrediente ativo",
+    "protocol_name": "Nome do protocolo",
+    "protocol_name_text": "Como o pessoal o verá, por exemplo, \"Adrenalina < 10 kg\".",
+    "template": "Iniciar de",
+    "template_text": "Todos os valores são copiados para o rascunho; nada é publicado até ser aprovado.",
+    "protocol_created": "Rascunho para {{name}} criado.",
+    "save_short": "Gravar",
+    "submit_short": "Enviar"
+  },
+  "states": {
+    "draft": "Rascunho",
+    "in_review": "Em reexame",
+    "approved": "Aprovado",
+    "published": "Publicado",
+    "superseded": "Superado",
+    "withdrawn": "Retirado"
+  },
+  "events": {
+    "created": "Criado",
+    "derived": "Derivado da versão publicada",
+    "edited": "Editada",
+    "submitted": "Apresentado",
+    "rejected": "Rejeitado",
+    "approved": "Aprovado",
+    "published": "Publicado",
+    "superseded": "Superado",
+    "withdrawn": "Retirado"
+  },
+  "roles": {
+    "editor": "editor",
+    "approver": "aprovador",
+    "admin": "administrador"
+  },
+  "fields": {
+    "weight_scope": "Intervalo de peso",
+    "lower": "Limite inferior (incluído)",
+    "upper": "Limite superior (excluído)",
+    "dose_unit": "Unidade de dose",
+    "scheme": "Preparação",
+    "final_volume": "Volume final",
+    "diluent": "Diluente",
+    "stock_solutions": "Soluções-mãe",
+    "label": "Nome",
+    "strength": "Dosagem",
+    "concentration_unit": "Exibe a unidade de concentração",
+    "drug_amount": "Quantidade de princípio ativos",
+    "preparation_factor": "Fator de preparação",
+    "reference_rate": "Taxa de referência",
+    "dilution_product_volume": "Existência: volume de produto",
+    "dilution_diluent_volume": "Existência: volume de diluente",
+    "intermediate_diluent": "Unidade populacional: diluente",
+    "shelf_life_note": "Prazo de validade (texto)",
+    "reference_cases": "Processos de referência",
+    "direction": "Direcção",
+    "input": "Entrada",
+    "expected": "Resultado esperado",
+    "weight": "Peso",
+    "review_due": "Data de revisão",
+    "limits": "Limites",
+    "target": "Aplica-se a",
+    "severity": "Severidade (2 aviso, 3 bloco)",
+    "justification": "Justificação",
+    "rounding_policy_key": "Regra de arredondamento",
+    "device_profile_id": "Perfil da bomba",
+    "notes": "Notas",
+    "source": "Origem",
+    "fictitious": "Dados fictícios",
+    "value": "valor",
+    "unit": "unidade",
+    "usual_dose_units": "Unidades habituais",
+    "max_rounding_deviation_pct": "Desvio máximo de arredondamento (%)",
+    "doses_per_day": "Dose por dia",
+    "stock_label": "Solução-mãe",
+    "expected_volume": "Volume previsto"
+  },
+  "flow": {
+    "patient": "Paciente",
+    "protocol": "Protocolo",
+    "prepare": "Preparar",
+    "pump": "Bomba",
+    "label": "Legenda",
+    "result": "Resultado",
+    "change": "Alterar",
+    "steps": "Passos",
+    "keys_next": "continuar",
+    "keys_back": "Recuar"
+  },
+  "demo_banner_short": "Demonstração – uso clínico proibido.",
+  "hints": {
+    "open": "Explique: {{topic}}",
+    "weight": {
+      "title": "Por que o peso importa?",
+      "body": "Os protocolos são escritos para intervalos de peso. O peso decide quais versões do protocolo se aplicam e, para doses baseadas no peso, entra no cálculo. Use o peso atualmente documentado."
+    },
+    "version": {
+      "title": "Versões do protocolo",
+      "body": "A ferramenta oferece apenas versões publicadas que abrangem o peso informado. Ao confirmar uma versão, os resultados ficam vinculados a ela."
+    },
+    "dose_unit": {
+      "title": "A unidade prescrita",
+      "body": "Digite a dose conforme prescrito e escolha a sua unidade à direita do campo. Se difere da unidade de protocolo, a linha abaixo mostra o mesmo valor na unidade de protocolo, como o servidor a converteu. Por favor, compare essa linha com a prescrição."
+    },
+    "stock": {
+      "title": "Solução-mãe",
+      "body": "A concentração na ampola ou no frasco determina o volume a aspirar. Selecione a solução-mãe disponível na unidade."
+    },
+    "pump_rate": {
+      "title": "Taxa de infusão calculada",
+      "body": "Taxa em ml/h calculada para administrar a dose prescrita com este preparo. O ajuste só é preenchido após uma escolha ou entrada manual."
+    },
+    "final_concentration": {
+      "title": "Concentração final",
+      "body": "Quanta princípio ativo cada mililitro da seringa acabada contém. Pertence ao rótulo, e a taxa de bomba é baseada nele."
+    },
+    "setting": {
+      "title": "Dose no ajuste da bomba",
+      "body": "Digite ou selecione o ajuste pretendido. A ferramenta mostra a dose correspondente e o desvio em relação à prescrição. A prescrição e o preparo permanecem iguais."
+    },
+    "deviation": {
+      "title": "Desvio",
+      "body": "A diferença entre a dose que um ajuste proporciona e a dose prescrita, em porcentagem. Um valor positivo significa mais medicamento do que prescrito."
+    },
+    "unit_block": {
+      "title": "Por que não há resultado",
+      "body": "A ferramenta para em vez de adivinhar quando um valor quebra as regras do protocolo ou tem a unidade errada. Corrija a entrada ou siga o procedimento de alternativo; um resultado bloqueado nunca mostra um número a usar."
+    },
+    "limits": {
+      "title": "Avisos",
+      "body": "Os avisos aparecem sem um clique. Eles não param você, mas cada um precisa de uma decisão consciente, por exemplo, uma taxa abaixo do que a bomba fornece de forma confiável."
+    },
+    "no_rounding": {
+      "title": "Arredondamento configurado no protocolo",
+      "body": "Arredondar a taxa altera a dose administrada. O protocolo pode aprovar uma regra de arredondamento. A taxa calculada e o ajuste da bomba são apresentados separadamente."
+    },
+    "cross_check": {
+      "title": "Checagem independente",
+      "body": "A segunda pessoa lê a taxa diretamente na bomba e digita o valor para comparar. A ferramenta não armazena os dados."
+    },
+    "running_rate": {
+      "title": "Infusão em andamento",
+      "body": "A dose administrada é calculada com a taxa lida na bomba e a concentração da seringa. Use os valores do rótulo para uma seringa preparada individualmente."
+    },
+    "lifecycle": {
+      "title": "Estado da versão",
+      "body": "Rascunho → Em revisão → Aprovado → Publicado → Substituído. A unidade usa apenas versões publicadas. Se uma versão for retirada, siga o procedimento alternativo indicado."
+    },
+    "four_eyes": {
+      "title": "Regra dos dupla checagem",
+      "body": "Uma mudança é aprovada por alguém que não seja o seu autor, que deve ter o papel de aprovador. O aplicativo impõe isso; o autor não pode contorná-lo."
+    },
+    "effective_from": {
+      "title": "Válido de",
+      "body": "A data em que a versão aprovada produz efeitos na unidade. Até então, a versão anterior permanece em uso; nessa data é substituída automaticamente."
+    },
+    "review_due": {
+      "title": "Data de revisão",
+      "body": "Cada versão publicada é revista regularmente. Após a data em que ela continua funcionando, mas aprovadores ver um lembrete e pessoal clínico uma nota."
+    },
+    "derive": {
+      "title": "Iniciando uma mudança",
+      "body": "As versões publicadas nunca são editadas. Uma mudança começa como uma cópia em um novo rascunho, passa por revisão e substitui a versão antiga apenas uma vez aprovada."
+    },
+    "reference_cases": {
+      "title": "Casos de referência",
+      "body": "São exemplos com resultados conhecidos. O rascunho pode ser enviado quando todos os casos reproduzirem o resultado esperado."
+    },
+    "withdraw": {
+      "title": "Retirar uma versão",
+      "body": "Para uma versão que não deve mais ser usada. Ela desaparece da unidade de uma vez, também em telas abertas, e a nota de reserva é mostrada em vez disso."
+    },
+    "roles": {
+      "title": "Funções",
+      "body": "A edição escreve rascunhos, a aprovação revê-os (nunca o próprio), a administração gerencia contas. Uma pessoa pode manter várias funções; a regra dos dupla checagem ainda se aplica."
+    },
+    "usual_range": {
+      "title": "O intervalo habitual",
+      "body": "O intervalo de doses que este protocolo normalmente usa. Uma dose fora não está errada por si só."
+    },
+    "unit_conversion": {
+      "title": "Conversão de unidades",
+      "body": "O servidor converte o valor que você digitou na unidade de protocolo. A linha abaixo mostra esse valor convertido, para que você possa compará-lo com a prescrição."
+    },
+    "infused_estimate": {
+      "title": "Estimativa do volume infundido",
+      "body": "Estima o volume e a quantidade de princípio ativo administrados desde o início, supondo taxa constante. Pausas ou mudanças de taxa alteram o valor real."
+    },
+    "single_dose": {
+      "title": "Dose por administração",
+      "body": "A ferramenta divide a dose diária pelo número de administrações e aplica a regra do protocolo. Para uma regra de escolha, confira as quantidades aspiráveis, os desvios e os avisos antes de escolher."
+    }
+  },
+  "login": {
+    "title": "Bem-vindo de volta.",
+    "description": "Assine no escritório de protocolo.",
+    "remember": "Lembre-se do meu nome de usuário neste dispositivo",
+    "show_password": "Mostrar a senha",
+    "hide_password": "Ocultar senha",
+    "no_login_needed": "Calcular à beira da cama não precisa de entrar.",
+    "to_calculator": "Ir para a calculadora"
+  },
+  "account": {
+    "menu": "Menu de conta para {{name}}"
+  },
+  "form": {
+    "scope": "Âmbito de aplicação",
+    "scope_text": "Quais pacientes esse protocolo cobre, e a unidade em que a dose é prescrita.",
+    "preparation": "Preparação",
+    "preparation_text": "Como se prepara a seringa.",
+    "limits_text": "Valores fora de um limite alertar ou bloquear, como definido aqui.",
+    "no_limits": "Sem limites estabelecidos.",
+    "pump": "Bomba e arredondamento",
+    "pump_text": "O perfil da bomba define o tamanho do passo e o aviso de baixa taxa.",
+    "notes": "Notas e fonte",
+    "notes_text": "Mostrado com o resultado; os documentos de origem de onde vêm os valores.",
+    "no_notes": "Sem notas.",
+    "changed": "alterado",
+    "yes": "Sim.",
+    "no": "Não",
+    "cases_passed": "{{passed}} da passagem de {{all}}",
+    "target": {
+      "dose": "Dose",
+      "rate": "Taxa",
+      "withdrawal_volume": "Volume obtido",
+      "setting": "Configuração da bomba"
+    },
+    "severity": {
+      "2": "Avisar",
+      "3": "Bloco"
+    },
+    "rounding": {
+      "none": "Sem arredondamento automático",
+      "nearest_pump_step": "Passo mais próximo da bomba",
+      "choose_step": "Oferecer as graduações vizinhas da seringa",
+      "nearest_step": "Passo mais próximo (sem passo mínimo)"
+    },
+    "direction": {
+      "dose_to_rate": "Dose → taxa",
+      "rate_to_dose": "Taxa → dose",
+      "daily_dose_to_administration": "Dose diária → dose única"
+    },
+    "label": {
+      "severity": "Quando excedido"
+    }
+  }
+}

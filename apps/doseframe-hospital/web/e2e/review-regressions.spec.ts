@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { startCalculation } from "./helpers";
+import { setInterfaceLanguage, startCalculation } from "./helpers";
 
 test("starting another case clears the saved countercheck", async ({ page }) => {
   await startCalculation(page, { weight: "2.4", protocol: "Adrenalin < 10 kg", dose: "0.02", language: "en" });
@@ -39,7 +39,7 @@ for (const { path, medication, protocol, single } of [
 ]) {
   test(`initial grams survive matching and the ${protocol} panel at ${path}`, async ({ page }) => {
     await page.goto(path);
-    await page.getByRole("radio", { name: "English" }).click();
+    await setInterfaceLanguage(page, "English");
     await page.getByRole("radio", { name: medication, exact: true }).click();
     await page.getByRole("button", { name: "Unit: kg", exact: true }).click();
     await page.getByRole("menuitemradio", { name: "g", exact: true }).click();

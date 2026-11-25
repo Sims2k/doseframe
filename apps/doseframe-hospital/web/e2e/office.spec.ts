@@ -1,3 +1,4 @@
+import { setInterfaceLanguage } from "./helpers";
 import { expect, type Page, test } from "@playwright/test";
 
 /** Single-dose fields in the protocol office, in German (the default) and once in English, through the real interface. */
@@ -73,7 +74,7 @@ test("usual-unit options follow the dose unit of the draft", async ({ page }) =>
 
 test("single-dose fields in English: labels, missing deviation, save and reload", async ({ page }) => {
   await page.goto("/login?next=/office");
-  await page.getByRole("radio", { name: "English" }).click();
+  await setInterfaceLanguage(page, "English");
   await page.getByLabel("Username", { exact: true }).fill("editor2");
   await page.getByLabel("Password", { exact: true }).fill("dev-editor2-password");
   await page.getByRole("button", { name: "Sign in" }).click();

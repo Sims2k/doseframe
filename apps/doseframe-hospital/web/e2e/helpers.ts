@@ -5,6 +5,11 @@ const APPROVER = { username: "approver", password: "dev-approver-password" };
 
 export type Language = "de" | "en";
 
+export async function setInterfaceLanguage(page: Page, label: string) {
+  await page.getByTestId("language-menu").click();
+  await page.getByRole("menuitemradio", { name: label, exact: true }).click();
+}
+
 /** The interface words the helpers click and fill, per language. */
 const WORDS = {
   de: {
@@ -52,7 +57,7 @@ async function chooseProtocol(
 ) {
   const w = WORDS[language];
   await page.goto(path);
-  await page.getByRole("radio", { name: w.switch }).click();
+  await setInterfaceLanguage(page, w.switch);
   await page.getByRole("radio", { name: medication }).click();
   await page.getByLabel(w.weight).fill(weight);
   await page.getByRole("button", { name: w.next }).click();

@@ -105,3 +105,9 @@ describe("localizeParams", () => {
     expect(localizeParams({ rate: "0.096 ml/h", limit: "2" }, "de")).toEqual({ rate: "0,096 ml/h", limit: "2" });
   });
 });
+
+it("Brazilian Portuguese accepts both decimal separators and displays a comma", () => {
+  expect(formatDecimal("0.5", "pt-BR")).toBe("0,5");
+  expect(parseDecimal("0,5")).toEqual(parseDecimal("0.5"));
+  expect(parseDecimal("1.000,5").ok).toBe(false);
+});
