@@ -141,7 +141,9 @@ function LabelStep({ match, initial, onNext }: { match: Match; initial: Label | 
     "/label-amount-conversions",
     enteredAmount && amountUnit !== stockUnit ? { amount: enteredAmount, target_unit: stockUnit } : null,
   );
-  const complete = !amountInvalid && !volumeInvalid && (amount === null) === (volume === null);
+  const needsLabel = match.requires_label_concentration === true;
+  const complete = !amountInvalid && !volumeInvalid
+    && (needsLabel ? amount !== null && volume !== null : (amount === null) === (volume === null));
   const text = (value: string | null | undefined) => (value ? formatDecimal(value, locale, 34) : "");
   return (
     <form
@@ -153,7 +155,7 @@ function LabelStep({ match, initial, onNext }: { match: Match; initial: Label | 
     >
       <div>
         <h2 className="text-lg font-medium">{t("check.label_title")}</h2>
-        <p className="text-sm text-muted-foreground">{t("check.label_hint")}</p>
+        <p className="text-sm text-muted-foreground">{t(needsLabel ? "check.label_required" : "check.label_hint")}</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <QuantityField

@@ -166,6 +166,7 @@
     "final_concentration": "Final concentration"
   },
   "check": {
+    "label_required": "Several approved concentrations are available. Enter the drug amount and final volume from the syringe label.",
     "rate": "Rate on the pump",
     "prescribed": "Prescribed dose",
     "label_amount": "Drug amount on the label",
@@ -501,6 +502,7 @@
     "expected_volume": "Expected volume"
   },
   "flow": {
+    "dose_cleared": "Dose cleared because the new protocol uses a different workflow or an incompatible unit.",
     "patient": "Patient",
     "protocol": "Protocol",
     "prepare": "Prepare",

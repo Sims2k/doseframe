@@ -57,6 +57,7 @@ export type UsualRange = { lower: Quantity; upper: Quantity };
 export type UnitOptions = { default: string; usual: string[]; more: string[] };
 
 export type Match = {
+  requires_label_concentration?: boolean;
   version: VersionRef;
   workflow: "infusion" | "single_dose";
   units: { dose: UnitOptions; weight: string[] };

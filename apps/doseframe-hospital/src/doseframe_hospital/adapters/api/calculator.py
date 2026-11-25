@@ -49,7 +49,16 @@ def protocol_matches(body: MatchIn, container: Container, response: Response) ->
     _no_store(response)
     weight = body.weight.to_quantity("weight", Role.WEIGHT)
     matches = container.match.execute(body.medication_id, weight)
-    return {"matches": [presenters.match(m) for m in matches], "request_id": body.request_id}
+    concentrations = [m.concentration for m in matches if m.concentration is not None]
+    requires_label = bool(concentrations) and any(
+        c != concentrations[0] for c in concentrations[1:]
+    )
+    return {
+        "matches": [
+            {**presenters.match(m), "requires_label_concentration": requires_label} for m in matches
+        ],
+        "request_id": body.request_id,
+    }
 
 
 @router.post("/calculations")

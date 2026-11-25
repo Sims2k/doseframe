@@ -167,6 +167,7 @@
     "final_concentration": "Concentração final"
   },
   "check": {
+    "label_required": "Há mais de uma concentração aprovada. Informe a quantidade de princípio ativo e o volume final do rótulo da seringa.",
     "rate": "Taxa de infusão na bomba",
     "prescribed": "Dose prescrita",
     "label_amount": "Quantidade de princípio ativo no rótulo",
@@ -501,6 +502,7 @@
     "expected_volume": "Volume previsto"
   },
   "flow": {
+    "dose_cleared": "A dose foi apagada porque o novo protocolo usa outro fluxo ou uma unidade incompatível.",
     "patient": "Paciente",
     "protocol": "Protocolo",
     "prepare": "Preparar",

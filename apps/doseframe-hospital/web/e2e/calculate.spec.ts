@@ -173,3 +173,21 @@ test("withdrawal between requests clears the numbers (AT-30)", async ({ page, re
   await expect(page.getByTestId("unavailable")).toBeVisible();
   await expect(page.getByTestId("rate")).toHaveCount(0);
 });
+
+test("switching midazolam strengths keeps the prescription and clears the pump setting", async ({ page }) => {
+  await startCalculation(page, {
+    medication: "Midazolam (fictitious)", weight: "2", protocol: "Midazolam 1 mg/ml", language: "en",
+  });
+  await page.getByRole("button", { name: "Unit: mg/kg/h" }).click();
+  await page.getByRole("menuitemradio", { name: "µg/kg/min", exact: true }).click();
+  await page.getByLabel("Dose", { exact: true }).fill("0.5");
+  await expect(page.getByTestId("rate")).toContainText("0.06");
+  await page.getByLabel("Pump setting", { exact: true }).fill("0.06");
+  await page.keyboard.press("Escape");
+  await page.locator("[data-slot=item]").filter({ hasText: "Midazolam 2 mg/ml" })
+    .getByRole("button", { name: "Use this version" }).click();
+  await expect(page.getByLabel("Dose", { exact: true })).toHaveValue("0.5");
+  await expect(page.getByRole("button", { name: "Unit: µg/kg/min" })).toBeVisible();
+  await expect(page.getByLabel("Pump setting", { exact: true })).toHaveValue("");
+  await expect(page.getByTestId("rate")).toContainText("0.03");
+});

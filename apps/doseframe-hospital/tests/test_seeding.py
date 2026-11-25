@@ -166,11 +166,11 @@ def test_an_old_seed_version_is_reset_and_reloaded(settings: Settings, clock: Fa
     old.engine.dispose()
     disposable = replace(settings, disposable_database=True)
     assert ensure_seed(DoseframeContainer.build(disposable, clock), disposable) == (
-        "loaded 7 fictitious protocols"
+        "loaded 10 fictitious protocols"
     )
     fresh = DoseframeContainer.build(disposable, clock)
     assert seed_mark(fresh) == expected_mark("dev")
-    assert len(fresh.repo.list_protocols()) == 7
+    assert len(fresh.repo.list_protocols()) == 10
 
 
 def test_an_old_seed_version_is_refused_when_not_disposable(

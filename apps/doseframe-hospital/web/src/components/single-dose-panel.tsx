@@ -59,7 +59,16 @@ type T = (key: string, options?: Record<string, string>) => string;
  * comes from the reply that belongs to the inputs on screen now; an earlier reply is shown only
  * while the new one is calculated, muted and never printed or copied (V2-20).
  */
-export function SingleDosePanel({ patient, match, onNew }: { patient: Patient; match: Match; onNew: () => void }) {
+export function SingleDosePanel({
+  patient, match, onNew, initialDose, onDose, onWeight,
+}: {
+  patient: Patient;
+  match: Match;
+  onNew: () => void;
+  initialDose: Quantity | null;
+  onDose: (dose: Quantity | null) => void;
+  onWeight: (weight: Quantity | null) => void;
+}) {
   const { t } = useTranslation();
   const locale = useLocale();
   const stockId = useId();
@@ -69,8 +78,8 @@ export function SingleDosePanel({ patient, match, onNew }: { patient: Patient; m
 
   const [weight, setWeight] = useState<string | null>(patient.weight.value);
   const [weightUnit, setWeightUnit] = useState(patient.weight.unit);
-  const [dose, setDose] = useState<string | null>(null);
-  const [doseUnit, setDoseUnit] = useState(match.units.dose.default);
+  const [dose, setDose] = useState<string | null>(initialDose?.value ?? null);
+  const [doseUnit, setDoseUnit] = useState(initialDose?.unit ?? match.units.dose.default);
   const [stock, setStock] = useState(stocks[0]?.label ?? "");
   const [choice, setChoice] = useState<{ result: SingleDoseOk; index: number } | null>(null);
 
@@ -107,10 +116,16 @@ export function SingleDosePanel({ patient, match, onNew }: { patient: Patient; m
           name="weight"
           unit={weightUnit}
           units={weightUnits}
-          onUnit={setWeightUnit}
+          onUnit={(unit) => {
+            setWeightUnit(unit);
+            onWeight(weight ? { value: weight, unit } : null);
+          }}
           conversion={ok?.weight_kg ?? null}
           initial={formatDecimal(patient.weight.value, locale, 34)}
-          onValue={setWeight}
+          onValue={(value) => {
+            setWeight(value);
+            onWeight(value ? { value, unit: weightUnit } : null);
+          }}
         />
         {stocks.length > 1 && (
           <Field>
@@ -138,13 +153,20 @@ export function SingleDosePanel({ patient, match, onNew }: { patient: Patient; m
             name="daily_dose"
             size="lg"
             autoFocus
+            initial={initialDose ? formatDecimal(initialDose.value, locale, 34) : ""}
             unit={doseUnit}
             units={match.units.dose}
-            onUnit={setDoseUnit}
+            onUnit={(unit) => {
+              setDoseUnit(unit);
+              onDose(dose ? { value: dose, unit } : null);
+            }}
             conversion={ok?.daily_dose ?? null}
             hintHelp="usual_range"
             hint={ok?.usual_range ? t("prepare.usual", { range: usualRangeText(ok.usual_range, locale) }) : undefined}
-            onValue={setDose}
+            onValue={(value) => {
+              setDose(value);
+              onDose(value ? { value, unit: doseUnit } : null);
+            }}
           />
         </div>
       </div>

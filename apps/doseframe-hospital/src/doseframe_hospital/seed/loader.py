@@ -50,7 +50,7 @@ def seed_data() -> dict[str, Any]:
 
 # Raise this when the seed content changes: a database marked with another version is reset
 # (disposable) or refused, so it never keeps an out-of-date seed.
-SEED_VERSION = 3
+SEED_VERSION = 4
 
 
 def expected_mark(mode: str) -> str:

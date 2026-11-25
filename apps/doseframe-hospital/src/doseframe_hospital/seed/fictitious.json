@@ -100,6 +100,23 @@
       },
       "approved_range": null,
       "low_rate_warning_below": null
+    },
+    {
+      "id": "syringe-1-fine",
+      "name": "Spritze 1 ml, 0,01-ml-Schritte (fictitious)",
+      "step_size": {
+        "value": "0.01",
+        "unit": "ml"
+      },
+      "settable_range": {
+        "lower": null,
+        "upper": {
+          "value": "1",
+          "unit": "ml"
+        }
+      },
+      "approved_range": null,
+      "low_rate_warning_below": null
     }
   ],
   "medications": [
@@ -220,7 +237,9 @@
             ],
             "source": "Fictitious example for development - not a clinical protocol",
             "fictitious": true,
-            "usual_dose_units": ["µg/kg/h"],
+            "usual_dose_units": [
+              "µg/kg/h"
+            ],
             "max_rounding_deviation_pct": null
           },
           "publish": true,
@@ -333,7 +352,128 @@
             ],
             "source": "Fictitious example for development - not a clinical protocol",
             "fictitious": true,
-            "usual_dose_units": ["µg/kg/h"],
+            "usual_dose_units": [
+              "µg/kg/h"
+            ],
+            "max_rounding_deviation_pct": null
+          },
+          "publish": true
+        },
+        {
+          "name": "Adrenalin < 10 kg in NaCl 0.9 %",
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "10",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "µg/kg/min",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
+              "diluent": "NaCl 0.9 %",
+              "stock_solutions": [
+                {
+                  "label": "Adrenalin 1 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "1",
+                    "unit": "mg/ml"
+                  }
+                },
+                {
+                  "label": "Adrenalin 0,1 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "0.1",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "µg/ml",
+              "drug_amount": {
+                "value": "1.5",
+                "unit": "mg"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "2.4",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "0.02",
+                  "unit": "µg/kg/min"
+                },
+                "expected": {
+                  "value": "0.096",
+                  "unit": "ml/h"
+                },
+                "stock_label": null,
+                "expected_volume": null
+              },
+              {
+                "direction": "rate_to_dose",
+                "weight": {
+                  "value": "2.4",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "0.1",
+                  "unit": "ml/h"
+                },
+                "expected": {
+                  "value": "0.020833",
+                  "unit": "µg/kg/min"
+                },
+                "stock_label": null,
+                "expected_volume": null
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "0.01",
+                  "unit": "µg/kg/min"
+                },
+                "upper": {
+                  "value": "1",
+                  "unit": "µg/kg/min"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "2",
+                  "unit": "µg/kg/min"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "perfusor-space-50",
+            "notes": [
+              "Carrier solution runs in parallel (fictitious note)"
+            ],
+            "source": "Fictitious example for development - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": [
+              "µg/kg/h"
+            ],
             "max_rounding_deviation_pct": null
           },
           "publish": true
@@ -445,7 +585,9 @@
             "notes": [],
             "source": "Fictitious example for development - not a clinical protocol",
             "fictitious": true,
-            "usual_dose_units": ["IU/kg/d"],
+            "usual_dose_units": [
+              "IU/kg/d"
+            ],
             "max_rounding_deviation_pct": null
           },
           "publish": true
@@ -563,29 +705,53 @@
           "name": "Midazolam 1 mg/ml",
           "content": {
             "weight_scope": {
-              "lower": {"value": "0.3", "unit": "kg"},
-              "upper": {"value": "10", "unit": "kg"}
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "10",
+                "unit": "kg"
+              }
             },
             "dose_unit": "mg/kg/h",
             "scheme": {
               "kind": "standard_concentration",
-              "final_volume": {"value": "50", "unit": "ml"},
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
               "diluent": "NaCl 0.9 %",
               "stock_solutions": [
                 {
                   "label": "Midazolam 5 mg/ml (fictitious)",
-                  "strength": {"value": "5", "unit": "mg/ml"}
+                  "strength": {
+                    "value": "5",
+                    "unit": "mg/ml"
+                  }
                 }
               ],
               "concentration_unit": "mg/ml",
-              "drug_amount": {"value": "50", "unit": "mg"}
+              "drug_amount": {
+                "value": "50",
+                "unit": "mg"
+              }
             },
             "reference_cases": [
               {
                 "direction": "dose_to_rate",
-                "weight": {"value": "2", "unit": "kg"},
-                "input": {"value": "0.1", "unit": "mg/kg/h"},
-                "expected": {"value": "0.2", "unit": "ml/h"},
+                "weight": {
+                  "value": "2",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "0.1",
+                  "unit": "mg/kg/h"
+                },
+                "expected": {
+                  "value": "0.2",
+                  "unit": "ml/h"
+                },
                 "stock_label": null,
                 "expected_volume": null
               }
@@ -596,15 +762,24 @@
                 "target": "dose",
                 "severity": 2,
                 "justification": "fictitious",
-                "lower": {"value": "0.03", "unit": "mg/kg/h"},
-                "upper": {"value": "0.3", "unit": "mg/kg/h"}
+                "lower": {
+                  "value": "0.03",
+                  "unit": "mg/kg/h"
+                },
+                "upper": {
+                  "value": "0.3",
+                  "unit": "mg/kg/h"
+                }
               },
               {
                 "target": "dose",
                 "severity": 3,
                 "justification": "fictitious",
                 "lower": null,
-                "upper": {"value": "0.6", "unit": "mg/kg/h"}
+                "upper": {
+                  "value": "0.6",
+                  "unit": "mg/kg/h"
+                }
               }
             ],
             "rounding_policy_key": "none",
@@ -612,7 +787,102 @@
             "notes": [],
             "source": "Fictitious example for development - not a clinical protocol",
             "fictitious": true,
-            "usual_dose_units": ["µg/kg/min"],
+            "usual_dose_units": [
+              "µg/kg/min"
+            ],
+            "max_rounding_deviation_pct": null
+          },
+          "publish": true
+        },
+        {
+          "name": "Midazolam 2 mg/ml",
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "10",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "mg/kg/h",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
+              "diluent": "NaCl 0.9 %",
+              "stock_solutions": [
+                {
+                  "label": "Midazolam 5 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "5",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "mg/ml",
+              "drug_amount": {
+                "value": "100",
+                "unit": "mg"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "2",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "0.1",
+                  "unit": "mg/kg/h"
+                },
+                "expected": {
+                  "value": "0.1",
+                  "unit": "ml/h"
+                },
+                "stock_label": null,
+                "expected_volume": null
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "0.03",
+                  "unit": "mg/kg/h"
+                },
+                "upper": {
+                  "value": "0.3",
+                  "unit": "mg/kg/h"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "0.6",
+                  "unit": "mg/kg/h"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "perfusor-space-50",
+            "notes": [],
+            "source": "Fictitious example for development - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": [
+              "µg/kg/min"
+            ],
             "max_rounding_deviation_pct": null
           },
           "publish": true
@@ -703,6 +973,93 @@
             ],
             "rounding_policy_key": "choose_step",
             "device_profile_id": "syringe-2",
+            "notes": [],
+            "source": "Fictitious example for development - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": [],
+            "max_rounding_deviation_pct": "15"
+          },
+          "publish": true
+        },
+        {
+          "name": "Ampicillin < 1 kg, 1 ml syringe",
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "1",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "mg/kg/d",
+            "scheme": {
+              "kind": "single_dose",
+              "diluent": "Aqua ad inj.",
+              "stock_solutions": [
+                {
+                  "label": "Ampicillin 100 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "100",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": null,
+              "doses_per_day": 3
+            },
+            "reference_cases": [
+              {
+                "direction": "daily_dose_to_administration",
+                "weight": {
+                  "value": "0.75",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "100",
+                  "unit": "mg/kg/d"
+                },
+                "expected": {
+                  "value": "25",
+                  "unit": "mg"
+                },
+                "stock_label": "Ampicillin 100 mg/ml (fictitious)",
+                "expected_volume": {
+                  "value": "0.25",
+                  "unit": "ml"
+                }
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "50",
+                  "unit": "mg/kg/d"
+                },
+                "upper": {
+                  "value": "200",
+                  "unit": "mg/kg/d"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "400",
+                  "unit": "mg/kg/d"
+                }
+              }
+            ],
+            "rounding_policy_key": "choose_step",
+            "device_profile_id": "syringe-1-fine",
             "notes": [],
             "source": "Fictitious example for development - not a clinical protocol",
             "fictitious": true,

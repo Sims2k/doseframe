@@ -166,6 +166,7 @@
     "final_concentration": "Endkonzentration"
   },
   "check": {
+    "label_required": "Mehrere freigegebene Konzentrationen sind verfügbar. Geben Sie Wirkstoffmenge und Endvolumen vom Spritzenetikett ein.",
     "rate": "Laufrate an der Pumpe",
     "prescribed": "Verordnete Dosis",
     "label_amount": "Wirkstoffmenge laut Etikett",
@@ -501,6 +502,7 @@
     "expected_volume": "Erwartetes Volumen"
   },
   "flow": {
+    "dose_cleared": "Die Dosis wurde gelöscht, weil das neue Protokoll einen anderen Ablauf oder eine nicht kompatible Einheit verwendet.",
     "patient": "Patient",
     "protocol": "Protokoll",
     "prepare": "Vorbereiten",

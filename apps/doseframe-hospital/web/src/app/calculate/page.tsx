@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { ErrorAlert } from "@/components/error-alert";
 import { BlockedCard, FlowHeader, FlowSummary, type Patient, PatientStep, ProtocolStep } from "@/components/flows/steps";
-import { useStepFlow } from "@/components/flows/use-step-flow";
+import { prescriptionFor, useStepFlow } from "@/components/flows/use-step-flow";
 import { Hint } from "@/components/hint";
 import { useCase, useLocale } from "@/components/providers";
 import { Percent, Q, QuantityField } from "@/components/quantity";
@@ -55,18 +55,29 @@ export default function CalculatePage() {
   const { t } = useTranslation();
   const { route, setRoute, setCalculation } = useCase();
   const flow = useStepFlow<null>();
-  const { step, patient, match } = flow;
+  const { step, patient, match, prescription, setPrescription, setDraftWeight } = flow;
+  const [doseCleared, setDoseCleared] = useState(false);
+  const initialDose = match ? prescriptionFor(prescription, match) : null;
+  const updateDose = (dose: Quantity | null) => {
+    if (match) setPrescription(dose ? { workflow: match.version.workflow, dose } : null);
+    setDoseCleared(false);
+  };
   const steps = [t("flow.patient"), t("flow.protocol"), t("flow.prepare")];
   const { restart: restartFlow, back: backFlow } = flow;
   const restart = useCallback(() => {
     setCalculation(null);
     setRoute(null);
+    setDoseCleared(false);
     restartFlow();
   }, [setRoute, setCalculation, restartFlow]);
   const back = useCallback(() => {
-    if (step === 2) setRoute(null);
+    if (step === 2) {
+      setRoute(null);
+      setCalculation(null);
+    }
+    setDoseCleared(false);
     backFlow();
-  }, [step, setRoute, backFlow]);
+  }, [step, setRoute, setCalculation, backFlow]);
   useEscapeBack(step > 0 ? back : null);
 
   return (
@@ -84,13 +95,20 @@ export default function CalculatePage() {
         />
       )}
       {step === 1 && patient && (
-        <ProtocolStep medication={patient.medication} weight={patient.weight} onConfirm={flow.setMatch} />
+        <ProtocolStep medication={patient.medication} weight={patient.weight} onConfirm={(next) => {
+          if (prescription && !prescriptionFor(prescription, next)) {
+            setPrescription(null);
+            setDoseCleared(true);
+          }
+          flow.setMatch(next);
+        }} />
       )}
+      {step === 2 && doseCleared && <p role="status" className="text-sm text-muted-foreground">{t("flow.dose_cleared")}</p>}
       {step === 2 && patient && match && route?.workflow === "infusion" && (
-        <PreparePanel key={match.version.version_id} patient={patient} match={match} onNew={restart} />
+        <PreparePanel key={match.version.version_id} patient={patient} match={match} onNew={restart} initialDose={initialDose} onDose={updateDose} onWeight={setDraftWeight} />
       )}
       {step === 2 && patient && match && route?.workflow === "single_dose" && (
-        <SingleDosePanel key={match.version.version_id} patient={patient} match={match} onNew={restart} />
+        <SingleDosePanel key={match.version.version_id} patient={patient} match={match} onNew={restart} initialDose={initialDose} onDose={updateDose} onWeight={setDraftWeight} />
       )}
     </div>
   );
@@ -102,7 +120,16 @@ export default function CalculatePage() {
  * reply that belongs to the inputs on screen now; an earlier reply is shown only while the new
  * one is calculated, muted and never printed or copied (V2-20).
  */
-function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Match; onNew: () => void }) {
+function PreparePanel({
+  patient, match, onNew, initialDose, onDose, onWeight,
+}: {
+  patient: Patient;
+  match: Match;
+  onNew: () => void;
+  initialDose: Quantity | null;
+  onDose: (dose: Quantity | null) => void;
+  onWeight: (weight: Quantity | null) => void;
+}) {
   const { t } = useTranslation();
   const locale = useLocale();
   const router = useRouter();
@@ -114,8 +141,8 @@ function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Matc
 
   const [weight, setWeight] = useState<string | null>(patient.weight.value);
   const [weightUnit, setWeightUnit] = useState(patient.weight.unit);
-  const [dose, setDose] = useState<string | null>(null);
-  const [doseUnit, setDoseUnit] = useState(match.units.dose.default);
+  const [dose, setDose] = useState<string | null>(initialDose?.value ?? null);
+  const [doseUnit, setDoseUnit] = useState(initialDose?.unit ?? match.units.dose.default);
   const [stock, setStock] = useState(stocks[0]?.label ?? "");
   const [setting, setSetting] = useState<string | null>(null);
   const [settingInvalid, setSettingInvalid] = useState(false);
@@ -172,12 +199,14 @@ function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Matc
           units={weightUnits}
           onUnit={(unit) => {
             setWeightUnit(unit);
+            onWeight(weight ? { value: weight, unit } : null);
             preparationChanged();
           }}
           conversion={ok?.weight_kg ?? null}
           initial={formatDecimal(patient.weight.value, locale, 34)}
           onValue={(value) => {
             setWeight(value);
+            onWeight(value ? { value, unit: weightUnit } : null);
             preparationChanged();
           }}
         />
@@ -211,10 +240,12 @@ function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Matc
             size="lg"
             autoFocus
             help="dose_unit"
+            initial={initialDose ? formatDecimal(initialDose.value, locale, 34) : ""}
             unit={doseUnit}
             units={match.units.dose}
             onUnit={(unit) => {
               setDoseUnit(unit);
+              onDose(dose ? { value: dose, unit } : null);
               preparationChanged();
             }}
             conversion={ok?.dose ?? null}
@@ -222,6 +253,7 @@ function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Matc
             hint={ok?.usual_range ? t("prepare.usual", { range: usualRangeText(ok.usual_range, locale) }) : undefined}
             onValue={(value) => {
               setDose(value);
+              onDose(value ? { value, unit: doseUnit } : null);
               preparationChanged();
             }}
           />

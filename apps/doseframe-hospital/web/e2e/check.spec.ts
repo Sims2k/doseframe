@@ -149,3 +149,18 @@ test("reverse derivation displays time conversion before drug amount", async ({ 
   await expect(time).toContainText("0.0000208333 mg/kg/min");
   await expect(amount).toContainText("0.0208333 µg/kg/min");
 });
+
+test("a drug with different approved strengths requires the syringe label", async ({ page }) => {
+  await page.goto("/check");
+  await page.getByRole("radio", { name: "Midazolam (fictitious)" }).click();
+  await page.getByLabel("Gewicht", { exact: true }).fill("2");
+  await page.getByRole("button", { name: /Weiter/ }).click();
+  await page.locator("[data-slot=item]").filter({ hasText: "Midazolam 2 mg/ml" })
+    .getByRole("button", { name: "Diese Version verwenden" }).click();
+  const next = page.getByRole("button", { name: "Weiter", exact: true });
+  await expect(next).toBeDisabled();
+  await page.getByLabel("Wirkstoffmenge laut Etikett").fill("100");
+  await expect(next).toBeDisabled();
+  await page.getByLabel("Endvolumen laut Etikett").fill("50");
+  await expect(next).toBeEnabled();
+});
