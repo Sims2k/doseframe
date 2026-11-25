@@ -123,6 +123,7 @@ export type DoseOption = {
     amount: Quantity;
     volume: Quantity;
     steps: { kind: string; substance: string; volume: Quantity }[];
+    diluent?: string | null;
   } | null;
   findings: Finding[];
 };

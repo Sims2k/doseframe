@@ -296,6 +296,7 @@ def _dose_preparation(p: DosePreparation | None) -> JsonObj | None:
     return {
         "stock": stock(p.stock),
         "amount": quantity(p.amount),
+        "diluent": p.diluent,
         "volume": quantity(p.volume),
         "steps": [
             {"kind": s.kind.value, "substance": s.substance, "volume": quantity(s.volume)}

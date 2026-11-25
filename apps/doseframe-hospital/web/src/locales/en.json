@@ -135,6 +135,7 @@
   "findings_single": {
     "delivered_dose_above_limit": "The delivered daily dose {{value}} is above the limit {{limit}}. Check the dose and the syringe now."
   },
+  "syringe_label": { "print": "Print syringe label", "fictitious": "FICTITIOUS – NOT FOR CLINICAL USE", "checked_by": "Checked by (initials)" },
   "single": {
     "choices": "Drawable amounts: choose one",
     "exact_amount": "Exact amount: {{amount}}",

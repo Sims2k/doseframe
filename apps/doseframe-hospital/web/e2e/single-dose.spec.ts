@@ -102,3 +102,18 @@ test("divided dose in English: previous result only while pending, never current
   await expect(page.locator("[data-current='true']").getByTestId("rounded")).toHaveText(/160 mg/);
   await expect(page.locator("[data-current='false']")).toHaveCount(0);
 });
+
+test("the syringe label is available only for the chosen dose", async ({ page }) => {
+  await startCalculation(page, {
+    medication: "Ampicillin (fictitious)", weight: "3.2", protocol: "Ampicillin, divided daily dose", language: "en",
+  });
+  await page.getByLabel("Daily dose", { exact: true }).fill("100");
+  await expect(page.getByRole("heading", { name: "Drawable amounts: choose one" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Print syringe label" })).toBeDisabled();
+  await page.getByRole("button", { name: /^110 mg/ }).click();
+  await page.evaluate(() => { window.print = () => {}; });
+  await page.getByRole("button", { name: "Print syringe label" }).click();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByTestId("syringe-label")).toContainText("110 mg");
+  await expect(page.getByTestId("syringe-label")).toContainText("1.1 ml");
+});

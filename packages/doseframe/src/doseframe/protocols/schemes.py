@@ -93,6 +93,7 @@ class DosePreparation:
     amount: Quantity
     volume: Quantity
     steps: tuple[PreparationStep, ...]
+    diluent: str | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -399,7 +400,7 @@ class SingleDoseScheme(PreparationScheme):
             raise StructuralError("stock_does_not_match", mismatch[0].message)
         volume = (amount / stock.strength).to("ml")
         step = PreparationStep(StepKind.DRAW, stock.label, volume, amount=amount)
-        return DosePreparation(stock, amount, volume, (step,))
+        return DosePreparation(stock, amount, volume, (step,), self.diluent)
 
     def validate(self) -> list[Finding]:
         findings = PreparationScheme.validate(self)  # not super(): see PreparationScheme.validate

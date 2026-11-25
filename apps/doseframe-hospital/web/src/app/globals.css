@@ -112,3 +112,47 @@
     display: block;
   }
 }
+
+[data-syringe-label] {
+  display: none;
+}
+
+@page syringe-label {
+  size: 62mm 29mm;
+  margin: 0;
+}
+
+@media print {
+  html[data-print-target="syringe-label"],
+  html[data-print-target="syringe-label"] body {
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+  }
+
+  html[data-print-target="syringe-label"] body > :not([data-syringe-label]) {
+    display: none !important;
+  }
+
+  html[data-print-target="syringe-label"] [data-syringe-label] {
+    page: syringe-label;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 62mm;
+    height: 28.8mm;
+    margin: 0;
+    padding: 1.1mm 1.7mm;
+    background: white;
+    color: black;
+    font: 7pt/1.16 Arial, sans-serif;
+    overflow-wrap: anywhere;
+  }
+
+  .syringe-label-warning {
+    margin-bottom: 0.45mm;
+    font-size: 6.25pt;
+    letter-spacing: 0.02em;
+  }
+}

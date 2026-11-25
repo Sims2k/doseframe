@@ -135,6 +135,7 @@
   "findings_single": {
     "delivered_dose_above_limit": "Die verabreichte Tagesdosis {{value}} liegt über der Grenze {{limit}}. Bitte Dosis und Spritze jetzt prüfen."
   },
+  "syringe_label": { "print": "Spritzenetikett drucken", "fictitious": "FIKTIV – NICHT FÜR DIE KLINISCHE ANWENDUNG", "checked_by": "Geprüft von (Kürzel)" },
   "single": {
     "choices": "Aufziehbare Mengen: eine auswählen",
     "exact_amount": "Exakte Menge: {{amount}}",

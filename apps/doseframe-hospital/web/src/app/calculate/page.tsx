@@ -25,6 +25,7 @@ import {
   usualRangeText,
 } from "@/components/results";
 import { SingleDosePanel } from "@/components/single-dose-panel";
+import { PrintSyringeLabel } from "@/components/syringe-label";
 import { useEscapeBack } from "@/components/stepper";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -365,6 +366,15 @@ function PreparePanel({
             <CopyIcon />
             {t("result.copy")}
           </Button>
+          <PrintSyringeLabel data={ok ? {
+            kind: "infusion",
+            drug: ok.version.medication_name,
+            protocol: ok.version.protocol_name,
+            concentration: ok.preparation?.final_concentration ?? ok.concentration?.value ?? null,
+            diluent: ok.preparation?.steps.find((step) => step.kind === "fill_up")?.substance ?? null,
+            calculated: ok.exact_rate.value,
+            setting: ok.setting,
+          } : null} />
           <Button variant="ghost" size="lg" disabled={!ok} onClick={() => window.print()}>
             <PrinterIcon />
             {t("result.print")}

@@ -191,3 +191,30 @@ test("switching midazolam strengths keeps the prescription and clears the pump s
   await expect(page.getByLabel("Pump setting", { exact: true })).toHaveValue("");
   await expect(page.getByTestId("rate")).toContainText("0.03");
 });
+
+test("the fictitious syringe label prints on one 62 by 29 mm page", async ({ page }, info) => {
+  await startCalculation(page, { weight: "2.4", protocol: "Adrenalin < 10 kg", dose: "0.02", language: "en" });
+  await page.evaluate(() => { window.print = () => {}; });
+  await page.getByRole("button", { name: "Print syringe label" }).click();
+  await page.emulateMedia({ media: "print" });
+  const label = page.getByTestId("syringe-label");
+  await expect(label).toContainText("FICTITIOUS");
+  await expect(label).toContainText("No setting confirmed");
+  await expect(label).toContainText("0.096 ml/h");
+  await expect(label).toContainText("Chosen by");
+  await expect(label).toContainText("Checked by");
+  expect(await label.evaluate((el) =>
+    el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1,
+  )).toBe(true);
+  const pdf = (await page.pdf({ path: info.outputPath("syringe-label.pdf"), preferCSSPageSize: true })).toString("latin1");
+  expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+  const mediaBox = pdf.match(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/);
+  expect(mediaBox).not.toBeNull();
+  const width = Number(mediaBox![1]) * 25.4 / 72;
+  const height = Number(mediaBox![2]) * 25.4 / 72;
+  expect(Math.abs(width - 62)).toBeLessThan(0.5);
+  expect(Math.abs(height - 29)).toBeLessThan(0.5);
+  await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+  await page.emulateMedia({ media: "screen" });
+  await expect(page.getByRole("button", { name: "Print", exact: true })).toBeEnabled();
+});

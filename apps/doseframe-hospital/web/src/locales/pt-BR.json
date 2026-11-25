@@ -137,6 +137,11 @@
   "findings_single": {
     "delivered_dose_above_limit": "A dose diária administrada {{value}} está acima do limite {{limit}}. Verifique agora a dose e a seringa."
   },
+  "syringe_label": {
+    "print": "Imprimir rótulo da seringa",
+    "fictitious": "FICTÍCIO – USO CLÍNICO PROIBIDO",
+    "checked_by": "Conferido por (iniciais)"
+  },
   "single": {
     "choices": "Quantidades aspiráveis: escolha uma",
     "exact_amount": "Quantidade exata: {{amount}}",

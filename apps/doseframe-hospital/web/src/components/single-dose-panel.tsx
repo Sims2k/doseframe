@@ -18,6 +18,7 @@ import {
   UnavailablePanel,
   usualRangeText,
 } from "@/components/results";
+import { PrintSyringeLabel } from "@/components/syringe-label";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -37,6 +38,7 @@ type DrawableResult = SingleDoseOk & {
   rounded: Quantity;
   rounded_volume: Quantity;
   deviation_pct: string | null;
+  diluent: string | null;
 };
 
 function drawnResult(result: SingleDoseOk | null, option?: DoseOption): DrawableResult | null {
@@ -46,6 +48,7 @@ function drawnResult(result: SingleDoseOk | null, option?: DoseOption): Drawable
     rounded: option.amount,
     rounded_volume: option.volume,
     deviation_pct: option.deviation_pct,
+    diluent: option.preparation.diluent ?? null,
     findings: [...result.findings, ...option.findings.filter((f) => !result.findings.some(
       (existing) => existing.code === f.code && existing.message === f.message,
     ))],
@@ -203,6 +206,11 @@ export function SingleDosePanel({
             {drawable && <MainAnswer result={drawable} />}
             {drawable?.offers_choice && <p className="print-only">{t("single.chosen_by")} __________</p>}
             <Findings findings={ok.findings} only={["block", "warn"]} scope="single" />
+            {drawable?.offers_choice && (
+              <div className="print-only">
+                <Findings findings={drawable.options[selected ?? 0].findings} only={["block", "warn"]} scope="single" />
+              </div>
+            )}
             <div className={drawable ? undefined : "print:hidden"}><Details result={ok} /></div>
           </div>
         ) : live.current?.status === "blocked" ? (
@@ -249,6 +257,15 @@ export function SingleDosePanel({
             <CopyIcon />
             {t("result.copy")}
           </Button>
+          <PrintSyringeLabel data={drawable ? {
+            kind: "single_dose",
+            drug: drawable.version.medication_name,
+            protocol: drawable.version.protocol_name,
+            concentration: drawable.stock.strength,
+            diluent: drawable.diluent,
+            amount: drawable.rounded,
+            volume: drawable.rounded_volume,
+          } : null} />
           <Button variant="ghost" size="lg" disabled={!drawable} onClick={() => window.print()}>
             <PrinterIcon />
             {t("result.print")}
