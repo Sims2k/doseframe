@@ -338,3 +338,20 @@ def test_label_amount_units_and_conversion(client: TestClient) -> None:
     assert out.status_code == 200
     assert out.headers["cache-control"] == "no-store"
     assert out.json() == {"amount": qty("30", "mg"), "request_id": "label-1"}
+
+
+def test_calculation_offers_checked_neighbours_without_setting_the_pump(client: TestClient) -> None:
+    out = client.post("/api/calculations", json=calc_body(client)).json()
+    assert out["status"] == "ok"
+    assert out["setting"] is None
+    assert [step["setting"] for step in out["setting_steps"]] == [
+        qty("0.09", "ml/h"),
+        qty("0.1", "ml/h"),
+    ]
+    assert out["setting_steps"][0]["deviation_pct"] == "-6.25"
+    assert out["setting_steps"][1]["delivered_dose"] == qty("0.0208333333333", "µg/kg/min")
+
+    out = client.post(
+        "/api/calculations", json=calc_body(client, dose=qty("0.001", "µg/kg/min"))
+    ).json()
+    assert [step["setting"] for step in out["setting_steps"]] == [qty("0.01", "ml/h")]

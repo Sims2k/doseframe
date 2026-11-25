@@ -119,6 +119,7 @@ function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Matc
   const [stock, setStock] = useState(stocks[0]?.label ?? "");
   const [setting, setSetting] = useState<string | null>(null);
   const [settingInvalid, setSettingInvalid] = useState(false);
+  const [settingInput, setSettingInput] = useState({ revision: 0, initial: "", fromStep: false });
   const [view, setView] = useState<string | null>(null);
   const [fresh, setFresh] = useState(0);
 
@@ -143,6 +144,10 @@ function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Matc
   // "Neue Zubereitung" after a change to what defines the syringe, while a result is on screen.
   const preparationChanged = () => {
     if (ok || fresh) setFresh((n) => n + 1);
+    if (settingInput.fromStep) {
+      setSetting(null);
+      setSettingInput((current) => ({ revision: current.revision + 1, initial: "", fromStep: false }));
+    }
   };
   useEffect(() => {
     if (!fresh) return;
@@ -221,15 +226,54 @@ function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Matc
             }}
           />
         </div>
-        <QuantityField
-          label={t("prepare.setting")}
-          name="setting"
-          unit="ml/h"
-          help="setting"
-          hint={t("prepare.setting_hint")}
-          onValue={setSetting}
+        <div className="flex flex-col gap-3 sm:col-span-2">
+          <QuantityField
+            key={settingInput.revision}
+            initial={settingInput.initial}
+            label={t("prepare.setting")}
+            name="setting"
+            unit="ml/h"
+            help="setting"
+            hint={t("prepare.setting_hint")}
+            onValue={(value) => {
+              setSetting(value);
+              if (settingInput.fromStep) setSettingInput((current) => ({ ...current, fromStep: false }));
+            }}
             onInvalid={setSettingInvalid}
-        />
+          />
+          {ok && (ok.setting_steps?.length ?? 0) > 0 && (
+            <section className="flex flex-col gap-2 print:hidden">
+              <h2 className="text-sm font-semibold">{t("prepare.setting_steps")}</h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {ok.setting_steps.map((step) => (
+                  <div key={step.setting.value} className="flex flex-col gap-2">
+                    <Button
+                      variant="outline"
+                      className="h-auto flex-wrap whitespace-normal py-3"
+                      aria-pressed={setting === step.setting.value}
+                      disabled={step.findings.some((finding) => finding.severity === "block")}
+                      onClick={() => {
+                        setSetting(step.setting.value);
+                        setSettingInvalid(false);
+                        setSettingInput((current) => ({
+                          revision: current.revision + 1,
+                          initial: formatDecimal(step.setting.value, locale, 34),
+                          fromStep: true,
+                        }));
+                      }}
+                    >
+                      <Q q={step.setting} digits={12} />
+                      <span aria-hidden>·</span>
+                      <Q q={step.delivered_dose} digits={6} />
+                      <Percent value={step.deviation_pct} />
+                    </Button>
+                    <Findings findings={step.findings} only={["block", "warn"]} />
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-col gap-4" aria-live="polite">

@@ -15,6 +15,7 @@ from doseframe.calculation import (
     StructuralError,
     deviation_pct,
     estimate_infused,
+    neighbouring_steps,
 )
 from doseframe.checks import CheckChain, CheckContext, CheckMode
 from doseframe.findings import INCOMPATIBLE_UNIT, UNIT_ROLE, Finding, Severity
@@ -55,6 +56,7 @@ from doseframe.use_cases.results import (
     ConcentrationSource,
     ProtocolMatch,
     ReverseCheckResult,
+    SettingStep,
     SingleDoseResult,
     Unavailable,
     VersionRef,
@@ -265,6 +267,21 @@ class CalculateRateUseCase:
         suggested, suggested_dose, suggested_deviation, findings = self._check_suggestion(
             ctx, suggested, strategy
         )
+        setting_steps = ()
+        step = device.step_size if device is not None else None
+        if (
+            suggested is None
+            and exact is not None
+            and step is not None
+            and step.unit.is_compatible(exact.value.unit)
+            and step.is_positive()
+            and not any(f.blocks for f in findings)
+        ):
+            setting_steps = tuple(
+                self._evaluate_setting(ctx, candidate, strategy)
+                for candidate in neighbouring_steps(exact.value, step)
+                if candidate.is_positive()
+            )
         return CalculationResult(
             version=version_ref(self._repo, version, self._clock),
             weight=weight,
@@ -283,6 +300,7 @@ class CalculateRateUseCase:
             usual_range=usual_range(content.limits),
             dose_views=views(dose_at_setting.value if dose_at_setting else None, content),
             findings=tuple(findings),
+            setting_steps=setting_steps,
         )
 
     def _check_suggestion(
@@ -292,20 +310,26 @@ class CalculateRateUseCase:
         findings = self._chain.run(ctx)
         if suggested is None:
             return None, None, None, findings
+        step = self._evaluate_setting(ctx, suggested, strategy)
+        if any(f.blocks for f in step.findings):
+            return None, None, None, [*findings, _suggestion_unavailable()]
+        findings += [f for f in step.findings if f not in findings]
+        return step.setting, step.delivered_dose, step.deviation_pct, findings
+
+    def _evaluate_setting(
+        self, ctx: CheckContext, setting: Quantity, strategy: CalculationStrategy
+    ) -> SettingStep:
         assert ctx.dose is not None
         try:
-            suggested_dose, suggested_deviation = _dose_and_deviation(
-                strategy.rate_to_dose(suggested, ctx.weight, ctx.expected_dose_unit).value, ctx.dose
+            dose, deviation = _dose_and_deviation(
+                strategy.rate_to_dose(setting, ctx.weight, ctx.expected_dose_unit).value, ctx.dose
             )
-            suggestion_findings = self._chain.run(
-                replace(ctx, rate=suggested, setting=suggested, delivered_dose=suggested_dose)
+            findings = self._chain.run(
+                replace(ctx, rate=setting, setting=setting, delivered_dose=dose)
             )
-        except (StructuralError, UnitError):
-            return None, None, None, [*findings, _suggestion_unavailable()]
-        if any(f.blocks for f in suggestion_findings):
-            return None, None, None, [*findings, _suggestion_unavailable()]
-        findings += [f for f in suggestion_findings if f not in findings]
-        return suggested, suggested_dose, suggested_deviation, findings
+        except (StructuralError, UnitError) as exc:
+            return SettingStep(setting, None, None, (problem(exc),))
+        return SettingStep(setting, dose, deviation, tuple(findings))
 
 
 @dataclass(frozen=True, slots=True)
@@ -433,6 +457,7 @@ class ReverseCheckRequest:
     label_final_volume: Quantity | None = None
     prescribed_dose: Quantity | None = None
     running_for: Quantity | None = None
+    comparison_rate: Quantity | None = None
 
 
 class CheckRunningPerfusorUseCase:
@@ -537,6 +562,11 @@ class CheckRunningPerfusorUseCase:
             dose_views=views(delivered.value if delivered else None, content),
             usual_range=usual_range(content.limits),
             infused=infused,
+            rate_difference=rate - request.comparison_rate
+            if request.comparison_rate is not None
+            and delivered is not None
+            and rate.unit.is_compatible(request.comparison_rate.unit)
+            else None,
         )
 
 

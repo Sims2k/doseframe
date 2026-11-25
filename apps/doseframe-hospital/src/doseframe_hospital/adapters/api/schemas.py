@@ -61,6 +61,7 @@ class ReverseCheckIn(Strict):
     label_final_volume: QuantityIn | None = None
     prescribed_dose: QuantityIn | None = None
     running_for: QuantityIn | None = None
+    comparison_rate: QuantityIn | None = None
     request_id: StrictStr | None = REQUEST_ID
 
 

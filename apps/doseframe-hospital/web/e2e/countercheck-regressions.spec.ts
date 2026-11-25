@@ -133,3 +133,22 @@ test("countercheck refuses a withdrawn protocol through the real API", async ({ 
   await expect(page.getByText("Papiertabelle (fictitious)", { exact: false })).toBeVisible();
   await expect(page.getByText("Same as calculated.", { exact: true })).toHaveCount(0);
 });
+
+test("choosing a device step supplies an intended setting for the independent comparison", async ({ page }) => {
+  await startCalculation(page, { weight: "2.4", protocol: "Adrenalin < 10 kg", dose: "0.02", language: "en" });
+  const setting = page.getByLabel("Pump setting", { exact: true });
+  await expect(setting).toHaveValue("");
+  await expect(page.getByRole("heading", { name: "Settable pump steps: choose one" })).toBeVisible();
+  await page.getByRole("button", { name: /^0\.1 ml\/h/ }).click();
+  await expect(setting).toHaveValue("0.1");
+  await page.getByRole("button", { name: "Cross-check", exact: true }).click();
+  const field = page.getByLabel("Rate read on the pump");
+  await field.fill("0.1");
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page.getByText("Matches the intended setting.")).toBeVisible();
+  await expect(page.getByTestId("rate-comparison")).toContainText("0.096 ml/h");
+  await field.fill("0.09");
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page.getByText("Differs from the intended setting.")).toBeVisible();
+  await expect(page.getByTestId("rate-comparison")).toContainText("-0.01 ml/h");
+});

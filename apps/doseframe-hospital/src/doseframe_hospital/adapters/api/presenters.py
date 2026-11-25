@@ -199,6 +199,15 @@ def calculation(result: CalculationResult | Unavailable) -> JsonObj:
         "preparation": preparation(result.preparation),
         "concentration": derivation(result.concentration),
         "exact_rate": derivation(result.exact_rate),
+        "setting_steps": [
+            {
+                "setting": quantity(step.setting),
+                "delivered_dose": quantity(step.delivered_dose),
+                "deviation_pct": _maybe(step.deviation_pct),
+                "findings": [finding(f) for f in step.findings],
+            }
+            for step in result.setting_steps
+        ],
         "suggested_setting": quantity(result.suggested_setting),
         "suggested_dose": quantity(result.suggested_dose),
         "suggested_deviation_pct": _maybe(result.suggested_deviation_pct),
@@ -221,6 +230,7 @@ def reverse_check(result: ReverseCheckResult | Unavailable) -> JsonObj:
         "weight": quantity(result.weight),
         "weight_kg": quantity(result.weight.to("kg")),
         "rate": quantity(result.rate),
+        "rate_difference": quantity(result.rate_difference),
         "concentration": quantity(result.concentration),
         "concentration_source": result.concentration_source.value,
         "protocol_concentration": quantity(result.protocol_concentration),

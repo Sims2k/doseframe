@@ -77,6 +77,7 @@
     "heading_single_dose": "Single dose (divided daily dose)"
   },
   "prepare": {
+    "setting_steps": "Settable pump steps: choose one",
     "weight": "Weight",
     "dose": "Dose",
     "usual": "usual: {{range}}",
@@ -111,7 +112,7 @@
     "deviation": "Deviation",
     "disclaimer": "A calculated value, not a measurement at the patient. The second-person check follows the ward's procedure.",
     "syringe": "Prepare the syringe",
-    "pump": "Set the pump",
+    "pump": "Calculated rate",
     "for": "For",
     "path_title": "How it was calculated",
     "details_title": "Details",
@@ -138,6 +139,7 @@
     "exact_amount": "Exact amount: {{amount}}",
     "chosen_by": "Chosen by (initials)",
     "option": "Option {{number}}",
+
     "daily_dose": "Daily dose",
     "per_administration": "Dose per administration",
     "exact": "exact {{exact}} ({{deviation}})",
@@ -188,6 +190,14 @@
     "heading_3": "Check a running perfusor"
   },
   "cross": {
+    "intended": "Intended setting",
+    "no_setting": "No setting confirmed",
+    "intended_deviation": "Dose deviation at intended setting",
+    "read_vs_intended": "Read rate minus intended setting",
+    "read_vs_calculated": "Read rate minus calculated rate",
+    "same_setting": "Matches the intended setting.",
+    "different_setting": "Differs from the intended setting.",
+
     "title": "Cross-check",
     "empty": "There is no calculation in this window. Calculate a perfusor first; nothing is kept after a reload.",
     "values": "All values in checking order",

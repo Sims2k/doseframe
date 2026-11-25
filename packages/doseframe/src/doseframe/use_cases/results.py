@@ -52,6 +52,14 @@ class ProtocolMatch:
 
 
 @dataclass(frozen=True, slots=True)
+class SettingStep:
+    setting: Quantity
+    delivered_dose: Quantity | None
+    deviation_pct: Decimal | None
+    findings: tuple[Finding, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class CalculationResult:
     """A new perfusor: preparation, exact rate, and the effect of a pump setting."""
 
@@ -72,6 +80,8 @@ class CalculationResult:
     usual_range: Range | None
     dose_views: tuple[Quantity, ...]
     findings: tuple[Finding, ...]
+
+    setting_steps: tuple[SettingStep, ...] = ()
 
     def is_usable(self) -> bool:
         """False when any finding blocks; then no number may be shown."""
@@ -142,6 +152,8 @@ class ReverseCheckResult:
     dose_views: tuple[Quantity, ...] = ()
     usual_range: Range | None = None
     infused: InfusedEstimate | None = None
+
+    rate_difference: Quantity | None = None
 
     def is_usable(self) -> bool:
         return not blocking(self.findings) and self.delivered_dose is not None

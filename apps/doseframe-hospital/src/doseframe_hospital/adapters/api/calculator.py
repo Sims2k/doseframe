@@ -92,6 +92,7 @@ def reverse_checks(
         label_final_volume=_opt(body.label_final_volume, "label_final_volume"),
         prescribed_dose=_opt(body.prescribed_dose, "prescribed_dose", Role.DOSE),
         running_for=_opt(body.running_for, "running_for", Role.DURATION),
+        comparison_rate=_opt(body.comparison_rate, "comparison_rate", Role.RATE),
     )
     out = presenters.reverse_check(container.check.execute(request))
     out["request_id"] = body.request_id

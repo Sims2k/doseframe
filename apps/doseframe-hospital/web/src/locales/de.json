@@ -77,6 +77,7 @@
     "heading_single_dose": "Einzeldosis (aufgeteilte Tagesdosis)"
   },
   "prepare": {
+    "setting_steps": "Einstellbare Pumpenschritte: einen auswählen",
     "weight": "Gewicht",
     "dose": "Dosis",
     "usual": "üblich: {{range}}",
@@ -111,7 +112,7 @@
     "deviation": "Abweichung",
     "disclaimer": "Ein rechnerischer Wert, keine Messung am Patienten. Die Gegenkontrolle erfolgt nach dem Stationsstandard.",
     "syringe": "Spritze vorbereiten",
-    "pump": "Pumpe einstellen",
+    "pump": "Berechnete Laufrate",
     "for": "Für",
     "path_title": "Rechenweg",
     "details_title": "Details",
@@ -138,6 +139,7 @@
     "exact_amount": "Exakte Menge: {{amount}}",
     "chosen_by": "Ausgewählt von (Kürzel)",
     "option": "Option {{number}}",
+
     "daily_dose": "Tagesdosis",
     "per_administration": "Dosis pro Gabe",
     "exact": "exakt {{exact}} ({{deviation}})",
@@ -188,6 +190,14 @@
     "heading_3": "Laufenden Perfusor prüfen"
   },
   "cross": {
+    "intended": "Vorgesehene Pumpeneinstellung",
+    "no_setting": "Keine Einstellung bestätigt",
+    "intended_deviation": "Dosisabweichung bei vorgesehener Einstellung",
+    "read_vs_intended": "Abgelesene Rate minus vorgesehene Einstellung",
+    "read_vs_calculated": "Abgelesene Rate minus berechnete Rate",
+    "same_setting": "Stimmt mit der vorgesehenen Einstellung überein.",
+    "different_setting": "Weicht von der vorgesehenen Einstellung ab.",
+
     "title": "Gegenkontrolle",
     "empty": "In diesem Fenster gibt es keine Berechnung. Bitte zuerst einen Perfusor berechnen; nach einem Neuladen bleibt nichts erhalten.",
     "values": "Alle Werte in Prüfreihenfolge",

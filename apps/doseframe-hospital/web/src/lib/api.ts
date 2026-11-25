@@ -79,6 +79,13 @@ export type Blocked = {
   findings: Finding[];
 };
 
+export type SettingStep = {
+  setting: Quantity;
+  delivered_dose: Quantity | null;
+  deviation_pct: string | null;
+  findings: Finding[];
+};
+
 export type CalculationOk = {
   status: "ok";
   request_id: string;
@@ -95,6 +102,7 @@ export type CalculationOk = {
   concentration: Derivation | null;
   exact_rate: Derivation;
   suggested_setting: Quantity | null;
+  setting_steps: SettingStep[];
   suggested_dose: Quantity | null;
   suggested_deviation_pct: string | null;
   setting: Quantity | null;
@@ -149,6 +157,7 @@ export type ReverseCheckOk = {
   usual_range: UsualRange | null;
   infused: { volume: Quantity; drug_amount: Quantity; estimate: true } | null;
   rate: Quantity;
+  rate_difference: Quantity | null;
   concentration: Quantity | null;
   concentration_source: "label" | "protocol";
   protocol_concentration: Quantity | null;
