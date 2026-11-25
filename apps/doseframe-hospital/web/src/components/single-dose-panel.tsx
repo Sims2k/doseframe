@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
-import type { Match, Quantity, SingleDoseOk, SingleDoseResponse } from "@/lib/api";
+import type { DoseOption, Match, Quantity, SingleDoseOk, SingleDoseResponse } from "@/lib/api";
 import { formatDecimal, formatPercent, formatQuantity, type Locale } from "@/lib/numbers";
 import { useLiveResult } from "@/lib/use-live-result";
 
@@ -32,6 +32,25 @@ type SingleDoseBody = {
   daily_dose: Quantity;
   stock_label: string | null;
 };
+
+type DrawableResult = SingleDoseOk & {
+  rounded: Quantity;
+  rounded_volume: Quantity;
+  deviation_pct: string | null;
+};
+
+function drawnResult(result: SingleDoseOk | null, option?: DoseOption): DrawableResult | null {
+  if (!result || !option?.amount || !option.preparation) return null;
+  return {
+    ...result,
+    rounded: option.amount,
+    rounded_volume: option.volume,
+    deviation_pct: option.deviation_pct,
+    findings: [...result.findings, ...option.findings.filter((f) => !result.findings.some(
+      (existing) => existing.code === f.code && existing.message === f.message,
+    ))],
+  };
+}
 
 type T = (key: string, options?: Record<string, string>) => string;
 
@@ -53,6 +72,7 @@ export function SingleDosePanel({ patient, match, onNew }: { patient: Patient; m
   const [dose, setDose] = useState<string | null>(null);
   const [doseUnit, setDoseUnit] = useState(match.units.dose.default);
   const [stock, setStock] = useState(stocks[0]?.label ?? "");
+  const [choice, setChoice] = useState<{ result: SingleDoseOk; index: number } | null>(null);
 
   const body: SingleDoseBody | null =
     weight && dose
@@ -66,6 +86,11 @@ export function SingleDosePanel({ patient, match, onNew }: { patient: Patient; m
   const live = useLiveResult<SingleDoseBody, SingleDoseResponse>("/single-dose-calculations", body);
   const ok = live.current?.status === "ok" ? live.current : null;
   const previous = live.pending && live.previous?.status === "ok" ? live.previous : null;
+  const selected = ok?.offers_choice && choice?.result === ok ? choice.index : null;
+  const drawable = drawnResult(ok, ok?.offers_choice
+    ? (selected === null ? undefined : ok.options[selected])
+    : ok?.options[0]);
+  const previousDraw = previous && !previous.offers_choice ? drawnResult(previous, previous.options[0]) : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -127,12 +152,47 @@ export function SingleDosePanel({ patient, match, onNew }: { patient: Patient; m
       <div className="flex flex-col gap-4" aria-live="polite">
         {ok ? (
           <div data-current="true" className="flex flex-col gap-4">
-            <MainAnswer result={ok} />
+            {ok.offers_choice && (
+              <section className="flex flex-col gap-2 print:hidden">
+                <h2 className="text-lg font-semibold">{t("single.choices")}</h2>
+                <p className="text-sm text-muted-foreground">
+                  {t("single.exact_amount", { amount: formatQuantity(ok.exact.value, locale) })}
+                </p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {ok.options.map((option, index) => (
+                    <div key={option.volume.value} className="flex flex-col gap-2">
+                      <Button
+                        variant={selected === index ? "default" : "outline"}
+                        aria-pressed={selected === index}
+                        disabled={!option.preparation}
+                        className="h-auto flex-wrap whitespace-normal py-3"
+                        onClick={() => setChoice({ result: ok, index })}
+                      >
+                        {option.amount && <Q q={option.amount} digits={12} />}
+                        <Q q={option.volume} digits={12} />
+                        {option.deviation_pct !== null && formatPercent(option.deviation_pct, locale, 1)}
+                      </Button>
+                      <Findings findings={option.findings} only={["block", "warn"]} scope="single" />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+            {drawable && <MainAnswer result={drawable} />}
+            {drawable?.offers_choice && <p className="print-only">{t("single.chosen_by")} __________</p>}
             <Findings findings={ok.findings} only={["block", "warn"]} scope="single" />
-            <Details result={ok} />
+            <div className={drawable ? undefined : "print:hidden"}><Details result={ok} /></div>
           </div>
         ) : live.current?.status === "blocked" ? (
-          <BlockedCard findings={live.current.findings} scope="single" />
+          <>
+            <BlockedCard findings={live.current.findings} scope="single" />
+            {live.current.option_findings?.map((findings, index) => (
+              <section key={index} className="flex flex-col gap-1">
+                <h3 className="font-medium">{t("single.option", { number: String(index + 1) })}</h3>
+                <Findings findings={findings} only={["block", "warn"]} scope="single" />
+              </section>
+            ))}
+          </>
         ) : live.current?.status === "unavailable" ? (
           <div data-testid="unavailable">
             <UnavailablePanel result={live.current} />
@@ -150,7 +210,7 @@ export function SingleDosePanel({ patient, match, onNew }: { patient: Patient; m
               <Spinner aria-hidden />
               {t("prepare.previous")} · {t("prepare.calculating")}
             </p>
-            <MainAnswer result={previous} />
+            {previousDraw && <MainAnswer result={previousDraw} />}
           </div>
         ) : live.pending ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -158,16 +218,16 @@ export function SingleDosePanel({ patient, match, onNew }: { patient: Patient; m
             {t("prepare.calculating")}
           </p>
         ) : null}
-        {!ok && <p className="print-only text-lg font-medium">{t("prepare.no_current")}</p>}
+        {!drawable && <p className="print-only text-lg font-medium">{t("prepare.no_current")}</p>}
       </div>
 
       <div className="flex flex-wrap items-center gap-2 print:hidden">
         <div className="flex gap-1 sm:ml-auto">
-          <Button variant="ghost" size="lg" disabled={!ok} onClick={() => ok && copyResult(ok, t, locale)}>
+          <Button variant="ghost" size="lg" disabled={!drawable} onClick={() => drawable && copyResult(drawable, t, locale)}>
             <CopyIcon />
             {t("result.copy")}
           </Button>
-          <Button variant="ghost" size="lg" disabled={!ok} onClick={() => window.print()}>
+          <Button variant="ghost" size="lg" disabled={!drawable} onClick={() => window.print()}>
             <PrinterIcon />
             {t("result.print")}
           </Button>
@@ -184,19 +244,19 @@ export function SingleDosePanel({ patient, match, onNew }: { patient: Patient; m
 }
 
 /** The exact amount and how far rounding moved it, as one plain line. */
-function exactLine(r: SingleDoseOk, t: T, locale: Locale): string {
+function exactLine(r: DrawableResult, t: T, locale: Locale): string {
   return t("single.exact", {
     exact: formatQuantity(r.exact.value, locale),
     deviation: r.deviation_pct === null ? "—" : formatPercent(r.deviation_pct, locale, 1),
   });
 }
 
-function drawLine(r: SingleDoseOk, t: T, locale: Locale): string {
+function drawLine(r: DrawableResult, t: T, locale: Locale): string {
   return t("single.draw", { volume: formatQuantity(r.rounded_volume, locale), stock: r.stock.label });
 }
 
 /** The rounded dose to give, with what to draw up and how far rounding moved it. */
-function MainAnswer({ result }: { result: SingleDoseOk }) {
+function MainAnswer({ result }: { result: DrawableResult }) {
   const { t } = useTranslation();
   const locale = useLocale();
   return (
@@ -249,7 +309,7 @@ function Details({ result }: { result: SingleDoseOk }) {
 }
 
 /** The essentials as plain text for the cross-check; current result only. */
-async function copyResult(r: SingleDoseOk, t: T, locale: Locale) {
+async function copyResult(r: DrawableResult, t: T, locale: Locale) {
   const q = (value: Quantity | null) => formatQuantity(value, locale);
   const lines = [
     `${t("prepare.trace", { name: r.version.protocol_name, number: String(r.trace.version_number) })}${r.version.fictitious ? ` (${t("fictitious")})` : ""}`,

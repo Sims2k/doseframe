@@ -104,6 +104,20 @@ export type CalculationOk = {
 };
 export type CalculationResponse = CalculationOk | Blocked | Unavailable;
 
+export type DoseOption = {
+  amount: Quantity | null;
+  volume: Quantity;
+  deviation_pct: string | null;
+  delivered_daily_dose: Quantity | null;
+  preparation: {
+    stock: Stock;
+    amount: Quantity;
+    volume: Quantity;
+    steps: { kind: string; substance: string; volume: Quantity }[];
+  } | null;
+  findings: Finding[];
+};
+
 export type SingleDoseOk = {
   status: "ok";
   request_id: string;
@@ -116,20 +130,13 @@ export type SingleDoseOk = {
   stock: Stock;
   exact: Derivation;
   exact_volume: Quantity;
-  rounded: Quantity;
-  rounded_volume: Quantity;
-  deviation_pct: string | null;
-  preparation: {
-    stock: Stock;
-    amount: Quantity;
-    volume: Quantity;
-    steps: { kind: string; substance: string; volume: Quantity }[];
-  } | null;
+  options: DoseOption[];
+  offers_choice: boolean;
   doses_per_day: number;
   usual_range: UsualRange | null;
   findings: Finding[];
 };
-export type SingleDoseResponse = SingleDoseOk | Blocked | Unavailable;
+export type SingleDoseResponse = SingleDoseOk | (Blocked & { option_findings?: Finding[][] }) | Unavailable;
 
 export type ReverseCheckOk = {
   status: "ok";

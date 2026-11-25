@@ -25,7 +25,7 @@ from doseframe.protocols.single_dose import (
     evaluate_single_dose,
     rounding_deviation_findings,
 )
-from doseframe.rounding import NearestStepRounding
+from doseframe.rounding import NearestStepRounding, default_registry
 from doseframe.units import unit
 
 SETUP_2 = SingleDoseSetup(NearestStepRounding(floor_one_step=False), SYRINGE_2ML)
@@ -178,3 +178,26 @@ def test_delivered_daily_dose_in_absolute_and_weight_based_units() -> None:
     assert delivered_daily_dose(q("110", "mg"), 3, q("3.2", "kg"), unit("mg/d")) == q("330", "mg/d")
     delivered = delivered_daily_dose(q("110", "mg"), 3, q("3.2", "kg"), unit("mg/kg/d"))
     assert f"{delivered.value:.3f}" == "103.125"
+
+
+def test_choice_warns_for_both_sides_of_the_exact_dose() -> None:
+    outcome = run(
+        "100", "0.75", SingleDoseSetup(default_registry().get("choose_step"), SYRINGE_2ML)
+    )
+    assert outcome.offers_choice
+    assert [option.amount for option in outcome.options] == [q("20", "mg"), q("30", "mg")]
+    assert [option.deviation_pct for option in outcome.options] == [Decimal("-20"), Decimal("20")]
+    assert all(option.is_usable() for option in outcome.options)
+    assert all(
+        [f.severity for f in option.findings] == [Severity.WARN] for option in outcome.options
+    )
+
+
+def test_choice_preserves_both_reasons_when_neither_option_can_be_drawn() -> None:
+    outcome = run("30", "0.4", SingleDoseSetup(default_registry().get("choose_step"), SYRINGE_2ML))
+    assert [option.volume for option in outcome.options] == [q("0", "ml"), q("0.1", "ml")]
+    assert [option.is_usable() for option in outcome.options] == [False, False]
+    assert [option.findings[0].code for option in outcome.options] == [
+        "not_drawable",
+        "rounding_deviation_high",
+    ]

@@ -9,9 +9,11 @@ test("ampicillin: rounded dose, volume, deviation, calculation path, URL clean (
   await startCalculation(page, { medication: "Ampicillin (fictitious)", weight: "3,2", protocol: "Ampicillin, divided daily dose" });
   await expect(page.getByText("Einzeldosis (aufgeteilte Tagesdosis)")).toBeVisible();
   await page.getByLabel("Tagesdosis", { exact: true }).fill("100");
+  await expect(page.getByRole("button", { name: /Kopieren|Copy/ })).toBeDisabled();
+  await page.getByRole("button", { name: /^110 mg/ }).click();
   await expect(page.getByTestId("rounded")).toHaveText(/110 mg/);
   await expect(page.getByText(/1,1 ml aus Ampicillin 100 mg\/ml/)).toBeVisible();
-  await expect(page.getByText(/\+3,1 %/)).toBeVisible();
+  await expect(page.getByTestId("exact")).toContainText("+3,1 %");
   await expect(page.getByTestId("doses-per-day")).toHaveText("Gaben pro Tag: 3");
   await page.getByText("Details").click();
   await expect(page.getByTestId("path")).toContainText("3 Gaben");
@@ -30,9 +32,11 @@ test("ampicillin in English: rounded dose, volume, deviation, calculation path (
     language: "en",
   });
   await page.getByLabel("Daily dose", { exact: true }).fill("100");
+  await expect(page.getByRole("button", { name: /Kopieren|Copy/ })).toBeDisabled();
+  await page.getByRole("button", { name: /^110 mg/ }).click();
   await expect(page.getByTestId("rounded")).toHaveText(/110 mg/);
   await expect(page.getByText(/draw up 1\.1 ml from Ampicillin 100 mg\/ml/)).toBeVisible();
-  await expect(page.getByText(/\+3\.1 %/)).toBeVisible();
+  await expect(page.getByTestId("exact")).toContainText("+3.1 %");
   await expect(page.getByTestId("doses-per-day")).toHaveText("Administrations per day: 3");
   await page.getByText("Details").click();
   await expect(page.getByTestId("path")).toContainText("3 administrations");
@@ -62,9 +66,12 @@ test("divided dose in English: previous result only while pending, never current
   });
   await expect(page.getByText("Single dose (divided daily dose)")).toBeVisible();
   await page.getByLabel("Daily dose", { exact: true }).fill("100");
+  await expect(page.getByRole("heading", { name: "Drawable amounts: choose one" })).toBeVisible();
+  await expect(page.locator('[aria-pressed="true"]')).toHaveCount(0);
+  await page.getByRole("button", { name: /^110 mg/ }).click();
   await expect(page.locator("[data-current='true']").getByTestId("rounded")).toHaveText(/110 mg/);
   await expect(page.getByText(/draw up 1\.1 ml from Ampicillin 100 mg\/ml/)).toBeVisible();
-  await expect(page.getByText(/\+3\.1 %/)).toBeVisible();
+  await expect(page.getByTestId("exact")).toContainText("+3.1 %");
   await expect(page.getByText(/version \d/i)).toBeHidden();
   let release = () => {};
   const held = new Promise<void>((resolve) => {
@@ -78,7 +85,7 @@ test("divided dose in English: previous result only while pending, never current
     await page.getByLabel("Daily dose", { exact: true }).fill("150");
     const previous = page.getByRole("group", { name: "previous result" });
     await expect(previous).toBeVisible();
-    await expect(previous.getByTestId("rounded")).toHaveText(/110 mg/);
+    await expect(previous.getByTestId("rounded")).toHaveCount(0);
     await expect(page.locator("[data-current='true']")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Copy" })).toBeDisabled();
     await expect(page.getByRole("button", { name: "Print" })).toBeDisabled();
@@ -89,6 +96,9 @@ test("divided dose in English: previous result only while pending, never current
   } finally {
     release();
   }
+  await expect(page.getByRole("button", { name: /^160 mg/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy" })).toBeDisabled();
+  await page.getByRole("button", { name: /^160 mg/ }).click();
   await expect(page.locator("[data-current='true']").getByTestId("rounded")).toHaveText(/160 mg/);
   await expect(page.locator("[data-current='false']")).toHaveCount(0);
 });

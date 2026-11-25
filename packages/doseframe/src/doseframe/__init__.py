@@ -71,7 +71,9 @@ from doseframe.protocols import (
     evaluate_single_dose,
     usual_range,
 )
+from doseframe.protocols.single_dose import DoseOption
 from doseframe.rounding import (
+    ChooseStep,
     NearestStepRounding,
     NoAutoRounding,
     RoundingPolicy,
@@ -147,12 +149,14 @@ __all__ = [
     "CheckContext",
     "CheckMode",
     "CheckRunningPerfusorUseCase",
+    "ChooseStep",
     "Clock",
     "ConcentrationSource",
     "Derivation",
     "DeviceProfile",
     "DeviceProfileChange",
     "DividedDailyDoseStrategy",
+    "DoseOption",
     "DosePreparation",
     "DoseframeError",
     "Evaluation",

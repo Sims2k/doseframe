@@ -7,7 +7,7 @@ from decimal import Decimal
 from typing import Protocol
 
 from doseframe.calculation import Derivation, deviation_pct
-from doseframe.findings import Finding, Severity
+from doseframe.findings import Finding, Severity, blocking
 from doseframe.protocols.device import DeviceProfile
 from doseframe.protocols.schemes import DosePreparation, SingleDoseScheme, StockSolution
 from doseframe.units import DoseframeError, Quantity, Unit, is_weight_based_dose, unit
@@ -28,14 +28,46 @@ class SingleDoseSetup:
 
 
 @dataclass(frozen=True, slots=True)
+class DoseOption:
+    amount: Quantity | None
+    volume: Quantity
+    deviation_pct: Decimal | None
+    delivered_daily_dose: Quantity | None
+    preparation: DosePreparation | None
+    findings: tuple[Finding, ...]
+
+    def is_usable(self) -> bool:
+        return self.preparation is not None and not blocking(self.findings)
+
+
+@dataclass(frozen=True, slots=True)
 class SingleDoseOutcome:
     exact: Derivation | None
     exact_volume: Quantity | None
-    rounded_volume: Quantity | None
-    rounded: Quantity | None
-    deviation_pct: Decimal | None
-    preparation: DosePreparation | None
+    options: tuple[DoseOption, ...]
+    offers_choice: bool
     findings: tuple[Finding, ...]
+
+    # Keep the single-result accessors for existing nearest-step clients.
+    @property
+    def legacy_option(self) -> DoseOption | None:
+        return self.options[0] if self.options and not self.offers_choice else None
+
+    @property
+    def rounded(self) -> Quantity | None:
+        return self.legacy_option.amount if self.legacy_option else None
+
+    @property
+    def rounded_volume(self) -> Quantity | None:
+        return self.legacy_option.volume if self.legacy_option else None
+
+    @property
+    def deviation_pct(self) -> Decimal | None:
+        return self.legacy_option.deviation_pct if self.legacy_option else None
+
+    @property
+    def preparation(self) -> DosePreparation | None:
+        return self.legacy_option.preparation if self.legacy_option else None
 
 
 def syringe_findings(device: DeviceProfile | None) -> list[Finding]:
@@ -105,7 +137,7 @@ def rounding_deviation_findings(deviation: Decimal, maximum: Decimal | None) -> 
     ]
 
 
-def evaluate_single_dose(  # noqa: PLR0911, PLR0917
+def evaluate_single_dose(  # noqa: PLR0917
     scheme: SingleDoseScheme,
     stock: StockSolution,
     daily_dose: Quantity,
@@ -125,59 +157,86 @@ def evaluate_single_dose(  # noqa: PLR0911, PLR0917
     config = syringe_findings(setup.device)
     if config or setup.device is None or setup.device.settable_range is None:
         return _stop(*config)
-    capacity = setup.device.settable_range.upper
+    offers_choice = bool(getattr(setup.rounding, "offers_choice", False))
     try:
         exact = scheme.create_strategy().amount_per_administration(daily_dose, weight)
         exact_volume = scheme.prepare_dose(exact.value, stock).volume
-        rounded_volume = setup.rounding.round(exact_volume, setup.device)
+        candidates = getattr(setup.rounding, "candidates", None)
+        if candidates is None:
+            rounded = setup.rounding.round(exact_volume, setup.device)
+            volumes = () if rounded is None else (rounded,)
+        else:
+            volumes = candidates(exact_volume, setup.device)
+        options = tuple(
+            _evaluate_option(
+                scheme,
+                stock,
+                exact.value,
+                volume,
+                weight,
+                daily_dose.unit,
+                setup.device,
+                max_deviation,
+            )
+            for volume in volumes
+        )
     except DoseframeError as exc:
         return _stop(Finding(getattr(exc, "code", "invalid_input"), Severity.BLOCK, str(exc)))
-    if rounded_volume is None:
-        return _partial(
-            exact,
-            exact_volume,
-            None,
-            Finding("rounding_unavailable", Severity.BLOCK, "the rounding rule gave no value"),
-        )
-    if not rounded_volume.is_positive():
-        return _partial(
-            exact,
-            exact_volume,
-            rounded_volume,
+    if not options:
+        finding = Finding("rounding_unavailable", Severity.BLOCK, "the rounding rule gave no value")
+        return SingleDoseOutcome(exact, exact_volume, (), offers_choice, (finding,))
+    return SingleDoseOutcome(
+        exact, exact_volume, options, offers_choice, () if offers_choice else options[0].findings
+    )
+
+
+def _evaluate_option(  # noqa: PLR0917
+    scheme: SingleDoseScheme,
+    stock: StockSolution,
+    exact: Quantity,
+    volume: Quantity,
+    weight: Quantity,
+    dose_unit: Unit,
+    device: DeviceProfile,
+    max_deviation: Decimal | None,
+) -> DoseOption:
+    findings = _drawable_findings(volume, device)
+    if findings:
+        return DoseOption(None, volume, None, None, None, findings)
+    amount = (volume * stock.strength).to(exact.unit)
+    deviation = deviation_pct(amount, exact)
+    findings = tuple(rounding_deviation_findings(deviation, max_deviation))
+    delivered = delivered_daily_dose(amount, scheme.doses_per_day, weight, dose_unit)
+    preparation = scheme.prepare_dose(amount, stock)
+    return DoseOption(amount, volume, deviation, delivered, preparation, findings)
+
+
+def _drawable_findings(volume: Quantity, device: DeviceProfile) -> tuple[Finding, ...]:
+    assert device.settable_range is not None
+    minimum, capacity = device.settable_range.lower, device.settable_range.upper
+    if not volume.is_positive():
+        return (
             Finding("not_drawable", Severity.BLOCK, "the dose is too small to draw accurately"),
         )
-    minimum = setup.device.settable_range.lower
-    if minimum is not None and rounded_volume < minimum:
-        return _partial(
-            exact,
-            exact_volume,
-            rounded_volume,
+    if minimum is not None and volume < minimum:
+        return (
             Finding(
                 "below_syringe_minimum",
                 Severity.BLOCK,
-                f"{rounded_volume} is less than the syringe can set ({minimum})",
-                {"value": str(rounded_volume), "minimum": str(minimum)},
+                f"{volume} is less than the syringe can set ({minimum})",
+                {"value": str(volume), "minimum": str(minimum)},
             ),
         )
-    if capacity is not None and rounded_volume > capacity:
-        return _partial(
-            exact,
-            exact_volume,
-            rounded_volume,
+    if capacity is not None and volume > capacity:
+        return (
             Finding(
                 "above_syringe_capacity",
                 Severity.BLOCK,
-                f"{rounded_volume} is more than the syringe holds ({capacity})",
-                {"value": str(rounded_volume), "capacity": str(capacity)},
+                f"{volume} is more than the syringe holds ({capacity})",
+                {"value": str(volume), "capacity": str(capacity)},
             ),
         )
-    rounded = (rounded_volume * stock.strength).to(exact.value.unit)
-    deviation = deviation_pct(rounded, exact.value)
-    preparation = scheme.prepare_dose(rounded, stock)
-    findings = tuple(rounding_deviation_findings(deviation, max_deviation))
-    return SingleDoseOutcome(
-        exact, exact_volume, rounded_volume, rounded, deviation, preparation, findings
-    )
+    return ()
 
 
 def delivered_daily_dose(
@@ -191,10 +250,4 @@ def delivered_daily_dose(
 
 
 def _stop(*findings: Finding) -> SingleDoseOutcome:
-    return SingleDoseOutcome(None, None, None, None, None, None, tuple(findings))
-
-
-def _partial(
-    exact: Derivation, exact_volume: Quantity, rounded_volume: Quantity | None, finding: Finding
-) -> SingleDoseOutcome:
-    return SingleDoseOutcome(exact, exact_volume, rounded_volume, None, None, None, (finding,))
+    return SingleDoseOutcome(None, None, (), False, tuple(findings))

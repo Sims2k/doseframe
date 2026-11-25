@@ -134,6 +134,10 @@
     "delivered_dose_above_limit": "Die verabreichte Tagesdosis {{value}} liegt über der Grenze {{limit}}. Bitte Dosis und Spritze jetzt prüfen."
   },
   "single": {
+    "choices": "Aufziehbare Mengen: eine auswählen",
+    "exact_amount": "Exakte Menge: {{amount}}",
+    "chosen_by": "Ausgewählt von (Kürzel)",
+    "option": "Option {{number}}",
     "daily_dose": "Tagesdosis",
     "per_administration": "Dosis pro Gabe",
     "exact": "exakt {{exact}} ({{deviation}})",
@@ -642,6 +646,7 @@
     "rounding": {
       "none": "Keine Rundung (genaue Rate zeigen)",
       "nearest_pump_step": "Nächster Pumpenschritt",
+      "choose_step": "Benachbarte Spritzenschritte anbieten",
       "nearest_step": "Nächster Schritt (ohne Mindestschritt)"
     },
     "direction": {

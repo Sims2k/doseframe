@@ -134,6 +134,10 @@
     "delivered_dose_above_limit": "The delivered daily dose {{value}} is above the limit {{limit}}. Check the dose and the syringe now."
   },
   "single": {
+    "choices": "Drawable amounts: choose one",
+    "exact_amount": "Exact amount: {{amount}}",
+    "chosen_by": "Chosen by (initials)",
+    "option": "Option {{number}}",
     "daily_dose": "Daily dose",
     "per_administration": "Dose per administration",
     "exact": "exact {{exact}} ({{deviation}})",
@@ -642,6 +646,7 @@
     "rounding": {
       "none": "No rounding (show exact rate)",
       "nearest_pump_step": "Nearest pump step",
+      "choose_step": "Offer adjacent syringe steps",
       "nearest_step": "Nearest step (no minimum step)"
     },
     "direction": {

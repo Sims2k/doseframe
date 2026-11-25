@@ -701,7 +701,7 @@
                 }
               }
             ],
-            "rounding_policy_key": "nearest_step",
+            "rounding_policy_key": "choose_step",
             "device_profile_id": "syringe-2",
             "notes": [],
             "source": "Fictitious example for development - not a clinical protocol",
@@ -795,7 +795,7 @@
                 }
               }
             ],
-            "rounding_policy_key": "nearest_step",
+            "rounding_policy_key": "choose_step",
             "device_profile_id": "syringe-1",
             "notes": [],
             "source": "Fictitious example for development - not a clinical protocol",

@@ -17,6 +17,7 @@ from doseframe.protocols import (
     WeightScope,
     Workflow,
 )
+from doseframe.protocols.single_dose import DoseOption
 from doseframe.units import Quantity, Unit
 
 
@@ -88,17 +89,34 @@ class SingleDoseResult:
     stock: StockSolution | None
     exact: Derivation | None
     exact_volume: Quantity | None
-    rounded: Quantity | None
-    rounded_volume: Quantity | None
-    deviation_pct: Decimal | None
-    preparation: DosePreparation | None
+    options: tuple[DoseOption, ...]
+    offers_choice: bool
     doses_per_day: int
     usual_range: Range | None
     findings: tuple[Finding, ...]
 
+    @property
+    def legacy_option(self) -> DoseOption | None:
+        return self.options[0] if self.options and not self.offers_choice else None
+
+    @property
+    def rounded(self) -> Quantity | None:
+        return self.legacy_option.amount if self.legacy_option else None
+
+    @property
+    def rounded_volume(self) -> Quantity | None:
+        return self.legacy_option.volume if self.legacy_option else None
+
+    @property
+    def deviation_pct(self) -> Decimal | None:
+        return self.legacy_option.deviation_pct if self.legacy_option else None
+
+    @property
+    def preparation(self) -> DosePreparation | None:
+        return self.legacy_option.preparation if self.legacy_option else None
+
     def is_usable(self) -> bool:
-        """False when any finding blocks; then no number may be shown."""
-        return not blocking(self.findings) and self.rounded is not None
+        return not blocking(self.findings) and any(option.is_usable() for option in self.options)
 
 
 class ConcentrationSource(StrEnum):

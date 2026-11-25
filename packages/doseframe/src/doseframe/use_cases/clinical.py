@@ -32,7 +32,6 @@ from doseframe.protocols import (
     evaluate_single_dose,
     usual_range,
 )
-from doseframe.protocols.single_dose import delivered_daily_dose
 from doseframe.rounding import RoundingPolicyRegistry, UnknownRoundingPolicyError
 from doseframe.units import (
     IncompatibleUnitError,
@@ -359,13 +358,6 @@ class CalculateSingleDoseUseCase:
                 content.max_rounding_deviation_pct,
             )
             problems += outcome.findings
-        rounded = outcome.rounded if outcome is not None else None
-        delivered = (
-            delivered_daily_dose(rounded, scheme.doses_per_day, weight, content.dose_unit)
-            if rounded is not None
-            else None
-        )
-        withdrawal = outcome.rounded_volume if outcome is not None and rounded is not None else None
         ctx = CheckContext(
             mode=CheckMode.CALCULATION,
             today=self._clock.today(),
@@ -373,14 +365,37 @@ class CalculateSingleDoseUseCase:
             weight_scope=content.weight_scope,
             weight=weight,
             dose=daily,
-            delivered_dose=delivered,
-            withdrawal_volume=withdrawal,
             limits=content.limits,
             device=None,  # the syringe was checked by evaluate_single_dose; there is no pump rate
             review_due=content.review_due,
             problems=tuple(problems),
         )
         findings = tuple(f for f in self._chain.run(ctx) if f.code != "device_not_on_file")
+        options = ()
+        offers_choice = outcome is not None and outcome.offers_choice
+        if outcome is not None:
+            options = tuple(
+                replace(
+                    option,
+                    findings=option.findings
+                    + tuple(
+                        f
+                        for f in self._chain.run(
+                            replace(
+                                ctx,
+                                delivered_dose=option.delivered_daily_dose,
+                                withdrawal_volume=option.volume
+                                if option.amount is not None
+                                else None,
+                            )
+                        )
+                        if f not in findings and f.code != "device_not_on_file"
+                    ),
+                )
+                for option in outcome.options
+            )
+            if not offers_choice and options:
+                findings += tuple(f for f in options[0].findings if f not in findings)
         return SingleDoseResult(
             version=version_ref(self._repo, version, self._clock),
             weight=weight,
@@ -389,10 +404,8 @@ class CalculateSingleDoseUseCase:
             stock=stock,
             exact=outcome.exact if outcome is not None else None,
             exact_volume=outcome.exact_volume if outcome is not None else None,
-            rounded=rounded,
-            rounded_volume=outcome.rounded_volume if outcome is not None else None,
-            deviation_pct=outcome.deviation_pct if outcome is not None else None,
-            preparation=outcome.preparation if outcome is not None else None,
+            options=options,
+            offers_choice=offers_choice,
             doses_per_day=scheme.doses_per_day,
             usual_range=usual_range(content.limits),
             findings=findings,

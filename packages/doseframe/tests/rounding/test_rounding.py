@@ -86,4 +86,6 @@ def test_registry() -> None:
 
 
 def test_registry_keys() -> None:
-    assert default_registry().keys() == frozenset({"none", "nearest_pump_step", "nearest_step"})
+    assert default_registry().keys() == frozenset(
+        {"none", "nearest_pump_step", "nearest_step", "choose_step"}
+    )

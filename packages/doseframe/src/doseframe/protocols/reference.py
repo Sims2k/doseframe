@@ -17,7 +17,6 @@ from doseframe.protocols.schemes import (
 )
 from doseframe.protocols.single_dose import (
     SingleDoseSetup,
-    delivered_daily_dose,
     evaluate_single_dose,
 )
 from doseframe.units import DoseframeError, Quantity, Role, Unit, is_allowed, unit
@@ -78,7 +77,7 @@ class ReferenceCase:
             return CaseResult(self, None, passed=False, error=str(exc))
         return CaseResult(self, computed, passed=_matches(computed, self.expected))
 
-    def _evaluate_single_dose(
+    def _evaluate_single_dose(  # noqa: PLR0911
         self,
         scheme: SingleDoseScheme,
         dose_unit: Unit,
@@ -95,30 +94,44 @@ class ReferenceCase:
             outcome = evaluate_single_dose(
                 scheme, stock, self.input, self.weight, setup, max_deviation
             )
-            rounded, rounded_volume = outcome.rounded, outcome.rounded_volume
-            if blocking(outcome.findings) or rounded is None or rounded_volume is None:
+            if blocking(outcome.findings):
                 codes = "; ".join(f.code for f in outcome.findings)
-                return CaseResult(self, rounded, passed=False, error=codes)
-            delivered = delivered_daily_dose(rounded, scheme.doses_per_day, self.weight, dose_unit)
-            values = {
-                LimitTarget.DOSE: (self.input, delivered),
-                LimitTarget.WITHDRAWAL_VOLUME: (rounded_volume,),
-            }
-            if any(
-                limit.violated_by(value)
-                for limit in limits
-                if limit.severity is Severity.BLOCK
-                for value in values.get(limit.target, ())
-            ):
-                return CaseResult(
-                    self, rounded, passed=False, error="outside a hard protocol limit"
+                return CaseResult(self, outcome.rounded, passed=False, error=codes)
+            for option in outcome.options:
+                if option.amount is None or not option.is_usable():
+                    continue
+                volume_matches = (
+                    option.volume == self.expected_volume
+                    if outcome.offers_choice
+                    else _matches(option.volume, self.expected_volume)
                 )
-            passed = _matches(rounded.to(self.expected.unit), self.expected) and _matches(
-                rounded_volume, self.expected_volume
-            )
+                if not volume_matches or not _matches(
+                    option.amount.to(self.expected.unit), self.expected
+                ):
+                    continue
+                assert option.delivered_daily_dose is not None
+                values = {
+                    LimitTarget.DOSE: (self.input, option.delivered_daily_dose),
+                    LimitTarget.WITHDRAWAL_VOLUME: (option.volume,),
+                }
+                outside = any(
+                    limit.violated_by(value)
+                    for limit in limits
+                    if limit.severity is Severity.BLOCK
+                    for value in values.get(limit.target, ())
+                )
+                if not outside:
+                    return CaseResult(self, option.amount, passed=True)
+                return CaseResult(
+                    self, option.amount, passed=False, error="outside a hard protocol limit"
+                )
         except DoseframeError as exc:
             return CaseResult(self, None, passed=False, error=str(exc))
-        return CaseResult(self, rounded, passed=passed)
+        if outcome.offers_choice:
+            return CaseResult(
+                self, None, passed=False, error="expected drawable option unavailable"
+            )
+        return CaseResult(self, outcome.rounded, passed=False)
 
     def units_fit(self, dose_unit: Unit) -> bool:
         if not is_allowed(self.weight.unit, Role.WEIGHT):

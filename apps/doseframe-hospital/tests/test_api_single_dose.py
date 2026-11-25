@@ -9,6 +9,7 @@ from app_support import (
     medication_of_version,
     publish_through_office,
     qty,
+    version_for,
 )
 from fastapi.testclient import TestClient
 
@@ -101,3 +102,18 @@ def test_matches_list_the_single_dose_protocol(client: TestClient, ampicillin: s
     ).json()["matches"][0]
     assert match["workflow"] == "single_dose"
     assert match["concentration"] is None
+
+
+def test_seeded_choice_keeps_both_options_without_choosing(client: TestClient) -> None:
+    out = client.post(
+        "/api/single-dose-calculations",
+        json={
+            "version_id": version_for(client, "Ampicillin", "3.2"),
+            "weight": qty("3.2", "kg"),
+            "daily_dose": qty("100", "mg/kg/d"),
+        },
+    ).json()
+    assert out["status"] == "ok"
+    assert out["offers_choice"] is True
+    assert out["rounded"] is None
+    assert [option["amount"] for option in out["options"]] == [qty("100", "mg"), qty("110", "mg")]

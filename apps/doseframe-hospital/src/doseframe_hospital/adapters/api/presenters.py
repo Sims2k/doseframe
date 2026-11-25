@@ -15,6 +15,7 @@ from doseframe import (
     CalculationResult,
     CaseResult,
     Derivation,
+    DosePreparation,
     Evaluation,
     Finding,
     InfusedEstimate,
@@ -238,8 +239,12 @@ def single_dose(result: SingleDoseResult | Unavailable) -> JsonObj:
     if isinstance(result, Unavailable):
         return unavailable(result)
     if not result.is_usable():
-        return blocked(result.version, result.findings)
-    p = result.preparation
+        out = blocked(result.version, result.findings)
+        if result.offers_choice and result.options and not any(f.blocks for f in result.findings):
+            out["option_findings"] = [
+                [finding(f) for f in option.findings] for option in result.options
+            ]
+        return out
     return {
         "status": "ok",
         "version": version_ref(result.version),
@@ -254,20 +259,38 @@ def single_dose(result: SingleDoseResult | Unavailable) -> JsonObj:
         "rounded": quantity(result.rounded),
         "rounded_volume": quantity(result.rounded_volume),
         "deviation_pct": _maybe(result.deviation_pct),
-        "preparation": None
-        if p is None
-        else {
-            "stock": stock(p.stock),
-            "amount": quantity(p.amount),
-            "volume": quantity(p.volume),
-            "steps": [
-                {"kind": s.kind.value, "substance": s.substance, "volume": quantity(s.volume)}
-                for s in p.steps
-            ],
-        },
+        "preparation": _dose_preparation(result.preparation),
+        "offers_choice": result.offers_choice,
+        "options": [
+            {
+                "amount": quantity(option.amount),
+                "volume": quantity(option.volume),
+                "deviation_pct": _maybe(option.deviation_pct),
+                "delivered_daily_dose": quantity(option.delivered_daily_dose),
+                "preparation": _dose_preparation(option.preparation)
+                if option.is_usable()
+                else None,
+                "findings": [finding(f) for f in option.findings],
+            }
+            for option in result.options
+        ],
         "doses_per_day": result.doses_per_day,
         "usual_range": range_(result.usual_range),
         "findings": [finding(f) for f in result.findings],
+    }
+
+
+def _dose_preparation(p: DosePreparation | None) -> JsonObj | None:
+    if p is None:
+        return None
+    return {
+        "stock": stock(p.stock),
+        "amount": quantity(p.amount),
+        "volume": quantity(p.volume),
+        "steps": [
+            {"kind": s.kind.value, "substance": s.substance, "volume": quantity(s.volume)}
+            for s in p.steps
+        ],
     }
 
 

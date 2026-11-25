@@ -198,7 +198,7 @@ export function ProtocolForm({
         <ChoiceRow
           ctx={ctx}
           path={["rounding_policy_key"]}
-          options={ROUNDING.map((v) => ({ value: v, label: t(`form.rounding.${v}`) }))}
+          options={(singleDose ? [...ROUNDING, "choose_step"] : ROUNDING).map((v) => ({ value: v, label: t(`form.rounding.${v}`) }))}
         />
         {singleDose && <NumberRow ctx={ctx} path={["max_rounding_deviation_pct"]} />}
       </Section>
