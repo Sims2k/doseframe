@@ -48,13 +48,13 @@ test("example A in German: decimal comma, exact rate and deviation", async ({ pa
   await expect(page.getByText(/Version \d/)).toBeHidden();
 
   await page.getByLabel(DE.setting).fill("0,10");
-  await expect(page.getByText("+4,17 %")).toBeVisible();
+  await expect(page.locator("[data-current='true']").getByText("+4,17 %", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Gegenkontrolle" }).click();
   await expect(page).toHaveURL(/cross-check/);
   await page.getByLabel("An der Pumpe abgelesene Laufrate").fill("0,1");
   await page.getByRole("button", { name: "Vergleichen" }).click();
-  await expect(page.getByText("Stimmt mit der Berechnung überein.")).toBeVisible();
+  await expect(page.getByText("Stimmt mit der vorgesehenen Einstellung überein.")).toBeVisible();
 });
 
 test("example A in English: the same number with a decimal point", async ({ page }) => {
@@ -62,7 +62,7 @@ test("example A in English: the same number with a decimal point", async ({ page
   await calculate(page, EN, "2.4", "0.02");
   await expect(page.getByText("0.096 ml/h").first()).toBeVisible();
   await page.getByLabel(EN.setting).fill("0.10");
-  await expect(page.getByText("+4.17 %")).toBeVisible();
+  await expect(page.locator("[data-current='true']").getByText("+4.17 %", { exact: true })).toBeVisible();
 });
 
 test("a per-hour mistake is blocked and shows no rate", async ({ page }) => {
@@ -70,7 +70,7 @@ test("a per-hour mistake is blocked and shows no rate", async ({ page }) => {
   await calculate(page, EN, "2.4", "20");
   await expect(page.getByText("No result: please check")).toBeVisible();
   await expect(page.getByText(/above the limit 2 µg\/kg\/min/)).toBeVisible();
-  await expect(page.getByText("Set the pump")).toHaveCount(0);
+  await expect(page.getByText("Calculated rate", { exact: true })).toHaveCount(0);
   // The dose stays editable on the same screen.
   await expect(page.getByLabel(EN.dose, { exact: true })).toHaveValue("20");
 });
@@ -87,9 +87,9 @@ test("a changed setting hides the old deviation, and a reload keeps no case (AT-
   await start(page, "en");
   await calculate(page, EN, "2.4", "0.02");
   await page.getByLabel(EN.setting).fill("0.10");
-  await expect(page.getByText("+4.17 %")).toBeVisible();
+  await expect(page.locator("[data-current='true']").getByText("+4.17 %", { exact: true })).toBeVisible();
   await page.getByLabel(EN.setting).fill("0.09");
-  await expect(page.getByText("+4.17 %")).toHaveCount(0);
+  await expect(page.locator("[data-current='true']").getByText("+4.17 %", { exact: true })).toHaveCount(0);
 
   await page.goto("/cross-check");
   await expect(page.getByText(/There is no calculation in this window/)).toBeVisible();

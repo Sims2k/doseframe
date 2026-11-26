@@ -55,7 +55,7 @@ test("prepare panel in English: result, previous result while pending, version o
   await expect(previous.getByTestId("rate")).toHaveText(/0\.096 ml\/h/);
   await expect(page.locator("[data-current='true']")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Copy" })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Print" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Print", exact: true })).toBeDisabled();
   await page.emulateMedia({ media: "print" });
   await expect(page.locator("[data-current='false']")).toBeHidden();
   await expect(page.getByText("No current result")).toBeVisible();
@@ -117,7 +117,7 @@ test("the previous result while the next is calculated is muted, not exported an
   await expect(previous.getByTestId("rate")).toHaveText(/0,096 ml\/h/);
   await expect(page.locator("[data-current='true']")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Kopieren" })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Drucken" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Drucken", exact: true })).toBeDisabled();
   await page.emulateMedia({ media: "print" });
   await expect(page.locator("[data-current='false']")).toHaveCount(1);
   await expect(page.locator("[data-current='false']")).toBeHidden();

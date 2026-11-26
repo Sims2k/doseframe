@@ -25,7 +25,13 @@ test("single-dose fields: show, flag a missing deviation, save and reload", asyn
   await expect(page.getByText("Übliche Einheiten", { exact: true })).toBeVisible();
   await expect(page.getByText("Maximale Rundungsabweichung (%)", { exact: true })).toBeVisible();
   await expect(page.getByText("Gaben pro Tag", { exact: true })).toBeVisible();
-  await expect(page.getByText("Nächster Schritt (ohne Mindestschritt)")).toBeVisible();
+  const rounding = page.getByLabel("Rundungsregel");
+  await expect(rounding).toHaveText("Benachbarte Spritzenschritte anbieten");
+  await rounding.click();
+  await page.getByRole("option", { name: "Nächster Schritt (ohne Mindestschritt)", exact: true }).click();
+  await expect(rounding).toHaveText("Nächster Schritt (ohne Mindestschritt)");
+  await rounding.click();
+  await page.getByRole("option", { name: "Benachbarte Spritzenschritte anbieten", exact: true }).click();
   await expect(page.getByText("Tagesdosis → Einzelgabe")).toBeVisible();
   await expect(page.getByText("Erwartetes Volumen", { exact: true })).toBeVisible();
 
@@ -53,7 +59,7 @@ test("single-dose fields: show, flag a missing deviation, save and reload", asyn
   await expect(page.getByLabel("Maximale Rundungsabweichung (%)")).toHaveValue("12");
   await expect(page.getByLabel("Gaben pro Tag")).toHaveValue("4");
   await expect(page.getByLabel("Übliche Einheiten 1")).toHaveText("mg/kg/h");
-  await expect(page.getByText("Nächster Schritt (ohne Mindestschritt)")).toBeVisible();
+  await expect(page.getByLabel("Rundungsregel")).toHaveText("Benachbarte Spritzenschritte anbieten");
   await expect(page.getByText("Tagesdosis → Einzelgabe")).toBeVisible();
   await expect(page.getByLabel("Erwartetes Volumen: Wert")).toHaveValue("0.8");
 });

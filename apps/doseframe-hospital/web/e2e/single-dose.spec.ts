@@ -88,7 +88,7 @@ test("divided dose in English: previous result only while pending, never current
     await expect(previous.getByTestId("rounded")).toHaveCount(0);
     await expect(page.locator("[data-current='true']")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Copy" })).toBeDisabled();
-    await expect(page.getByRole("button", { name: "Print" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Print", exact: true })).toBeDisabled();
     await page.emulateMedia({ media: "print" });
     await expect(page.locator("[data-current='false']")).toBeHidden();
     await expect(page.getByText("No current result")).toBeVisible();
