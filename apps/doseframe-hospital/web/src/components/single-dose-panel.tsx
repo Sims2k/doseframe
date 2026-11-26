@@ -203,8 +203,13 @@ export function SingleDosePanel({
                         {option.amount && <Q q={option.amount} digits={12} />}
                         <Q q={option.volume} digits={12} />
                         {option.deviation_pct !== null && formatPercent(option.deviation_pct, locale, 1)}
+                        {option.delivered_daily_dose && (
+                          <span className="w-full text-xs font-normal opacity-80">
+                            {t("single.delivered_daily", { dose: formatQuantity(option.delivered_daily_dose, locale) })}
+                          </span>
+                        )}
                       </Button>
-                      <Findings findings={option.findings} only={["block", "warn"]} scope="single" />
+                      <Findings findings={option.findings} only={["block", "warn"]} scope="option" />
                     </div>
                   ))}
                 </div>

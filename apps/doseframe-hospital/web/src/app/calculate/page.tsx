@@ -300,7 +300,12 @@ function PreparePanel({
                       <Q q={step.delivered_dose} digits={6} />
                       <Percent value={step.deviation_pct} />
                     </Button>
-                    <Findings findings={step.findings} only={["block", "warn"]} />
+                    <Findings
+                      findings={step.findings.filter((finding) => !ok.findings.some(
+                        (shown) => shown.code === finding.code && shown.message === finding.message,
+                      ))}
+                      only={["block", "warn"]}
+                    />
                   </div>
                 ))}
               </div>

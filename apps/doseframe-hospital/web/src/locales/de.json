@@ -132,6 +132,11 @@
     "draw_from": "aus {{substance}} aufziehen",
     "fill_up_to": "Mit {{substance}} auffüllen auf"
   },
+  "findings_option": {
+    "not_drawable": "Diese Möglichkeit ergibt 0 ml und ist nicht aufziehbar.",
+    "below_syringe_minimum": "{{value}} liegt unter dem, was die Spritze abmessen kann ({{minimum}}).",
+    "above_syringe_capacity": "{{value}} passt nicht in die Spritze ({{capacity}})."
+  },
   "findings_single": {
     "delivered_dose_above_limit": "Die verabreichte Tagesdosis {{value}} liegt über der Grenze {{limit}}. Bitte Dosis und Spritze jetzt prüfen."
   },
@@ -141,6 +146,7 @@
     "exact_amount": "Exakte Menge: {{amount}}",
     "chosen_by": "Ausgewählt von (Kürzel)",
     "option": "Option {{number}}",
+    "delivered_daily": "Verabreichte Tagesdosis: {{dose}}",
 
     "daily_dose": "Tagesdosis",
     "per_administration": "Dosis pro Gabe",

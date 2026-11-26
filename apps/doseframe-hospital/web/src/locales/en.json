@@ -132,6 +132,11 @@
     "draw_from": "from {{substance}}",
     "fill_up_to": "Fill up with {{substance}} to"
   },
+  "findings_option": {
+    "not_drawable": "This option is 0 ml and cannot be drawn up.",
+    "below_syringe_minimum": "{{value}} is less than the syringe can measure ({{minimum}}).",
+    "above_syringe_capacity": "{{value}} does not fit in the syringe ({{capacity}})."
+  },
   "findings_single": {
     "delivered_dose_above_limit": "The delivered daily dose {{value}} is above the limit {{limit}}. Check the dose and the syringe now."
   },
@@ -141,6 +146,7 @@
     "exact_amount": "Exact amount: {{amount}}",
     "chosen_by": "Chosen by (initials)",
     "option": "Option {{number}}",
+    "delivered_daily": "Daily dose delivered: {{dose}}",
 
     "daily_dose": "Daily dose",
     "per_administration": "Dose per administration",

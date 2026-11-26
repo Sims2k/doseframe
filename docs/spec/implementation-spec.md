@@ -376,9 +376,12 @@ Calculator (shared ward access; optional `WARD_ACCESS_TOKEN`, see 9.5):
 | Method and path | Purpose |
 |---|---|
 | `GET /api/medications` | medications that have at least one published version |
-| `POST /api/protocol-matches` | `{medication_id, weight}` → matching published versions with summary |
+| `POST /api/protocol-matches` | `{medication_id, weight}` → matching published versions with summary; `requires_label_concentration` when they differ in concentration (V3) |
 | `POST /api/calculations` | flow 1 |
-| `POST /api/reverse-checks` | flow 2 and the cross-check entry |
+| `POST /api/reverse-checks` | flow 2; blocks with `label_concentration_required` when approved concentrations differ and no label is entered (V3) |
+| `POST /api/counterchecks` | the cross-check of a calculation just made: same as reverse checks, the concentration comes from the calculated version, and `comparison_rate` returns `rate_difference` (V3) |
+| `POST /api/label-amount-conversions` | converts a label amount to the stock unit for display; incompatible units give 422 (V3) |
+| `POST /api/single-dose-calculations` | divided daily dose; with `choose_step` returns `options` and `offers_choice` (V3) |
 | `GET /api/health` | liveness and storage status (`ok`, or `degraded` with `storage: unavailable`) |
 | `GET /api/auth/ward`, `POST /api/auth/ward` | whether a ward code is needed and entered; enter it (kept in the session) |
 
