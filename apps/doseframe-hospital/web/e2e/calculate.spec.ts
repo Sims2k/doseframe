@@ -218,3 +218,13 @@ test("the fictitious syringe label prints on one 62 by 29 mm page", async ({ pag
   await page.emulateMedia({ media: "screen" });
   await expect(page.getByRole("button", { name: "Print", exact: true })).toBeEnabled();
 });
+
+test("another protocol can be chosen without retyping a compatible dose (V3-05)", async ({ page }) => {
+  await startCalculation(page, { medication: "Midazolam (fictitious)", weight: "2", protocol: "Midazolam 2 mg/ml", dose: "0,1" });
+  await expect(page.locator('[data-current="true"]').getByTestId("rate")).toContainText("0,1 ml/h");
+  await page.getByRole("button", { name: /Anderes Protokoll wählen/ }).click();
+  await page.locator('[data-slot="item"]').filter({ has: page.getByText("Midazolam 1 mg/ml", { exact: true }) })
+    .getByRole("button", { name: "Diese Version verwenden" }).click();
+  await expect(page.getByLabel("Dosis", { exact: true })).toHaveValue("0,1");
+  await expect(page.locator('[data-current="true"]').getByTestId("rate")).toContainText("0,2 ml/h");
+});
