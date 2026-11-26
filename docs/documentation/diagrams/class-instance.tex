@@ -84,7 +84,15 @@
 \umlclass[x=0, y=-23.2, anchor=center, fill=frameworkFill]{NearestStepRounding}{
   floor\_one\_step : bool}{
   + round(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : Quantity [0..1]}
+  \quad device : DeviceProfile [0..1]) : Quantity [0..1] \\
+  + candidates(value : Quantity, \\
+  \quad device : DeviceProfile [0..1]) : list[Quantity]}
+\umlclass[x=-9.0, y=-28.2, anchor=center, fill=frameworkFill]{ChooseStep}{
+  offers\_choice = true}{
+  + round(value : Quantity, \\
+  \quad device : DeviceProfile [0..1]) : Quantity [0..1] \\
+  + candidates(value : Quantity, \\
+  \quad device : DeviceProfile [0..1]) : list[Quantity]}
 \umlclass[x=12.6, y=-23.2, anchor=center, fill=instanceFill]{SqlProtocolRepository}{}{
   + versions\_of(protocol\_id : str) : list[ProtocolVersion] \\
   + get\_version(version\_id : str) : ProtocolVersion \\
@@ -99,6 +107,8 @@
   \quad : CalculationResponse}
 
 \umlimpl{NearestStepRounding}{RoundingPolicy}
+\umlimpl[geometry=|-]{ChooseStep}{RoundingPolicy}
+\draw[tikzuml dependency] ($(DoseframeContainer.west)+(0,-0.6)$) -- (ChooseStep.east |- 0,-28.4);
 \umlimpl{SqlProtocolRepository}{ProtocolRepository}
 % the container registers one rounding class twice, under two keys
 \draw[tikzuml dependency] ($(DoseframeContainer.west)+(0,0.2)$) -| (0.7,0 |- NearestStepRounding.south);
@@ -123,6 +133,7 @@
   \node[anchor=west] at ($(\s.south)!0.5!(\t.north)+(0.15,0)$) {\guillemotleft creates\guillemotright};
 \node[anchor=south] at (3.6,-27.6) {\guillemotleft registers\guillemotright{} nearest\_pump\_step};
 \node[anchor=north] at (3.6,-28.0) {\guillemotleft registers\guillemotright{} nearest\_step};
+\node[anchor=north] at (0.6,-28.5) {\guillemotleft registers\guillemotright{} choose\_step};
 \node[anchor=south] at ($(DoseframeContainer.east)+(1.4,0)$)  {\guillemotleft injects\guillemotright};
 \node[anchor=west]  at ($(DoseframeContainer.south)!0.5!(CalculateRateUseCase.north)+(0.15,0)$) {\guillemotleft builds\guillemotright};
 \node[anchor=south] at ($(CalculateRateUseCase.east)!0.5!(CalculationRouter.west)+(0,0.05)$) {\guillemotleft calls\guillemotright};
@@ -143,4 +154,14 @@
 \rtag{DoseframeContainer}{4}{main}
 \rtag{CalculateRateUseCase}{2}{interactor}
 \rtag{CalculationRouter}{3}{controller}
+\rtag{ChooseStep}{1}{domain service}
+% what changed since the initial plan
+\vtag{TwoStepPreparationStrategy}{V1}{new}
+\vtag{InfusionScheme}{V2}{new}
+\vtag{SingleDoseScheme}{V2}{new}
+\vtag{SingleDoseStrategy}{V2}{new}
+\vtag{DividedDailyDoseStrategy}{V2}{new}
+\vtag{NearestStepRounding}{V2}{new}
+\vtag{ChooseStep}{V3}{new}
+\vtag{NearestStepRounding}{V3}{changed}
 \end{tikzpicture}

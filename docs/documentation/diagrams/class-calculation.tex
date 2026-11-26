@@ -1,6 +1,7 @@
 % Framework class diagram, part 2: calculation kernel and hot-spot interfaces.
 % Spec: section 7 (reverse check), PU-02/PU-03 (rounding, deviation), PR-01 (findings),
-% BE-06 (availability), AT-02/IS-01 (units); version 2: design 2.5 (divided daily dose), 2.6 (rounding).
+% BE-06 (availability), AT-02/IS-01 (units); version 2: design 2.5 (divided daily dose), 2.6 (rounding);
+% version 3: choose_step, pump-step hints and drawable options (V3-01).
 % Orange tags name the design pattern a class plays a role in.
 % Classes are placed by their centre (anchor=center), so every connector runs horizontally or vertically.
 % Top block: infusion calculation. Bottom block: divided daily dose, which reuses gate, registry and chain.
@@ -40,23 +41,37 @@
   + check(ctx : CheckContext) : list[Finding]}
 
 % right column: units and rounding
-\umlclass[x=14.5, y=0.9, anchor=center, fill=frameworkFill]{Quantity}{
+\umlclass[x=16.5, y=0.9, anchor=center, fill=frameworkFill]{Quantity}{
   value : Decimal \\ unit : Unit}{
   + to(unit : Unit) : Quantity}
-\umlclass[x=14.5, y=-2.5, anchor=center, fill=frameworkFill]{Unit}{
+\umlclass[x=16.5, y=-2.5, anchor=center, fill=frameworkFill]{Unit}{
   dimensions : Map[Dimension, int] \\
   scale : exact fraction}{
   + convert(value, target : Unit) : Decimal}
-\umlinterface[x=14.5, y=-5.7, anchor=center, fill=frameworkFill]{RoundingPolicy}{}{
+\umlinterface[x=16.5, y=-5.7, anchor=center, fill=frameworkFill]{RoundingPolicy}{
+  offers\_choice : bool}{
   + round(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : Quantity [0..1]}
-\umlclass[x=14.5, y=-8.9, anchor=center, fill=frameworkFill]{NoAutoRounding}{}{
+  \quad device : DeviceProfile [0..1]) : Quantity [0..1] \\
+  + candidates(value : Quantity, \\
+  \quad device : DeviceProfile [0..1]) : list[Quantity]}
+\umlclass[x=16.5, y=-9.8, anchor=center, fill=frameworkFill]{NoAutoRounding}{
+  offers\_choice = false}{
   + round(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : Quantity [0..1]}
-\umlclass[x=14.5, y=-12.3, anchor=center, fill=frameworkFill]{NearestStepRounding}{
-  floor\_one\_step : bool}{
+  \quad device : DeviceProfile [0..1]) : Quantity [0..1] \\
+  + candidates(value : Quantity, \\
+  \quad device : DeviceProfile [0..1]) : list[Quantity]}
+\umlclass[x=16.5, y=-14.2, anchor=center, fill=frameworkFill]{NearestStepRounding}{
+  floor\_one\_step : bool \\ offers\_choice = false}{
   + round(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : Quantity [0..1]}
+  \quad device : DeviceProfile [0..1]) : Quantity [0..1] \\
+  + candidates(value : Quantity, \\
+  \quad device : DeviceProfile [0..1]) : list[Quantity]}
+\umlclass[x=16.5, y=-18.6, anchor=center, fill=frameworkFill]{ChooseStep}{
+  offers\_choice = true}{
+  + round(value : Quantity, \\
+  \quad device : DeviceProfile [0..1]) : Quantity [0..1] \\
+  + candidates(value : Quantity, \\
+  \quad device : DeviceProfile [0..1]) : list[Quantity]}
 
 % result, left column
 \umlclass[x=-1.8, y=-12.0, anchor=center, fill=frameworkFill]{CalculationResult}{
@@ -64,8 +79,14 @@
   setting : Quantity [0..1] \\
   dose\_at\_setting : Derivation [0..1] \\
   deviation\_pct : Decimal [0..1] \\
+  setting\_steps : list[SettingStep] \\
   version : VersionRef}{
   + is\_usable() : bool}
+\umlclass[x=-9.6, y=-12.0, anchor=center, fill=frameworkFill]{SettingStep}{
+  setting : Quantity \\
+  delivered\_dose : Quantity [0..1] \\
+  deviation\_pct : Decimal [0..1] \\
+  findings : list[Finding]}{}
 \umlclass[x=-1.8, y=-16.5, anchor=center, fill=frameworkFill]{Finding}{
   code : str \\ severity : Severity \\ message : str \\ params : Map}{}
 
@@ -82,13 +103,20 @@
 \umlclass[x=-1.8, y=-29.0, anchor=center, fill=frameworkFill]{SingleDoseResult}{
   exact : Derivation [0..1] \\
   exact\_volume : Quantity [0..1] \\
-  rounded : Quantity [0..1] \\
-  rounded\_volume : Quantity [0..1] \\
-  deviation\_pct : Decimal [0..1] \\
-  preparation : DosePreparation [0..1] \\
+  options : list[DoseOption] \\
+  offers\_choice : bool \\
+  fallback\_note : str [0..1] \\
   usual\_range : Range \\
   findings : list[Finding] \\
   version : VersionRef}{
+  + is\_usable() : bool}
+\umlclass[x=-9.6, y=-29.0, anchor=center, fill=frameworkFill]{DoseOption}{
+  amount : Quantity [0..1] \\
+  volume : Quantity \\
+  deviation\_pct : Decimal [0..1] \\
+  delivered\_daily\_dose : Quantity [0..1] \\
+  preparation : DosePreparation [0..1] \\
+  findings : list[Finding]}{
   + is\_usable() : bool}
 \umlsimpleclass[x=6.5, y=-27.4, anchor=center, fill=frameworkFill]{ReferenceCase}
 \umlclass[x=15.2, y=-27.6, anchor=center, fill=frameworkFill]{DividedDailyDoseStrategy}{
@@ -109,15 +137,18 @@
 \umlimpl[geometry=|-]{LimitCheck}{Check}
 \umlassoc[mult1=0..*, mult2=1, pos1=0.2, pos2=0.8]{Quantity}{Unit}
 % both rounding rules realize RoundingPolicy through one tree on the right
-\foreach \c in {NoAutoRounding, NearestStepRounding} \draw[bus, dashed] (\c.east) -- (18.4,0 |- \c.east);
-\draw[bus, dashed] (18.4,0 |- NearestStepRounding.east) -- (18.4,0 |- RoundingPolicy.east);
-\draw[bus, dashed, -{Triangle[open, length=2.6mm, width=2.4mm]}] (18.4,0 |- RoundingPolicy.east) -- (RoundingPolicy.east);
+\foreach \c in {NoAutoRounding, NearestStepRounding, ChooseStep} \draw[bus, dashed] (\c.east) -- (20.8,0 |- \c.east);
+\draw[bus, dashed] (20.8,0 |- ChooseStep.east) -- (20.8,0 |- RoundingPolicy.east);
+\draw[bus, dashed, -{Triangle[open, length=2.6mm, width=2.4mm]}] (20.8,0 |- RoundingPolicy.east) -- (RoundingPolicy.east);
 % divided daily dose
 \umldep{CalculateSingleDoseUseCase}{evalsd}
 \umldep{evalsd}{SingleDoseStrategy}
 \umldep{ReferenceCase}{evalsd}
 \umldep{CalculateSingleDoseUseCase}{SingleDoseResult}
 \umlimpl{DividedDailyDoseStrategy}{SingleDoseStrategy}
+% version 3: the choices a person makes, as values of the results
+\umlcompo[mult1=1, mult2=0..2, pos1=0.2, pos2=0.8]{CalculationResult}{SettingStep}
+\umlcompo[mult1=1, mult2=0..2, pos1=0.2, pos2=0.8]{SingleDoseResult}{DoseOption}
 
 \begin{scope}[every node/.style={stereo}]
 \node[anchor=west]  at ($(CalculateRateUseCase.south)!0.5!(CalculationResult.north)+(0.15,0)$) {\guillemotleft creates\guillemotright};
@@ -162,4 +193,22 @@
 \rtag{DividedDailyDoseStrategy}{1}{domain service}
 \rtag{SingleDoseResult}{1}{value object}
 \rtag{ReferenceCase}{1}{value object}
+\rtag{ChooseStep}{1}{domain service}
+\rtag{SettingStep}{1}{value object}
+\rtag{DoseOption}{1}{value object}
+% what changed since the initial plan
+\vtag{NearestStepRounding}{V2}{new}
+\vtag{CalculateSingleDoseUseCase}{V2}{new}
+\vtag{evalsd}{V2}{new}
+\vtag{SingleDoseStrategy}{V2}{new}
+\vtag{DividedDailyDoseStrategy}{V2}{new}
+\vtag{ChooseStep}{V3}{new}
+\vtag{SettingStep}{V3}{new}
+\vtag{DoseOption}{V3}{new}
+\vtag{RoundingPolicy}{V3}{changed}
+\vtag{NoAutoRounding}{V3}{changed}
+\vtag{NearestStepRounding}{V3}{changed}
+\vtag{CalculationResult}{V3}{changed}
+\vtag{SingleDoseResult}{V3}{changed}
+\vtag{evalsd}{V3}{changed}
 \end{tikzpicture}

@@ -201,30 +201,50 @@
   + check(ctx : CheckContext) : list[Finding]}
 \umlclass[x=10.0, y=-16.3, anchor=center, frozen]{LimitCheck}{}{
   + check(ctx : CheckContext) : list[Finding]}
-\umlclass[x=14.5, y=0.9, anchor=center, frozen]{Quantity}{
+\umlclass[x=16.5, y=0.9, anchor=center, frozen]{Quantity}{
   value : Decimal \\ unit : Unit}{
   + to(unit : Unit) : Quantity}
-\umlclass[x=14.5, y=-2.5, anchor=center, frozen]{Unit}{
+\umlclass[x=16.5, y=-2.5, anchor=center, frozen]{Unit}{
   dimensions : Map[Dimension, int] \\
   scale : exact fraction}{
   + convert(value, target : Unit) : Decimal}
-\umlinterface[x=14.5, y=-5.7, anchor=center, hot]{RoundingPolicy}{}{
+\umlinterface[x=16.5, y=-5.7, anchor=center, hot]{RoundingPolicy}{
+  offers\_choice : bool}{
   + round(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : Quantity [0..1]}
-\umlclass[x=14.5, y=-8.9, anchor=center, plug]{NoAutoRounding}{}{
+  \quad device : DeviceProfile [0..1]) : Quantity [0..1] \\
+  + candidates(value : Quantity, \\
+  \quad device : DeviceProfile [0..1]) : list[Quantity]}
+\umlclass[x=16.5, y=-9.8, anchor=center, plug]{NoAutoRounding}{
+  offers\_choice = false}{
   + round(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : Quantity [0..1]}
-\umlclass[x=14.5, y=-12.3, anchor=center, plug]{NearestStepRounding}{
-  floor\_one\_step : bool}{
+  \quad device : DeviceProfile [0..1]) : Quantity [0..1] \\
+  + candidates(value : Quantity, \\
+  \quad device : DeviceProfile [0..1]) : list[Quantity]}
+\umlclass[x=16.5, y=-14.2, anchor=center, plug]{NearestStepRounding}{
+  floor\_one\_step : bool \\ offers\_choice = false}{
   + round(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : Quantity [0..1]}
+  \quad device : DeviceProfile [0..1]) : Quantity [0..1] \\
+  + candidates(value : Quantity, \\
+  \quad device : DeviceProfile [0..1]) : list[Quantity]}
+\umlclass[x=16.5, y=-19.4, anchor=center, plug]{ChooseStep}{
+  offers\_choice = true}{
+  + round(value : Quantity, \\
+  \quad device : DeviceProfile [0..1]) : Quantity [0..1] \\
+  + candidates(value : Quantity, \\
+  \quad device : DeviceProfile [0..1]) : list[Quantity]}
 \umlclass[x=-1.8, y=-12.0, anchor=center, frozen]{CalculationResult}{
   exact\_rate : Derivation [0..1] \\
   setting : Quantity [0..1] \\
   dose\_at\_setting : Derivation [0..1] \\
   deviation\_pct : Decimal [0..1] \\
+  setting\_steps : list[SettingStep] \\
   version : VersionRef}{
   + is\_usable() : bool}
+\umlclass[x=-9.6, y=-12.0, anchor=center, frozen]{SettingStep}{
+  setting : Quantity \\
+  delivered\_dose : Quantity [0..1] \\
+  deviation\_pct : Decimal [0..1] \\
+  findings : list[Finding]}{}
 \umlclass[x=-1.8, y=-16.5, anchor=center, frozen]{Finding}{
   code : str \\ severity : Severity \\ message : str \\ params : Map}{}
 % divided daily dose
@@ -237,13 +257,20 @@
 \umlclass[x=-1.8, y=-29.0, anchor=center, frozen]{SingleDoseResult}{
   exact : Derivation [0..1] \\
   exact\_volume : Quantity [0..1] \\
-  rounded : Quantity [0..1] \\
-  rounded\_volume : Quantity [0..1] \\
-  deviation\_pct : Decimal [0..1] \\
-  preparation : DosePreparation [0..1] \\
+  options : list[DoseOption] \\
+  offers\_choice : bool \\
+  fallback\_note : str [0..1] \\
   usual\_range : Range \\
   findings : list[Finding] \\
   version : VersionRef}{
+  + is\_usable() : bool}
+\umlclass[x=-9.6, y=-29.0, anchor=center, frozen]{DoseOption}{
+  amount : Quantity [0..1] \\
+  volume : Quantity \\
+  deviation\_pct : Decimal [0..1] \\
+  delivered\_daily\_dose : Quantity [0..1] \\
+  preparation : DosePreparation [0..1] \\
+  findings : list[Finding]}{
   + is\_usable() : bool}
 % the instance's entry and wiring
 \umlclass[x=-11.0, y=-5.7, anchor=center, inst]{CalculationRouter}{}{
@@ -263,9 +290,11 @@
 \umlimpl[geometry=|-]{UnitCheck}{Check}
 \umlimpl[geometry=|-]{LimitCheck}{Check}
 \umlassoc[mult1=0..*, mult2=1, pos1=0.2, pos2=0.8]{Quantity}{Unit}
-\foreach \c in {NoAutoRounding, NearestStepRounding} \draw[bus, dashed] (\c.east) -- (18.4,0 |- \c.east);
-\draw[bus, dashed] (18.4,0 |- NearestStepRounding.east) -- (18.4,0 |- RoundingPolicy.east);
-\draw[bus, dashed, -{Triangle[open, length=2.6mm, width=2.4mm]}] (18.4,0 |- RoundingPolicy.east) -- (RoundingPolicy.east);
+\foreach \c in {NoAutoRounding, NearestStepRounding, ChooseStep} \draw[bus, dashed] (\c.east) -- (20.8,0 |- \c.east);
+\draw[bus, dashed] (20.8,0 |- ChooseStep.east) -- (20.8,0 |- RoundingPolicy.east);
+\draw[bus, dashed, -{Triangle[open, length=2.6mm, width=2.4mm]}] (20.8,0 |- RoundingPolicy.east) -- (RoundingPolicy.east);
+\umlcompo[mult1=1, mult2=0..2, pos1=0.2, pos2=0.8]{CalculationResult}{SettingStep}
+\umlcompo[mult1=1, mult2=0..2, pos1=0.2, pos2=0.8]{SingleDoseResult}{DoseOption}
 \umldep{CalculateSingleDoseUseCase}{evalsd}
 \umldep{CalculateSingleDoseUseCase}{SingleDoseResult}
 \umldep{CalculationRouter}{CalculateRateUseCase}
@@ -277,8 +306,9 @@
 % composition root: builds the use case, injects the storage, registers one rounding class twice
 \draw[wire] (DoseframeContainer.east) -| (-5.0,0 |- CalculateRateUseCase.north);
 \draw[wire] (DoseframeContainer.north) -- (DoseframeContainer.north |- 0,7.0) -| (-18.4-38,0 |- SqlProtocolRepository.west) -- (SqlProtocolRepository.west);
-\draw[wire] ($(DoseframeContainer.north)+(0.6,0)$) -- ($(DoseframeContainer.north |- 0,5.6)+(0.6,0)$) -| (20.6,-14.6) -| (13.8,0 |- NearestStepRounding.south);
-\draw[wire] ($(DoseframeContainer.north)+(1.0,0)$) -- ($(DoseframeContainer.north |- 0,5.0)+(1.0,0)$) -| (20.0,-14.0) -| (15.2,0 |- NearestStepRounding.south);
+\draw[wire] ($(DoseframeContainer.north)+(0.6,0)$) -- ($(DoseframeContainer.north |- 0,5.6)+(0.6,0)$) -| (23.2,-16.9) -| (15.8,0 |- NearestStepRounding.south);
+\draw[wire] ($(DoseframeContainer.north)+(1.0,0)$) -- ($(DoseframeContainer.north |- 0,5.0)+(1.0,0)$) -| (22.6,-16.6) -| (17.2,0 |- NearestStepRounding.south);
+\draw[wire] ($(DoseframeContainer.north)+(1.4,0)$) -- ($(DoseframeContainer.north |- 0,4.4)+(1.4,0)$) -| (23.8,-22.4) -| (ChooseStep.south);
 
 \umlnote[x=3.4, y=-19.6, width=4.4cm]{UnitCheck}{Kernel prefix: UnitCheck then LimitCheck, both mandatory. Hot-spot \#4 only appends further checks. run() stops at the first BLOCK finding.}
 \umlnote[x=10.0, y=-19.6, width=4.4cm]{LimitCheck}{Structural rules are fixed BLOCK findings: withdrawal volume above final volume, weight outside scope, concentration not positive.}
@@ -293,6 +323,7 @@
 \node[anchor=south west] at (-17.8-38,7.05) {\guillemotleft injects\guillemotright};
 \node[anchor=south west] at (-8.6,5.65) {\guillemotleft registers\guillemotright{} nearest\_pump\_step (floor\_one\_step = True)};
 \node[anchor=north west] at (-8.6,4.95) {\guillemotleft registers\guillemotright{} nearest\_step (floor\_one\_step = False)};
+\node[anchor=north west] at (-8.2,4.35) {\guillemotleft registers\guillemotright{} choose\_step};
 \node[anchor=west] at (8.35,-38.0) {\guillemotleft calls\guillemotright{} from ReferenceCase.evaluate()};
 \end{scope}
 \end{scope}
@@ -355,12 +386,36 @@
 \rtag{Finding}{1}{value object}
 \rtag{evalsd}{1}{domain service}
 \rtag{SingleDoseResult}{1}{value object}
+\rtag{ChooseStep}{1}{domain service}
+\rtag{SettingStep}{1}{value object}
+\rtag{DoseOption}{1}{value object}
+% what changed since the initial plan of Assignment 1
+\vtag{TwoStepPreparationStrategy}{V1}{new}
+\vtag{InfusionScheme}{V2}{new}
+\vtag{SingleDoseScheme}{V2}{new}
+\vtag{SingleDoseStrategy}{V2}{new}
+\vtag{DividedDailyDoseStrategy}{V2}{new}
+\vtag{NearestStepRounding}{V2}{new}
+\vtag{CalculateSingleDoseUseCase}{V2}{new}
+\vtag{evalsd}{V2}{new}
+\vtag{SingleDoseResult}{V2}{new}
+\vtag{PreparationScheme}{V2}{changed}
+\vtag{ChooseStep}{V3}{new}
+\vtag{SettingStep}{V3}{new}
+\vtag{DoseOption}{V3}{new}
+\vtag{RoundingPolicy}{V3}{changed}
+\vtag{NoAutoRounding}{V3}{changed}
+\vtag{NearestStepRounding}{V3}{changed}
+\vtag{CalculationResult}{V3}{changed}
+\vtag{SingleDoseResult}{V3}{changed}
+\vtag{evalsd}{V3}{changed}
+\vtag{ReferenceCase}{V3}{changed}
 \rtag{CalculationRouter}{3}{controller}
 \rtag{DoseframeContainer}{4}{main}
 
 % ======================= title and legend =======================
 \node[anchor=south west, font=\sffamily\LARGE\bfseries, text=inkColor] at (-18.4,9.4) {Doseframe: complete class diagram};
-\node[anchor=north west, font=\sffamily\normalsize, text=mutedColor] at (-18.4,9.3) {UML 2.5.1. Every class of the framework, its default plug-ins, and the Doseframe instance, with all attributes and operations (version 2).};
+\node[anchor=north west, font=\sffamily\normalsize, text=mutedColor] at (-18.4,9.3) {UML 2.5.1. Every class of the framework, its default plug-ins, and the Doseframe instance, with all attributes and operations (version 3; tags mark what changed since the initial plan).};
 \begin{scope}[every node/.style={font=\sffamily\normalsize}, box/.style={minimum width=1.1cm, minimum height=0.5cm}]
 \node[anchor=west, font=\sffamily\normalsize\bfseries] (l0) at (-18.4,-46) {Legend};
 \node[frozen, box, right=0.6cm of l0] (b1) {};  \node[right=0.15cm of b1] (l1) {frozen spot};
@@ -370,6 +425,10 @@
 \node[right=0.8cm of l5, font=\sffamily\tiny\bfseries, text=white, fill=patternColor, rounded corners=1pt, inner sep=1.6pt] (t1) {Strategy};
 \node[right=0.15cm of t1] (l6) {design pattern};
 \node[right=0.8cm of l6, font=\sffamily\tiny\bfseries, text=white, fill=actColor!80!black, rounded corners=1pt, inner sep=1.6pt] (t2) {R1 \textperiodcentered{} entity};
-\node[right=0.15cm of t2] {Clean Architecture ring and role};
+\node[right=0.15cm of t2] (l7) {Clean Architecture ring and role};
+\node[right=0.8cm of l7, font=\sffamily\tiny\bfseries, text=white, fill=vthreeColor, rounded corners=1pt, inner sep=1.6pt] (t3) {new in V3};
+\node[right=0.15cm of t3] (l8) {added since the initial plan (grey: V1 or V2)};
+\node[right=0.8cm of l8, font=\sffamily\tiny\bfseries, text=vthreeColor, fill=white, draw=vthreeColor, rounded corners=1pt, inner sep=1.3pt] (t4) {changed in V3};
+\node[right=0.15cm of t4] {members changed};
 \end{scope}
 \end{tikzpicture}

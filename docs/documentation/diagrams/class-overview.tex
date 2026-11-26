@@ -92,13 +92,16 @@
 \umlsimpleclass[x=31, y=-10.8, anchor=center, type=interface, hot]{RoundingPolicy}
 \umlsimpleclass[x=39, y=-10.8, anchor=center, type=interface, hot]{Check}
 \umlsimpleclass[x=44, y=-10.8, anchor=center, frozen]{Unit}
-\umlsimpleclass[x=28.4, y=-14.2, anchor=center, plug]{NoAutoRounding}
+\umlsimpleclass[x=25.4, y=-14.2, anchor=center, plug]{NoAutoRounding}
+\umlsimpleclass[x=29.6, y=-14.2, anchor=center, plug]{ChooseStep}
 \umlsimpleclass[x=33.4, y=-14.2, anchor=center, plug]{NearestStepRounding}
 \umlsimpleclass[x=37.4, y=-14.2, anchor=center, frozen]{UnitCheck}
 \umlsimpleclass[x=40.8, y=-14.2, anchor=center, frozen]{LimitCheck}
 \umlsimpleclass[x=30, y=-18.5, anchor=center, frozen]{CalculateSingleDoseUseCase}
 \umlsimpleclass[x=38, y=-18.5, anchor=center, type=function, name=evalsd, frozen]{evaluate\_single\_dose}
 \umlsimpleclass[x=30, y=-21.6, anchor=center, frozen]{SingleDoseResult}
+\umlsimpleclass[x=35, y=-21.6, anchor=center, frozen]{DoseOption}
+\umlsimpleclass[x=41.5, y=-1.4, anchor=center, frozen]{SettingStep}
 
 \draw[tikzuml dependency] (CalculationRouter.east) -| (30.2,0 |- CalculateRateUseCase.north);
 \draw[tikzuml dependency] (DoseframeContainer.west) -| (31.8,0 |- CalculateRateUseCase.north);
@@ -111,16 +114,19 @@
 \umlaggreg[mult1=0..*, mult2=2..*, pos1=0.2, pos2=0.8]{CheckChain}{Check}
 \umlassoc[mult1=0..*, mult2=1, pos1=0.2, pos2=0.8]{Quantity}{Unit}
 \draw[bus, dashed] (NoAutoRounding.north) -- (NoAutoRounding.north |- 0,-12.6) -- (NearestStepRounding.north |- 0,-12.6) -- (NearestStepRounding.north);
+\draw[bus, dashed] (ChooseStep.north) -- (ChooseStep.north |- 0,-12.6);
 \draw[bus, dashed, -{Triangle[open, length=2.6mm, width=2.4mm]}] (RoundingPolicy.south |- 0,-12.6) -- (RoundingPolicy.south);
 \draw[bus, dashed] (UnitCheck.north) -- (UnitCheck.north |- 0,-12.6) -- (LimitCheck.north |- 0,-12.6) -- (LimitCheck.north);
 \draw[bus, dashed, -{Triangle[open, length=2.6mm, width=2.4mm]}] (Check.south |- 0,-12.6) -- (Check.south);
 \umldep{CalculateSingleDoseUseCase}{evalsd}
 \umldep{CalculateSingleDoseUseCase}{SingleDoseResult}
+\umlcompo[mult1=1, mult2=0..2, pos1=0.2, pos2=0.75]{SingleDoseResult}{DoseOption}
+\draw[tikzuml composition] (CalculationResult.north) |- (SettingStep.west) node[mult, pos=0.9, above] {0..2};
 % the use cases reach the formulas only through the strategy interfaces
 \draw[tikzuml dependency] (CalculateRateUseCase.west) -| (22.6,-24.2) -| (CalculationStrategy.south);
 \draw[tikzuml dependency] (evalsd.south) |- (16.5,-23.7) -- (SingleDoseStrategy.south);
 % approval uses the same function as the bedside
-\draw[tikzuml dependency] (ReferenceCase.south) |- (-6.6,-8.6) |- (38.8,-25.4) -- (38.8,0 |- evalsd.south);
+\draw[tikzuml dependency] (ReferenceCase.south) |- (-6.6,-8.6) |- (41.2,-25.4) |- (evalsd.east);
 % composition root: injects the instance's storage and registers one rounding class twice
 \draw[wire] (DoseframeContainer.north) -- ++(0,1.4) -| (-8,0) |- (SqlProtocolRepository.west);
 \draw[wire] ($(DoseframeContainer.east)+(0,0.12)$) -| (47.4,-16.0) -| (33.0,0 |- NearestStepRounding.south);
@@ -135,8 +141,28 @@
 \node[anchor=south west] at (-7.9,1.45) {\guillemotleft injects\guillemotright};
 \node[anchor=south west] at ($(DoseframeContainer.east)+(0.3,0.12)$) {\guillemotleft registers\guillemotright{} nearest\_pump\_step};
 \node[anchor=north west] at ($(DoseframeContainer.east)+(0.3,-0.12)$) {\guillemotleft registers\guillemotright{} nearest\_step};
-\node[anchor=west] at (38.9,-24.6) {\guillemotleft calls\guillemotright{} (ReferenceCase)};
+\node[anchor=west] at (41.3,-24.6) {\guillemotleft calls\guillemotright{} (ReferenceCase)};
 \end{scope}
+
+% version marks: what changed since the initial plan of Assignment 1
+\vtag{TwoStepPreparationStrategy}{V1}{new}
+\vtag{InfusionScheme}{V2}{new}
+\vtag{SingleDoseScheme}{V2}{new}
+\vtag{SingleDoseStrategy}{V2}{new}
+\vtag{DividedDailyDoseStrategy}{V2}{new}
+\vtag{CalculateSingleDoseUseCase}{V2}{new}
+\vtag{NearestStepRounding}{V2}{new}
+\vtag{evalsd}{V2}{new}
+\vtag{SingleDoseResult}{V2}{new}
+\vtag{PreparationScheme}{V2}{changed}
+\vtag{ChooseStep}{V3}{new}
+\vtag{DoseOption}{V3}{new}
+\vtag{SettingStep}{V3}{new}
+\vtag{RoundingPolicy}{V3}{changed}
+\vtag{CalculationResult}{V3}{changed}
+\vtag{SingleDoseResult}{V3}{changed}
+\vtag{ReferenceCase}{V3}{changed}
+\vtag{evalsd}{V3}{changed}
 
 % hot-spot numbers
 \hs{CalculationStrategy}{1}
@@ -152,5 +178,9 @@
 \node[hot, box, right=0.9cm of l1] (b2) {};     \node[right=0.15cm of b2] (l2) {hot-spot: extension contract or overridable factory};
 \node[plug, box, right=0.9cm of l2] (b3) {};    \node[right=0.15cm of b3] (l3) {default plug-in: shipped by the framework, replaceable};
 \node[inst, box, right=0.9cm of l3] (b5) {};    \node[right=0.15cm of b5] (l5) {Doseframe instance: this hospital's code};
+\node[font=\sffamily\scriptsize\bfseries, text=white, fill=vthreeColor, rounded corners=1pt, inner sep=1.6pt, below=0.5cm of b1.south west, anchor=north west] (v1) {new in V3};
+\node[right=0.15cm of v1] (lv1) {class added since the initial plan (grey: V1 build or V2, violet: V3)};
+\node[font=\sffamily\scriptsize\bfseries, text=vthreeColor, fill=white, draw=vthreeColor, rounded corners=1pt, inner sep=1.3pt, right=0.9cm of lv1] (v2) {changed in V3};
+\node[right=0.15cm of v2] {class kept, attributes or operations changed};
 \end{scope}
 \end{tikzpicture}
