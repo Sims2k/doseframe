@@ -512,6 +512,7 @@
   },
   "flow": {
     "dose_cleared": "Dose cleared because the new protocol uses a different workflow or an incompatible unit.",
+    "other_protocol": "Choose another protocol (keeps the dose where it fits)",
     "patient": "Patient",
     "protocol": "Protocol",
     "prepare": "Prepare",

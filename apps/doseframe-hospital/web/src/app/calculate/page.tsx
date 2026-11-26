@@ -104,6 +104,13 @@ export default function CalculatePage() {
           flow.setMatch(next);
         }} />
       )}
+      {step === 2 && (
+        <div className="-mt-2 print:hidden">
+          <Button type="button" variant="link" className="h-auto p-0" onClick={back}>
+            {t("flow.other_protocol")}
+          </Button>
+        </div>
+      )}
       {step === 2 && doseCleared && <p role="status" className="text-sm text-muted-foreground">{t("flow.dose_cleared")}</p>}
       {step === 2 && patient && match && route?.workflow === "infusion" && (
         <PreparePanel key={match.version.version_id} patient={patient} match={match} onNew={restart} initialDose={initialDose} onDose={updateDose} onWeight={setDraftWeight} />

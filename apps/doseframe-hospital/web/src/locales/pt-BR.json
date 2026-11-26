@@ -516,6 +516,7 @@
   },
   "flow": {
     "dose_cleared": "A dose foi apagada porque o novo protocolo usa outro fluxo ou uma unidade incompatível.",
+    "other_protocol": "Escolher outro protocolo (a dose é mantida quando compatível)",
     "patient": "Paciente",
     "protocol": "Protocolo",
     "prepare": "Preparar",

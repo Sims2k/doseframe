@@ -512,6 +512,7 @@
   },
   "flow": {
     "dose_cleared": "Die Dosis wurde gelöscht, weil das neue Protokoll einen anderen Ablauf oder eine nicht kompatible Einheit verwendet.",
+    "other_protocol": "Anderes Protokoll wählen (Dosis bleibt, wenn sie passt)",
     "patient": "Patient",
     "protocol": "Protokoll",
     "prepare": "Vorbereiten",
