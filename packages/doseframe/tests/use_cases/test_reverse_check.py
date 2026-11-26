@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from decimal import Decimal
 
 import pytest
@@ -185,14 +186,15 @@ LABELS = {
 @pytest.mark.parametrize("fixture_id", sorted(LABELS))
 def test_weight_change_keeps_the_label(world: World, fixture_id: str) -> None:  # AT-28
     amount, volume = LABELS[fixture_id]
-    base = {
-        "version_id": getattr(world, fixture_id),
-        "rate": q("1", "ml/h"),
-        "label_drug_amount": amount,
-        "label_final_volume": volume,
-    }
-    light = world.check.execute(ReverseCheckRequest(weight=q("3", "kg"), **base))
-    heavy = world.check.execute(ReverseCheckRequest(weight=q("6", "kg"), **base))
+    base = ReverseCheckRequest(
+        version_id=getattr(world, fixture_id),
+        weight=q("3", "kg"),
+        rate=q("1", "ml/h"),
+        label_drug_amount=amount,
+        label_final_volume=volume,
+    )
+    light = world.check.execute(base)
+    heavy = world.check.execute(replace(base, weight=q("6", "kg")))
     assert isinstance(light, ReverseCheckResult)
     assert isinstance(heavy, ReverseCheckResult)
     assert light.concentration == heavy.concentration

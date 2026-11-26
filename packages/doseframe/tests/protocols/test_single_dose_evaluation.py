@@ -204,6 +204,15 @@ def test_choice_preserves_both_reasons_when_neither_option_can_be_drawn() -> Non
     ]
 
 
+def test_choice_keeps_a_drawable_option_beside_a_zero_volume() -> None:
+    outcome = run("95", "0.3", SingleDoseSetup(default_registry().get("choose_step"), SYRINGE_2ML))
+    assert outcome.exact_volume == q("0.095", "ml")
+    assert [option.volume for option in outcome.options] == [q("0", "ml"), q("0.1", "ml")]
+    assert [option.is_usable() for option in outcome.options] == [False, True]
+    assert outcome.options[0].findings[0].code == "not_drawable"
+    assert outcome.findings == ()
+
+
 def test_choice_reference_requires_the_amount_named_at_the_draw_volume() -> None:
     stock = replace(AMPICILLIN_100, strength=q("46", "mg/ml"))
     scheme = replace(SCHEME, stock_solutions=(stock,))
