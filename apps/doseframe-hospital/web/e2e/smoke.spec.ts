@@ -102,6 +102,9 @@ test("check a running perfusor", async ({ page }) => {
   await page.getByLabel(/^Weight$/).fill("2.4");
   await page.getByRole("button", { name: /Continue/ }).click();
   await page.getByRole("button", { name: /Use this version/ }).first().click();
+  // Approved adrenaline protocols differ in concentration, so the label must be copied.
+  await page.getByLabel("Drug amount on the label").fill("1.5");
+  await page.getByLabel("Final volume on the label").fill("50");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByLabel("Rate on the pump").fill("0.10");
   await expect(page.getByTestId("delivered")).toContainText("0.0208333");

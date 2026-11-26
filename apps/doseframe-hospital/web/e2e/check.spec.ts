@@ -46,12 +46,12 @@ test("check panel in English: label locked, estimate, previous result while pend
 });
 
 test("prescribed-dose comparison still works", async ({ page }) => {
-  await startCheck(page, { weight: "2,4", protocol: "Adrenalin < 10 kg", rate: "0,096", prescribed: "0,02" });
+  await startCheck(page, { weight: "2,4", protocol: "Adrenalin < 10 kg", rate: "0,096", prescribed: "0,02", labelAmount: "1,5", labelVolume: "50" });
   await expect(page.getByTestId("deviation")).toHaveText(/0 %/);
 });
 
 test("the previous result while the next is calculated is muted, not exported and not printed (AT-30)", async ({ page }) => {
-  await startCheck(page, { weight: "2,4", protocol: "Adrenalin < 10 kg", rate: "0,096" });
+  await startCheck(page, { weight: "2,4", protocol: "Adrenalin < 10 kg", rate: "0,096", labelAmount: "1,5", labelVolume: "50" });
   await expect(page.getByTestId("delivered")).toContainText("0,02");
   // Hold the next request so the earlier result stays on screen while it is pending.
   let release = () => {};
@@ -83,7 +83,7 @@ test("the previous result while the next is calculated is muted, not exported an
 });
 
 test("an unreadable optional field leaves no current result (AT-30)", async ({ page }) => {
-  await startCheck(page, { weight: "2,4", protocol: "Adrenalin < 10 kg", rate: "0,096" });
+  await startCheck(page, { weight: "2,4", protocol: "Adrenalin < 10 kg", rate: "0,096", labelAmount: "1,5", labelVolume: "50" });
   await expect(page.getByTestId("delivered")).toBeVisible();
   await page.getByLabel("Verordnete Dosis").fill("0,0x");
   await expect(page.getByTestId("delivered")).toHaveCount(0);
@@ -108,7 +108,7 @@ test("an unreadable label value blocks the label step; the label is shown again 
 });
 
 test("a blocked check shows no numbers (AT-30)", async ({ page }) => {
-  await startCheck(page, { weight: "2,4", protocol: "Adrenalin < 10 kg", rate: "0,096" });
+  await startCheck(page, { weight: "2,4", protocol: "Adrenalin < 10 kg", rate: "0,096", labelAmount: "1,5", labelVolume: "50" });
   await expect(page.getByTestId("delivered")).toBeVisible();
   // A weight outside the protocol's range is blocked by the server.
   await page.getByLabel("Gewicht").fill("50");

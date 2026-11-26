@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from decimal import Decimal
 
 import pytest
-from support import APPROVER, q
-from world import World, build_world
+from support import APPROVER, adrenaline_content, q
+from world import World, build_world, medication_id
 
 from doseframe.findings import Severity
+from doseframe.protocols import Limit, LimitTarget
 from doseframe.units import Quantity, Role, unit
 from doseframe.use_cases import (
     CalculationRequest,
@@ -253,3 +255,27 @@ class TestAvailability:
         )
         assert isinstance(result, Unavailable)
         assert result.reason is UnusableReason.NOT_FOUND
+
+
+class TestIntendedSettingMatchesTheStepButtons:
+    """Review P1-2: a step the button refuses cannot be typed in instead."""
+
+    @pytest.fixture
+    def capped(self, world: World) -> str:
+        content = adrenaline_content()
+        ceiling = Limit(LimitTarget.RATE, Severity.BLOCK, "fictitious", upper=q("0.099", "ml/h"))
+        content = replace(content, limits=(*content.limits, ceiling))
+        return world.publish(medication_id(world, "Adrenalin"), "Adrenalin capped", content)
+
+    def test_button_and_typed_setting_agree(self, world: World, capped: str) -> None:
+        hints = calculate(world, version_id=capped, setting=None)
+        assert hints.is_usable()
+        upper = next(s for s in hints.setting_steps if s.setting == q("0.1", "ml/h"))
+        assert "rate_above_limit" in [f.code for f in upper.findings if f.blocks]
+
+        typed = calculate(world, version_id=capped, setting=q("0.10", "ml/h"))
+        assert not typed.is_usable()
+        assert "rate_above_limit" in codes(typed)
+
+    def test_a_setting_inside_the_limits_stays_usable(self, world: World, capped: str) -> None:
+        assert calculate(world, version_id=capped, setting=q("0.09", "ml/h")).is_usable()

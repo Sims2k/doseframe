@@ -169,6 +169,7 @@
     "per_hour": "Conversão para horas",
     "to_volume": "Converter quantidade de princípio ativo em volume",
     "to_time_unit": "Converter a unidade de tempo",
+    "to_weight_unit": "Converter a unidade de peso",
     "to_amount_unit": "Converter a unidade da quantidade de princípio ativo",
     "to_amount": "Quantidade de princípio ativo por hora",
     "per_weight": "Por quilograma de peso corporal",
@@ -178,7 +179,7 @@
     "final_concentration": "Concentração final"
   },
   "check": {
-    "label_required": "Há mais de uma concentração aprovada. Informe a quantidade de princípio ativo e o volume final do rótulo da seringa.",
+    "label_required": "Os protocolos aprovados para este medicamento usam concentrações diferentes, também entre faixas de peso. Informe a quantidade de princípio ativo e o volume final do rótulo da seringa.",
     "rate": "Taxa de infusão na bomba",
     "prescribed": "Dose prescrita",
     "label_amount": "Quantidade de princípio ativo no rótulo",

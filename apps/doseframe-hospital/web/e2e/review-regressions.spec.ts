@@ -49,7 +49,11 @@ for (const { path, medication, protocol, single } of [
     expect((await matching).postDataJSON().weight).toEqual({ value: "760", unit: "g" });
     await page.locator('[data-slot="item"]').filter({ has: page.getByText(protocol, { exact: true }) })
       .getByRole("button", { name: "Use this version" }).click();
-    if (path === "/check") await page.getByRole("button", { name: "Continue", exact: true }).click();
+    if (path === "/check") {
+      await page.getByLabel("Drug amount on the label").fill("1.5");
+      await page.getByLabel("Final volume on the label").fill("50");
+      await page.getByRole("button", { name: "Continue", exact: true }).click();
+    }
     await expect(page.getByLabel("Weight", { exact: true })).toHaveValue("760");
     const endpoint = path === "/check" ? "/api/reverse-checks" : single ? "/api/single-dose-calculations" : "/api/calculations";
     const calculation = page.waitForRequest((r) => r.url().endsWith(endpoint));

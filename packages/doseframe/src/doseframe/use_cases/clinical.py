@@ -43,6 +43,7 @@ from doseframe.units import (
     UnitRoleError,
     is_allowed,
     result_units,
+    unit,
 )
 from doseframe.use_cases.gate import (
     AvailabilityGate,
@@ -152,12 +153,30 @@ class MatchProtocolsUseCase:
                         matches.append(self._match(version, weight))
         return sorted(matches, key=lambda m: (m.version.protocol_name, m.version.number))
 
-    @staticmethod
-    def has_distinct_concentrations(matches: list[ProtocolMatch]) -> bool:
-        concentrations = [
-            match.concentration for match in matches if match.concentration is not None
-        ]
-        return any(concentration != concentrations[0] for concentration in concentrations[1:])
+    def label_required(self, medication_id: str, weight: Quantity) -> bool:
+        """True when published infusion protocols for this drug differ in concentration.
+
+        All weight bands count: a running syringe may still hold a preparation from the band the
+        patient has just left, so the protocol chosen today cannot tell which strength it is. A
+        concentration that cannot be worked out counts as different (fail closed).
+        """
+        if not is_allowed(weight.unit, Role.WEIGHT) or not weight.is_positive():
+            return False
+        concentrations: list[Quantity | None] = []
+        with self._repo.transaction():
+            for protocol in self._repo.list_protocols(medication_id):
+                for version in activate(self._repo, protocol.id, self._clock):
+                    scheme = version.content.scheme
+                    if not version.is_usable() or scheme.workflow is not Workflow.INFUSION:
+                        continue
+                    try:
+                        strategy = cast(InfusionScheme, scheme).create_strategy()
+                        concentrations.append(strategy.concentration_for(weight).value)
+                    except (UnitError, StructuralError):
+                        concentrations.append(None)
+        if None in concentrations:
+            return len(concentrations) > 1
+        return any(c != concentrations[0] for c in concentrations[1:])
 
     def _match(self, version: ProtocolVersion, weight: Quantity) -> ProtocolMatch:
         ref = version_ref(self._repo, version, self._clock)
@@ -274,6 +293,11 @@ class CalculateRateUseCase:
         suggested, suggested_dose, suggested_deviation, findings = self._check_suggestion(
             ctx, suggested, strategy
         )
+        if ctx.setting is not None:
+            # A typed setting is what the pump will run, so it passes the same checks as a
+            # pump-step button: a step the button refuses cannot be typed in instead.
+            intended = self._evaluate_setting(ctx, ctx.setting, strategy)
+            findings += [f for f in intended.findings if f.blocks and f not in findings]
         setting_steps = ()
         step = device.step_size if device is not None else None
         if (
@@ -401,9 +425,16 @@ class CalculateSingleDoseUseCase:
             review_due=content.review_due,
             problems=tuple(problems),
         )
+        offers_choice = outcome is not None and outcome.offers_choice
+        only = outcome.options[0] if outcome is not None and outcome.options else None
+        if not offers_choice and only is not None and only.amount is not None:
+            # One rounded amount: the checks see it as before V3, with the delivered dose and the
+            # withdrawal volume filled in. Only a choice runs them once without, then per option.
+            ctx = replace(
+                ctx, delivered_dose=only.delivered_daily_dose, withdrawal_volume=only.volume
+            )
         findings = tuple(f for f in self._chain.run(ctx) if f.code != "device_not_on_file")
         options = ()
-        offers_choice = outcome is not None and outcome.offers_choice
         if outcome is not None:
             options = tuple(
                 replace(
@@ -591,7 +622,7 @@ class CheckRunningPerfusorUseCase:
         ):
             matcher = MatchProtocolsUseCase(self._repo, self._clock)
             medication_id = self._repo.get_protocol(version.protocol_id).medication_id
-            if matcher.has_distinct_concentrations(matcher.execute(medication_id, request.weight)):
+            if matcher.label_required(medication_id, request.weight):
                 problems.append(
                     Finding(
                         "label_concentration_required",
@@ -659,6 +690,12 @@ def _label_concentration(request: ReverseCheckRequest, problems: list[Finding]) 
     if not (amount.is_positive() and volume.is_positive()):
         problems.append(Finding("not_positive", Severity.BLOCK, "label values must be positive"))
         return None
+    # The label keeps the unit the nurse entered; the concentration needs a strength unit the
+    # catalogue accepts, so a mass in g (g/ml is no strength unit) is expressed in mg first.
+    if not is_allowed(
+        unit(f"{amount.unit.symbol}/ml"), Role.CONCENTRATION
+    ) and amount.unit.is_compatible(unit("mg")):
+        amount = amount.to("mg")
     concentration = amount / volume
     return concentration.to(f"{amount.unit.symbol}/ml")
 

@@ -164,6 +164,7 @@
     "per_hour": "Pro Stunde statt pro Minute oder Tag",
     "to_volume": "Milliliter statt Wirkstoffmenge",
     "to_time_unit": "Zeiteinheit umrechnen",
+    "to_weight_unit": "Gewichtseinheit umrechnen",
     "to_amount_unit": "Einheit der Wirkstoffmenge umrechnen",
     "to_amount": "Wirkstoffmenge pro Stunde",
     "per_weight": "Pro Kilogramm Körpergewicht",
@@ -173,7 +174,7 @@
     "final_concentration": "Endkonzentration"
   },
   "check": {
-    "label_required": "Mehrere freigegebene Konzentrationen sind verfügbar. Geben Sie Wirkstoffmenge und Endvolumen vom Spritzenetikett ein.",
+    "label_required": "Die freigegebenen Protokolle für dieses Medikament haben verschiedene Konzentrationen, auch über Gewichtsbereiche hinweg. Geben Sie Wirkstoffmenge und Endvolumen vom Spritzenetikett ein.",
     "rate": "Laufrate an der Pumpe",
     "prescribed": "Verordnete Dosis",
     "label_amount": "Wirkstoffmenge laut Etikett",

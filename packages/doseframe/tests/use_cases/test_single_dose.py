@@ -18,7 +18,8 @@ from doseframe import (
     Unavailable,
     UnusableReason,
 )
-from doseframe.findings import Severity
+from doseframe.checks import CheckContext
+from doseframe.findings import Finding, Severity
 from doseframe.protocols import Limit, LimitTarget, SingleDoseScheme
 
 
@@ -192,3 +193,21 @@ def _set_content(world: World, version_id: str, **changes: object) -> None:
     """Change a published version in place, as a corrupted store would."""
     version = world.repo.versions[version_id]
     version._content = replace(version.content, **changes)
+
+
+class NeedsWithdrawalVolume:
+    """A hospital check (hot-spot 4) that relies on the withdrawal volume being filled in."""
+
+    def check(self, ctx: CheckContext) -> list[Finding]:
+        if ctx.withdrawal_volume is None:
+            return [Finding("ward_volume_missing", Severity.BLOCK, "no withdrawal volume")]
+        return []
+
+
+def test_custom_check_sees_the_rounded_volume_for_one_amount(world: World) -> None:
+    # Review P2-3: with one rounded amount (nearest_step) the checks get the same context as in V2.
+    world.chain.append(NeedsWithdrawalVolume())
+    result = run(world, world.ampicillin, "3.2", "100")
+    assert not result.offers_choice
+    assert "ward_volume_missing" not in codes(result)
+    assert result.is_usable()

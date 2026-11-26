@@ -164,6 +164,7 @@
     "per_hour": "Per hour instead of per minute or day",
     "to_volume": "Millilitres instead of drug amount",
     "to_time_unit": "Convert the time unit",
+    "to_weight_unit": "Convert the weight unit",
     "to_amount_unit": "Convert the drug amount unit",
     "to_amount": "Drug amount per hour",
     "per_weight": "Per kilogram of body weight",
@@ -173,7 +174,7 @@
     "final_concentration": "Final concentration"
   },
   "check": {
-    "label_required": "Several approved concentrations are available. Enter the drug amount and final volume from the syringe label.",
+    "label_required": "Approved protocols for this drug use different concentrations, also across weight ranges. Enter the drug amount and final volume from the syringe label.",
     "rate": "Rate on the pump",
     "prescribed": "Prescribed dose",
     "label_amount": "Drug amount on the label",

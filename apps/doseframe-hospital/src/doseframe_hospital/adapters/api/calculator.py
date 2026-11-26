@@ -49,7 +49,7 @@ def protocol_matches(body: MatchIn, container: Container, response: Response) ->
     _no_store(response)
     weight = body.weight.to_quantity("weight", Role.WEIGHT)
     matches = container.match.execute(body.medication_id, weight)
-    requires_label = container.match.has_distinct_concentrations(matches)
+    requires_label = container.match.label_required(body.medication_id, weight)
     return {
         "matches": [
             {**presenters.match(m), "requires_label_concentration": requires_label} for m in matches

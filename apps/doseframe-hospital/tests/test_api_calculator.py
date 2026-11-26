@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Any
 
+import pytest
 from app_support import (
     FakeClock,
     adrenaline_id,
@@ -299,11 +300,13 @@ def test_reverse_check_estimate_over_http(client: TestClient) -> None:  # AT-19
         "weight": qty("2.4", "kg"),
         "rate": qty("0.10", "ml/h"),
         "running_for": qty("2", "h"),
+        "label_drug_amount": qty("1.5", "mg"),
+        "label_final_volume": qty("50", "ml"),
     }
     out = client.post("/api/reverse-checks", json=body).json()
     assert out["infused"] == {
         "volume": {"value": "0.2", "unit": "ml"},
-        "drug_amount": {"value": "6", "unit": "µg"},
+        "drug_amount": {"value": "0.006", "unit": "mg"},  # in the label's unit: 6 µg
         "estimate": True,
     }
     assert out["weight_kg"] == {"value": "2.4", "unit": "kg"}
@@ -377,3 +380,43 @@ def test_unknown_syringe_cannot_default_when_approved_strengths_differ(client: T
     known_recipe = client.post("/api/counterchecks", json=body).json()
     assert labelled["status"] == known_recipe["status"] == "ok"
     assert labelled["delivered_dose"]["value"] == known_recipe["delivered_dose"]["value"]
+
+
+@pytest.mark.parametrize("weight", ["9.9", "10"])
+def test_label_is_required_across_weight_bands(client: TestClient, weight: str) -> None:
+    # Adrenalin < 10 kg is 30 µg/ml, ≥ 10 kg is 300 µg/ml: a running syringe from the band the
+    # patient has just left must not be read with today's protocol (review P1-1).
+    version = version_for(client, "Adrenalin", weight)
+    body = {"version_id": version, "weight": qty(weight, "kg"), "rate": qty("1", "ml/h")}
+    out = client.post("/api/reverse-checks", json=body).json()
+    assert out["status"] == "blocked"
+    assert "label_concentration_required" in [f["code"] for f in out["findings"]]
+    medication_id = medication(client, "Adrenalin")
+    matches = client.post(
+        "/api/protocol-matches", json={"medication_id": medication_id, "weight": qty(weight, "kg")}
+    ).json()["matches"]
+    assert all(m["requires_label_concentration"] for m in matches)
+
+
+def test_single_strength_drug_keeps_the_blank_label(client: TestClient) -> None:
+    body = {
+        "version_id": version_for(client, "Insulin", "2.4"),
+        "weight": qty("2.4", "kg"),
+        "rate": qty("1", "ml/h"),
+    }
+    assert client.post("/api/reverse-checks", json=body).json()["status"] == "ok"
+
+
+def test_label_amount_in_grams_gives_the_same_dose(client: TestClient) -> None:
+    body = {
+        "version_id": version_for(client, "Adrenalin", "2.4"),
+        "weight": qty("2.4", "kg"),
+        "rate": qty("0.1", "ml/h"),
+        "label_final_volume": qty("50", "ml"),
+    }
+    doses = []
+    for amount in (qty("1.5", "mg"), qty("1500", "µg"), qty("0.0015", "g")):
+        out = client.post("/api/reverse-checks", json={**body, "label_drug_amount": amount}).json()
+        assert out["status"] == "ok", out
+        doses.append(out["delivered_dose"]["value"])
+    assert doses[0] == doses[1] == doses[2]

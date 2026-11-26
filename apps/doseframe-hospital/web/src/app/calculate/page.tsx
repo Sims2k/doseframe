@@ -373,6 +373,8 @@ function PreparePanel({
           </Button>
           <PrintSyringeLabel data={ok ? {
             kind: "infusion",
+            drugAmount: ok.preparation?.drug_amount ?? null,
+            finalVolume: ok.preparation?.final_volume ?? null,
             drug: ok.version.medication_name,
             protocol: ok.version.protocol_name,
             concentration: ok.preparation?.final_concentration ?? ok.concentration?.value ?? null,

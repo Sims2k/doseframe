@@ -16,7 +16,7 @@ type LabelData = {
   concentration: Quantity | null;
   diluent: string | null;
 } & (
-  | { kind: "infusion"; calculated: Quantity; setting: Quantity | null }
+  | { kind: "infusion"; drugAmount: Quantity | null; finalVolume: Quantity | null; calculated: Quantity; setting: Quantity | null }
   | { kind: "single_dose"; amount: Quantity; volume: Quantity }
 );
 
@@ -54,7 +54,11 @@ export function PrintSyringeLabel({ data }: { data: LabelData | null }) {
           <strong className="syringe-label-warning">{t("syringe_label.fictitious")}</strong>
           <strong>{data.drug}</strong>
           <span>{data.protocol}</span>
-          <span>{q(data.concentration)}{data.diluent ? " · " + data.diluent : ""}</span>
+          {data.kind === "infusion" && data.drugAmount && data.finalVolume ? (
+            <span>{q(data.drugAmount)} / {q(data.finalVolume)} = {q(data.concentration)}{data.diluent ? " · " + data.diluent : ""}</span>
+          ) : (
+            <span>{q(data.concentration)}{data.diluent ? " · " + data.diluent : ""}</span>
+          )}
           {data.kind === "infusion" ? (
             <>
               <span>{t("result.pump")} <strong>{q(data.calculated)}</strong></span>
