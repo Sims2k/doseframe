@@ -284,7 +284,7 @@
     "not_drawable": "Die Dosis ist nicht genau aufziehbar: sie ist zu klein für die Spritze. Bitte das Ersatzverfahren verwenden.",
     "below_syringe_minimum": "{{value}} liegt unter dem, was die Spritze einstellen kann ({{minimum}}). Bitte das Ersatzverfahren verwenden.",
     "above_syringe_capacity": "{{value}} passt nicht in die Spritze ({{capacity}}). Bitte Dosis und Gewicht prüfen.",
-    "rounding_deviation_high": "Das Runden verändert die Dosis um {{deviation_pct}} % (Grenze {{maximum}} %). Bitte prüfen, ob diese Menge gegeben werden soll.",
+    "rounding_deviation_high": "Das Runden verändert die Dosis um {{deviation_pct}} % (Grenze {{maximum}} %). Prüfen Sie Dosis und Spritzenprofil.",
     "rounding_deviation_missing": "Das Protokoll nennt keine größte Rundungsabweichung. Das Protokoll muss korrigiert werden.",
     "rounding_deviation_invalid": "Die größte Rundungsabweichung des Protokolls ({{maximum}}) ist ungültig. Das Protokoll muss korrigiert werden.",
     "syringe_profile_missing": "Kein Spritzenprofil hinterlegt: Die Dosis kann nicht gerundet werden. Bitte das Ersatzverfahren verwenden.",

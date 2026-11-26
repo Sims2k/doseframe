@@ -288,7 +288,7 @@
     "not_drawable": "A dose é demasiado pequena para ser elaborada com precisão. Por favor utilize o procedimento de recurso.",
     "below_syringe_minimum": "{{value}} é menos do que a seringa pode definir ({{minimum}}). Por favor, utilize o procedimento alternativo.",
     "above_syringe_capacity": "{{value}} não se encaixa na seringa ({{capacity}}). Verifique por favor a dose e o peso.",
-    "rounding_deviation_high": "O arredondamento altera a dose por {{deviation_pct}} % (limite {{maximum}} %). Verifique se esta quantidade deve ser administrada.",
+    "rounding_deviation_high": "O arredondamento altera a dose por {{deviation_pct}} % (limite {{maximum}} %). Confira a dose e o perfil da seringa.",
     "rounding_deviation_missing": "Os nomes do protocolo não têm desvio de arredondamento máximo. O protocolo deve ser corrigido.",
     "rounding_deviation_invalid": "O desvio máximo de arredondamento do protocolo ({{maximum}}) é inválido. O protocolo deve ser corrigido.",
     "syringe_profile_missing": "Sem perfil da seringa no ficheiro: a dose não pode ser arredondada. Por favor, utilize o procedimento de recuperação.",
