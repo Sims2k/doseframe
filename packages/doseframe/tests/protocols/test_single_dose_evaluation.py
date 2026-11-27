@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from decimal import Decimal
 from typing import cast
 
@@ -25,8 +26,8 @@ from doseframe.protocols.single_dose import (
     evaluate_single_dose,
     rounding_deviation_findings,
 )
-from doseframe.rounding import NearestStepRounding
-from doseframe.units import unit
+from doseframe.rounding import NearestStepRounding, NoAutoRounding, default_registry
+from doseframe.units import Quantity, unit
 
 SETUP_2 = SingleDoseSetup(NearestStepRounding(floor_one_step=False), SYRINGE_2ML)
 SCHEME = cast(SingleDoseScheme, ampicillin_content().scheme)
@@ -178,3 +179,63 @@ def test_delivered_daily_dose_in_absolute_and_weight_based_units() -> None:
     assert delivered_daily_dose(q("110", "mg"), 3, q("3.2", "kg"), unit("mg/d")) == q("330", "mg/d")
     delivered = delivered_daily_dose(q("110", "mg"), 3, q("3.2", "kg"), unit("mg/kg/d"))
     assert f"{delivered.value:.3f}" == "103.125"
+
+
+def test_choice_warns_for_both_sides_of_the_exact_dose() -> None:
+    outcome = run(
+        "100", "0.75", SingleDoseSetup(default_registry().get("choose_step"), SYRINGE_2ML)
+    )
+    assert outcome.offers_choice
+    assert [option.amount for option in outcome.options] == [q("20", "mg"), q("30", "mg")]
+    assert [option.deviation_pct for option in outcome.options] == [Decimal("-20"), Decimal("20")]
+    assert all(option.is_usable() for option in outcome.options)
+    assert all(
+        [f.severity for f in option.findings] == [Severity.WARN] for option in outcome.options
+    )
+
+
+def test_choice_preserves_both_reasons_when_neither_option_can_be_drawn() -> None:
+    outcome = run("30", "0.4", SingleDoseSetup(default_registry().get("choose_step"), SYRINGE_2ML))
+    assert [option.volume for option in outcome.options] == [q("0", "ml"), q("0.1", "ml")]
+    assert [option.is_usable() for option in outcome.options] == [False, False]
+    assert [option.findings[0].code for option in outcome.options] == [
+        "not_drawable",
+        "rounding_deviation_high",
+    ]
+
+
+def test_choice_keeps_a_drawable_option_beside_a_zero_volume() -> None:
+    outcome = run("95", "0.3", SingleDoseSetup(default_registry().get("choose_step"), SYRINGE_2ML))
+    assert outcome.exact_volume == q("0.095", "ml")
+    assert [option.volume for option in outcome.options] == [q("0", "ml"), q("0.1", "ml")]
+    assert [option.is_usable() for option in outcome.options] == [False, True]
+    assert outcome.options[0].findings[0].code == "not_drawable"
+    assert outcome.findings == ()
+
+
+def test_choice_reference_requires_the_amount_named_at_the_draw_volume() -> None:
+    stock = replace(AMPICILLIN_100, strength=q("46", "mg/ml"))
+    scheme = replace(SCHEME, stock_solutions=(stock,))
+    content = ampicillin_content()
+    case = replace(
+        content.reference_cases[0],
+        weight=q("0.3", "kg"),
+        input=q("46", "mg/kg/d"),
+        expected=q("5", "mg"),
+        expected_volume=q("0.1", "ml"),
+    )
+    setup = SingleDoseSetup(default_registry().get("choose_step"), SYRINGE_2ML)
+    assert not case.evaluate(scheme, content.dose_unit, setup, (), Decimal("15")).passed
+    exact = replace(case, expected=q("4.6", "mg"))
+    assert exact.evaluate(scheme, content.dose_unit, setup, (), Decimal("15")).passed
+
+
+class LegacyFixedStep(NoAutoRounding):
+    def round(self, value: Quantity, device: DeviceProfile | None) -> Quantity:
+        return q("0.3", "ml")
+
+
+def test_legacy_custom_round_override_is_preserved() -> None:
+    outcome = run("100", "0.75", SingleDoseSetup(LegacyFixedStep(), SYRINGE_2ML))
+    assert not outcome.offers_choice
+    assert outcome.rounded == q("30", "mg")

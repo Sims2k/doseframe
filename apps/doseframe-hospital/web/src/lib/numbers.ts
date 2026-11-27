@@ -7,7 +7,11 @@
  * of a thousand apart. Values below one need a leading zero ("0,096", never ",096").
  */
 
-export type Locale = "en" | "de";
+export type Locale = "en" | "de" | "pt-BR";
+
+export function isLocale(value: unknown): value is Locale {
+  return value === "en" || value === "de" || value === "pt-BR";
+}
 
 export type ParseResult =
   | { ok: true; value: string }
@@ -85,7 +89,7 @@ function trim(text: string, negative: boolean): string {
 /** A decimal string for display: rounded, with the language's decimal separator. */
 export function formatDecimal(value: string, locale: Locale, significant = 4): string {
   const rounded = roundSignificant(value, significant);
-  return locale === "de" ? rounded.replace(".", ",") : rounded;
+  return locale !== "en" ? rounded.replace(".", ",") : rounded;
 }
 
 /** A deviation in percent with sign and (by default) two decimal places, e.g. "+4.17 %". */
@@ -97,7 +101,7 @@ export function formatPercent(value: string, locale: Locale, decimals = 2): stri
   const fixed = `${w}.${(f + "0".repeat(decimals)).slice(0, decimals)}`;
   const isZero = /^0\.0*$/.test(fixed);
   const sign = isZero ? "±" : negative ? "−" : "+";
-  const text = locale === "de" ? fixed.replace(".", ",") : fixed;
+  const text = locale !== "en" ? fixed.replace(".", ",") : fixed;
   return `${sign}${text} %`;
 }
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Protocol, runtime_checkable
 
+from doseframe.calculation import neighbouring_steps
 from doseframe.protocols.device import DeviceProfile
 from doseframe.units import CONTEXT, DoseframeError, Quantity
 
@@ -22,8 +23,13 @@ class RoundingPolicy(Protocol):
 class NoAutoRounding:
     """The framework default: never suggests a setting. No one approved a rounding decision."""
 
+    offers_choice = False
+
     def round(self, value: Quantity, device: DeviceProfile | None) -> Quantity | None:
         return None
+
+    def candidates(self, value: Quantity, device: DeviceProfile | None) -> tuple[Quantity, ...]:
+        return ()
 
 
 class NearestStepRounding:
@@ -32,6 +38,8 @@ class NearestStepRounding:
     `floor_one_step` keeps a running infusion from rounding to zero. Single doses switch it off,
     so a dose too small to draw rounds to 0 ml and is blocked instead of multiplied (V2-18).
     """
+
+    offers_choice = False
 
     def __init__(self, floor_one_step: bool = True) -> None:
         self._floor = floor_one_step
@@ -45,6 +53,21 @@ class NearestStepRounding:
         if self._floor:
             steps = max(steps, Decimal(1))
         return Quantity(CONTEXT.multiply(steps, step.value), step.unit).to(value.unit)
+
+    def candidates(self, value: Quantity, device: DeviceProfile | None) -> tuple[Quantity, ...]:
+        rounded = self.round(value, device)
+        return () if rounded is None else (rounded,)
+
+
+class ChooseStep(NoAutoRounding):
+    """Offer the adjacent device steps for a person to choose."""
+
+    offers_choice = True
+
+    def candidates(self, value: Quantity, device: DeviceProfile | None) -> tuple[Quantity, ...]:
+        if device is None or device.step_size is None:
+            return ()
+        return neighbouring_steps(value, device.step_size)
 
 
 class UnknownRoundingPolicyError(DoseframeError):
@@ -81,4 +104,5 @@ def default_registry() -> RoundingPolicyRegistry:
     registry = RoundingPolicyRegistry()
     registry.register("nearest_pump_step", NearestStepRounding(floor_one_step=True))
     registry.register("nearest_step", NearestStepRounding(floor_one_step=False))
+    registry.register("choose_step", ChooseStep())
     return registry

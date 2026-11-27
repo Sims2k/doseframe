@@ -1,11 +1,12 @@
 import type { Evaluation } from "@/components/office/protocol-form";
-import { api } from "@/lib/api";
+import { api, type ProtocolTitle } from "@/lib/api";
 import type { Json } from "@/lib/json-path";
 
 /** One protocol version as the office sees it, with what the signed-in person may do. */
 export type Detail = {
   id: string;
   protocol: { id: string; name: string };
+  title: ProtocolTitle;
   medication: { id: string; name: string };
   number: number;
   state: string;

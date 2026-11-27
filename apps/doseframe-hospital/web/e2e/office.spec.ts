@@ -1,3 +1,4 @@
+import { setInterfaceLanguage } from "./helpers";
 import { expect, type Page, test } from "@playwright/test";
 
 /** Single-dose fields in the protocol office, in German (the default) and once in English, through the real interface. */
@@ -10,10 +11,10 @@ async function draftFromAmpicillin(page: Page, name: string) {
   await page.getByRole("button", { name: "Neues Protokoll" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Medikament" }).click();
-  await page.getByRole("option", { name: "Ampicillin (fictitious)" }).click();
-  await dialog.getByLabel("Name des Protokolls").fill(name);
+  await page.getByRole("option", { name: "Ampicillin", exact: true }).click();
+  await dialog.getByLabel("Zusatz zum Namen (optional)").fill(name);
   await dialog.getByRole("combobox", { name: "Ausgehend von" }).click();
-  await page.getByRole("option", { name: /Ampicillin, divided daily dose/ }).click();
+  await page.getByRole("option", { name: /^Ampicillin 100 mg\/ml · 2-ml-Spritze · < 10 kg · Version \d+$/ }).click();
   await dialog.getByRole("button", { name: "Entwurf anlegen" }).click();
   await expect(page.getByRole("heading", { name: new RegExp(name) })).toBeVisible();
 }
@@ -24,7 +25,13 @@ test("single-dose fields: show, flag a missing deviation, save and reload", asyn
   await expect(page.getByText("Übliche Einheiten", { exact: true })).toBeVisible();
   await expect(page.getByText("Maximale Rundungsabweichung (%)", { exact: true })).toBeVisible();
   await expect(page.getByText("Gaben pro Tag", { exact: true })).toBeVisible();
-  await expect(page.getByText("Nächster Schritt (ohne Mindestschritt)")).toBeVisible();
+  const rounding = page.getByLabel("Rundungsregel");
+  await expect(rounding).toHaveText("Benachbarte Spritzenschritte anbieten");
+  await rounding.click();
+  await page.getByRole("option", { name: "Nächster Schritt (ohne Mindestschritt)", exact: true }).click();
+  await expect(rounding).toHaveText("Nächster Schritt (ohne Mindestschritt)");
+  await rounding.click();
+  await page.getByRole("option", { name: "Benachbarte Spritzenschritte anbieten", exact: true }).click();
   await expect(page.getByText("Tagesdosis → Einzelgabe")).toBeVisible();
   await expect(page.getByText("Erwartetes Volumen", { exact: true })).toBeVisible();
 
@@ -52,7 +59,7 @@ test("single-dose fields: show, flag a missing deviation, save and reload", asyn
   await expect(page.getByLabel("Maximale Rundungsabweichung (%)")).toHaveValue("12");
   await expect(page.getByLabel("Gaben pro Tag")).toHaveValue("4");
   await expect(page.getByLabel("Übliche Einheiten 1")).toHaveText("mg/kg/h");
-  await expect(page.getByText("Nächster Schritt (ohne Mindestschritt)")).toBeVisible();
+  await expect(page.getByLabel("Rundungsregel")).toHaveText("Benachbarte Spritzenschritte anbieten");
   await expect(page.getByText("Tagesdosis → Einzelgabe")).toBeVisible();
   await expect(page.getByLabel("Erwartetes Volumen: Wert")).toHaveValue("0.8");
 });
@@ -73,17 +80,17 @@ test("usual-unit options follow the dose unit of the draft", async ({ page }) =>
 
 test("single-dose fields in English: labels, missing deviation, save and reload", async ({ page }) => {
   await page.goto("/login?next=/office");
-  await page.getByRole("radio", { name: "English" }).click();
+  await setInterfaceLanguage(page, "English");
   await page.getByLabel("Username", { exact: true }).fill("editor2");
   await page.getByLabel("Password", { exact: true }).fill("dev-editor2-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.getByRole("button", { name: "New protocol" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Medication" }).click();
-  await page.getByRole("option", { name: "Ampicillin (fictitious)" }).click();
-  await dialog.getByLabel("Protocol name").fill("Ampicillin office fields en");
+  await page.getByRole("option", { name: "Ampicillin", exact: true }).click();
+  await dialog.getByLabel("Addition to the name (optional)").fill("Ampicillin office fields en");
   await dialog.getByRole("combobox", { name: "Start from" }).click();
-  await page.getByRole("option", { name: /Ampicillin, divided daily dose/ }).click();
+  await page.getByRole("option", { name: /^Ampicillin 100 mg\/ml · 2 ml syringe · < 10 kg · version \d+$/ }).click();
   await dialog.getByRole("button", { name: "Create draft" }).click();
   await expect(page.getByRole("heading", { name: /Ampicillin office fields en/ })).toBeVisible();
 

@@ -1,4 +1,7 @@
 {
+  "common": {
+    "protocols_from_clinic": "Protocols are provided by each hospital."
+  },
   "demo_banner": "Demo – not for clinical use. Fictitious data only.",
   "footer": "Doseframe is a study project and not a medical device. It does not choose a therapy, does not control a pump, and stores nothing about a patient.",
   "language": "Language",
@@ -77,6 +80,7 @@
     "heading_single_dose": "Single dose (divided daily dose)"
   },
   "prepare": {
+    "setting_steps": "Settable pump steps: choose one",
     "weight": "Weight",
     "dose": "Dose",
     "usual": "usual: {{range}}",
@@ -97,7 +101,7 @@
     "calculating": "calculating",
     "no_current": "No current result",
     "not_checked": "Age and gestational age are not checked.",
-    "trace": "Protocol {{name}} · version {{number}}",
+    "trace": "Protocol {{name}} · V{{number}}",
     "device": "Pump profile",
     "cross_check": "Cross-check",
     "single_dose_pending": "This view is not available yet for single-dose protocols. Please use the fallback procedure."
@@ -111,7 +115,7 @@
     "deviation": "Deviation",
     "disclaimer": "A calculated value, not a measurement at the patient. The second-person check follows the ward's procedure.",
     "syringe": "Prepare the syringe",
-    "pump": "Set the pump",
+    "pump": "Calculated rate",
     "for": "For",
     "path_title": "How it was calculated",
     "details_title": "Details",
@@ -130,10 +134,25 @@
     "draw_from": "from {{substance}}",
     "fill_up_to": "Fill up with {{substance}} to"
   },
+  "findings_option": {
+    "not_drawable": "This option is 0 ml and cannot be drawn up.",
+    "below_syringe_minimum": "{{value}} is less than the syringe can measure ({{minimum}}).",
+    "above_syringe_capacity": "{{value}} does not fit in the syringe ({{capacity}})."
+  },
   "findings_single": {
     "delivered_dose_above_limit": "The delivered daily dose {{value}} is above the limit {{limit}}. Check the dose and the syringe now."
   },
+  "syringe_label": {
+    "print": "Print syringe label",
+    "fictitious": "FICTITIOUS – NOT FOR CLINICAL USE",
+    "checked_by": "Checked by (initials)"
+  },
   "single": {
+    "choices": "Drawable amounts: choose one",
+    "exact_amount": "Exact amount: {{amount}}",
+    "chosen_by": "Chosen by (initials)",
+    "option": "Option {{number}}",
+    "delivered_daily": "Daily dose delivered: {{dose}}",
     "daily_dose": "Daily dose",
     "per_administration": "Dose per administration",
     "exact": "exact {{exact}} ({{deviation}})",
@@ -149,6 +168,9 @@
     "dose_for_weight": "Dose for this weight",
     "per_hour": "Per hour instead of per minute or day",
     "to_volume": "Millilitres instead of drug amount",
+    "to_time_unit": "Convert the time unit",
+    "to_weight_unit": "Convert the weight unit",
+    "to_amount_unit": "Convert the drug amount unit",
     "to_amount": "Drug amount per hour",
     "per_weight": "Per kilogram of body weight",
     "to_dose_unit": "In the prescribed unit",
@@ -157,6 +179,7 @@
     "final_concentration": "Final concentration"
   },
   "check": {
+    "label_required": "Approved protocols for this drug use different concentrations, also across weight ranges. Enter the drug amount and final volume from the syringe label.",
     "rate": "Rate on the pump",
     "prescribed": "Prescribed dose",
     "label_amount": "Drug amount on the label",
@@ -182,6 +205,13 @@
     "heading_3": "Check a running perfusor"
   },
   "cross": {
+    "intended": "Intended setting",
+    "no_setting": "No setting confirmed",
+    "intended_deviation": "Dose deviation at intended setting",
+    "read_vs_intended": "Read rate minus intended setting",
+    "read_vs_calculated": "Read rate minus calculated rate",
+    "same_setting": "Matches the intended setting.",
+    "different_setting": "Differs from the intended setting.",
     "title": "Cross-check",
     "empty": "There is no calculation in this window. Calculate a perfusor first; nothing is kept after a reload.",
     "values": "All values in checking order",
@@ -232,6 +262,7 @@
     "internal_error": "An unexpected error occurred on the server. Please use the fallback procedure."
   },
   "findings": {
+    "label_concentration_required": "Enter the drug amount and final volume from the syringe label because several approved concentrations are available.",
     "dose_unit_mismatch": "The dose was entered in {{entered}}, the protocol expects {{expected}}. Check the time unit and the mass unit of the prescription.",
     "unit_role": "A value has a unit that does not fit here.",
     "incompatible_unit": "The units do not fit together, for example IU and mg.",
@@ -264,7 +295,7 @@
     "not_drawable": "The dose is too small to draw up accurately. Please use the fallback procedure.",
     "below_syringe_minimum": "{{value}} is less than the syringe can set ({{minimum}}). Please use the fallback procedure.",
     "above_syringe_capacity": "{{value}} does not fit in the syringe ({{capacity}}). Please check the dose and the weight.",
-    "rounding_deviation_high": "Rounding changes the dose by {{deviation_pct}} % (limit {{maximum}} %). Please check that this amount should be given.",
+    "rounding_deviation_high": "Rounding changes the dose by {{deviation_pct}} % (limit {{maximum}} %). Check the dose and syringe profile.",
     "rounding_deviation_missing": "The protocol names no maximum rounding deviation. The protocol must be corrected.",
     "rounding_deviation_invalid": "The protocol's maximum rounding deviation ({{maximum}}) is invalid. The protocol must be corrected.",
     "syringe_profile_missing": "No syringe profile on file: the dose cannot be rounded. Please use the fallback procedure.",
@@ -409,8 +440,8 @@
     "new_medication": "New medication …",
     "medication_name": "Medication name",
     "active_ingredient": "Active ingredient",
-    "protocol_name": "Protocol name",
-    "protocol_name_text": "As staff will see it, e.g. \"Adrenalin < 10 kg\".",
+    "protocol_name": "Addition to the name (optional)",
+    "protocol_name_text": "The name is built from the content: drug, strength, carrier or syringe, weight range. Type only an addition here, e.g. \"arterial line\".",
     "template": "Start from",
     "template_text": "All values are copied into the draft; nothing is published until approved.",
     "protocol_created": "Draft for {{name}} created.",
@@ -484,6 +515,8 @@
     "expected_volume": "Expected volume"
   },
   "flow": {
+    "dose_cleared": "Dose cleared because the new protocol uses a different workflow or an incompatible unit.",
+    "other_protocol": "Choose another protocol (keeps the dose where it fits)",
     "patient": "Patient",
     "protocol": "Protocol",
     "prepare": "Prepare",
@@ -640,6 +673,7 @@
     "rounding": {
       "none": "No rounding (show exact rate)",
       "nearest_pump_step": "Nearest pump step",
+      "choose_step": "Offer adjacent syringe steps",
       "nearest_step": "Nearest step (no minimum step)"
     },
     "direction": {
@@ -650,5 +684,14 @@
     "label": {
       "severity": "When exceeded"
     }
-  }
+  },
+  "title": {
+    "all_weights": "all weights",
+    "below": "< {{upper}}",
+    "from": "≥ {{lower}}",
+    "between": "{{lower}} to < {{upper}}",
+    "syringe": "{{volume}} {{unit}} syringe"
+  },
+  "version_badge": "V{{number}}",
+  "version_badge_hint": "Protocol version {{number}}"
 }

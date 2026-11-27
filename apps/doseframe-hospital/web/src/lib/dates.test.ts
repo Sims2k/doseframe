@@ -20,3 +20,7 @@ describe("formatDateTime", () => {
     expect(formatDateTime("2026-10-05T12:30:00", "en")).toContain("Oct 5, 2026");
   });
 });
+
+it("Brazilian Portuguese uses a day-first date", () => {
+  expect(formatDate("2026-10-05", "pt-BR")).toBe("5 de outubro de 2026");
+});

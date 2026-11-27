@@ -17,6 +17,7 @@ from doseframe.protocols.errors import (
 )
 from doseframe.protocols.limits import Limit, LimitTarget, WeightScope, usual_range
 from doseframe.protocols.model import Actor, Medication, Protocol, UserRole
+from doseframe.protocols.naming import ProtocolTitle, describe_weight, title_of
 from doseframe.protocols.reference import CaseDirection, CaseResult, ReferenceCase
 from doseframe.protocols.schemes import (
     DosePreparation,
@@ -74,6 +75,7 @@ __all__ = [
     "PreparationScheme",
     "PreparationStep",
     "Protocol",
+    "ProtocolTitle",
     "ProtocolVersion",
     "Range",
     "ReferenceCase",
@@ -92,8 +94,10 @@ __all__ = [
     "Workflow",
     "activate_due",
     "default_schemes",
+    "describe_weight",
     "diff_contents",
     "evaluate_single_dose",
     "flatten",
+    "title_of",
     "usual_range",
 ]

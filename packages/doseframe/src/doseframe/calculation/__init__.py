@@ -7,6 +7,7 @@ from doseframe.calculation.errors import StructuralError
 from doseframe.calculation.infusion import InfusedEstimate, estimate_infused
 from doseframe.calculation.relation import deviation_pct, dose_to_rate, rate_to_dose
 from doseframe.calculation.single_dose import DividedDailyDoseStrategy, SingleDoseStrategy
+from doseframe.calculation.steps import neighbouring_steps
 from doseframe.calculation.strategies import (
     IndividualPreparationStrategy,
     StandardConcentrationStrategy,
@@ -28,5 +29,6 @@ __all__ = [
     "deviation_pct",
     "dose_to_rate",
     "estimate_infused",
+    "neighbouring_steps",
     "rate_to_dose",
 ]

@@ -47,6 +47,12 @@ class CalculationIn(Strict):
     request_id: StrictStr | None = REQUEST_ID
 
 
+class LabelAmountConversionIn(Strict):
+    amount: QuantityIn
+    target_unit: StrictStr = Field(max_length=32)
+    request_id: StrictStr | None = REQUEST_ID
+
+
 class ReverseCheckIn(Strict):
     version_id: StrictStr
     weight: QuantityIn
@@ -55,6 +61,7 @@ class ReverseCheckIn(Strict):
     label_final_volume: QuantityIn | None = None
     prescribed_dose: QuantityIn | None = None
     running_for: QuantityIn | None = None
+    comparison_rate: QuantityIn | None = None
     request_id: StrictStr | None = REQUEST_ID
 
 
@@ -94,6 +101,7 @@ class EditIn(Strict):
 
 class EvaluateIn(Strict):
     content: dict[str, Any]
+    protocol_id: StrictStr | None = None
 
 
 class ReasonIn(Strict):

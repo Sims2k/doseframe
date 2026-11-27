@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "@/components/error-alert";
 import { Hint } from "@/components/hint";
+import { ProtocolName } from "@/components/protocol-name";
 import { useCase, useLocale } from "@/components/providers";
 import { Q, QuantityField } from "@/components/quantity";
 import { Findings } from "@/components/results";
@@ -40,7 +41,7 @@ export function FlowHeader({ steps, step, heading }: { steps: string[]; step: nu
 
 /**
  * The patient and the confirmed protocol, in one line with a way back to the start. The protocol
- * appears by name only; its version stays in the details, copy and print (V2-08).
+ * shows its standard name and a small version badge (V3-12, replacing V2-08's name-only rule).
  */
 export function FlowSummary({
   patient,
@@ -65,7 +66,7 @@ export function FlowSummary({
         {match && (
           <>
             <span className="text-muted-foreground">·</span>
-            <span>{match.version.protocol_name}</span>
+            <ProtocolName version={match.version} />
             {showConcentration && match.concentration && <Q q={match.concentration} />}
             {match.version.fictitious && <Badge variant="soft">{t("fictitious")}</Badge>}
           </>
@@ -225,7 +226,9 @@ export function ProtocolStep({
         {matches.map((m, index) => (
           <Item key={m.version.version_id} variant="outline" className="bg-card p-5">
             <ItemContent>
-              <ItemTitle className="font-serif text-lg">{m.version.protocol_name}</ItemTitle>
+              <ItemTitle className="font-serif text-lg">
+                <ProtocolName version={m.version} stacked />
+              </ItemTitle>
               <ItemDescription className="flex flex-wrap items-center gap-2">
                 {t(`scheme.${m.version.scheme_kind}`)}
                 {m.workflow === "single_dose" && <Badge variant="outline">{t("single_dose")}</Badge>}

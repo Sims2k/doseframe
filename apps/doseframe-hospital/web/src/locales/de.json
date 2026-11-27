@@ -1,4 +1,7 @@
 {
+  "common": {
+    "protocols_from_clinic": "Die Protokolle stammen vom jeweiligen Krankenhaus."
+  },
   "demo_banner": "Demo – nicht für die klinische Anwendung. Nur fiktive Daten.",
   "footer": "Doseframe ist ein Studienprojekt und kein Medizinprodukt. Es wählt keine Therapie, steuert keine Pumpe und speichert nichts über Patientinnen und Patienten.",
   "language": "Sprache",
@@ -77,6 +80,7 @@
     "heading_single_dose": "Einzeldosis (aufgeteilte Tagesdosis)"
   },
   "prepare": {
+    "setting_steps": "Einstellbare Pumpenschritte: einen auswählen",
     "weight": "Gewicht",
     "dose": "Dosis",
     "usual": "üblich: {{range}}",
@@ -97,7 +101,7 @@
     "calculating": "wird berechnet",
     "no_current": "Kein aktuelles Ergebnis",
     "not_checked": "Alter und Gestationsalter werden nicht geprüft.",
-    "trace": "Protokoll {{name}} · Version {{number}}",
+    "trace": "Protokoll {{name}} · V{{number}}",
     "device": "Pumpenprofil",
     "cross_check": "Gegenkontrolle",
     "single_dose_pending": "Für Einzeldosis-Protokolle gibt es diese Ansicht noch nicht. Bitte das Ersatzverfahren verwenden."
@@ -111,7 +115,7 @@
     "deviation": "Abweichung",
     "disclaimer": "Ein rechnerischer Wert, keine Messung am Patienten. Die Gegenkontrolle erfolgt nach dem Stationsstandard.",
     "syringe": "Spritze vorbereiten",
-    "pump": "Pumpe einstellen",
+    "pump": "Berechnete Laufrate",
     "for": "Für",
     "path_title": "Rechenweg",
     "details_title": "Details",
@@ -130,10 +134,25 @@
     "draw_from": "aus {{substance}} aufziehen",
     "fill_up_to": "Mit {{substance}} auffüllen auf"
   },
+  "findings_option": {
+    "not_drawable": "Diese Möglichkeit ergibt 0 ml und ist nicht aufziehbar.",
+    "below_syringe_minimum": "{{value}} liegt unter dem, was die Spritze abmessen kann ({{minimum}}).",
+    "above_syringe_capacity": "{{value}} passt nicht in die Spritze ({{capacity}})."
+  },
   "findings_single": {
     "delivered_dose_above_limit": "Die verabreichte Tagesdosis {{value}} liegt über der Grenze {{limit}}. Bitte Dosis und Spritze jetzt prüfen."
   },
+  "syringe_label": {
+    "print": "Spritzenetikett drucken",
+    "fictitious": "FIKTIV – NICHT FÜR DIE KLINISCHE ANWENDUNG",
+    "checked_by": "Geprüft von (Kürzel)"
+  },
   "single": {
+    "choices": "Aufziehbare Mengen: eine auswählen",
+    "exact_amount": "Exakte Menge: {{amount}}",
+    "chosen_by": "Ausgewählt von (Kürzel)",
+    "option": "Option {{number}}",
+    "delivered_daily": "Verabreichte Tagesdosis: {{dose}}",
     "daily_dose": "Tagesdosis",
     "per_administration": "Dosis pro Gabe",
     "exact": "exakt {{exact}} ({{deviation}})",
@@ -149,6 +168,9 @@
     "dose_for_weight": "Dosis für dieses Gewicht",
     "per_hour": "Pro Stunde statt pro Minute oder Tag",
     "to_volume": "Milliliter statt Wirkstoffmenge",
+    "to_time_unit": "Zeiteinheit umrechnen",
+    "to_weight_unit": "Gewichtseinheit umrechnen",
+    "to_amount_unit": "Einheit der Wirkstoffmenge umrechnen",
     "to_amount": "Wirkstoffmenge pro Stunde",
     "per_weight": "Pro Kilogramm Körpergewicht",
     "to_dose_unit": "In der verordneten Einheit",
@@ -157,6 +179,7 @@
     "final_concentration": "Endkonzentration"
   },
   "check": {
+    "label_required": "Die freigegebenen Protokolle für dieses Medikament haben verschiedene Konzentrationen, auch über Gewichtsbereiche hinweg. Geben Sie Wirkstoffmenge und Endvolumen vom Spritzenetikett ein.",
     "rate": "Laufrate an der Pumpe",
     "prescribed": "Verordnete Dosis",
     "label_amount": "Wirkstoffmenge laut Etikett",
@@ -182,6 +205,13 @@
     "heading_3": "Laufenden Perfusor prüfen"
   },
   "cross": {
+    "intended": "Vorgesehene Pumpeneinstellung",
+    "no_setting": "Keine Einstellung bestätigt",
+    "intended_deviation": "Dosisabweichung bei vorgesehener Einstellung",
+    "read_vs_intended": "Abgelesene Rate minus vorgesehene Einstellung",
+    "read_vs_calculated": "Abgelesene Rate minus berechnete Rate",
+    "same_setting": "Stimmt mit der vorgesehenen Einstellung überein.",
+    "different_setting": "Weicht von der vorgesehenen Einstellung ab.",
     "title": "Gegenkontrolle",
     "empty": "In diesem Fenster gibt es keine Berechnung. Bitte zuerst einen Perfusor berechnen; nach einem Neuladen bleibt nichts erhalten.",
     "values": "Alle Werte in Prüfreihenfolge",
@@ -232,6 +262,7 @@
     "internal_error": "Auf dem Server ist ein unerwarteter Fehler aufgetreten. Bitte das Ersatzverfahren verwenden."
   },
   "findings": {
+    "label_concentration_required": "Geben Sie Wirkstoffmenge und Endvolumen vom Spritzenetikett ein, weil mehrere freigegebene Konzentrationen verfügbar sind.",
     "dose_unit_mismatch": "Die Dosis wurde in {{entered}} eingegeben, das Protokoll erwartet {{expected}}. Bitte Zeit- und Masseneinheit der Verordnung prüfen.",
     "unit_role": "Ein Wert hat eine Einheit, die hier nicht passt.",
     "incompatible_unit": "Die Einheiten passen nicht zusammen, zum Beispiel IE und mg.",
@@ -264,7 +295,7 @@
     "not_drawable": "Die Dosis ist nicht genau aufziehbar: sie ist zu klein für die Spritze. Bitte das Ersatzverfahren verwenden.",
     "below_syringe_minimum": "{{value}} liegt unter dem, was die Spritze einstellen kann ({{minimum}}). Bitte das Ersatzverfahren verwenden.",
     "above_syringe_capacity": "{{value}} passt nicht in die Spritze ({{capacity}}). Bitte Dosis und Gewicht prüfen.",
-    "rounding_deviation_high": "Das Runden verändert die Dosis um {{deviation_pct}} % (Grenze {{maximum}} %). Bitte prüfen, ob diese Menge gegeben werden soll.",
+    "rounding_deviation_high": "Das Runden verändert die Dosis um {{deviation_pct}} % (Grenze {{maximum}} %). Prüfen Sie Dosis und Spritzenprofil.",
     "rounding_deviation_missing": "Das Protokoll nennt keine größte Rundungsabweichung. Das Protokoll muss korrigiert werden.",
     "rounding_deviation_invalid": "Die größte Rundungsabweichung des Protokolls ({{maximum}}) ist ungültig. Das Protokoll muss korrigiert werden.",
     "syringe_profile_missing": "Kein Spritzenprofil hinterlegt: Die Dosis kann nicht gerundet werden. Bitte das Ersatzverfahren verwenden.",
@@ -409,8 +440,8 @@
     "new_medication": "Neues Medikament …",
     "medication_name": "Name des Medikaments",
     "active_ingredient": "Wirkstoff",
-    "protocol_name": "Name des Protokolls",
-    "protocol_name_text": "So, wie das Personal es sieht, z. B. „Adrenalin < 10 kg“.",
+    "protocol_name": "Zusatz zum Namen (optional)",
+    "protocol_name_text": "Der Name entsteht aus den Inhalten: Wirkstoff, Stärke, Trägerlösung oder Spritze, Gewichtsbereich. Hier nur ein Zusatz, z. B. „Arterienperfusor“.",
     "template": "Ausgehend von",
     "template_text": "Alle Werte werden in den Entwurf kopiert; veröffentlicht wird erst nach der Freigabe.",
     "protocol_created": "Entwurf für {{name}} angelegt.",
@@ -484,6 +515,8 @@
     "expected_volume": "Erwartetes Volumen"
   },
   "flow": {
+    "dose_cleared": "Die Dosis wurde gelöscht, weil das neue Protokoll einen anderen Ablauf oder eine nicht kompatible Einheit verwendet.",
+    "other_protocol": "Anderes Protokoll wählen (Dosis bleibt, wenn sie passt)",
     "patient": "Patient",
     "protocol": "Protokoll",
     "prepare": "Vorbereiten",
@@ -640,6 +673,7 @@
     "rounding": {
       "none": "Keine Rundung (genaue Rate zeigen)",
       "nearest_pump_step": "Nächster Pumpenschritt",
+      "choose_step": "Benachbarte Spritzenschritte anbieten",
       "nearest_step": "Nächster Schritt (ohne Mindestschritt)"
     },
     "direction": {
@@ -650,5 +684,14 @@
     "label": {
       "severity": "Bei Überschreitung"
     }
-  }
+  },
+  "title": {
+    "all_weights": "alle Gewichte",
+    "below": "< {{upper}}",
+    "from": "≥ {{lower}}",
+    "between": "{{lower}} bis < {{upper}}",
+    "syringe": "{{volume}}-{{unit}}-Spritze"
+  },
+  "version_badge": "V{{number}}",
+  "version_badge_hint": "Protokollversion {{number}}"
 }

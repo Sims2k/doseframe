@@ -95,7 +95,7 @@ def test_a_partial_seed_deactivates_bootstrap_and_is_detected(
 
 def test_seed_contains_midazolam(empty: DoseframeContainer) -> None:
     load_seed(empty)
-    assert "Midazolam (fictitious)" in {m.name for m in empty.repo.list_medications()}
+    assert "Midazolam" in {m.name for m in empty.repo.list_medications()}
 
 
 def _fail_in_profiles(container: Any, data: dict[str, Any], editor: str, approver: str) -> int:
@@ -166,11 +166,11 @@ def test_an_old_seed_version_is_reset_and_reloaded(settings: Settings, clock: Fa
     old.engine.dispose()
     disposable = replace(settings, disposable_database=True)
     assert ensure_seed(DoseframeContainer.build(disposable, clock), disposable) == (
-        "loaded 7 fictitious protocols"
+        "loaded 25 fictitious protocols"
     )
     fresh = DoseframeContainer.build(disposable, clock)
     assert seed_mark(fresh) == expected_mark("dev")
-    assert len(fresh.repo.list_protocols()) == 7
+    assert len(fresh.repo.list_protocols()) == 25
 
 
 def test_an_old_seed_version_is_refused_when_not_disposable(

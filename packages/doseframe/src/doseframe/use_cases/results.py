@@ -12,11 +12,13 @@ from doseframe.findings import Finding, blocking
 from doseframe.protocols import (
     DosePreparation,
     Preparation,
+    ProtocolTitle,
     Range,
     StockSolution,
     WeightScope,
     Workflow,
 )
+from doseframe.protocols.single_dose import DoseOption
 from doseframe.units import Quantity, Unit
 
 
@@ -27,6 +29,7 @@ class VersionRef:
     version_id: str
     protocol_id: str
     protocol_name: str
+    """The standard name (V3-12): `title.text()` with the stored weight bounds."""
     medication_name: str
     number: int
     scheme_kind: str
@@ -39,6 +42,7 @@ class VersionRef:
     fictitious: bool
     review_overdue: bool
     device_name: str | None = None
+    title: ProtocolTitle | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,6 +52,14 @@ class ProtocolMatch:
     version: VersionRef
     concentration: Quantity | None
     reference_dose: Quantity | None
+
+
+@dataclass(frozen=True, slots=True)
+class SettingStep:
+    setting: Quantity
+    delivered_dose: Quantity | None
+    deviation_pct: Decimal | None
+    findings: tuple[Finding, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,6 +84,8 @@ class CalculationResult:
     dose_views: tuple[Quantity, ...]
     findings: tuple[Finding, ...]
 
+    setting_steps: tuple[SettingStep, ...] = ()
+
     def is_usable(self) -> bool:
         """False when any finding blocks; then no number may be shown."""
         return not blocking(self.findings) and self.exact_rate is not None
@@ -88,17 +102,36 @@ class SingleDoseResult:
     stock: StockSolution | None
     exact: Derivation | None
     exact_volume: Quantity | None
-    rounded: Quantity | None
-    rounded_volume: Quantity | None
-    deviation_pct: Decimal | None
-    preparation: DosePreparation | None
+    options: tuple[DoseOption, ...]
+    offers_choice: bool
     doses_per_day: int
     usual_range: Range | None
     findings: tuple[Finding, ...]
 
+    fallback_note: str | None = None
+
+    @property
+    def legacy_option(self) -> DoseOption | None:
+        return self.options[0] if self.options and not self.offers_choice else None
+
+    @property
+    def rounded(self) -> Quantity | None:
+        return self.legacy_option.amount if self.legacy_option else None
+
+    @property
+    def rounded_volume(self) -> Quantity | None:
+        return self.legacy_option.volume if self.legacy_option else None
+
+    @property
+    def deviation_pct(self) -> Decimal | None:
+        return self.legacy_option.deviation_pct if self.legacy_option else None
+
+    @property
+    def preparation(self) -> DosePreparation | None:
+        return self.legacy_option.preparation if self.legacy_option else None
+
     def is_usable(self) -> bool:
-        """False when any finding blocks; then no number may be shown."""
-        return not blocking(self.findings) and self.rounded is not None
+        return not blocking(self.findings) and any(option.is_usable() for option in self.options)
 
 
 class ConcentrationSource(StrEnum):
@@ -124,6 +157,8 @@ class ReverseCheckResult:
     dose_views: tuple[Quantity, ...] = ()
     usual_range: Range | None = None
     infused: InfusedEstimate | None = None
+
+    rate_difference: Quantity | None = None
 
     def is_usable(self) -> bool:
         return not blocking(self.findings) and self.delivered_dose is not None

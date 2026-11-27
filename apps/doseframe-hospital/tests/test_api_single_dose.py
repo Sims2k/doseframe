@@ -9,6 +9,7 @@ from app_support import (
     medication_of_version,
     publish_through_office,
     qty,
+    version_for,
 )
 from fastapi.testclient import TestClient
 
@@ -101,3 +102,66 @@ def test_matches_list_the_single_dose_protocol(client: TestClient, ampicillin: s
     ).json()["matches"][0]
     assert match["workflow"] == "single_dose"
     assert match["concentration"] is None
+
+
+def test_seeded_choice_keeps_both_options_without_choosing(client: TestClient) -> None:
+    out = client.post(
+        "/api/single-dose-calculations",
+        json={
+            "version_id": version_for(client, "Ampicillin", "3.2"),
+            "weight": qty("3.2", "kg"),
+            "daily_dose": qty("100", "mg/kg/d"),
+        },
+    ).json()
+    assert out["status"] == "ok"
+    assert out["offers_choice"] is True
+    assert out["rounded"] is None
+    assert [option["amount"] for option in out["options"]] == [qty("100", "mg"), qty("110", "mg")]
+
+
+def test_small_ampicillin_protocol_uses_its_own_syringe_profile(client: TestClient) -> None:
+    original = version_for(client, "Ampicillin", "3.2")
+    medication = medication_of_version(client, original)
+    matches = client.post(
+        "/api/protocol-matches",
+        json={"medication_id": medication, "weight": qty("0.75", "kg")},
+    ).json()["matches"]
+    small_protocol = "Ampicillin 100 mg/ml · 1-ml-Spritze · < 1 kg"
+    entry = next(m for m in matches if m["version"]["protocol_name"] == small_protocol)
+    body = {
+        "version_id": entry["version"]["version_id"],
+        "weight": qty("0.75", "kg"),
+        "daily_dose": qty("100", "mg/kg/d"),
+    }
+    result = client.post("/api/single-dose-calculations", json=body).json()
+    assert result["status"] == "ok"
+    assert [option["amount"] for option in result["options"]] == [qty("25", "mg")]
+    assert result["options"][0]["volume"] == qty("0.25", "ml")
+
+    just_above = client.post(
+        "/api/single-dose-calculations",
+        json={**body, "weight": qty("0.99", "kg"), "daily_dose": qty("303.1", "mg/kg/d")},
+    ).json()
+    assert just_above["options"][0]["volume"] == qty("1", "ml")
+    upper = just_above["options"][1]
+    assert upper["volume"] == qty("1.01", "ml")
+    assert upper["preparation"] is None
+    assert any(f["code"] == "above_syringe_capacity" for f in upper["findings"])
+
+
+def test_all_blocked_options_list_reasons_and_fallback_without_a_dose(client: TestClient) -> None:
+    result = client.post(
+        "/api/single-dose-calculations",
+        json={
+            "version_id": version_for(client, "Ampicillin", "0.4"),
+            "weight": qty("0.4", "kg"),
+            "daily_dose": qty("30", "mg/kg/d"),
+        },
+    ).json()
+    assert result["status"] == "blocked"
+    assert result["fallback_note"]
+    assert not {"exact", "options", "rounded", "preparation"} & set(result)
+    assert [[f["code"] for f in option] for option in result["option_findings"]] == [
+        ["not_drawable"],
+        ["rounding_deviation_high"],
+    ]

@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "@/components/error-alert";
 import { Hint } from "@/components/hint";
-import { useCase } from "@/components/providers";
+import { ProtocolName } from "@/components/protocol-name";
+import { useCase, useLocale } from "@/components/providers";
 import { Percent, Q, QuantityField } from "@/components/quantity";
 import { BlockedCard } from "@/components/flows/steps";
 import { DetailsFold, Findings, UnavailablePanel } from "@/components/results";
@@ -15,6 +16,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { type CalculationOk, errorCode, post, type ReverseCheckResponse } from "@/lib/api";
+import { titleText } from "@/lib/protocol-title";
 import { sameDecimal } from "@/lib/numbers";
 
 /**
@@ -48,6 +50,7 @@ export default function CrossCheckPage() {
 /** A different case gets a fresh form; pending comparisons cannot survive an edit or unmount. */
 function Countercheck({ calculation }: { calculation: CalculationOk }) {
   const { t } = useTranslation();
+  const locale = useLocale();
   const [readRate, setReadRate] = useState<string | null>(null);
   const [check, setCheck] = useState<ReverseCheckResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -66,11 +69,12 @@ function Countercheck({ calculation }: { calculation: CalculationOk }) {
     setCheck(null);
     setError(null);
     try {
-      const reply = await post<ReverseCheckResponse>("/reverse-checks", {
+      const reply = await post<ReverseCheckResponse>("/counterchecks", {
         version_id: c.version.version_id,
         weight: c.weight,
         rate: { value: readRate, unit: "ml/h" },
         prescribed_dose: c.dose,
+        comparison_rate: expected,
       }, controller.signal);
       if (!controller.signal.aborted && pending.current === controller) setCheck(reply);
     } catch (e) {
@@ -86,17 +90,13 @@ function Countercheck({ calculation }: { calculation: CalculationOk }) {
 
   const rows: [string, React.ReactNode][] = [
     [t("medication"), c.version.medication_name],
-    [t("cross.protocol"), c.version.protocol_name],
+    [t("cross.protocol"), <ProtocolName key="p" version={c.version} />],
     [t("weight"), <Q key="w" q={c.weight} />],
     [t("cross.stock"), c.stock?.label ?? "—"],
     [t("preparation.drug_amount"), <Q key="a" q={c.preparation?.drug_amount} />],
     [t("preparation.final_volume"), <Q key="v" q={c.preparation?.final_volume} />],
     [t("preparation.final_concentration"), <Q key="c" q={c.preparation?.final_concentration} />],
     [t("calculate.dose"), <span key="d" data-testid="cross-dose"><Q q={c.dose} /></span>],
-    [t("result.exact_rate"), <span key="r" data-testid="cross-rate"><Q q={c.exact_rate.value} digits={6} /></span>],
-    [t("result.setting"), <Q key="s" q={c.setting} />],
-    [t("result.dose_at_setting"), <Q key="ds" q={c.dose_at_setting?.value} />],
-    [t("result.deviation"), <Percent key="p" value={c.deviation_pct} />],
   ];
 
   return (
@@ -126,7 +126,7 @@ function Countercheck({ calculation }: { calculation: CalculationOk }) {
       </Card>}
       <DetailsFold>
         <p className="text-sm">
-          {t("prepare.trace", { name: c.version.protocol_name, number: String(c.trace.version_number) })}
+          {t("prepare.trace", { name: titleText(c.version.title, c.version.protocol_name, t, locale), number: String(c.trace.version_number) })}
         </p>
       </DetailsFold>
       <Card>
@@ -135,6 +135,24 @@ function Countercheck({ calculation }: { calculation: CalculationOk }) {
           <CardDescription>{t("cross.second_text")}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
+          {(!check || check.status === "ok") && (
+            <dl data-testid="rate-comparison" className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-sm">
+              <dt>{t("result.pump")}</dt><dd data-testid="cross-rate"><Q q={c.exact_rate.value} digits={12} /></dd>
+              <dt>{t("cross.intended")}</dt><dd>{c.setting ? <Q q={c.setting} digits={12} /> : t("cross.no_setting")}</dd>
+              {c.dose_at_setting && (
+                <>
+                  <dt>{t("cross.intended_deviation")}</dt><dd><Percent value={c.deviation_pct} /></dd>
+                </>
+              )}
+              {check?.status === "ok" && (
+                <>
+                  <dt>{t("cross.read_rate")}</dt><dd><Q q={check.rate} digits={12} /></dd>
+                  <dt>{t(c.setting ? "cross.read_vs_intended" : "cross.read_vs_calculated")}</dt>
+                  <dd><Q q={check.rate_difference} digits={12} /></dd>
+                </>
+              )}
+            </dl>
+          )}
           <form className="flex flex-col gap-4" onSubmit={compare}>
           <div className="max-w-sm">
             <QuantityField
@@ -163,7 +181,7 @@ function Countercheck({ calculation }: { calculation: CalculationOk }) {
           {check?.status === "ok" && <Findings findings={check.findings} only={["warn", "block"]} />}
           {check?.status === "ok" && readRate && (
             <Alert variant={matches ? "success" : "warning"}>
-              <AlertTitle>{matches ? t("cross.same") : t("cross.different")}</AlertTitle>
+              <AlertTitle>{matches ? t(c.setting ? "cross.same_setting" : "cross.same") : t(c.setting ? "cross.different_setting" : "cross.different")}</AlertTitle>
               <AlertDescription>
                 <span>
                   {t("cross.expected")} <Q q={expected} />

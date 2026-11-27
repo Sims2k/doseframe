@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { ErrorAlert } from "@/components/error-alert";
 import { BlockedCard, FlowHeader, FlowSummary, type Patient, PatientStep, ProtocolStep } from "@/components/flows/steps";
-import { useStepFlow } from "@/components/flows/use-step-flow";
+import { prescriptionFor, useStepFlow } from "@/components/flows/use-step-flow";
 import { Hint } from "@/components/hint";
 import { useCase, useLocale } from "@/components/providers";
 import { Percent, Q, QuantityField } from "@/components/quantity";
@@ -25,6 +25,7 @@ import {
   usualRangeText,
 } from "@/components/results";
 import { SingleDosePanel } from "@/components/single-dose-panel";
+import { PrintSyringeLabel } from "@/components/syringe-label";
 import { useEscapeBack } from "@/components/stepper";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -33,6 +34,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { UnitSelect } from "@/components/unit-select";
 import type { CalculationOk, CalculationResponse, Match, Quantity } from "@/lib/api";
+import { titleText } from "@/lib/protocol-title";
 import { formatDecimal, formatQuantity, type Locale } from "@/lib/numbers";
 import { useLiveResult } from "@/lib/use-live-result";
 
@@ -55,18 +57,29 @@ export default function CalculatePage() {
   const { t } = useTranslation();
   const { route, setRoute, setCalculation } = useCase();
   const flow = useStepFlow<null>();
-  const { step, patient, match } = flow;
+  const { step, patient, match, prescription, setPrescription, setDraftWeight } = flow;
+  const [doseCleared, setDoseCleared] = useState(false);
+  const initialDose = match ? prescriptionFor(prescription, match) : null;
+  const updateDose = (dose: Quantity | null) => {
+    if (match) setPrescription(dose ? { workflow: match.workflow, dose } : null);
+    setDoseCleared(false);
+  };
   const steps = [t("flow.patient"), t("flow.protocol"), t("flow.prepare")];
   const { restart: restartFlow, back: backFlow } = flow;
   const restart = useCallback(() => {
     setCalculation(null);
     setRoute(null);
+    setDoseCleared(false);
     restartFlow();
   }, [setRoute, setCalculation, restartFlow]);
   const back = useCallback(() => {
-    if (step === 2) setRoute(null);
+    if (step === 2) {
+      setRoute(null);
+      setCalculation(null);
+    }
+    setDoseCleared(false);
     backFlow();
-  }, [step, setRoute, backFlow]);
+  }, [step, setRoute, setCalculation, backFlow]);
   useEscapeBack(step > 0 ? back : null);
 
   return (
@@ -84,13 +97,27 @@ export default function CalculatePage() {
         />
       )}
       {step === 1 && patient && (
-        <ProtocolStep medication={patient.medication} weight={patient.weight} onConfirm={flow.setMatch} />
+        <ProtocolStep medication={patient.medication} weight={patient.weight} onConfirm={(next) => {
+          if (prescription && !prescriptionFor(prescription, next)) {
+            setPrescription(null);
+            setDoseCleared(true);
+          }
+          flow.setMatch(next);
+        }} />
       )}
+      {step === 2 && (
+        <div className="-mt-2 print:hidden">
+          <Button type="button" variant="link" className="h-auto p-0" onClick={back}>
+            {t("flow.other_protocol")}
+          </Button>
+        </div>
+      )}
+      {step === 2 && doseCleared && <p role="status" className="text-sm text-muted-foreground">{t("flow.dose_cleared")}</p>}
       {step === 2 && patient && match && route?.workflow === "infusion" && (
-        <PreparePanel key={match.version.version_id} patient={patient} match={match} onNew={restart} />
+        <PreparePanel key={match.version.version_id} patient={patient} match={match} onNew={restart} initialDose={initialDose} onDose={updateDose} onWeight={setDraftWeight} />
       )}
       {step === 2 && patient && match && route?.workflow === "single_dose" && (
-        <SingleDosePanel key={match.version.version_id} patient={patient} match={match} onNew={restart} />
+        <SingleDosePanel key={match.version.version_id} patient={patient} match={match} onNew={restart} initialDose={initialDose} onDose={updateDose} onWeight={setDraftWeight} />
       )}
     </div>
   );
@@ -102,7 +129,16 @@ export default function CalculatePage() {
  * reply that belongs to the inputs on screen now; an earlier reply is shown only while the new
  * one is calculated, muted and never printed or copied (V2-20).
  */
-function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Match; onNew: () => void }) {
+function PreparePanel({
+  patient, match, onNew, initialDose, onDose, onWeight,
+}: {
+  patient: Patient;
+  match: Match;
+  onNew: () => void;
+  initialDose: Quantity | null;
+  onDose: (dose: Quantity | null) => void;
+  onWeight: (weight: Quantity | null) => void;
+}) {
   const { t } = useTranslation();
   const locale = useLocale();
   const router = useRouter();
@@ -114,11 +150,12 @@ function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Matc
 
   const [weight, setWeight] = useState<string | null>(patient.weight.value);
   const [weightUnit, setWeightUnit] = useState(patient.weight.unit);
-  const [dose, setDose] = useState<string | null>(null);
-  const [doseUnit, setDoseUnit] = useState(match.units.dose.default);
+  const [dose, setDose] = useState<string | null>(initialDose?.value ?? null);
+  const [doseUnit, setDoseUnit] = useState(initialDose?.unit ?? match.units.dose.default);
   const [stock, setStock] = useState(stocks[0]?.label ?? "");
   const [setting, setSetting] = useState<string | null>(null);
   const [settingInvalid, setSettingInvalid] = useState(false);
+  const [settingInput, setSettingInput] = useState({ revision: 0, initial: "", fromStep: false });
   const [view, setView] = useState<string | null>(null);
   const [fresh, setFresh] = useState(0);
 
@@ -143,6 +180,10 @@ function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Matc
   // "Neue Zubereitung" after a change to what defines the syringe, while a result is on screen.
   const preparationChanged = () => {
     if (ok || fresh) setFresh((n) => n + 1);
+    if (settingInput.fromStep) {
+      setSetting(null);
+      setSettingInput((current) => ({ revision: current.revision + 1, initial: "", fromStep: false }));
+    }
   };
   useEffect(() => {
     if (!fresh) return;
@@ -167,12 +208,14 @@ function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Matc
           units={weightUnits}
           onUnit={(unit) => {
             setWeightUnit(unit);
+            onWeight(weight ? { value: weight, unit } : null);
             preparationChanged();
           }}
           conversion={ok?.weight_kg ?? null}
           initial={formatDecimal(patient.weight.value, locale, 34)}
           onValue={(value) => {
             setWeight(value);
+            onWeight(value ? { value, unit: weightUnit } : null);
             preparationChanged();
           }}
         />
@@ -206,10 +249,12 @@ function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Matc
             size="lg"
             autoFocus
             help="dose_unit"
+            initial={initialDose ? formatDecimal(initialDose.value, locale, 34) : ""}
             unit={doseUnit}
             units={match.units.dose}
             onUnit={(unit) => {
               setDoseUnit(unit);
+              onDose(dose ? { value: dose, unit } : null);
               preparationChanged();
             }}
             conversion={ok?.dose ?? null}
@@ -217,19 +262,64 @@ function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Matc
             hint={ok?.usual_range ? t("prepare.usual", { range: usualRangeText(ok.usual_range, locale) }) : undefined}
             onValue={(value) => {
               setDose(value);
+              onDose(value ? { value, unit: doseUnit } : null);
               preparationChanged();
             }}
           />
         </div>
-        <QuantityField
-          label={t("prepare.setting")}
-          name="setting"
-          unit="ml/h"
-          help="setting"
-          hint={t("prepare.setting_hint")}
-          onValue={setSetting}
+        <div className="flex flex-col gap-3 sm:col-span-2">
+          <QuantityField
+            key={settingInput.revision}
+            initial={settingInput.initial}
+            label={t("prepare.setting")}
+            name="setting"
+            unit="ml/h"
+            help="setting"
+            hint={t("prepare.setting_hint")}
+            onValue={(value) => {
+              setSetting(value);
+              if (settingInput.fromStep) setSettingInput((current) => ({ ...current, fromStep: false }));
+            }}
             onInvalid={setSettingInvalid}
-        />
+          />
+          {ok && (ok.setting_steps?.length ?? 0) > 0 && (
+            <section className="flex flex-col gap-2 print:hidden">
+              <h2 className="text-sm font-semibold">{t("prepare.setting_steps")}</h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {ok.setting_steps.map((step) => (
+                  <div key={step.setting.value} className="flex flex-col gap-2">
+                    <Button
+                      variant="outline"
+                      className="h-auto flex-wrap whitespace-normal py-3"
+                      aria-pressed={setting === step.setting.value}
+                      disabled={step.findings.some((finding) => finding.severity === "block")}
+                      onClick={() => {
+                        setSetting(step.setting.value);
+                        setSettingInvalid(false);
+                        setSettingInput((current) => ({
+                          revision: current.revision + 1,
+                          initial: formatDecimal(step.setting.value, locale, 34),
+                          fromStep: true,
+                        }));
+                      }}
+                    >
+                      <Q q={step.setting} digits={12} />
+                      <span aria-hidden>·</span>
+                      <Q q={step.delivered_dose} digits={6} />
+                      <Percent value={step.deviation_pct} />
+                    </Button>
+                    <Findings
+                      findings={step.findings.filter((finding) => !ok.findings.some(
+                        (shown) => shown.code === finding.code && shown.message === finding.message,
+                      ))}
+                      only={["block", "warn"]}
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-col gap-4" aria-live="polite">
@@ -289,6 +379,17 @@ function PreparePanel({ patient, match, onNew }: { patient: Patient; match: Matc
             <CopyIcon />
             {t("result.copy")}
           </Button>
+          <PrintSyringeLabel data={ok ? {
+            kind: "infusion",
+            drugAmount: ok.preparation?.drug_amount ?? null,
+            finalVolume: ok.preparation?.final_volume ?? null,
+            drug: ok.version.medication_name,
+            protocol: titleText(ok.version.title, ok.version.protocol_name, t, locale),
+            concentration: ok.preparation?.final_concentration ?? ok.concentration?.value ?? null,
+            diluent: ok.preparation?.steps.find((step) => step.kind === "fill_up")?.substance ?? null,
+            calculated: ok.exact_rate.value,
+            setting: ok.setting,
+          } : null} />
           <Button variant="ghost" size="lg" disabled={!ok} onClick={() => window.print()}>
             <PrinterIcon />
             {t("result.print")}
@@ -443,11 +544,12 @@ function DoseAtSetting({
 /** Folded details: the version trace, calculation path and notes (V2-08). */
 function Details({ result }: { result: CalculationOk }) {
   const { t } = useTranslation();
+  const locale = useLocale();
   const preparation = result.preparation;
   return (
     <DetailsFold>
       <p className="text-sm">
-        {t("prepare.trace", { name: result.version.protocol_name, number: String(result.trace.version_number) })}
+        {t("prepare.trace", { name: titleText(result.version.title, result.version.protocol_name, t, locale), number: String(result.trace.version_number) })}
       </p>
       <Facts
         rows={[
@@ -474,7 +576,7 @@ async function copyResult(r: CalculationOk, t: (key: string, options?: Record<st
   const q = (value: Quantity | null, digits = 4) => formatQuantity(value, locale, digits);
   const p = r.preparation;
   const lines = [
-    `${t("prepare.trace", { name: r.version.protocol_name, number: String(r.trace.version_number) })}${r.version.fictitious ? ` (${t("fictitious")})` : ""}`,
+    `${t("prepare.trace", { name: titleText(r.version.title, r.version.protocol_name, t, locale), number: String(r.trace.version_number) })}${r.version.fictitious ? ` (${t("fictitious")})` : ""}`,
     `${t("prepare.dose")}: ${q(r.dose)}${r.dose_entered.unit !== r.dose.unit ? ` (${q(r.dose_entered)})` : ""} · ${t("weight")}: ${q(r.weight_kg)}`,
     `${t("result.pump")}: ${q(r.exact_rate.value, 6)}`,
     ...(r.suggested_setting ? [`${t("result.suggested")}: ${q(r.suggested_setting)}`] : []),

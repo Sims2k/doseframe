@@ -80,7 +80,7 @@ export default function VersionPage() {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(async () => {
       try {
-        setEvaluation(await post<Evaluation>("/versions/evaluate", { content: next }));
+        setEvaluation(await post<Evaluation>("/versions/evaluate", { content: next, protocol_id: detail?.protocol.id ?? null }));
       } catch (e) {
         if (e instanceof ApiError && e.body) {
           const message = t(`errors.${e.code}`, { defaultValue: t("errors.generic") });

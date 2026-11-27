@@ -16,10 +16,23 @@ export type Step = { key: string; operation: string; operands: Quantity[]; resul
 export type Derivation = { value: Quantity; steps: Step[] };
 export type Stock = { label: string; strength: Quantity };
 
+/** The standard protocol name in parts (V3-12); `text` is the German canonical form. */
+export type ProtocolTitle = {
+  text: string;
+  drug: string;
+  strength: Quantity | null;
+  carrier: string | null;
+  syringe: Quantity | null;
+  weight: { lower: Quantity | null; upper: Quantity | null };
+  addition: string;
+};
+
 export type VersionRef = {
   version_id: string;
   protocol_id: string;
   protocol_name: string;
+  title: ProtocolTitle | null;
+  number: number;
   medication_name: string;
   scheme_kind: string;
   dose_unit: string;
@@ -57,6 +70,7 @@ export type UsualRange = { lower: Quantity; upper: Quantity };
 export type UnitOptions = { default: string; usual: string[]; more: string[] };
 
 export type Match = {
+  requires_label_concentration?: boolean;
   version: VersionRef;
   workflow: "infusion" | "single_dose";
   units: { dose: UnitOptions; weight: string[] };
@@ -79,6 +93,13 @@ export type Blocked = {
   findings: Finding[];
 };
 
+export type SettingStep = {
+  setting: Quantity;
+  delivered_dose: Quantity | null;
+  deviation_pct: string | null;
+  findings: Finding[];
+};
+
 export type CalculationOk = {
   status: "ok";
   request_id: string;
@@ -95,6 +116,7 @@ export type CalculationOk = {
   concentration: Derivation | null;
   exact_rate: Derivation;
   suggested_setting: Quantity | null;
+  setting_steps: SettingStep[];
   suggested_dose: Quantity | null;
   suggested_deviation_pct: string | null;
   setting: Quantity | null;
@@ -103,6 +125,21 @@ export type CalculationOk = {
   findings: Finding[];
 };
 export type CalculationResponse = CalculationOk | Blocked | Unavailable;
+
+export type DoseOption = {
+  amount: Quantity | null;
+  volume: Quantity;
+  deviation_pct: string | null;
+  delivered_daily_dose: Quantity | null;
+  preparation: {
+    stock: Stock;
+    amount: Quantity;
+    volume: Quantity;
+    steps: { kind: string; substance: string; volume: Quantity }[];
+    diluent?: string | null;
+  } | null;
+  findings: Finding[];
+};
 
 export type SingleDoseOk = {
   status: "ok";
@@ -116,20 +153,13 @@ export type SingleDoseOk = {
   stock: Stock;
   exact: Derivation;
   exact_volume: Quantity;
-  rounded: Quantity;
-  rounded_volume: Quantity;
-  deviation_pct: string | null;
-  preparation: {
-    stock: Stock;
-    amount: Quantity;
-    volume: Quantity;
-    steps: { kind: string; substance: string; volume: Quantity }[];
-  } | null;
+  options: DoseOption[];
+  offers_choice: boolean;
   doses_per_day: number;
   usual_range: UsualRange | null;
   findings: Finding[];
 };
-export type SingleDoseResponse = SingleDoseOk | Blocked | Unavailable;
+export type SingleDoseResponse = SingleDoseOk | (Blocked & { option_findings?: Finding[][]; fallback_note?: string | null }) | Unavailable;
 
 export type ReverseCheckOk = {
   status: "ok";
@@ -142,6 +172,7 @@ export type ReverseCheckOk = {
   usual_range: UsualRange | null;
   infused: { volume: Quantity; drug_amount: Quantity; estimate: true } | null;
   rate: Quantity;
+  rate_difference: Quantity | null;
   concentration: Quantity | null;
   concentration_source: "label" | "protocol";
   protocol_concentration: Quantity | null;

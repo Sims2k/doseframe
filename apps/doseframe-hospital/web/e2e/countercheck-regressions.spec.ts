@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { startCalculation, withdrawVersion } from "./helpers";
 
 async function openCountercheck(page: Page) {
-  await startCalculation(page, { weight: "2.4", protocol: "Adrenalin < 10 kg", dose: "0.02", language: "en" });
+  await startCalculation(page, { weight: "2.4", protocol: "Adrenalin 30 µg/ml · G 5 % · < 10 kg", dose: "0.02", language: "en" });
   await page.getByRole("button", { name: "Cross-check", exact: true }).click();
   await expect(page.getByTestId("cross-rate")).toBeVisible();
 }
@@ -10,7 +10,7 @@ async function openCountercheck(page: Page) {
 for (const reason of ["withdrawn", "superseded"]) {
   test(`countercheck shows ${reason} instead of success`, async ({ page }) => {
     await openCountercheck(page);
-    await page.route("**/api/reverse-checks", async (route) => {
+    await page.route("**/api/counterchecks", async (route) => {
       const reply = await (await route.fetch()).json();
       await route.fulfill({ json: { status: "unavailable", request_id: reply.request_id, reason, fallback_note: "Use the fictitious paper table", since: null } });
     });
@@ -24,7 +24,7 @@ for (const reason of ["withdrawn", "superseded"]) {
 
 test("countercheck shows blocking findings instead of success", async ({ page }) => {
   await openCountercheck(page);
-  await page.route("**/api/reverse-checks", async (route) => {
+  await page.route("**/api/counterchecks", async (route) => {
     const reply = await (await route.fetch()).json();
     await route.fulfill({ json: { status: "blocked", request_id: reply.request_id, trace: reply.trace, version: reply.version,
       findings: [{ code: "label_incomplete", severity: "block", message: "incomplete label", params: {} }] } });
@@ -44,7 +44,7 @@ for (const restore of [false, true]) {
     const held = new Promise<void>((resolve) => { release = resolve; });
     const requested = new Promise<void>((resolve) => { received = resolve; });
     const finished = new Promise<void>((resolve) => { completed = resolve; });
-    await page.route("**/api/reverse-checks", async (route) => {
+    await page.route("**/api/counterchecks", async (route) => {
       const response = await route.fetch();
       received();
       await held;
@@ -83,7 +83,7 @@ test("leaving a countercheck discards its pending comparison", async ({ page }) 
   const held = new Promise<void>((resolve) => { release = resolve; });
   const requested = new Promise<void>((resolve) => { received = resolve; });
   const finished = new Promise<void>((resolve) => { completed = resolve; });
-  await page.route("**/api/reverse-checks", async (route) => {
+  await page.route("**/api/counterchecks", async (route) => {
     const response = await route.fetch();
     received();
     await held;
@@ -94,7 +94,7 @@ test("leaving a countercheck discards its pending comparison", async ({ page }) 
   await requested;
   await page.locator('a[href="/check"]').first().click();
   // The patient step clears the saved case on mount; leaving before it renders made this flaky.
-  await expect(page.getByRole("radio", { name: "Adrenalin (fictitious)" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Adrenalin", exact: true })).toBeVisible();
   await page.locator('a[href="/cross-check"]').first().click();
   release();
   await finished;
@@ -114,7 +114,7 @@ test("countercheck refuses a withdrawn protocol through the real API", async ({ 
   // A private copy keeps the seeded protocol available to other tests.
   expect((await request.post("/api/auth/login", { data: { username: "editor", password: "dev-editor-password" } })).ok()).toBe(true);
   const protocols = await (await request.get("/api/protocols")).json();
-  const original = protocols.find((p: { protocol: { name: string } }) => p.protocol.name === "Adrenalin < 10 kg");
+  const original = protocols.find((p: { title: { text: string } }) => p.title.text === "Adrenalin 30 µg/ml · G 5 % · < 10 kg");
   const { content } = await (await request.get(`/api/versions/${original.versions[0].version_id}`)).json();
   const medication = await (await request.post("/api/office/medications", { data: { name: "Countercheck test drug", active_ingredient: "fictitious" } })).json();
   const created = await request.post("/api/protocols", { data: { medication_id: medication.id, name: "Countercheck test protocol", content } });
@@ -132,4 +132,23 @@ test("countercheck refuses a withdrawn protocol through the real API", async ({ 
   await expect(page.getByText("This protocol version has been withdrawn.")).toBeVisible();
   await expect(page.getByText("Papiertabelle (fictitious)", { exact: false })).toBeVisible();
   await expect(page.getByText("Same as calculated.", { exact: true })).toHaveCount(0);
+});
+
+test("choosing a device step supplies an intended setting for the independent comparison", async ({ page }) => {
+  await startCalculation(page, { weight: "2.4", protocol: "Adrenalin 30 µg/ml · G 5 % · < 10 kg", dose: "0.02", language: "en" });
+  const setting = page.getByLabel("Pump setting", { exact: true });
+  await expect(setting).toHaveValue("");
+  await expect(page.getByRole("heading", { name: "Settable pump steps: choose one" })).toBeVisible();
+  await page.getByRole("button", { name: /^0\.1 ml\/h/ }).click();
+  await expect(setting).toHaveValue("0.1");
+  await page.getByRole("button", { name: "Cross-check", exact: true }).click();
+  const field = page.getByLabel("Rate read on the pump");
+  await field.fill("0.1");
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page.getByText("Matches the intended setting.")).toBeVisible();
+  await expect(page.getByTestId("rate-comparison")).toContainText("0.096 ml/h");
+  await field.fill("0.09");
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page.getByText("Differs from the intended setting.")).toBeVisible();
+  await expect(page.getByTestId("rate-comparison")).toContainText("-0.01 ml/h");
 });

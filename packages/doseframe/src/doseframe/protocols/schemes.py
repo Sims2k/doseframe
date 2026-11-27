@@ -93,6 +93,7 @@ class DosePreparation:
     amount: Quantity
     volume: Quantity
     steps: tuple[PreparationStep, ...]
+    diluent: str | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -140,6 +141,17 @@ class PreparationScheme(ABC):
             findings += _check_quantity(stock.strength, Role.CONCENTRATION, "stock.strength")
         return findings
 
+    def named_strength(self) -> Quantity | None:
+        """The strength the standard protocol name shows (V3-12); None if the scheme has none."""
+        return None
+
+    def named_carrier(self) -> str | None:
+        """The carrier the standard name shows: the fill-up solution of the syringe."""
+        return self.diluent.strip() or None
+
+    names_syringe: ClassVar[bool] = False
+    """Whether the standard name shows the syringe instead of the carrier (single doses)."""
+
     def stock(self, label: str) -> StockSolution:
         """The approved stock solution with this label."""
         for stock in self.stock_solutions:
@@ -185,6 +197,17 @@ class InfusionScheme(PreparationScheme):
         """The dose per kg at the reference rate, for schemes that have one."""
         return None
 
+    def _per_kg_strength(self, factor: Quantity) -> Quantity:
+        """A per-kg amount made up to the final volume, e.g. 5 IU/kg ad 50 ml = 0.1 IU/kg/ml."""
+        per_kg = factor / self.final_volume
+        if self.concentration_unit is None:
+            return per_kg
+        amount = self.concentration_unit.terms[0][0].symbol
+        try:
+            return per_kg.to(f"{amount}/kg/ml")
+        except UnitError:
+            return per_kg
+
     def implied_preparation_weight(self, drug_amount: Quantity) -> Quantity | None:
         """The weight a syringe with this drug amount was prepared for, if the amount scales.
 
@@ -204,6 +227,9 @@ class StandardConcentrationScheme(InfusionScheme):
     @property
     def final_concentration(self) -> Quantity:
         return self.shown(self.drug_amount / self.final_volume)
+
+    def named_strength(self) -> Quantity | None:
+        return self.final_concentration
 
     def create_strategy(self) -> CalculationStrategy:
         return StandardConcentrationStrategy(self.final_concentration)
@@ -236,6 +262,9 @@ class IndividualPreparationScheme(InfusionScheme):
 
     preparation_factor: Quantity
     reference_rate: Quantity | None = None
+
+    def named_strength(self) -> Quantity | None:
+        return self._per_kg_strength(self.preparation_factor)
 
     def create_strategy(self) -> CalculationStrategy:
         return IndividualPreparationStrategy(self.preparation_factor, self.final_volume)
@@ -287,6 +316,9 @@ class TwoStepPreparationScheme(InfusionScheme):
     preparation_factor: Quantity
     shelf_life_note: str = ""
     reference_rate: Quantity | None = None
+
+    def named_strength(self) -> Quantity | None:
+        return self._per_kg_strength(self.preparation_factor)
 
     def intermediate_concentration(self, stock: StockSolution) -> Quantity:
         total = self.dilution_product_volume + self.dilution_diluent_volume
@@ -385,6 +417,15 @@ class SingleDoseScheme(PreparationScheme):
 
     key: ClassVar[str] = "single_dose"
     workflow: ClassVar[Workflow] = Workflow.SINGLE_DOSE
+    names_syringe: ClassVar[bool] = True
+
+    def named_strength(self) -> Quantity | None:
+        """The product's strength when every approved product has the same one."""
+        strengths = {s.strength for s in self.stock_solutions}
+        return next(iter(strengths)) if len(strengths) == 1 else None
+
+    def named_carrier(self) -> str | None:
+        return None  # the solvent makes up the product; the dose itself is not diluted
 
     doses_per_day: int
 
@@ -399,7 +440,7 @@ class SingleDoseScheme(PreparationScheme):
             raise StructuralError("stock_does_not_match", mismatch[0].message)
         volume = (amount / stock.strength).to("ml")
         step = PreparationStep(StepKind.DRAW, stock.label, volume, amount=amount)
-        return DosePreparation(stock, amount, volume, (step,))
+        return DosePreparation(stock, amount, volume, (step,), self.diluent)
 
     def validate(self) -> list[Finding]:
         findings = PreparationScheme.validate(self)  # not super(): see PreparationScheme.validate

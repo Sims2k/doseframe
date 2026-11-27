@@ -11,7 +11,9 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { api, errorCode, post } from "@/lib/api";
+import { useLocale } from "@/components/providers";
+import { api, errorCode, post, type ProtocolTitle } from "@/lib/api";
+import { titleText } from "@/lib/protocol-title";
 
 const NEW = "__new";
 
@@ -23,6 +25,7 @@ export type Template = { versionId: string; label: string; medicationId: string 
  */
 export function NewProtocolDialog({ templates }: { templates: Template[] }) {
   const { t } = useTranslation();
+  const locale = useLocale();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [medications, setMedications] = useState<{ id: string; name: string }[]>([]);
@@ -42,7 +45,6 @@ export function NewProtocolDialog({ templates }: { templates: Template[] }) {
 
   const creatingMedication = medication === NEW;
   const ready =
-    name.trim() &&
     template &&
     (creatingMedication ? newMedication.name.trim() && newMedication.active_ingredient.trim() : medication);
 
@@ -56,12 +58,12 @@ export function NewProtocolDialog({ templates }: { templates: Template[] }) {
         ? (await post<{ id: string }>("/office/medications", { ...newMedication, trade_names: [] })).id
         : medication;
       const source = await api<{ content: unknown }>(`/versions/${template}`);
-      const draft = await post<{ id: string }>("/protocols", {
+      const draft = await post<{ id: string; title: ProtocolTitle }>("/protocols", {
         medication_id: medicationId,
         name: name.trim(),
         content: source.content,
       });
-      toast.success(t("office.protocol_created", { name: name.trim() }));
+      toast.success(t("office.protocol_created", { name: titleText(draft.title, name.trim(), (k, p) => t(k, p), locale) }));
       setOpen(false);
       router.push(`/office/versions/${draft.id}`);
     } catch (e) {

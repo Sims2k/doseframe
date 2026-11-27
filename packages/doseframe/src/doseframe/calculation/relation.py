@@ -15,6 +15,7 @@ from doseframe.calculation.derivation import CalculationStep, Derivation
 from doseframe.calculation.errors import StructuralError
 from doseframe.units import (
     CONTEXT,
+    Dimension,
     IncompatibleUnitError,
     Quantity,
     Role,
@@ -81,9 +82,36 @@ def rate_to_dose(
             CalculationStep("per_weight", "÷", (amount_per_hour, weight), value)
         )
     dose = value.to(dose_unit)
-    if dose.unit != value.unit:
-        derivation = derivation.then(CalculationStep("to_dose_unit", "convert", (value,), dose))
+    if dose.unit == value.unit:
+        return derivation
+    # One unit per step (V3-02): time first, then body weight, then the drug amount. A single
+    # change keeps its one step, named for the prescribed unit as before.
+    target = {atom.dimension: (atom, exp) for atom, exp in dose_unit.terms}
+    terms = list(value.unit.terms)
+    changes = [
+        i
+        for i in reversed(range(len(terms)))
+        if target.get(terms[i][0].dimension, terms[i]) != terms[i]
+    ]
+    if len(changes) <= 1:
+        return derivation.then(CalculationStep("to_dose_unit", "convert", (value,), dose))
+    current = value
+    for i in changes:
+        terms[i] = target[terms[i][0].dimension]
+        following = current.to(Unit(tuple(terms)))
+        key = _CONVERSION_KEYS[terms[i][0].dimension]
+        derivation = derivation.then(CalculationStep(key, "convert", (current,), following))
+        current = following
     return derivation
+
+
+_CONVERSION_KEYS = {
+    Dimension.TIME: "to_time_unit",
+    Dimension.BODY_MASS: "to_weight_unit",
+    Dimension.DRUG_MASS: "to_amount_unit",
+    Dimension.DRUG_ACTIVITY: "to_amount_unit",
+    Dimension.VOLUME: "to_volume_unit",
+}
 
 
 def require_positive(q: Quantity, role: Role, name: str) -> None:

@@ -15,6 +15,7 @@ from doseframe import (
     CalculationResult,
     CaseResult,
     Derivation,
+    DosePreparation,
     Evaluation,
     Finding,
     InfusedEstimate,
@@ -22,6 +23,7 @@ from doseframe import (
     Preparation,
     ProtocolMatch,
     ProtocolOverview,
+    ProtocolTitle,
     ProtocolVersion,
     Quantity,
     Range,
@@ -35,6 +37,7 @@ from doseframe import (
     dose_unit_options,
     format_decimal,
 )
+from doseframe_hospital.hospital import PLAUSIBLE_WEIGHT
 
 _WIRE = Context(prec=12, rounding=ROUND_HALF_EVEN)
 
@@ -108,11 +111,28 @@ def preparation(p: Preparation | None) -> JsonObj | None:
     }
 
 
+def title(t: ProtocolTitle) -> JsonObj:
+    """The standard name in parts (V3-12), so the browser can render it per language."""
+    shown = t.shown_with(PLAUSIBLE_WEIGHT)
+    return {
+        "text": shown.text(),
+        "drug": shown.drug,
+        "strength": quantity(shown.strength),
+        "carrier": shown.carrier,
+        "syringe": quantity(shown.syringe),
+        "weight": {"lower": quantity(shown.weight.lower), "upper": quantity(shown.weight.upper)},
+        "addition": shown.addition,
+    }
+
+
 def version_ref(v: VersionRef) -> JsonObj:
+    shown = title(v.title) if v.title is not None else None
     return {
         "version_id": v.version_id,
         "protocol_id": v.protocol_id,
-        "protocol_name": v.protocol_name,
+        "protocol_name": shown["text"] if shown else v.protocol_name,
+        "title": shown,
+        "number": v.number,
         "medication_name": v.medication_name,
         "scheme_kind": v.scheme_kind,
         "dose_unit": v.dose_unit.symbol,
@@ -198,6 +218,15 @@ def calculation(result: CalculationResult | Unavailable) -> JsonObj:
         "preparation": preparation(result.preparation),
         "concentration": derivation(result.concentration),
         "exact_rate": derivation(result.exact_rate),
+        "setting_steps": [
+            {
+                "setting": quantity(step.setting),
+                "delivered_dose": quantity(step.delivered_dose),
+                "deviation_pct": _maybe(step.deviation_pct),
+                "findings": [finding(f) for f in step.findings],
+            }
+            for step in result.setting_steps
+        ],
         "suggested_setting": quantity(result.suggested_setting),
         "suggested_dose": quantity(result.suggested_dose),
         "suggested_deviation_pct": _maybe(result.suggested_deviation_pct),
@@ -220,6 +249,7 @@ def reverse_check(result: ReverseCheckResult | Unavailable) -> JsonObj:
         "weight": quantity(result.weight),
         "weight_kg": quantity(result.weight.to("kg")),
         "rate": quantity(result.rate),
+        "rate_difference": quantity(result.rate_difference),
         "concentration": quantity(result.concentration),
         "concentration_source": result.concentration_source.value,
         "protocol_concentration": quantity(result.protocol_concentration),
@@ -238,8 +268,13 @@ def single_dose(result: SingleDoseResult | Unavailable) -> JsonObj:
     if isinstance(result, Unavailable):
         return unavailable(result)
     if not result.is_usable():
-        return blocked(result.version, result.findings)
-    p = result.preparation
+        out = blocked(result.version, result.findings)
+        if result.offers_choice and result.options and not any(f.blocks for f in result.findings):
+            out["fallback_note"] = result.fallback_note
+            out["option_findings"] = [
+                [finding(f) for f in option.findings] for option in result.options
+            ]
+        return out
     return {
         "status": "ok",
         "version": version_ref(result.version),
@@ -254,20 +289,39 @@ def single_dose(result: SingleDoseResult | Unavailable) -> JsonObj:
         "rounded": quantity(result.rounded),
         "rounded_volume": quantity(result.rounded_volume),
         "deviation_pct": _maybe(result.deviation_pct),
-        "preparation": None
-        if p is None
-        else {
-            "stock": stock(p.stock),
-            "amount": quantity(p.amount),
-            "volume": quantity(p.volume),
-            "steps": [
-                {"kind": s.kind.value, "substance": s.substance, "volume": quantity(s.volume)}
-                for s in p.steps
-            ],
-        },
+        "preparation": _dose_preparation(result.preparation),
+        "offers_choice": result.offers_choice,
+        "options": [
+            {
+                "amount": quantity(option.amount),
+                "volume": quantity(option.volume),
+                "deviation_pct": _maybe(option.deviation_pct),
+                "delivered_daily_dose": quantity(option.delivered_daily_dose),
+                "preparation": _dose_preparation(option.preparation)
+                if option.is_usable()
+                else None,
+                "findings": [finding(f) for f in option.findings],
+            }
+            for option in result.options
+        ],
         "doses_per_day": result.doses_per_day,
         "usual_range": range_(result.usual_range),
         "findings": [finding(f) for f in result.findings],
+    }
+
+
+def _dose_preparation(p: DosePreparation | None) -> JsonObj | None:
+    if p is None:
+        return None
+    return {
+        "stock": stock(p.stock),
+        "amount": quantity(p.amount),
+        "diluent": p.diluent,
+        "volume": quantity(p.volume),
+        "steps": [
+            {"kind": s.kind.value, "substance": s.substance, "volume": quantity(s.volume)}
+            for s in p.steps
+        ],
     }
 
 
@@ -317,6 +371,7 @@ def events(version: ProtocolVersion, names: Mapping[str, str]) -> list[JsonObj]:
 def protocol_overview(o: ProtocolOverview, names: Mapping[str, str]) -> JsonObj:
     return {
         "protocol": {"id": o.protocol.id, "name": o.protocol.name},
+        "title": title(o.title),
         "medication": {"id": o.medication.id, "name": o.medication.name},
         "versions": [
             {
@@ -341,6 +396,7 @@ def version_detail(d: VersionDetail, content: Any, names: Mapping[str, str]) -> 
     return {
         "id": v.id,
         "protocol": {"id": d.protocol.id, "name": d.protocol.name},
+        "title": title(d.title),
         "medication": {"id": d.medication.id, "name": d.medication.name},
         "number": v.number,
         "state": v.state.value,

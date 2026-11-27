@@ -17,14 +17,18 @@ const ALERT = { block: "destructive", warn: "warning", info: "default" } as cons
 type T = (key: string, options?: Record<string, string>) => string;
 
 /** A finding in the person's language, its numbers in the language's notation. */
-export function findingText(finding: Finding, t: T, locale: Locale, scope?: "single"): string {
+export function findingText(finding: Finding, t: T, locale: Locale, scope?: "single" | "option"): string {
   const params = localizeParams(finding.params, locale);
   const general = t(`findings.${finding.code}`, {
     ...params,
     defaultValue: localizeNumbers(finding.message, locale),
   });
+  if (!scope) return general;
   // A divided dose has no pump: its own wording, where one exists, replaces the general text.
-  return scope === "single" ? t(`findings_single.${finding.code}`, { ...params, defaultValue: general }) : general;
+  const single = t(`findings_single.${finding.code}`, { ...params, defaultValue: general });
+  // One drawable option of several: say why this option is unavailable, not what to do instead,
+  // because a neighbouring option may still be usable.
+  return scope === "option" ? t(`findings_option.${finding.code}`, { ...params, defaultValue: single }) : single;
 }
 
 /**
@@ -38,7 +42,7 @@ export function Findings({
 }: {
   findings: Finding[];
   only?: Finding["severity"][];
-  scope?: "single";
+  scope?: "single" | "option";
 }) {
   const { t } = useTranslation();
   const locale = useLocale();

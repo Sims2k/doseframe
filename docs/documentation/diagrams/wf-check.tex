@@ -6,7 +6,7 @@
 % ---- screen 1: check panel ----
 \wfscreen{7.4}{10.4}{Doseframe \textperiodcentered{} \tr{Check a perfusor}{Perfusor pr\"ufen}}
 \node[wfhead, font=\sffamily\normalsize\bfseries] at (0.35,-1.05) {\tr{Check a running perfusor}{Laufenden Perfusor pr\"ufen}};
-\node[anchor=west, font=\sffamily\scriptsize] at (0.35,-1.8) {Adrenalin \textperiodcentered{} Adrenalin < 10\,kg};
+\node[anchor=west, font=\sffamily\scriptsize] at (0.35,-1.8) {Adrenalin \textperiodcentered{} Adrenalin 30\,\textmu g/ml \textperiodcentered{} G\,5\,\% \textperiodcentered{} < 10\,kg \textsf{\tiny[V1]}};
 \draw[draw=wfLine, fill=mutedColor!10, rounded corners=2pt] (0.35,-2.15) rectangle (7.05,-2.85);
 \node[wftext, font=\sffamily\tiny, text=mutedColor] at (0.5,-2.22) {\tr{SYRINGE LABEL (FIXED)}{SPRITZENETIKETT (FEST)}};
 \node[wftext, font=\sffamily\scriptsize\bfseries] at (0.5,-2.5) {\tr{1.5\,mg, final volume 50\,ml = 30\,\textmu g/ml}{1,5\,mg ad 50\,ml = 30\,\textmu g/ml}};
@@ -37,7 +37,7 @@
 \node[wfhead] at (0.35,-1.15) {\tr{Everything on one screen}{Alles auf einen Blick}};
 \foreach \k/\lab/\val [count=\i from 0] in {
   0/{\tr{Medication}{Medikament}}/{Adrenalin},
-  1/{\tr{Protocol}{Protokoll}}/{Adrenalin < 10\,kg},
+  1/{\tr{Protocol}{Protokoll}}/{Adrenalin 30\,\textmu g/ml \textperiodcentered{} G\,5\,\% \textperiodcentered{} < 10\,kg},
   2/{\tr{Body weight}{K\"orpergewicht}}/{\tr{2.4}{2,4}\,kg},
   3/{\tr{Syringe}{Spritze}}/{\tr{1.5\,mg, final volume 50\,ml = 30\,\textmu g/ml}{1,5\,mg ad 50\,ml = 30\,\textmu g/ml}},
   4/{\tr{Prescribed dose}{Verordnete Dosis}}/{\tr{0.02}{0,02}\,\textmu g/kg/min},

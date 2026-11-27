@@ -23,18 +23,25 @@ from doseframe.protocols import (
     Operation,
     PermissionDeniedError,
     Protocol,
+    ProtocolTitle,
     ProtocolVersion,
     SingleDoseSetup,
     StateName,
     UserRole,
     VersionContent,
     diff_contents,
+    title_of,
 )
 from doseframe.rounding import RoundingPolicyRegistry
 from doseframe.use_cases.gate import activate
 from doseframe.use_cases.ports import Clock, NotFoundError, ProtocolRepository, UserDirectory
 
 OPEN_STATES = frozenset({StateName.DRAFT, StateName.IN_REVIEW, StateName.APPROVED})
+EVER_APPROVED = frozenset(
+    {StateName.APPROVED, StateName.PUBLISHED, StateName.SUPERSEDED, StateName.WITHDRAWN}
+)
+IDENTITY_CHANGED = "protocol_identity_changed"
+_IDENTITY_PARTS = ("strength", "carrier", "syringe", "weight")
 
 
 class OpenChangeExistsError(GovernanceError):
@@ -71,6 +78,7 @@ class ProtocolOverview:
     protocol: Protocol
     medication: Medication
     versions: tuple[VersionOverview, ...]
+    title: ProtocolTitle
 
     @property
     def published(self) -> VersionOverview | None:
@@ -99,6 +107,7 @@ class VersionDetail:
     approval: ApprovalReasons
     review_overdue: bool
     today: date  # the hospital's date: the earliest start date an approval accepts
+    title: ProtocolTitle
 
 
 class ProtocolOffice:
@@ -126,9 +135,12 @@ class ProtocolOffice:
             for protocol in self._repo.list_protocols():
                 versions = activate(self._repo, protocol.id, self._clock)
                 medication = self._repo.get_medication(protocol.medication_id)
-                rows = tuple(_overview(v, today) for v in sorted(versions, key=lambda v: v.number))
-                overviews.append(ProtocolOverview(protocol, medication, rows))
-        return sorted(overviews, key=lambda o: (o.medication.name, o.protocol.name))
+                ordered = sorted(versions, key=lambda v: v.number)
+                rows = tuple(_overview(v, today) for v in ordered)
+                shown = next((v for v in ordered if v.state is StateName.PUBLISHED), ordered[-1])
+                title = self._title(protocol, medication, shown.content)
+                overviews.append(ProtocolOverview(protocol, medication, rows, title))
+        return sorted(overviews, key=lambda o: (o.medication.name, o.title.text()))
 
     def get_version(self, user_id: str, version_id: str) -> ProtocolVersion:
         self._actor(user_id, UserRole.EDITOR, UserRole.APPROVER)
@@ -145,7 +157,8 @@ class ProtocolOffice:
             version = self._repo.get_version(version_id)
             protocol = self._repo.get_protocol(protocol_id)
             medication = self._repo.get_medication(protocol.medication_id)
-        evaluation = self._evaluate(version.content)
+            title = self._title(protocol, medication, version.content)
+        evaluation = self._evaluate(version.content, protocol_id)
         permitted = version.permitted(actor)
         if any(v.state in OPEN_STATES for v in versions):
             permitted -= {Operation.DERIVE}  # one change at a time (derive_draft refuses it)
@@ -164,6 +177,7 @@ class ProtocolOffice:
             approval=approval,
             review_overdue=version.is_review_overdue(self._clock.today()),
             today=self._clock.today(),
+            title=title,
         )
 
     def diff(self, user_id: str, version_id: str) -> list[FieldChange]:
@@ -172,10 +186,15 @@ class ProtocolOffice:
         base = self._repo.get_version(version.based_on) if version.based_on else None
         return diff_contents(base.content if base else None, version.content)
 
-    def evaluate(self, user_id: str, content: VersionContent) -> Evaluation:
-        """Validation and reference cases for content being edited; changes nothing."""
+    def evaluate(
+        self, user_id: str, content: VersionContent, protocol_id: str | None = None
+    ) -> Evaluation:
+        """Validation and reference cases for content being edited; changes nothing.
+
+        With the protocol it belongs to, a change to a name-defining part is reported too.
+        """
         self._actor(user_id, UserRole.EDITOR, UserRole.APPROVER)
-        return self._evaluate(content)
+        return self._evaluate(content, protocol_id)
 
     def list_medications(self, user_id: str) -> list[Medication]:
         self._actor(user_id, UserRole.EDITOR, UserRole.APPROVER)
@@ -203,9 +222,8 @@ class ProtocolOffice:
     def create_protocol(
         self, user_id: str, *, medication_id: str, name: str, content: VersionContent
     ) -> ProtocolVersion:
+        """A new protocol. `name` is only an optional addition to the generated name (V3-12)."""
         actor = self._actor(user_id, UserRole.EDITOR)
-        if not name.strip():
-            raise GovernanceError("a protocol needs a name")
         with self._repo.transaction():
             self._repo.get_medication(medication_id)
             protocol = Protocol(self._repo.new_id(), medication_id, name.strip())
@@ -246,6 +264,7 @@ class ProtocolOffice:
     # --- lifecycle --------------------------------------------------------------------------
 
     def submit(self, user_id: str, version_id: str) -> ProtocolVersion:
+        self._require_same_identity(version_id)
         return self._transition(
             user_id,
             version_id,
@@ -266,6 +285,7 @@ class ProtocolOffice:
 
     def approve(self, user_id: str, version_id: str, *, effective_from: date) -> ProtocolVersion:
         """Approve with a start date; if the date is today, the version is in force at once."""
+        self._require_same_identity(version_id)
         version = self._transition(
             user_id,
             version_id,
@@ -332,10 +352,66 @@ class ProtocolOffice:
 
     # --- helpers ----------------------------------------------------------------------------
 
-    def _evaluate(self, content: VersionContent) -> Evaluation:
+    def _evaluate(self, content: VersionContent, protocol_id: str | None = None) -> Evaluation:
         setup = self._setup(content)
         findings = content.validate(self._registry.keys(), setup)
+        if protocol_id is not None:
+            findings += self._identity_findings(protocol_id, content)
         return Evaluation(tuple(findings), tuple(content.evaluate_cases(setup)))
+
+    def _title(
+        self, protocol: Protocol, medication: Medication, content: VersionContent
+    ) -> ProtocolTitle:
+        device = (
+            self._repo.get_device_profile(content.device_profile_id)
+            if content.device_profile_id
+            else None
+        )
+        return title_of(
+            medication.name, content.scheme, content.weight_scope, device, protocol.name
+        )
+
+    def _identity_findings(self, protocol_id: str, content: VersionContent) -> list[Finding]:
+        """Strength, carrier, syringe and weight range are fixed once a version was approved.
+
+        They make up the protocol's name, so a syringe made up from an older version always
+        matches it. A different value is a new protocol (copy this one as a template).
+        """
+        with self._repo.transaction():
+            protocol = self._repo.get_protocol(protocol_id)
+            approved = [v for v in self._repo.versions_of(protocol_id) if v.state in EVER_APPROVED]
+            if not approved:
+                return []
+            medication = self._repo.get_medication(protocol.medication_id)
+            anchor = self._title(
+                protocol, medication, max(approved, key=lambda v: v.number).content
+            )
+            current = self._title(protocol, medication, content)
+        changed = [
+            part
+            for part, before, after in zip(
+                _IDENTITY_PARTS, anchor.identity, current.identity, strict=True
+            )
+            if before != after
+        ]
+        if not changed:
+            return []
+        return [
+            Finding(
+                IDENTITY_CHANGED,
+                Severity.BLOCK,
+                "strength, carrier, syringe and weight range are part of the protocol name and "
+                "cannot change; create a new protocol from this one instead",
+                {"fields": ", ".join(changed), "name": anchor.text()},
+            )
+        ]
+
+    def _require_same_identity(self, version_id: str) -> None:
+        with self._repo.transaction():
+            version = self._repo.get_version(version_id)
+        findings = self._identity_findings(version.protocol_id, version.content)
+        if findings:
+            raise GuardFailedError(findings[0].message, findings)
 
     def _setup(self, content: VersionContent) -> SingleDoseSetup | None:
         """The protocol's rounding rule and device, for single-dose evaluation at approval."""

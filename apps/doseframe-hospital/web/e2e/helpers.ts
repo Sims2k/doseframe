@@ -5,6 +5,11 @@ const APPROVER = { username: "approver", password: "dev-approver-password" };
 
 export type Language = "de" | "en";
 
+export async function setInterfaceLanguage(page: Page, label: string) {
+  await page.getByTestId("language-menu").click();
+  await page.getByRole("menuitemradio", { name: label, exact: true }).click();
+}
+
 /** The interface words the helpers click and fill, per language. */
 const WORDS = {
   de: {
@@ -52,13 +57,14 @@ async function chooseProtocol(
 ) {
   const w = WORDS[language];
   await page.goto(path);
-  await page.getByRole("radio", { name: w.switch }).click();
-  await page.getByRole("radio", { name: medication }).click();
+  await setInterfaceLanguage(page, w.switch);
+  await page.getByRole("radio", { name: medication, exact: true }).click();
   await page.getByLabel(w.weight).fill(weight);
   await page.getByRole("button", { name: w.next }).click();
   await page
     .locator("[data-slot=item]")
-    .filter({ has: page.getByText(protocol, { exact: true }) })
+    // the canonical name, or a protocol whose name ends in this addition (V3-12)
+    .filter({ has: page.locator(`[data-protocol="${protocol}"], [data-protocol$=" · ${protocol}"]`) })
     .getByRole("button", { name: w.use })
     .click();
 }
@@ -67,7 +73,7 @@ async function chooseProtocol(
 export async function startCalculation(
   page: Page,
   {
-    medication = "Adrenalin (fictitious)",
+    medication = "Adrenalin",
     weight,
     protocol,
     dose,
@@ -89,7 +95,7 @@ export async function startCalculation(
 export async function startCheck(
   page: Page,
   {
-    medication = "Adrenalin (fictitious)",
+    medication = "Adrenalin",
     weight,
     protocol,
     rate,
@@ -125,11 +131,11 @@ export async function startCheck(
 export async function withdrawVersion(request: APIRequestContext, protocolName: string) {
   expect((await request.post("/api/auth/login", { data: APPROVER })).ok()).toBe(true);
   const protocols: {
-    protocol: { name: string };
+    title: { text: string };
     versions: { version_id: string; state: string }[];
   }[] = await (await request.get("/api/protocols")).json();
   const published = protocols
-    .find((p) => p.protocol.name === protocolName)
+    .find((p) => p.title.text === protocolName || p.title.text.endsWith(` · ${protocolName}`))
     ?.versions.find((v) => v.state === "published");
   if (!published) throw new Error(`no published version of ${protocolName}`);
   const withdrawn = await request.post(`/api/versions/${published.version_id}/withdraw`, {

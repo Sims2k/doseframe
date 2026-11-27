@@ -10,11 +10,20 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Response
 
-from doseframe import CalculationRequest, ReverseCheckRequest, Role, SingleDoseRequest
+from doseframe import (
+    CalculationRequest,
+    DoseframeError,
+    Quantity,
+    ReverseCheckRequest,
+    Role,
+    SingleDoseRequest,
+)
 from doseframe_hospital.adapters.api import presenters
 from doseframe_hospital.adapters.api.deps import Container, require_ward_access
+from doseframe_hospital.adapters.api.errors import ApiError
 from doseframe_hospital.adapters.api.schemas import (
     CalculationIn,
+    LabelAmountConversionIn,
     MatchIn,
     ReverseCheckIn,
     SingleDoseIn,
@@ -40,7 +49,13 @@ def protocol_matches(body: MatchIn, container: Container, response: Response) ->
     _no_store(response)
     weight = body.weight.to_quantity("weight", Role.WEIGHT)
     matches = container.match.execute(body.medication_id, weight)
-    return {"matches": [presenters.match(m) for m in matches], "request_id": body.request_id}
+    requires_label = container.match.label_required(body.medication_id, weight)
+    return {
+        "matches": [
+            {**presenters.match(m), "requires_label_concentration": requires_label} for m in matches
+        ],
+        "request_id": body.request_id,
+    }
 
 
 @router.post("/calculations")
@@ -58,9 +73,36 @@ def calculations(body: CalculationIn, container: Container, response: Response) 
     return out
 
 
+@router.post("/label-amount-conversions")
+def label_amount_conversion(body: LabelAmountConversionIn, response: Response) -> dict[str, Any]:
+    _no_store(response)
+    amount = body.amount.to_quantity("amount", Role.DRUG_AMOUNT)
+    try:
+        target = Quantity.of("1", body.target_unit, Role.DRUG_AMOUNT).unit
+        converted = amount.to(target)
+    except DoseframeError:
+        raise ApiError(422, "invalid_quantity", "incompatible label amount units") from None
+    return {"amount": presenters.quantity(converted), "request_id": body.request_id}
+
+
 @router.post("/reverse-checks")
 def reverse_checks(
     body: ReverseCheckIn, container: Container, response: Response
+) -> dict[str, Any]:
+    return _reverse_check(body, container, response, require_label_if_ambiguous=True)
+
+
+@router.post("/counterchecks")
+def counterchecks(body: ReverseCheckIn, container: Container, response: Response) -> dict[str, Any]:
+    return _reverse_check(body, container, response, require_label_if_ambiguous=False)
+
+
+def _reverse_check(
+    body: ReverseCheckIn,
+    container: Container,
+    response: Response,
+    *,
+    require_label_if_ambiguous: bool,
 ) -> dict[str, Any]:
     _no_store(response)
     request = ReverseCheckRequest(
@@ -71,6 +113,8 @@ def reverse_checks(
         label_final_volume=_opt(body.label_final_volume, "label_final_volume"),
         prescribed_dose=_opt(body.prescribed_dose, "prescribed_dose", Role.DOSE),
         running_for=_opt(body.running_for, "running_for", Role.DURATION),
+        comparison_rate=_opt(body.comparison_rate, "comparison_rate", Role.RATE),
+        require_label_if_ambiguous=require_label_if_ambiguous,
     )
     out = presenters.reverse_check(container.check.execute(request))
     out["request_id"] = body.request_id

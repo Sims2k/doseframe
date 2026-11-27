@@ -157,7 +157,7 @@ def diff(version_id: str, user_id: UserId, container: Container) -> list[dict[st
 @office.post("/versions/evaluate")
 def evaluate(body: EvaluateIn, user_id: UserId, container: Container) -> dict[str, Any]:
     content = container.codec.decode_content(body.content)
-    return presenters.evaluation(container.office.evaluate(user_id, content))
+    return presenters.evaluation(container.office.evaluate(user_id, content, body.protocol_id))
 
 
 @office.post("/versions/{version_id}/derive-draft")

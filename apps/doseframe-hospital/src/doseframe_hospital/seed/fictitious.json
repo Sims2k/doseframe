@@ -1,5 +1,5 @@
 {
-  "_comment": "FICTITIOUS DATA for development and the demo. Not clinical protocols. Values come from the worked examples of the specification and are not dosing recommendations.",
+  "_comment": "FICTITIOUS DATA for development and the demo. Not clinical protocols. Values come from the worked examples of the specification and are not dosing recommendations. The infusions added in V3 (Noradrenalin to Prostaglandin E1) follow the hospital's perfusor list in docs/research/hospital-sources, but are fictitious, unvalidated demo data.",
   "users": [
     {
       "username": "editor",
@@ -100,16 +100,33 @@
       },
       "approved_range": null,
       "low_rate_warning_below": null
+    },
+    {
+      "id": "syringe-1-fine",
+      "name": "Spritze 1 ml, 0,01-ml-Schritte (fictitious)",
+      "step_size": {
+        "value": "0.01",
+        "unit": "ml"
+      },
+      "settable_range": {
+        "lower": null,
+        "upper": {
+          "value": "1",
+          "unit": "ml"
+        }
+      },
+      "approved_range": null,
+      "low_rate_warning_below": null
     }
   ],
   "medications": [
     {
-      "name": "Adrenalin (fictitious)",
+      "name": "Adrenalin",
       "active_ingredient": "Epinephrin",
       "trade_names": [],
       "protocols": [
         {
-          "name": "Adrenalin < 10 kg",
+          "name": "",
           "content": {
             "weight_scope": {
               "lower": {
@@ -220,7 +237,9 @@
             ],
             "source": "Fictitious example for development - not a clinical protocol",
             "fictitious": true,
-            "usual_dose_units": ["µg/kg/h"],
+            "usual_dose_units": [
+              "µg/kg/h"
+            ],
             "max_rounding_deviation_pct": null
           },
           "publish": true,
@@ -229,7 +248,7 @@
           }
         },
         {
-          "name": "Adrenalin ≥ 10 kg",
+          "name": "",
           "content": {
             "weight_scope": {
               "lower": {
@@ -333,7 +352,128 @@
             ],
             "source": "Fictitious example for development - not a clinical protocol",
             "fictitious": true,
-            "usual_dose_units": ["µg/kg/h"],
+            "usual_dose_units": [
+              "µg/kg/h"
+            ],
+            "max_rounding_deviation_pct": null
+          },
+          "publish": true
+        },
+        {
+          "name": "",
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "10",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "µg/kg/min",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
+              "diluent": "NaCl 0,9 %",
+              "stock_solutions": [
+                {
+                  "label": "Adrenalin 1 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "1",
+                    "unit": "mg/ml"
+                  }
+                },
+                {
+                  "label": "Adrenalin 0,1 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "0.1",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "µg/ml",
+              "drug_amount": {
+                "value": "1.5",
+                "unit": "mg"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "2.4",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "0.02",
+                  "unit": "µg/kg/min"
+                },
+                "expected": {
+                  "value": "0.096",
+                  "unit": "ml/h"
+                },
+                "stock_label": null,
+                "expected_volume": null
+              },
+              {
+                "direction": "rate_to_dose",
+                "weight": {
+                  "value": "2.4",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "0.1",
+                  "unit": "ml/h"
+                },
+                "expected": {
+                  "value": "0.020833",
+                  "unit": "µg/kg/min"
+                },
+                "stock_label": null,
+                "expected_volume": null
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "0.01",
+                  "unit": "µg/kg/min"
+                },
+                "upper": {
+                  "value": "1",
+                  "unit": "µg/kg/min"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "2",
+                  "unit": "µg/kg/min"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "perfusor-space-50",
+            "notes": [
+              "Carrier solution runs in parallel (fictitious note)"
+            ],
+            "source": "Fictitious example for development - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": [
+              "µg/kg/h"
+            ],
             "max_rounding_deviation_pct": null
           },
           "publish": true
@@ -341,12 +481,12 @@
       ]
     },
     {
-      "name": "Insulin (fictitious)",
+      "name": "Insulin",
       "active_ingredient": "Insulin human",
       "trade_names": [],
       "protocols": [
         {
-          "name": "Insulin, two-step preparation",
+          "name": "",
           "content": {
             "weight_scope": {
               "lower": {
@@ -365,7 +505,7 @@
                 "value": "50",
                 "unit": "ml"
               },
-              "diluent": "NaCl 0.9 %",
+              "diluent": "NaCl 0,9 %",
               "stock_solutions": [
                 {
                   "label": "Insulin U100 (fictitious)",
@@ -445,7 +585,9 @@
             "notes": [],
             "source": "Fictitious example for development - not a clinical protocol",
             "fictitious": true,
-            "usual_dose_units": ["IU/kg/d"],
+            "usual_dose_units": [
+              "IU/kg/d"
+            ],
             "max_rounding_deviation_pct": null
           },
           "publish": true
@@ -453,12 +595,12 @@
       ]
     },
     {
-      "name": "Example drug B (fictitious)",
+      "name": "Example drug B",
       "active_ingredient": "fictitious",
       "trade_names": [],
       "protocols": [
         {
-          "name": "Example B, individual preparation",
+          "name": "",
           "content": {
             "weight_scope": {
               "lower": {
@@ -477,7 +619,7 @@
                 "value": "50",
                 "unit": "ml"
               },
-              "diluent": "NaCl 0.9 %",
+              "diluent": "NaCl 0,9 %",
               "stock_solutions": [
                 {
                   "label": "Example drug 1 mg/ml",
@@ -555,37 +697,61 @@
       ]
     },
     {
-      "name": "Midazolam (fictitious)",
+      "name": "Midazolam",
       "active_ingredient": "Midazolam",
       "trade_names": [],
       "protocols": [
         {
-          "name": "Midazolam 1 mg/ml",
+          "name": "",
           "content": {
             "weight_scope": {
-              "lower": {"value": "0.3", "unit": "kg"},
-              "upper": {"value": "10", "unit": "kg"}
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "10",
+                "unit": "kg"
+              }
             },
             "dose_unit": "mg/kg/h",
             "scheme": {
               "kind": "standard_concentration",
-              "final_volume": {"value": "50", "unit": "ml"},
-              "diluent": "NaCl 0.9 %",
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
+              "diluent": "NaCl 0,9 %",
               "stock_solutions": [
                 {
                   "label": "Midazolam 5 mg/ml (fictitious)",
-                  "strength": {"value": "5", "unit": "mg/ml"}
+                  "strength": {
+                    "value": "5",
+                    "unit": "mg/ml"
+                  }
                 }
               ],
               "concentration_unit": "mg/ml",
-              "drug_amount": {"value": "50", "unit": "mg"}
+              "drug_amount": {
+                "value": "50",
+                "unit": "mg"
+              }
             },
             "reference_cases": [
               {
                 "direction": "dose_to_rate",
-                "weight": {"value": "2", "unit": "kg"},
-                "input": {"value": "0.1", "unit": "mg/kg/h"},
-                "expected": {"value": "0.2", "unit": "ml/h"},
+                "weight": {
+                  "value": "2",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "0.1",
+                  "unit": "mg/kg/h"
+                },
+                "expected": {
+                  "value": "0.2",
+                  "unit": "ml/h"
+                },
                 "stock_label": null,
                 "expected_volume": null
               }
@@ -596,15 +762,24 @@
                 "target": "dose",
                 "severity": 2,
                 "justification": "fictitious",
-                "lower": {"value": "0.03", "unit": "mg/kg/h"},
-                "upper": {"value": "0.3", "unit": "mg/kg/h"}
+                "lower": {
+                  "value": "0.03",
+                  "unit": "mg/kg/h"
+                },
+                "upper": {
+                  "value": "0.3",
+                  "unit": "mg/kg/h"
+                }
               },
               {
                 "target": "dose",
                 "severity": 3,
                 "justification": "fictitious",
                 "lower": null,
-                "upper": {"value": "0.6", "unit": "mg/kg/h"}
+                "upper": {
+                  "value": "0.6",
+                  "unit": "mg/kg/h"
+                }
               }
             ],
             "rounding_policy_key": "none",
@@ -612,7 +787,102 @@
             "notes": [],
             "source": "Fictitious example for development - not a clinical protocol",
             "fictitious": true,
-            "usual_dose_units": ["µg/kg/min"],
+            "usual_dose_units": [
+              "µg/kg/min"
+            ],
+            "max_rounding_deviation_pct": null
+          },
+          "publish": true
+        },
+        {
+          "name": "",
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "10",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "mg/kg/h",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
+              "diluent": "NaCl 0,9 %",
+              "stock_solutions": [
+                {
+                  "label": "Midazolam 5 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "5",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "mg/ml",
+              "drug_amount": {
+                "value": "100",
+                "unit": "mg"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "2",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "0.1",
+                  "unit": "mg/kg/h"
+                },
+                "expected": {
+                  "value": "0.1",
+                  "unit": "ml/h"
+                },
+                "stock_label": null,
+                "expected_volume": null
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "0.03",
+                  "unit": "mg/kg/h"
+                },
+                "upper": {
+                  "value": "0.3",
+                  "unit": "mg/kg/h"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "0.6",
+                  "unit": "mg/kg/h"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "perfusor-space-50",
+            "notes": [],
+            "source": "Fictitious example for development - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": [
+              "µg/kg/min"
+            ],
             "max_rounding_deviation_pct": null
           },
           "publish": true
@@ -620,12 +890,12 @@
       ]
     },
     {
-      "name": "Ampicillin (fictitious)",
+      "name": "Ampicillin",
       "active_ingredient": "Ampicillin",
       "trade_names": [],
       "protocols": [
         {
-          "name": "Ampicillin, divided daily dose",
+          "name": "",
           "content": {
             "weight_scope": {
               "lower": {
@@ -701,8 +971,95 @@
                 }
               }
             ],
-            "rounding_policy_key": "nearest_step",
+            "rounding_policy_key": "choose_step",
             "device_profile_id": "syringe-2",
+            "notes": [],
+            "source": "Fictitious example for development - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": [],
+            "max_rounding_deviation_pct": "15"
+          },
+          "publish": true
+        },
+        {
+          "name": "",
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "1",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "mg/kg/d",
+            "scheme": {
+              "kind": "single_dose",
+              "diluent": "Aqua ad inj.",
+              "stock_solutions": [
+                {
+                  "label": "Ampicillin 100 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "100",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": null,
+              "doses_per_day": 3
+            },
+            "reference_cases": [
+              {
+                "direction": "daily_dose_to_administration",
+                "weight": {
+                  "value": "0.75",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "100",
+                  "unit": "mg/kg/d"
+                },
+                "expected": {
+                  "value": "25",
+                  "unit": "mg"
+                },
+                "stock_label": "Ampicillin 100 mg/ml (fictitious)",
+                "expected_volume": {
+                  "value": "0.25",
+                  "unit": "ml"
+                }
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "50",
+                  "unit": "mg/kg/d"
+                },
+                "upper": {
+                  "value": "200",
+                  "unit": "mg/kg/d"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "400",
+                  "unit": "mg/kg/d"
+                }
+              }
+            ],
+            "rounding_policy_key": "choose_step",
+            "device_profile_id": "syringe-1-fine",
             "notes": [],
             "source": "Fictitious example for development - not a clinical protocol",
             "fictitious": true,
@@ -714,12 +1071,12 @@
       ]
     },
     {
-      "name": "Coffeincitrat (fictitious)",
+      "name": "Coffeincitrat",
       "active_ingredient": "Coffeincitrat",
       "trade_names": [],
       "protocols": [
         {
-          "name": "Coffeincitrat, divided daily dose",
+          "name": "",
           "content": {
             "weight_scope": {
               "lower": {
@@ -795,7 +1152,7 @@
                 }
               }
             ],
-            "rounding_policy_key": "nearest_step",
+            "rounding_policy_key": "choose_step",
             "device_profile_id": "syringe-1",
             "notes": [],
             "source": "Fictitious example for development - not a clinical protocol",
@@ -804,6 +1161,1472 @@
             "max_rounding_deviation_pct": "15"
           },
           "publish": true
+        }
+      ]
+    },
+    {
+      "name": "Noradrenalin",
+      "active_ingredient": "Norepinephrin",
+      "trade_names": [],
+      "protocols": [
+        {
+          "name": "",
+          "publish": true,
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "10",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "µg/kg/min",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
+              "diluent": "G 5 %",
+              "stock_solutions": [
+                {
+                  "label": "Noradrenalin 1 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "1",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "µg/ml",
+              "drug_amount": {
+                "value": "3",
+                "unit": "mg"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "5",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "0.1",
+                  "unit": "µg/kg/min"
+                },
+                "expected": {
+                  "value": "0.5",
+                  "unit": "ml/h"
+                },
+                "stock_label": null,
+                "expected_volume": null
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "0.05",
+                  "unit": "µg/kg/min"
+                },
+                "upper": {
+                  "value": "1",
+                  "unit": "µg/kg/min"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "2",
+                  "unit": "µg/kg/min"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "perfusor-space-50",
+            "notes": [],
+            "source": "Fictitious example for development, values after the hospital's perfusor list (not validated) - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": [
+              "µg/kg/h"
+            ],
+            "max_rounding_deviation_pct": null
+          }
+        },
+        {
+          "name": "",
+          "publish": true,
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "10",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "150",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "µg/kg/min",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
+              "diluent": "G 5 %",
+              "stock_solutions": [
+                {
+                  "label": "Noradrenalin 1 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "1",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "µg/ml",
+              "drug_amount": {
+                "value": "30",
+                "unit": "mg"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "20",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "0.1",
+                  "unit": "µg/kg/min"
+                },
+                "expected": {
+                  "value": "0.2",
+                  "unit": "ml/h"
+                },
+                "stock_label": null,
+                "expected_volume": null
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "0.05",
+                  "unit": "µg/kg/min"
+                },
+                "upper": {
+                  "value": "1",
+                  "unit": "µg/kg/min"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "2",
+                  "unit": "µg/kg/min"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "perfusor-space-50",
+            "notes": [],
+            "source": "Fictitious example for development, values after the hospital's perfusor list (not validated) - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": [
+              "µg/kg/h"
+            ],
+            "max_rounding_deviation_pct": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dobutamin",
+      "active_ingredient": "Dobutamin",
+      "trade_names": [],
+      "protocols": [
+        {
+          "name": "",
+          "publish": true,
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "150",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "µg/kg/min",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
+              "diluent": "G 5 %",
+              "stock_solutions": [
+                {
+                  "label": "Dobutamin 5 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "5",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "mg/ml",
+              "drug_amount": {
+                "value": "150",
+                "unit": "mg"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "5",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "5",
+                  "unit": "µg/kg/min"
+                },
+                "expected": {
+                  "value": "0.5",
+                  "unit": "ml/h"
+                },
+                "stock_label": null,
+                "expected_volume": null
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "2.5",
+                  "unit": "µg/kg/min"
+                },
+                "upper": {
+                  "value": "20",
+                  "unit": "µg/kg/min"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "40",
+                  "unit": "µg/kg/min"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "perfusor-space-50",
+            "notes": [],
+            "source": "Fictitious example for development, values after the hospital's perfusor list (not validated) - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": [
+              "µg/kg/h"
+            ],
+            "max_rounding_deviation_pct": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dopamin",
+      "active_ingredient": "Dopamin",
+      "trade_names": [],
+      "protocols": [
+        {
+          "name": "",
+          "publish": true,
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "150",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "µg/kg/min",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
+              "diluent": "G 5 %",
+              "stock_solutions": [
+                {
+                  "label": "Dopamin 10 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "10",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "mg/ml",
+              "drug_amount": {
+                "value": "120",
+                "unit": "mg"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "5",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "4",
+                  "unit": "µg/kg/min"
+                },
+                "expected": {
+                  "value": "0.5",
+                  "unit": "ml/h"
+                },
+                "stock_label": null,
+                "expected_volume": null
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "2",
+                  "unit": "µg/kg/min"
+                },
+                "upper": {
+                  "value": "20",
+                  "unit": "µg/kg/min"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "30",
+                  "unit": "µg/kg/min"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "perfusor-space-50",
+            "notes": [],
+            "source": "Fictitious example for development, values after the hospital's perfusor list (not validated) - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": [
+              "µg/kg/h"
+            ],
+            "max_rounding_deviation_pct": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Morphin",
+      "active_ingredient": "Morphin",
+      "trade_names": [],
+      "protocols": [
+        {
+          "name": "",
+          "publish": true,
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "10",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "µg/kg/h",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
+              "diluent": "G 5 %",
+              "stock_solutions": [
+                {
+                  "label": "Morphin 10 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "10",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "mg/ml",
+              "drug_amount": {
+                "value": "10",
+                "unit": "mg"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "5",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "20",
+                  "unit": "µg/kg/h"
+                },
+                "expected": {
+                  "value": "0.5",
+                  "unit": "ml/h"
+                },
+                "stock_label": null,
+                "expected_volume": null
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "10",
+                  "unit": "µg/kg/h"
+                },
+                "upper": {
+                  "value": "40",
+                  "unit": "µg/kg/h"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "100",
+                  "unit": "µg/kg/h"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "perfusor-space-50",
+            "notes": [],
+            "source": "Fictitious example for development, values after the hospital's perfusor list (not validated) - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": [
+              "mg/kg/h"
+            ],
+            "max_rounding_deviation_pct": null
+          }
+        },
+        {
+          "name": "",
+          "publish": true,
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "10",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "150",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "µg/kg/h",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
+              "diluent": "G 5 %",
+              "stock_solutions": [
+                {
+                  "label": "Morphin 10 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "10",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "mg/ml",
+              "drug_amount": {
+                "value": "100",
+                "unit": "mg"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "20",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "20",
+                  "unit": "µg/kg/h"
+                },
+                "expected": {
+                  "value": "0.2",
+                  "unit": "ml/h"
+                },
+                "stock_label": null,
+                "expected_volume": null
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "10",
+                  "unit": "µg/kg/h"
+                },
+                "upper": {
+                  "value": "40",
+                  "unit": "µg/kg/h"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "100",
+                  "unit": "µg/kg/h"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "perfusor-space-50",
+            "notes": [],
+            "source": "Fictitious example for development, values after the hospital's perfusor list (not validated) - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": [
+              "mg/kg/h"
+            ],
+            "max_rounding_deviation_pct": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sufentanil",
+      "active_ingredient": "Sufentanil",
+      "trade_names": [],
+      "protocols": [
+        {
+          "name": "",
+          "publish": true,
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "10",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "µg/kg/h",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
+              "diluent": "NaCl 0,9 %",
+              "stock_solutions": [
+                {
+                  "label": "Sufentanil 50 µg/ml (fictitious)",
+                  "strength": {
+                    "value": "50",
+                    "unit": "µg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "µg/ml",
+              "drug_amount": {
+                "value": "250",
+                "unit": "µg"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "5",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "0.5",
+                  "unit": "µg/kg/h"
+                },
+                "expected": {
+                  "value": "0.5",
+                  "unit": "ml/h"
+                },
+                "stock_label": null,
+                "expected_volume": null
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "0.3",
+                  "unit": "µg/kg/h"
+                },
+                "upper": {
+                  "value": "2",
+                  "unit": "µg/kg/h"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "4",
+                  "unit": "µg/kg/h"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "perfusor-space-50",
+            "notes": [],
+            "source": "Fictitious example for development, values after the hospital's perfusor list (not validated) - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": [],
+            "max_rounding_deviation_pct": null
+          }
+        },
+        {
+          "name": "",
+          "publish": true,
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "10",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "150",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "µg/kg/h",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
+              "diluent": "unverdünnt",
+              "stock_solutions": [
+                {
+                  "label": "Sufentanil 50 µg/ml (fictitious)",
+                  "strength": {
+                    "value": "50",
+                    "unit": "µg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "µg/ml",
+              "drug_amount": {
+                "value": "2500",
+                "unit": "µg"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "20",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "0.5",
+                  "unit": "µg/kg/h"
+                },
+                "expected": {
+                  "value": "0.2",
+                  "unit": "ml/h"
+                },
+                "stock_label": null,
+                "expected_volume": null
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "0.3",
+                  "unit": "µg/kg/h"
+                },
+                "upper": {
+                  "value": "2",
+                  "unit": "µg/kg/h"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "4",
+                  "unit": "µg/kg/h"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "perfusor-space-50",
+            "notes": [],
+            "source": "Fictitious example for development, values after the hospital's perfusor list (not validated) - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": [],
+            "max_rounding_deviation_pct": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clonidin",
+      "active_ingredient": "Clonidin",
+      "trade_names": [],
+      "protocols": [
+        {
+          "name": "",
+          "publish": true,
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "150",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "µg/kg/h",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {
+                "value": "45",
+                "unit": "ml"
+              },
+              "diluent": "NaCl 0,9 %",
+              "stock_solutions": [
+                {
+                  "label": "Clonidin 150 µg/ml (fictitious)",
+                  "strength": {
+                    "value": "150",
+                    "unit": "µg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "µg/ml",
+              "drug_amount": {
+                "value": "450",
+                "unit": "µg"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "5",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "1",
+                  "unit": "µg/kg/h"
+                },
+                "expected": {
+                  "value": "0.5",
+                  "unit": "ml/h"
+                },
+                "stock_label": null,
+                "expected_volume": null
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "0.5",
+                  "unit": "µg/kg/h"
+                },
+                "upper": {
+                  "value": "3",
+                  "unit": "µg/kg/h"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "5",
+                  "unit": "µg/kg/h"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "perfusor-space-50",
+            "notes": [],
+            "source": "Fictitious example for development, values after the hospital's perfusor list (not validated) - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": [],
+            "max_rounding_deviation_pct": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Furosemid",
+      "active_ingredient": "Furosemid",
+      "trade_names": [],
+      "protocols": [
+        {
+          "name": "",
+          "publish": true,
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "10",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "mg/kg/d",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
+              "diluent": "NaCl 0,9 %",
+              "stock_solutions": [
+                {
+                  "label": "Furosemid 10 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "10",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "mg/ml",
+              "drug_amount": {
+                "value": "50",
+                "unit": "mg"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "5",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "2.4",
+                  "unit": "mg/kg/d"
+                },
+                "expected": {
+                  "value": "0.5",
+                  "unit": "ml/h"
+                },
+                "stock_label": null,
+                "expected_volume": null
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "1",
+                  "unit": "mg/kg/d"
+                },
+                "upper": {
+                  "value": "10",
+                  "unit": "mg/kg/d"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "15",
+                  "unit": "mg/kg/d"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "perfusor-space-50",
+            "notes": [],
+            "source": "Fictitious example for development, values after the hospital's perfusor list (not validated) - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": [
+              "mg/kg/h"
+            ],
+            "max_rounding_deviation_pct": null
+          }
+        },
+        {
+          "name": "",
+          "publish": true,
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "10",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "150",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "mg/kg/d",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
+              "diluent": "unverdünnt",
+              "stock_solutions": [
+                {
+                  "label": "Furosemid 10 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "10",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "mg/ml",
+              "drug_amount": {
+                "value": "500",
+                "unit": "mg"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "20",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "2.4",
+                  "unit": "mg/kg/d"
+                },
+                "expected": {
+                  "value": "0.2",
+                  "unit": "ml/h"
+                },
+                "stock_label": null,
+                "expected_volume": null
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "1",
+                  "unit": "mg/kg/d"
+                },
+                "upper": {
+                  "value": "10",
+                  "unit": "mg/kg/d"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "15",
+                  "unit": "mg/kg/d"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "perfusor-space-50",
+            "notes": [],
+            "source": "Fictitious example for development, values after the hospital's perfusor list (not validated) - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": [
+              "mg/kg/h"
+            ],
+            "max_rounding_deviation_pct": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Esketamin",
+      "active_ingredient": "Esketamin",
+      "trade_names": [],
+      "protocols": [
+        {
+          "name": "",
+          "publish": true,
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "150",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "mg/kg/h",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
+              "diluent": "unverdünnt",
+              "stock_solutions": [
+                {
+                  "label": "Esketamin 5 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "5",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "mg/ml",
+              "drug_amount": {
+                "value": "250",
+                "unit": "mg"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "5",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "0.5",
+                  "unit": "mg/kg/h"
+                },
+                "expected": {
+                  "value": "0.5",
+                  "unit": "ml/h"
+                },
+                "stock_label": null,
+                "expected_volume": null
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "0.5",
+                  "unit": "mg/kg/h"
+                },
+                "upper": {
+                  "value": "3",
+                  "unit": "mg/kg/h"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "5",
+                  "unit": "mg/kg/h"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "perfusor-space-50",
+            "notes": [
+              "Two strengths on the market (5 and 25 mg/ml): use 5 mg/ml (fictitious note)"
+            ],
+            "source": "Fictitious example for development, values after the hospital's perfusor list (not validated) - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": [],
+            "max_rounding_deviation_pct": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vecuronium",
+      "active_ingredient": "Vecuronium",
+      "trade_names": [],
+      "protocols": [
+        {
+          "name": "",
+          "publish": true,
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "150",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "mg/kg/h",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {
+                "value": "10",
+                "unit": "ml"
+              },
+              "diluent": "unverdünnt",
+              "stock_solutions": [
+                {
+                  "label": "Vecuronium 1 mg/ml, 10 mg dissolved in 10 ml NaCl 0,9 % (fictitious)",
+                  "strength": {
+                    "value": "1",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "mg/ml",
+              "drug_amount": {
+                "value": "10",
+                "unit": "mg"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "5",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "0.1",
+                  "unit": "mg/kg/h"
+                },
+                "expected": {
+                  "value": "0.5",
+                  "unit": "ml/h"
+                },
+                "stock_label": null,
+                "expected_volume": null
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "0.1",
+                  "unit": "mg/kg/h"
+                },
+                "upper": {
+                  "value": "1",
+                  "unit": "mg/kg/h"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "1.5",
+                  "unit": "mg/kg/h"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "perfusor-space-50",
+            "notes": [],
+            "source": "Fictitious example for development, values after the hospital's perfusor list (not validated) - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": [],
+            "max_rounding_deviation_pct": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Theophyllin",
+      "active_ingredient": "Theophyllin",
+      "trade_names": [],
+      "protocols": [
+        {
+          "name": "",
+          "publish": true,
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "150",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "mg/kg/d",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {
+                "value": "40",
+                "unit": "ml"
+              },
+              "diluent": "G 5 %",
+              "stock_solutions": [
+                {
+                  "label": "Theophyllin 40 mg/ml (fictitious)",
+                  "strength": {
+                    "value": "40",
+                    "unit": "mg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "mg/ml",
+              "drug_amount": {
+                "value": "168",
+                "unit": "mg"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "5",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "10.08",
+                  "unit": "mg/kg/d"
+                },
+                "expected": {
+                  "value": "0.5",
+                  "unit": "ml/h"
+                },
+                "stock_label": null,
+                "expected_volume": null
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "10",
+                  "unit": "mg/kg/d"
+                },
+                "upper": {
+                  "value": "20",
+                  "unit": "mg/kg/d"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "25",
+                  "unit": "mg/kg/d"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "perfusor-space-50",
+            "notes": [
+              "Loading dose over 20 min first (fictitious note)"
+            ],
+            "source": "Fictitious example for development, values after the hospital's perfusor list (not validated) - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": [
+              "mg/kg/h"
+            ],
+            "max_rounding_deviation_pct": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "Prostaglandin E1",
+      "active_ingredient": "Alprostadil",
+      "trade_names": [],
+      "protocols": [
+        {
+          "name": "",
+          "publish": true,
+          "content": {
+            "weight_scope": {
+              "lower": {
+                "value": "0.3",
+                "unit": "kg"
+              },
+              "upper": {
+                "value": "10",
+                "unit": "kg"
+              }
+            },
+            "dose_unit": "ng/kg/min",
+            "scheme": {
+              "kind": "standard_concentration",
+              "final_volume": {
+                "value": "50",
+                "unit": "ml"
+              },
+              "diluent": "G 5 %",
+              "stock_solutions": [
+                {
+                  "label": "Prostaglandin E1 500 µg/ml (fictitious)",
+                  "strength": {
+                    "value": "500",
+                    "unit": "µg/ml"
+                  }
+                }
+              ],
+              "concentration_unit": "µg/ml",
+              "drug_amount": {
+                "value": "250",
+                "unit": "µg"
+              }
+            },
+            "reference_cases": [
+              {
+                "direction": "dose_to_rate",
+                "weight": {
+                  "value": "5",
+                  "unit": "kg"
+                },
+                "input": {
+                  "value": "50",
+                  "unit": "ng/kg/min"
+                },
+                "expected": {
+                  "value": "3",
+                  "unit": "ml/h"
+                },
+                "stock_label": null,
+                "expected_volume": null
+              }
+            ],
+            "review_due": "2027-10-01",
+            "limits": [
+              {
+                "target": "dose",
+                "severity": 2,
+                "justification": "fictitious",
+                "lower": {
+                  "value": "10",
+                  "unit": "ng/kg/min"
+                },
+                "upper": {
+                  "value": "100",
+                  "unit": "ng/kg/min"
+                }
+              },
+              {
+                "target": "dose",
+                "severity": 3,
+                "justification": "fictitious",
+                "lower": null,
+                "upper": {
+                  "value": "150",
+                  "unit": "ng/kg/min"
+                }
+              }
+            ],
+            "rounding_policy_key": "none",
+            "device_profile_id": "perfusor-space-50",
+            "notes": [
+              "Watch for apnoea (fictitious note)"
+            ],
+            "source": "Fictitious example for development, values after the hospital's perfusor list (not validated) - not a clinical protocol",
+            "fictitious": true,
+            "usual_dose_units": [],
+            "max_rounding_deviation_pct": null
+          }
         }
       ]
     }

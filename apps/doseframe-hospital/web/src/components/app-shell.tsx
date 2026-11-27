@@ -5,7 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { setLanguage, useLocale } from "@/components/providers";
+import { useLocale } from "@/components/providers";
+import { LanguageMenu } from "@/components/language-menu";
 import { canWorkOnProtocols, initials, isAdmin, useSession } from "@/components/session";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -39,28 +39,6 @@ function Wordmark() {
       </svg>
       <span className="font-serif text-xl font-semibold tracking-tight">Doseframe</span>
     </Link>
-  );
-}
-
-function LanguageSwitch() {
-  const { t } = useTranslation();
-  const locale = useLocale();
-  return (
-    <ToggleGroup
-      type="single"
-      size="sm"
-      variant="outline"
-      value={locale}
-      onValueChange={(v) => v && setLanguage(v as "de" | "en")}
-      aria-label={t("language")}
-    >
-      <ToggleGroupItem value="de" aria-label="Deutsch" className="px-2.5 text-xs font-semibold">
-        DE
-      </ToggleGroupItem>
-      <ToggleGroupItem value="en" aria-label="English" className="px-2.5 text-xs font-semibold">
-        EN
-      </ToggleGroupItem>
-    </ToggleGroup>
   );
 }
 
@@ -144,6 +122,7 @@ function UserMenu() {
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const pathname = usePathname();
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const active = (href: string) => pathname.startsWith(href);
 
@@ -173,9 +152,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <div className="hidden lg:block">
-              <LanguageSwitch />
-            </div>
+            <LanguageMenu />
             <UserMenu />
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
@@ -203,9 +180,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     </Link>
                   ))}
                 </nav>
-                <div className="mt-auto border-t p-4">
-                  <LanguageSwitch />
-                </div>
+
               </SheetContent>
             </Sheet>
           </div>
@@ -214,6 +189,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-12 print:py-4">{children}</main>
       <footer className="mx-auto w-full max-w-3xl px-4 pb-8 text-xs leading-relaxed text-muted-foreground sm:px-6 print:hidden">
         {t("footer")}
+        {locale === "pt-BR" && <p className="mt-1">{t("common.protocols_from_clinic")}</p>}
       </footer>
     </div>
   );
