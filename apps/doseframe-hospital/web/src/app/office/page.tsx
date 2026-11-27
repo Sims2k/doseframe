@@ -10,6 +10,8 @@ import { useAccount } from "@/components/office/gate";
 import { NewProtocolDialog, type Template } from "@/components/office/new-protocol";
 import { StateBadge } from "@/components/office/state";
 import { useLocale } from "@/components/providers";
+import { titleText } from "@/lib/protocol-title";
+import type { ProtocolTitle } from "@/lib/api";
 import { canWorkOnProtocols, isAdmin } from "@/components/session";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -34,11 +36,12 @@ type Version = {
 
 type Overview = {
   protocol: { id: string; name: string };
+  title: ProtocolTitle;
   medication: { id: string; name: string };
   versions: Version[];
 };
 
-type Row = { protocol: Overview["protocol"]; medication: Overview["medication"]; version: Version };
+type Row = { protocol: Overview["protocol"]; title: ProtocolTitle; medication: Overview["medication"]; version: Version };
 
 /** Each tab answers one question: what is in use, what waits for me, what is being written. */
 const TABS = {
@@ -97,7 +100,7 @@ export default function OfficePage() {
   }
 
   const rows: Row[] = overview.flatMap((o) =>
-    o.versions.map((version) => ({ protocol: o.protocol, medication: o.medication, version })),
+    o.versions.map((version) => ({ protocol: o.protocol, title: o.title, medication: o.medication, version })),
   );
   const inTab = (name: Tab) => rows.filter((r) => (TABS[name] as readonly string[]).includes(r.version.state));
   const overdue = rows.filter((r) => r.version.review_overdue);
@@ -105,7 +108,7 @@ export default function OfficePage() {
   const templates: Template[] = overview.flatMap((o) => {
     const newest = [...o.versions].sort((a, b) => b.number - a.number)[0];
     return newest
-      ? [{ versionId: newest.version_id, label: `${o.protocol.name} · ${t("version_short", { number: newest.number })}`, medicationId: o.medication.id }]
+      ? [{ versionId: newest.version_id, label: `${titleText(o.title, o.protocol.name, (k, p) => t(k, p), locale)} · ${t("version_short", { number: newest.number })}`, medicationId: o.medication.id }]
       : [];
   });
   const fallback: Tab =
@@ -130,10 +133,10 @@ export default function OfficePage() {
               <Hint topic="review_due" className="-my-1" />
             </strong>
             <ul className="list-disc pl-5">
-              {overdue.map(({ protocol, version }) => (
+              {overdue.map(({ protocol, title, version }) => (
                 <li key={version.version_id}>
                   <Link className="underline" href={`/office/versions/${version.version_id}`}>
-                    {protocol.name} · {t("version_short", { number: version.number })}
+                    {titleText(title, protocol.name, (k: string, p?: Record<string, string>) => t(k, p), locale)} · {t("version_short", { number: version.number })}
                   </Link>
                   {version.review_due && ` (${t("office.review_due")}: ${formatDate(version.review_due, locale)})`}
                 </li>
@@ -178,13 +181,13 @@ function VersionList({ rows, empty }: { rows: Row[]; empty: string }) {
   }
   return (
     <ItemGroup className="gap-2">
-      {rows.map(({ protocol, medication, version }) => (
+      {rows.map(({ protocol, title, medication, version }) => (
         <Item key={version.version_id} variant="outline" asChild className="bg-card">
           <Link href={`/office/versions/${version.version_id}`}>
             <ItemContent>
               <ItemTitle className="flex-wrap">
-                {protocol.name}
-                <span className="font-mono text-muted-foreground">v{version.number}</span>
+                {titleText(title, protocol.name, (k: string, p?: Record<string, string>) => t(k, p), locale)}
+                <span className="font-mono text-muted-foreground">{t("version_short", { number: version.number })}</span>
                 <StateBadge state={version.state} />
                 {version.review_overdue && <Badge variant="warning">{t("review_overdue")}</Badge>}
               </ItemTitle>

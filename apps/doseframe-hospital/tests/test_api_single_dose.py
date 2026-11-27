@@ -126,7 +126,7 @@ def test_small_ampicillin_protocol_uses_its_own_syringe_profile(client: TestClie
         "/api/protocol-matches",
         json={"medication_id": medication, "weight": qty("0.75", "kg")},
     ).json()["matches"]
-    small_protocol = "Ampicillin < 1 kg, 1 ml syringe"
+    small_protocol = "Ampicillin 100 mg/ml · 1-ml-Spritze · < 1 kg"
     entry = next(m for m in matches if m["version"]["protocol_name"] == small_protocol)
     body = {
         "version_id": entry["version"]["version_id"],

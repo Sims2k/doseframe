@@ -22,7 +22,7 @@ def protocols(client: TestClient) -> list[dict[str, Any]]:
 
 
 def find(client: TestClient, name: str) -> dict[str, Any]:
-    return next(p for p in protocols(client) if p["protocol"]["name"] == name)
+    return next(p for p in protocols(client) if p["title"]["text"] == name)
 
 
 class TestSignIn:
@@ -92,7 +92,7 @@ class TestSignIn:
 class TestProtocolOffice:
     def test_overview(self, client: TestClient) -> None:
         login(client, "editor")
-        adrenaline = find(client, "Adrenalin < 10 kg")
+        adrenaline = find(client, "Adrenalin 30 µg/ml · G 5 % · < 10 kg")
         assert [(v["number"], v["state"]) for v in adrenaline["versions"]] == [
             (1, "published"),
             (2, "draft"),
@@ -100,23 +100,24 @@ class TestProtocolOffice:
 
     def test_full_cycle(self, client: TestClient) -> None:
         login(client, "editor")
-        insulin = find(client, "Insulin, two-step preparation")
+        insulin = find(client, "Insulin 0,1 IU/kg/ml · NaCl 0,9 % · alle Gewichte")
         base_id = insulin["versions"][0]["version_id"]
         draft = client.post(f"/api/versions/{base_id}/derive-draft").json()
         assert draft["number"] == 2
         assert draft["may"]["edit"] is True
         content = draft["content"]
-        content["weight_scope"]["upper"] = qty("5", "kg")
+        # The weight range is part of the name and fixed (V3-12); the review date is not.
+        content["review_due"] = "2027-09-01"
         response = client.put(
             f"/api/versions/{draft['id']}",
-            json={"content": content, "change_reason": "upper limit 5 kg"},
+            json={"content": content, "change_reason": "earlier review"},
         )
         assert response.status_code == 200, response.text
         assert client.post(f"/api/versions/{draft['id']}/submit").status_code == 200
 
         login(client, "approver")
         diff = client.get(f"/api/versions/{draft['id']}/diff").json()
-        assert diff == [{"path": "weight_scope.upper", "before": "150 kg", "after": "5 kg"}]
+        assert diff == [{"path": "review_due", "before": "2027-10-01", "after": "2027-09-01"}]
         detail = client.get(f"/api/versions/{draft['id']}").json()
         assert detail["may"]["review"] is True
         assert detail["approval_reasons"] == {
@@ -142,10 +143,10 @@ class TestProtocolOffice:
 
     def test_reject_and_validation_errors(self, client: TestClient) -> None:
         login(client, "editor")
-        draft_id = find(client, "Adrenalin < 10 kg")["versions"][1]["version_id"]
+        draft_id = find(client, "Adrenalin 30 µg/ml · G 5 % · < 10 kg")["versions"][1]["version_id"]
         detail = client.get(f"/api/versions/{draft_id}").json()
         content = detail["content"]
-        content["scheme"]["drug_amount"] = qty("1.6", "mg")
+        content["reference_cases"][0]["expected"] = qty("0.2", "ml/h")
         client.put(f"/api/versions/{draft_id}", json={"content": content, "change_reason": "x"})
         response = client.post(f"/api/versions/{draft_id}/submit")
         assert response.status_code == 409
@@ -153,9 +154,26 @@ class TestProtocolOffice:
             "reference_case_failed"
         }
 
+    def test_a_new_strength_is_refused_as_a_new_name(self, client: TestClient) -> None:  # V3-12
+        login(client, "editor")
+        adrenaline = find(client, "Adrenalin 30 µg/ml · G 5 % · < 10 kg")
+        draft_id = adrenaline["versions"][1]["version_id"]
+        content = client.get(f"/api/versions/{draft_id}").json()["content"]
+        content["scheme"]["drug_amount"] = qty("3", "mg")
+        live = client.post(
+            "/api/versions/evaluate",
+            json={"content": content, "protocol_id": adrenaline["protocol"]["id"]},
+        ).json()
+        assert "protocol_identity_changed" in {f["code"] for f in live["findings"]}
+        client.put(f"/api/versions/{draft_id}", json={"content": content, "change_reason": "x"})
+        response = client.post(f"/api/versions/{draft_id}/submit")
+        assert response.status_code == 409
+        codes = {f["code"] for f in response.json()["error"]["findings"]}
+        assert codes == {"protocol_identity_changed"}
+
     def test_evaluate_while_typing(self, client: TestClient) -> None:
         login(client, "editor")
-        draft_id = find(client, "Adrenalin < 10 kg")["versions"][1]["version_id"]
+        draft_id = find(client, "Adrenalin 30 µg/ml · G 5 % · < 10 kg")["versions"][1]["version_id"]
         content = client.get(f"/api/versions/{draft_id}").json()["content"]
         result = client.post("/api/versions/evaluate", json={"content": content}).json()
         assert result["submittable"] is True
@@ -171,9 +189,8 @@ class TestProtocolOffice:
             "/api/office/medications",
             json={"name": "Noradrenalin (fictitious)", "active_ingredient": "Norepinephrin"},
         ).json()
-        content = client.get(
-            f"/api/versions/{find(client, 'Adrenalin < 10 kg')['versions'][0]['version_id']}"
-        ).json()["content"]
+        source = find(client, "Adrenalin 30 µg/ml · G 5 % · < 10 kg")["versions"][0]["version_id"]
+        content = client.get(f"/api/versions/{source}").json()["content"]
         created = client.post(
             "/api/protocols",
             json={"medication_id": med["id"], "name": "Noradrenalin < 10 kg", "content": content},
@@ -184,7 +201,7 @@ class TestProtocolOffice:
 
     def test_single_dose_draft_survives_saving(self, client: TestClient) -> None:  # AT-32
         login(client, "editor")
-        ampicillin = find(client, "Ampicillin, divided daily dose")
+        ampicillin = find(client, "Ampicillin 100 mg/ml · 2-ml-Spritze · < 10 kg")
         base_id = ampicillin["versions"][0]["version_id"]
         draft = client.post(f"/api/versions/{base_id}/derive-draft").json()
         response = client.put(
@@ -219,7 +236,7 @@ class TestRestrictedRoles:
 
     def submitted_draft(self, client: TestClient) -> str:
         login(client, "editor")
-        draft_id = find(client, "Adrenalin < 10 kg")["versions"][1]["version_id"]
+        draft_id = find(client, "Adrenalin 30 µg/ml · G 5 % · < 10 kg")["versions"][1]["version_id"]
         assert client.post(f"/api/versions/{draft_id}/submit").status_code == 200
         return draft_id
 
@@ -243,7 +260,7 @@ class TestRestrictedRoles:
 
     def test_illegal_transition_is_a_conflict(self, client: TestClient) -> None:
         login(client, "approver")
-        draft_id = find(client, "Adrenalin < 10 kg")["versions"][1]["version_id"]
+        draft_id = find(client, "Adrenalin 30 µg/ml · G 5 % · < 10 kg")["versions"][1]["version_id"]
         response = client.post(f"/api/versions/{draft_id}/reject", json={"reason": "x"})
         assert response.status_code == 409
 

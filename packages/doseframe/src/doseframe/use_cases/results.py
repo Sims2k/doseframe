@@ -12,6 +12,7 @@ from doseframe.findings import Finding, blocking
 from doseframe.protocols import (
     DosePreparation,
     Preparation,
+    ProtocolTitle,
     Range,
     StockSolution,
     WeightScope,
@@ -28,6 +29,7 @@ class VersionRef:
     version_id: str
     protocol_id: str
     protocol_name: str
+    """The standard name (V3-12): `title.text()` with the stored weight bounds."""
     medication_name: str
     number: int
     scheme_kind: str
@@ -40,6 +42,7 @@ class VersionRef:
     fictitious: bool
     review_overdue: bool
     device_name: str | None = None
+    title: ProtocolTitle | None = None
 
 
 @dataclass(frozen=True, slots=True)

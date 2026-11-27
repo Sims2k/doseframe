@@ -28,7 +28,7 @@ async function start(page: Page, language: "de" | "en") {
 
 /** The prepare panel calculates as soon as weight and dose are valid; there is no button. */
 async function calculate(page: Page, labels: Labels, weight: string, dose: string) {
-  await page.getByRole("radio", { name: "Adrenalin (fictitious)" }).click();
+  await page.getByRole("radio", { name: "Adrenalin" }).click();
   await page.getByLabel(labels.weight).fill(weight);
   await page.getByRole("button", { name: labels.find }).click();
   await page.getByRole("button", { name: labels.use }).first().click();
@@ -38,7 +38,7 @@ async function calculate(page: Page, labels: Labels, weight: string, dose: strin
 test("example A in German: decimal comma, exact rate and deviation", async ({ page }) => {
   await start(page, "de");
   await calculate(page, DE, "2,4", "0,02");
-  await expect(page.getByText("Adrenalin < 10 kg").first()).toBeVisible();
+  await expect(page.getByText("Adrenalin 30 µg/ml · G 5 % · < 10 kg").first()).toBeVisible();
   await expect(page.getByText("0,096 ml/h").first()).toBeVisible();
   await expect(page.getByText("48,5 ml")).toBeVisible();
   // The Perfusor Space profile warns only below 0,01 ml/h, so 0,096 ml/h shows no low-rate warning.
@@ -77,7 +77,7 @@ test("a per-hour mistake is blocked and shows no rate", async ({ page }) => {
 
 test("ambiguous input is refused before anything is sent", async ({ page }) => {
   await start(page, "en");
-  await page.getByRole("radio", { name: "Adrenalin (fictitious)" }).click();
+  await page.getByRole("radio", { name: "Adrenalin" }).click();
   await page.getByLabel(/^Weight$/).fill("2.400");
   await expect(page.getByText(/Ambiguous/)).toBeVisible();
   await expect(page.getByRole("button", { name: /Continue/ })).toBeDisabled();
@@ -98,7 +98,7 @@ test("a changed setting hides the old deviation, and a reload keeps no case (AT-
 test("check a running perfusor", async ({ page }) => {
   await page.goto("/check");
   await setInterfaceLanguage(page, "English");
-  await page.getByRole("radio", { name: "Adrenalin (fictitious)" }).click();
+  await page.getByRole("radio", { name: "Adrenalin" }).click();
   await page.getByLabel(/^Weight$/).fill("2.4");
   await page.getByRole("button", { name: /Continue/ }).click();
   await page.getByRole("button", { name: /Use this version/ }).first().click();
@@ -120,7 +120,7 @@ test("protocol office: change, four-eyes review, publication", async ({ page }) 
   };
   await signIn("editor", "dev-editor-password");
   await page.getByRole("link", { name: /v2/ }).first().click();
-  await expect(page.getByRole("heading", { name: /Adrenalin < 10 kg · version 2/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Adrenalin 30 µg/ml · G 5 % · < 10 kg · version 2" })).toBeVisible();
   await page.getByRole("button", { name: "Submit for review" }).click();
   await expect(page.getByText("Submitted for review.")).toBeVisible();
   await page.getByRole("button", { name: /Account menu/ }).click();
@@ -148,7 +148,7 @@ test("a hint explains a concept on tap", async ({ page }) => {
 test("keyboard: Enter moves on, Esc steps back and keeps the input", async ({ page }) => {
   await page.goto("/calculate");
   await setInterfaceLanguage(page, "English");
-  await page.getByRole("radio", { name: "Adrenalin (fictitious)" }).click();
+  await page.getByRole("radio", { name: "Adrenalin" }).click();
   await page.getByLabel(/^Weight$/).fill("2.4");
   await page.getByLabel(/^Weight$/).press("Enter");
   await expect(page.getByRole("heading", { name: "Which protocol?" })).toBeVisible();
@@ -184,8 +184,8 @@ test("protocol office: a new protocol starts as a draft copied from a template",
   await page.getByRole("button", { name: "New protocol" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Medication" }).click();
-  await page.getByRole("option", { name: "Adrenalin (fictitious)" }).click();
-  await dialog.getByLabel("Protocol name").fill("Adrenalin test protocol");
+  await page.getByRole("option", { name: "Adrenalin" }).click();
+  await dialog.getByLabel("Addition to the name (optional)").fill("Adrenalin test protocol");
   await dialog.getByRole("button", { name: "Create draft" }).click();
   await expect(page.getByRole("heading", { name: /Adrenalin test protocol · version 1/ })).toBeVisible();
   await expect(page.getByText("Draft", { exact: true }).first()).toBeVisible();
@@ -198,10 +198,10 @@ test("Portuguese preview persists and decimal comma and dot send the same dose",
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
   await expect(page.getByText("Os protocolos são fornecidos por cada hospital.")).toBeVisible();
-  await page.getByRole("radio", { name: "Midazolam (fictitious)" }).click();
+  await page.getByRole("radio", { name: "Midazolam" }).click();
   await page.getByLabel("Peso", { exact: true }).fill("2");
   await page.getByRole("button", { name: "Continuar" }).click();
-  const protocol = page.locator("[data-slot=item]").filter({ has: page.getByText("Midazolam 1 mg/ml", { exact: true }) });
+  const protocol = page.locator("[data-slot=item]").filter({ has: page.locator('[data-protocol="Midazolam 1 mg/ml · NaCl 0,9 % · < 10 kg"]') });
   await protocol.getByRole("button", { name: "Usar esta versão" }).click();
   const values = [];
   const rates = [];

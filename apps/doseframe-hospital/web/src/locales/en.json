@@ -1,5 +1,7 @@
 {
-  "common": { "protocols_from_clinic": "Protocols are provided by each hospital." },
+  "common": {
+    "protocols_from_clinic": "Protocols are provided by each hospital."
+  },
   "demo_banner": "Demo – not for clinical use. Fictitious data only.",
   "footer": "Doseframe is a study project and not a medical device. It does not choose a therapy, does not control a pump, and stores nothing about a patient.",
   "language": "Language",
@@ -99,7 +101,7 @@
     "calculating": "calculating",
     "no_current": "No current result",
     "not_checked": "Age and gestational age are not checked.",
-    "trace": "Protocol {{name}} · version {{number}}",
+    "trace": "Protocol {{name}} · V{{number}}",
     "device": "Pump profile",
     "cross_check": "Cross-check",
     "single_dose_pending": "This view is not available yet for single-dose protocols. Please use the fallback procedure."
@@ -140,14 +142,17 @@
   "findings_single": {
     "delivered_dose_above_limit": "The delivered daily dose {{value}} is above the limit {{limit}}. Check the dose and the syringe now."
   },
-  "syringe_label": { "print": "Print syringe label", "fictitious": "FICTITIOUS – NOT FOR CLINICAL USE", "checked_by": "Checked by (initials)" },
+  "syringe_label": {
+    "print": "Print syringe label",
+    "fictitious": "FICTITIOUS – NOT FOR CLINICAL USE",
+    "checked_by": "Checked by (initials)"
+  },
   "single": {
     "choices": "Drawable amounts: choose one",
     "exact_amount": "Exact amount: {{amount}}",
     "chosen_by": "Chosen by (initials)",
     "option": "Option {{number}}",
     "delivered_daily": "Daily dose delivered: {{dose}}",
-
     "daily_dose": "Daily dose",
     "per_administration": "Dose per administration",
     "exact": "exact {{exact}} ({{deviation}})",
@@ -207,7 +212,6 @@
     "read_vs_calculated": "Read rate minus calculated rate",
     "same_setting": "Matches the intended setting.",
     "different_setting": "Differs from the intended setting.",
-
     "title": "Cross-check",
     "empty": "There is no calculation in this window. Calculate a perfusor first; nothing is kept after a reload.",
     "values": "All values in checking order",
@@ -436,8 +440,8 @@
     "new_medication": "New medication …",
     "medication_name": "Medication name",
     "active_ingredient": "Active ingredient",
-    "protocol_name": "Protocol name",
-    "protocol_name_text": "As staff will see it, e.g. \"Adrenalin < 10 kg\".",
+    "protocol_name": "Addition to the name (optional)",
+    "protocol_name_text": "The name is built from the content: drug, strength, carrier or syringe, weight range. Type only an addition here, e.g. \"arterial line\".",
     "template": "Start from",
     "template_text": "All values are copied into the draft; nothing is published until approved.",
     "protocol_created": "Draft for {{name}} created.",
@@ -680,5 +684,14 @@
     "label": {
       "severity": "When exceeded"
     }
-  }
+  },
+  "title": {
+    "all_weights": "all weights",
+    "below": "< {{upper}}",
+    "from": "≥ {{lower}}",
+    "between": "{{lower}} to < {{upper}}",
+    "syringe": "{{volume}} {{unit}} syringe"
+  },
+  "version_badge": "V{{number}}",
+  "version_badge_hint": "Protocol version {{number}}"
 }

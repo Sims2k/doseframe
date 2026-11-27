@@ -67,12 +67,13 @@ def test_change_review_publish_cycle(world: World) -> None:
     draft = world.office.derive_draft(EDITOR_2.user_id, world.adrenaline_low)
     assert draft.number == 2
     assert draft.based_on == world.adrenaline_low
-    new_content = adrenaline_content(weight_scope=WeightScope(q("0.3", "kg"), q("12", "kg")))
-    world.office.edit_draft(EDITOR_2.user_id, draft.id, content=new_content, change_reason="range")
+    new_content = adrenaline_content(notes=("Carrier solution runs in parallel",))
+    world.office.edit_draft(EDITOR_2.user_id, draft.id, content=new_content, change_reason="note")
     changes = {c.path: (c.before, c.after) for c in world.office.diff(APPROVER.user_id, draft.id)}
-    assert changes == {"weight_scope.upper": ("10 kg", "12 kg")}
+    assert changes
+    assert all(path.startswith("notes") for path in changes)
     world.office.submit(EDITOR_2.user_id, draft.id)
-    world.office.reject(APPROVER.user_id, draft.id, reason="add a case at 12 kg")
+    world.office.reject(APPROVER.user_id, draft.id, reason="say which carrier")
     world.office.submit(EDITOR_2.user_id, draft.id)
     approved = world.office.approve(APPROVER.user_id, draft.id, effective_from=world.clock.today())
     assert approved.state is StateName.PUBLISHED
@@ -169,10 +170,11 @@ def test_create_protocol_validation(world: World) -> None:
     with pytest.raises(GovernanceError):
         world.office.create_medication(EDITOR.user_id, name=" ", active_ingredient="x")
     med = world.office.create_medication(EDITOR.user_id, name="Noradrenalin", active_ingredient="x")
-    with pytest.raises(GovernanceError):
-        world.office.create_protocol(
-            EDITOR.user_id, medication_id=med.id, name="", content=adrenaline_content()
-        )
+    # The name is generated from the content (V3-12); the typed text is an optional addition.
+    unnamed = world.office.create_protocol(
+        EDITOR.user_id, medication_id=med.id, name="", content=adrenaline_content()
+    )
+    assert world.repo.get_protocol(unnamed.protocol_id).name == ""
     with pytest.raises(NotFoundError):
         world.office.create_protocol(
             EDITOR.user_id, medication_id="nope", name="x", content=adrenaline_content()
@@ -238,3 +240,47 @@ def test_office_blocks_approval_when_the_syringe_profile_is_missing(
     with pytest.raises(GuardFailedError) as refused:
         world.office.submit(EDITOR.user_id, draft.id)
     assert "syringe_profile_missing" in {f.code for f in refused.value.findings}
+
+
+class TestNameDefiningPartsAreFixed:
+    """V3-12: strength, carrier, syringe and weight range make up the name; once a version was
+    approved they cannot change, so a syringe made up from an older version matches its name."""
+
+    def test_a_new_strength_blocks_submission_and_shows_in_the_live_check(
+        self, world: World
+    ) -> None:
+        draft = world.office.derive_draft(EDITOR.user_id, world.adrenaline_low)
+        stronger = replace(
+            draft.content, scheme=replace(draft.content.scheme, drug_amount=q("3", "mg"))
+        )
+        world.office.edit_draft(EDITOR.user_id, draft.id, content=stronger, change_reason="x")
+        live = world.office.evaluate(EDITOR.user_id, stronger, draft.protocol_id)
+        [finding] = [f for f in live.findings if f.code == "protocol_identity_changed"]
+        assert finding.blocks
+        assert finding.params["fields"] == "strength"
+        with pytest.raises(GuardFailedError):
+            world.office.submit(EDITOR.user_id, draft.id)
+
+    def test_a_new_weight_range_is_refused_too(self, world: World) -> None:
+        draft = world.office.derive_draft(EDITOR.user_id, world.adrenaline_low)
+        wider = adrenaline_content(weight_scope=WeightScope(q("0.3", "kg"), q("12", "kg")))
+        live = world.office.evaluate(EDITOR.user_id, wider, draft.protocol_id)
+        assert any(
+            f.code == "protocol_identity_changed" and f.params["fields"] == "weight"
+            for f in live.findings
+        )
+
+    def test_limits_and_notes_may_still_change(self, world: World) -> None:
+        draft = world.office.derive_draft(EDITOR.user_id, world.adrenaline_low)
+        changed = adrenaline_content(notes=("new note",))
+        live = world.office.evaluate(EDITOR.user_id, changed, draft.protocol_id)
+        assert not [f for f in live.findings if f.code == "protocol_identity_changed"]
+
+    def test_without_the_protocol_the_live_check_does_not_compare(self, world: World) -> None:
+        stronger = adrenaline_content(weight_scope=WeightScope(q("0.3", "kg"), q("12", "kg")))
+        live = world.office.evaluate(EDITOR.user_id, stronger)
+        assert not [f for f in live.findings if f.code == "protocol_identity_changed"]
+
+    def test_the_overview_carries_the_generated_title(self, world: World) -> None:
+        overview = world.office.list_protocols(APPROVER.user_id)
+        assert overview[0].title.text().startswith("Adrenalin 30 µg/ml · G 5 %")

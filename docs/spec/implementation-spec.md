@@ -460,12 +460,18 @@ Next.js (App Router, TypeScript), shadcn/ui, Tailwind CSS, react-i18next with `e
 
 Loaded by `make seed`. Every version has `fictitious = true`, a source text "Fictitious example for development – not a clinical protocol", and the UI shows a "fictitious" badge.
 
-| Protocol | Scheme | Content | Reference cases |
+| Protocol (generated name, V3-12) | Scheme | Content | Reference cases |
 |---|---|---|---|
-| Adrenalin < 10 kg | standard | 1.5 mg ad 50 ml G 5 % → 30 µg/ml; stock "1 mg/ml"; dose unit µg/kg/min; scope [0, 10) kg | example A |
-| Adrenalin ≥ 10 kg | standard | 15 mg ad 50 ml → 300 µg/ml; scope [10, ∞) kg | 20 kg, 0.05 µg/kg/min → 0.2 ml/h; 10.0 kg falls into this scope |
-| Example drug, individual | individual | 0.3 mg/kg ad 50 ml, reference rate 1 ml/h, dose unit µg/kg/min | example B |
-| Insulin, two-step | two-step | 100 IU/ml, 1 ml + 9 ml → 10 IU/ml; 5 IU/kg ad 50 ml; dose unit IU/kg/h | example E |
+| Adrenalin 30 µg/ml · G 5 % · < 10 kg | standard | 1.5 mg ad 50 ml G 5 % → 30 µg/ml; stock "1 mg/ml"; dose unit µg/kg/min; scope [0.3, 10) kg | example A |
+| Adrenalin 30 µg/ml · NaCl 0,9 % · < 10 kg | standard | carrier variant of the line above (V3-04) | example A |
+| Adrenalin 300 µg/ml · G 5 % · ≥ 10 kg | standard | 15 mg ad 50 ml → 300 µg/ml; scope [10, 150) kg | 20 kg, 0.05 µg/kg/min → 0.2 ml/h; 10.0 kg falls into this scope |
+| Example drug B 6 µg/kg/ml · NaCl 0,9 % · alle Gewichte | individual | 0.3 mg/kg ad 50 ml, reference rate 1 ml/h, dose unit µg/kg/min | example B |
+| Insulin 0,1 IU/kg/ml · NaCl 0,9 % · alle Gewichte | two-step | 100 IU/ml, 1 ml + 9 ml → 10 IU/ml; 5 IU/kg ad 50 ml; dose unit IU/kg/h | example E |
+| Midazolam 1 mg/ml and 2 mg/ml · NaCl 0,9 % · < 10 kg | standard | concentration variants (V3-04) | one each |
+| Ampicillin 100 mg/ml · 2-ml-Spritze · < 10 kg, · 1-ml-Spritze · < 1 kg; Coffeincitrat 20 mg/ml · 1-ml-Spritze · < 10 kg | divided daily dose | `choose_step` rounding (V3-06) | expected amount and volume |
+| Noradrenalin, Morphin, Sufentanil, Furosemid (< 10 kg / ≥ 10 kg pairs); Dobutamin, Dopamin, Clonidin, Esketamin, Vecuronium, Theophyllin (all weights); Prostaglandin E1 (< 10 kg) | standard | fictitious demo infusions after the hospital's "Perfusoren bis 10 kg / ab 10 kg" tables (V3-12), no trade names | one each |
+
+Names are generated from the content (`doseframe.protocols.naming`): drug, final strength, carrier or syringe, weight range. A bound equal to the hospital's plausible weight range (0.3–150 kg) is shown open.
 
 Plus one device profile "Demo syringe pump 50 ml" (step 0.01 ml/h, settable 0.01–999.99 ml/h, low-rate warning below 0.1 ml/h), fictitious limits with the justification "fictitious", users `editor`, `editor2`, `approver` and `admin` with development passwords (`editor2` lets the four-eyes cycle run with two authors), and adrenaline with a published v1 and a draft v2 to show the office flows.
 

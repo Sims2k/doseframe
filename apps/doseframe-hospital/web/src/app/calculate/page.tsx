@@ -34,6 +34,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { UnitSelect } from "@/components/unit-select";
 import type { CalculationOk, CalculationResponse, Match, Quantity } from "@/lib/api";
+import { titleText } from "@/lib/protocol-title";
 import { formatDecimal, formatQuantity, type Locale } from "@/lib/numbers";
 import { useLiveResult } from "@/lib/use-live-result";
 
@@ -383,7 +384,7 @@ function PreparePanel({
             drugAmount: ok.preparation?.drug_amount ?? null,
             finalVolume: ok.preparation?.final_volume ?? null,
             drug: ok.version.medication_name,
-            protocol: ok.version.protocol_name,
+            protocol: titleText(ok.version.title, ok.version.protocol_name, t, locale),
             concentration: ok.preparation?.final_concentration ?? ok.concentration?.value ?? null,
             diluent: ok.preparation?.steps.find((step) => step.kind === "fill_up")?.substance ?? null,
             calculated: ok.exact_rate.value,
@@ -543,11 +544,12 @@ function DoseAtSetting({
 /** Folded details: the version trace, calculation path and notes (V2-08). */
 function Details({ result }: { result: CalculationOk }) {
   const { t } = useTranslation();
+  const locale = useLocale();
   const preparation = result.preparation;
   return (
     <DetailsFold>
       <p className="text-sm">
-        {t("prepare.trace", { name: result.version.protocol_name, number: String(result.trace.version_number) })}
+        {t("prepare.trace", { name: titleText(result.version.title, result.version.protocol_name, t, locale), number: String(result.trace.version_number) })}
       </p>
       <Facts
         rows={[
@@ -574,7 +576,7 @@ async function copyResult(r: CalculationOk, t: (key: string, options?: Record<st
   const q = (value: Quantity | null, digits = 4) => formatQuantity(value, locale, digits);
   const p = r.preparation;
   const lines = [
-    `${t("prepare.trace", { name: r.version.protocol_name, number: String(r.trace.version_number) })}${r.version.fictitious ? ` (${t("fictitious")})` : ""}`,
+    `${t("prepare.trace", { name: titleText(r.version.title, r.version.protocol_name, t, locale), number: String(r.trace.version_number) })}${r.version.fictitious ? ` (${t("fictitious")})` : ""}`,
     `${t("prepare.dose")}: ${q(r.dose)}${r.dose_entered.unit !== r.dose.unit ? ` (${q(r.dose_entered)})` : ""} · ${t("weight")}: ${q(r.weight_kg)}`,
     `${t("result.pump")}: ${q(r.exact_rate.value, 6)}`,
     ...(r.suggested_setting ? [`${t("result.suggested")}: ${q(r.suggested_setting)}`] : []),

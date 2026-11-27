@@ -8,7 +8,7 @@ import { startCalculation, withdrawVersion } from "./helpers";
 
 test("prepare panel: conversion, preparation, stock, live change, version only in details (AT-13, AT-22, AT-24)", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await startCalculation(page, { weight: "2,4", protocol: "Adrenalin < 10 kg" });
+  await startCalculation(page, { weight: "2,4", protocol: "Adrenalin 30 µg/ml · G 5 % · < 10 kg" });
   await page.getByRole("button", { name: "Einheit: µg/kg/min" }).click();
   await page.getByRole("menuitemradio", { name: "µg/kg/h" }).click();
   await page.getByLabel("Dosis").fill("1,2");
@@ -20,20 +20,20 @@ test("prepare panel: conversion, preparation, stock, live change, version only i
   }
   await expect(page.getByText(/Version \d/)).toBeHidden();
   await page.getByText("Details").click();
-  await expect(page.getByText(/Version 1/)).toBeVisible();
+  await expect(page.getByText(/· V1\b/)).toBeVisible();
   await page.getByLabel("Stammlösung").selectOption({ label: "Adrenalin 0,1 mg/ml (fictitious)" });
   await expect(prep.getByTestId("draw-volume")).toHaveText(/15 ml/);
   await page.getByRole("button", { name: "Kopieren" }).click();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain("15 ml");
-  expect(copied).toContain("Version 1");
+  expect(copied).toContain("· V1");
   await page.getByLabel("Gewicht").fill("4,8");
   await expect(page.getByText("Neue Zubereitung")).toBeVisible();
   await expect(page.getByTestId("rate")).toHaveText(/0,192 ml\/h/);
 });
 
 test("prepare panel in English: result, previous result while pending, version only in details", async ({ page }) => {
-  await startCalculation(page, { weight: "2.4", protocol: "Adrenalin < 10 kg", dose: "0.02", language: "en" });
+  await startCalculation(page, { weight: "2.4", protocol: "Adrenalin 30 µg/ml · G 5 % · < 10 kg", dose: "0.02", language: "en" });
   await expect(page.getByTestId("rate")).toHaveText(/0\.096 ml\/h/);
   const prep = page.getByTestId("preparation");
   for (const label of ["Product", "Amount", "Draw up", "Diluent", "Final volume", "Final concentration"]) {
@@ -66,7 +66,7 @@ test("prepare panel in English: result, previous result while pending, version o
 });
 
 test("grams: the request means grams and the line shows kg (AT-31)", async ({ page }) => {
-  await startCalculation(page, { weight: "2,4", protocol: "Adrenalin < 10 kg", dose: "0,02" });
+  await startCalculation(page, { weight: "2,4", protocol: "Adrenalin 30 µg/ml · G 5 % · < 10 kg", dose: "0,02" });
   const sent = page.waitForRequest((r) => r.url().endsWith("/api/calculations") && r.postDataJSON().weight.unit === "g" && r.postDataJSON().weight.value === "2400");
   await page.getByRole("button", { name: "Einheit: kg" }).click();
   await page.getByRole("menuitemradio", { name: "g", exact: true }).click();
@@ -76,7 +76,7 @@ test("grams: the request means grams and the line shows kg (AT-31)", async ({ pa
 });
 
 test("result view switch converts only the view (AT-31)", async ({ page }) => {
-  await startCalculation(page, { weight: "2,4", protocol: "Adrenalin < 10 kg", dose: "0,02" });
+  await startCalculation(page, { weight: "2,4", protocol: "Adrenalin 30 µg/ml · G 5 % · < 10 kg", dose: "0,02" });
   await page.getByLabel("Pumpeneinstellung").fill("0,10");
   await page.getByTestId("dose-at-setting").getByRole("button", { name: "Einheit: µg/kg/min" }).click();
   await page.getByRole("menuitemradio", { name: "µg/kg/h" }).click();
@@ -85,7 +85,7 @@ test("result view switch converts only the view (AT-31)", async ({ page }) => {
 });
 
 test("invalid input, a server block and print show no current numbers (AT-30)", async ({ page }) => {
-  await startCalculation(page, { weight: "2,4", protocol: "Adrenalin < 10 kg", dose: "0,02" });
+  await startCalculation(page, { weight: "2,4", protocol: "Adrenalin 30 µg/ml · G 5 % · < 10 kg", dose: "0,02" });
   await expect(page.getByTestId("rate")).toBeVisible();
   await page.getByLabel("Dosis").fill("");
   await expect(page.getByTestId("rate")).toHaveCount(0);
@@ -100,7 +100,7 @@ test("invalid input, a server block and print show no current numbers (AT-30)", 
 });
 
 test("the previous result while the next is calculated is muted, not exported and not printed (AT-30)", async ({ page }) => {
-  await startCalculation(page, { weight: "2,4", protocol: "Adrenalin < 10 kg", dose: "0,02" });
+  await startCalculation(page, { weight: "2,4", protocol: "Adrenalin 30 µg/ml · G 5 % · < 10 kg", dose: "0,02" });
   await expect(page.getByTestId("rate")).toHaveText(/0,096 ml\/h/);
   // Hold the next request so the earlier result stays on screen while it is pending.
   let release = () => {};
@@ -130,7 +130,7 @@ test("the previous result while the next is calculated is muted, not exported an
 });
 
 test("pump-setting what-if keeps the prescription; countercheck gets the current case", async ({ page }) => {
-  await startCalculation(page, { weight: "2,4", protocol: "Adrenalin < 10 kg", dose: "0,02" });
+  await startCalculation(page, { weight: "2,4", protocol: "Adrenalin 30 µg/ml · G 5 % · < 10 kg", dose: "0,02" });
   await page.getByLabel("Pumpeneinstellung").fill("0,10");
   await expect(page.getByTestId("dose-at-setting")).toHaveText(/0,0208/);
   await expect(page.getByLabel("Dosis")).toHaveValue("0,02");
@@ -146,12 +146,12 @@ test("pump-setting what-if keeps the prescription; countercheck gets the current
   // The bedside table names the protocol only; the version is in the folded details.
   await expect(page.getByText(/Version \d/)).toBeHidden();
   await page.getByText("Details").click();
-  await expect(page.getByText(/Version 1/)).toBeVisible();
+  await expect(page.getByText(/· V1\b/)).toBeVisible();
 });
 
 const OTHER_PREPARATIONS = [
-  { medication: "Example drug B (fictitious)", protocol: "Example B, individual preparation", dose: "0,1" },
-  { medication: "Insulin (fictitious)", protocol: "Insulin, two-step preparation", dose: "0,05" },
+  { medication: "Example drug B", protocol: "Example drug B 6 µg/kg/ml · NaCl 0,9 % · alle Gewichte", dose: "0,1" },
+  { medication: "Insulin", protocol: "Insulin 0,1 IU/kg/ml · NaCl 0,9 % · alle Gewichte", dose: "0,05" },
 ];
 
 for (const c of OTHER_PREPARATIONS) {
@@ -166,9 +166,9 @@ for (const c of OTHER_PREPARATIONS) {
 
 // Keep last: it withdraws a seeded version.
 test("withdrawal between requests clears the numbers (AT-30)", async ({ page, request }) => {
-  await startCalculation(page, { weight: "2,4", protocol: "Adrenalin < 10 kg", dose: "0,02" });
+  await startCalculation(page, { weight: "2,4", protocol: "Adrenalin 30 µg/ml · G 5 % · < 10 kg", dose: "0,02" });
   await expect(page.getByTestId("rate")).toBeVisible();
-  await withdrawVersion(request, "Adrenalin < 10 kg");
+  await withdrawVersion(request, "Adrenalin 30 µg/ml · G 5 % · < 10 kg");
   await page.getByLabel("Dosis").fill("0,03");
   await expect(page.getByTestId("unavailable")).toBeVisible();
   await expect(page.getByTestId("rate")).toHaveCount(0);
@@ -176,7 +176,7 @@ test("withdrawal between requests clears the numbers (AT-30)", async ({ page, re
 
 test("switching midazolam strengths keeps the prescription and clears the pump setting", async ({ page }) => {
   await startCalculation(page, {
-    medication: "Midazolam (fictitious)", weight: "2", protocol: "Midazolam 1 mg/ml", language: "en",
+    medication: "Midazolam", weight: "2", protocol: "Midazolam 1 mg/ml · NaCl 0,9 % · < 10 kg", language: "en",
   });
   await page.getByRole("button", { name: "Unit: mg/kg/h" }).click();
   await page.getByRole("menuitemradio", { name: "µg/kg/min", exact: true }).click();
@@ -184,7 +184,7 @@ test("switching midazolam strengths keeps the prescription and clears the pump s
   await expect(page.getByTestId("rate")).toContainText("0.06");
   await page.getByLabel("Pump setting", { exact: true }).fill("0.06");
   await page.keyboard.press("Escape");
-  await page.locator("[data-slot=item]").filter({ hasText: "Midazolam 2 mg/ml" })
+  await page.locator("[data-slot=item]").filter({ has: page.locator('[data-protocol="Midazolam 2 mg/ml · NaCl 0,9 % · < 10 kg"]') })
     .getByRole("button", { name: "Use this version" }).click();
   await expect(page.getByLabel("Dose", { exact: true })).toHaveValue("0.5");
   await expect(page.getByRole("button", { name: "Unit: µg/kg/min" })).toBeVisible();
@@ -193,7 +193,7 @@ test("switching midazolam strengths keeps the prescription and clears the pump s
 });
 
 test("the fictitious syringe label prints on one 62 by 29 mm page", async ({ page }, info) => {
-  await startCalculation(page, { weight: "2.4", protocol: "Adrenalin < 10 kg", dose: "0.02", language: "en" });
+  await startCalculation(page, { weight: "2.4", protocol: "Adrenalin 30 µg/ml · G 5 % · < 10 kg", dose: "0.02", language: "en" });
   await page.evaluate(() => { window.print = () => {}; });
   await page.getByRole("button", { name: "Print syringe label" }).click();
   await page.emulateMedia({ media: "print" });
@@ -220,10 +220,10 @@ test("the fictitious syringe label prints on one 62 by 29 mm page", async ({ pag
 });
 
 test("another protocol can be chosen without retyping a compatible dose (V3-05)", async ({ page }) => {
-  await startCalculation(page, { medication: "Midazolam (fictitious)", weight: "2", protocol: "Midazolam 2 mg/ml", dose: "0,1" });
+  await startCalculation(page, { medication: "Midazolam", weight: "2", protocol: "Midazolam 2 mg/ml · NaCl 0,9 % · < 10 kg", dose: "0,1" });
   await expect(page.locator('[data-current="true"]').getByTestId("rate")).toContainText("0,1 ml/h");
   await page.getByRole("button", { name: /Anderes Protokoll wählen/ }).click();
-  await page.locator('[data-slot="item"]').filter({ has: page.getByText("Midazolam 1 mg/ml", { exact: true }) })
+  await page.locator('[data-slot="item"]').filter({ has: page.locator('[data-protocol="Midazolam 1 mg/ml · NaCl 0,9 % · < 10 kg"]') })
     .getByRole("button", { name: "Diese Version verwenden" }).click();
   await expect(page.getByLabel("Dosis", { exact: true })).toHaveValue("0,1");
   await expect(page.locator('[data-current="true"]').getByTestId("rate")).toContainText("0,2 ml/h");

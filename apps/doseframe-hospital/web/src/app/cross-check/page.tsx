@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "@/components/error-alert";
 import { Hint } from "@/components/hint";
-import { useCase } from "@/components/providers";
+import { ProtocolName } from "@/components/protocol-name";
+import { useCase, useLocale } from "@/components/providers";
 import { Percent, Q, QuantityField } from "@/components/quantity";
 import { BlockedCard } from "@/components/flows/steps";
 import { DetailsFold, Findings, UnavailablePanel } from "@/components/results";
@@ -15,6 +16,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { type CalculationOk, errorCode, post, type ReverseCheckResponse } from "@/lib/api";
+import { titleText } from "@/lib/protocol-title";
 import { sameDecimal } from "@/lib/numbers";
 
 /**
@@ -48,6 +50,7 @@ export default function CrossCheckPage() {
 /** A different case gets a fresh form; pending comparisons cannot survive an edit or unmount. */
 function Countercheck({ calculation }: { calculation: CalculationOk }) {
   const { t } = useTranslation();
+  const locale = useLocale();
   const [readRate, setReadRate] = useState<string | null>(null);
   const [check, setCheck] = useState<ReverseCheckResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -87,7 +90,7 @@ function Countercheck({ calculation }: { calculation: CalculationOk }) {
 
   const rows: [string, React.ReactNode][] = [
     [t("medication"), c.version.medication_name],
-    [t("cross.protocol"), c.version.protocol_name],
+    [t("cross.protocol"), <ProtocolName key="p" version={c.version} />],
     [t("weight"), <Q key="w" q={c.weight} />],
     [t("cross.stock"), c.stock?.label ?? "—"],
     [t("preparation.drug_amount"), <Q key="a" q={c.preparation?.drug_amount} />],
@@ -123,7 +126,7 @@ function Countercheck({ calculation }: { calculation: CalculationOk }) {
       </Card>}
       <DetailsFold>
         <p className="text-sm">
-          {t("prepare.trace", { name: c.version.protocol_name, number: String(c.trace.version_number) })}
+          {t("prepare.trace", { name: titleText(c.version.title, c.version.protocol_name, t, locale), number: String(c.trace.version_number) })}
         </p>
       </DetailsFold>
       <Card>

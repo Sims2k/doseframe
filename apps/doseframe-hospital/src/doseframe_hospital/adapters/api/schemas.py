@@ -101,6 +101,7 @@ class EditIn(Strict):
 
 class EvaluateIn(Strict):
     content: dict[str, Any]
+    protocol_id: StrictStr | None = None
 
 
 class ReasonIn(Strict):

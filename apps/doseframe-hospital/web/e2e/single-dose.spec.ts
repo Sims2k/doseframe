@@ -6,7 +6,7 @@ import { startCalculation } from "./helpers";
 test("ampicillin: rounded dose, volume, deviation, calculation path, URL clean (AT-20, AT-11)", async ({ page }) => {
   const urls: string[] = [];
   page.on("framenavigated", (f) => urls.push(f.url()));
-  await startCalculation(page, { medication: "Ampicillin (fictitious)", weight: "3,2", protocol: "Ampicillin, divided daily dose" });
+  await startCalculation(page, { medication: "Ampicillin", weight: "3,2", protocol: "Ampicillin 100 mg/ml · 2-ml-Spritze · < 10 kg" });
   await expect(page.getByText("Einzeldosis (aufgeteilte Tagesdosis)")).toBeVisible();
   await page.getByLabel("Tagesdosis", { exact: true }).fill("100");
   await expect(page.getByRole("button", { name: /Kopieren|Copy/ })).toBeDisabled();
@@ -26,9 +26,9 @@ test("ampicillin: rounded dose, volume, deviation, calculation path, URL clean (
 
 test("ampicillin in English: rounded dose, volume, deviation, calculation path (AT-20)", async ({ page }) => {
   await startCalculation(page, {
-    medication: "Ampicillin (fictitious)",
+    medication: "Ampicillin",
     weight: "3.2",
-    protocol: "Ampicillin, divided daily dose",
+    protocol: "Ampicillin 100 mg/ml · 2-ml-Spritze · < 10 kg",
     language: "en",
   });
   await page.getByLabel("Daily dose", { exact: true }).fill("100");
@@ -43,14 +43,14 @@ test("ampicillin in English: rounded dose, volume, deviation, calculation path (
 });
 
 test("not drawable shows no number (AT-25)", async ({ page }) => {
-  await startCalculation(page, { medication: "Ampicillin (fictitious)", weight: "0,3", protocol: "Ampicillin, divided daily dose" });
+  await startCalculation(page, { medication: "Ampicillin", weight: "0,3", protocol: "Ampicillin 100 mg/ml · 2-ml-Spritze · < 10 kg" });
   await page.getByLabel("Tagesdosis", { exact: true }).fill("0,1");
   await expect(page.getByText(/nicht genau aufziehbar/i)).toBeVisible();
   await expect(page.getByTestId("rounded")).toHaveCount(0);
 });
 
 test("reload drops the case and starts over", async ({ page }) => {
-  await startCalculation(page, { medication: "Ampicillin (fictitious)", weight: "3,2", protocol: "Ampicillin, divided daily dose" });
+  await startCalculation(page, { medication: "Ampicillin", weight: "3,2", protocol: "Ampicillin 100 mg/ml · 2-ml-Spritze · < 10 kg" });
   await page.reload();
   await expect(page.getByLabel("Tagesdosis", { exact: true })).toHaveCount(0);
 });
@@ -59,9 +59,9 @@ test("divided dose in English: previous result only while pending, never current
   page,
 }) => {
   await startCalculation(page, {
-    medication: "Ampicillin (fictitious)",
+    medication: "Ampicillin",
     weight: "3.2",
-    protocol: "Ampicillin, divided daily dose",
+    protocol: "Ampicillin 100 mg/ml · 2-ml-Spritze · < 10 kg",
     language: "en",
   });
   await expect(page.getByText("Single dose (divided daily dose)")).toBeVisible();
@@ -105,7 +105,7 @@ test("divided dose in English: previous result only while pending, never current
 
 test("the syringe label is available only for the chosen dose", async ({ page }) => {
   await startCalculation(page, {
-    medication: "Ampicillin (fictitious)", weight: "3.2", protocol: "Ampicillin, divided daily dose", language: "en",
+    medication: "Ampicillin", weight: "3.2", protocol: "Ampicillin 100 mg/ml · 2-ml-Spritze · < 10 kg", language: "en",
   });
   await page.getByLabel("Daily dose", { exact: true }).fill("100");
   await expect(page.getByRole("heading", { name: "Drawable amounts: choose one" })).toBeVisible();
@@ -120,7 +120,7 @@ test("the syringe label is available only for the chosen dose", async ({ page })
 
 test("a new text edit clears a choice even when the decimal value is unchanged", async ({ page }) => {
   await startCalculation(page, {
-    medication: "Ampicillin (fictitious)", weight: "3.2", protocol: "Ampicillin, divided daily dose", language: "en",
+    medication: "Ampicillin", weight: "3.2", protocol: "Ampicillin 100 mg/ml · 2-ml-Spritze · < 10 kg", language: "en",
   });
   const dose = page.getByLabel("Daily dose", { exact: true });
   await dose.fill("100.0");

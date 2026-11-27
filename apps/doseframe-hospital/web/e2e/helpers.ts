@@ -63,7 +63,7 @@ async function chooseProtocol(
   await page.getByRole("button", { name: w.next }).click();
   await page
     .locator("[data-slot=item]")
-    .filter({ has: page.getByText(protocol, { exact: true }) })
+    .filter({ has: page.locator(`[data-protocol="${protocol}"]`) })
     .getByRole("button", { name: w.use })
     .click();
 }
@@ -72,7 +72,7 @@ async function chooseProtocol(
 export async function startCalculation(
   page: Page,
   {
-    medication = "Adrenalin (fictitious)",
+    medication = "Adrenalin",
     weight,
     protocol,
     dose,
@@ -94,7 +94,7 @@ export async function startCalculation(
 export async function startCheck(
   page: Page,
   {
-    medication = "Adrenalin (fictitious)",
+    medication = "Adrenalin",
     weight,
     protocol,
     rate,
@@ -130,11 +130,11 @@ export async function startCheck(
 export async function withdrawVersion(request: APIRequestContext, protocolName: string) {
   expect((await request.post("/api/auth/login", { data: APPROVER })).ok()).toBe(true);
   const protocols: {
-    protocol: { name: string };
+    title: { text: string };
     versions: { version_id: string; state: string }[];
   }[] = await (await request.get("/api/protocols")).json();
   const published = protocols
-    .find((p) => p.protocol.name === protocolName)
+    .find((p) => p.title.text === protocolName)
     ?.versions.find((v) => v.state === "published");
   if (!published) throw new Error(`no published version of ${protocolName}`);
   const withdrawn = await request.post(`/api/versions/${published.version_id}/withdraw`, {

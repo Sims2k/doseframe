@@ -31,6 +31,7 @@ from doseframe.protocols import (
     VersionContent,
     Workflow,
     evaluate_single_dose,
+    title_of,
     usual_range,
 )
 from doseframe.rounding import RoundingPolicyRegistry, UnknownRoundingPolicyError
@@ -69,10 +70,11 @@ def version_ref(repo: ProtocolRepository, version: ProtocolVersion, clock: Clock
     medication = repo.get_medication(protocol.medication_id)
     content = version.content
     device = device_of(repo, version)
+    title = title_of(medication.name, content.scheme, content.weight_scope, device, protocol.name)
     return VersionRef(
         version_id=version.id,
         protocol_id=protocol.id,
-        protocol_name=protocol.name,
+        protocol_name=title.text(),
         medication_name=medication.name,
         number=version.number,
         scheme_kind=content.scheme.key,
@@ -85,6 +87,7 @@ def version_ref(repo: ProtocolRepository, version: ProtocolVersion, clock: Clock
         fictitious=content.fictitious,
         review_overdue=version.is_review_overdue(clock.today()),
         device_name=device.name if device else None,
+        title=title,
     )
 
 

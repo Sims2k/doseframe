@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { startCalculation, withdrawVersion } from "./helpers";
 
 async function openCountercheck(page: Page) {
-  await startCalculation(page, { weight: "2.4", protocol: "Adrenalin < 10 kg", dose: "0.02", language: "en" });
+  await startCalculation(page, { weight: "2.4", protocol: "Adrenalin 30 µg/ml · G 5 % · < 10 kg", dose: "0.02", language: "en" });
   await page.getByRole("button", { name: "Cross-check", exact: true }).click();
   await expect(page.getByTestId("cross-rate")).toBeVisible();
 }
@@ -94,7 +94,7 @@ test("leaving a countercheck discards its pending comparison", async ({ page }) 
   await requested;
   await page.locator('a[href="/check"]').first().click();
   // The patient step clears the saved case on mount; leaving before it renders made this flaky.
-  await expect(page.getByRole("radio", { name: "Adrenalin (fictitious)" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Adrenalin" })).toBeVisible();
   await page.locator('a[href="/cross-check"]').first().click();
   release();
   await finished;
@@ -114,7 +114,7 @@ test("countercheck refuses a withdrawn protocol through the real API", async ({ 
   // A private copy keeps the seeded protocol available to other tests.
   expect((await request.post("/api/auth/login", { data: { username: "editor", password: "dev-editor-password" } })).ok()).toBe(true);
   const protocols = await (await request.get("/api/protocols")).json();
-  const original = protocols.find((p: { protocol: { name: string } }) => p.protocol.name === "Adrenalin < 10 kg");
+  const original = protocols.find((p: { title: { text: string } }) => p.title.text === "Adrenalin 30 µg/ml · G 5 % · < 10 kg");
   const { content } = await (await request.get(`/api/versions/${original.versions[0].version_id}`)).json();
   const medication = await (await request.post("/api/office/medications", { data: { name: "Countercheck test drug", active_ingredient: "fictitious" } })).json();
   const created = await request.post("/api/protocols", { data: { medication_id: medication.id, name: "Countercheck test protocol", content } });
@@ -135,7 +135,7 @@ test("countercheck refuses a withdrawn protocol through the real API", async ({ 
 });
 
 test("choosing a device step supplies an intended setting for the independent comparison", async ({ page }) => {
-  await startCalculation(page, { weight: "2.4", protocol: "Adrenalin < 10 kg", dose: "0.02", language: "en" });
+  await startCalculation(page, { weight: "2.4", protocol: "Adrenalin 30 µg/ml · G 5 % · < 10 kg", dose: "0.02", language: "en" });
   const setting = page.getByLabel("Pump setting", { exact: true });
   await expect(setting).toHaveValue("");
   await expect(page.getByRole("heading", { name: "Settable pump steps: choose one" })).toBeVisible();

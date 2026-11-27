@@ -26,6 +26,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { UnitSelect } from "@/components/unit-select";
 import type { Match, Quantity, ReverseCheckOk, ReverseCheckResponse } from "@/lib/api";
+import { titleText } from "@/lib/protocol-title";
 import { formatDecimal, formatPercent, formatQuantity, type Locale } from "@/lib/numbers";
 import { useLiveResult } from "@/lib/use-live-result";
 
@@ -442,10 +443,11 @@ function Delivered({
 /** Folded details: the version trace, concentration used and calculation path (V2-08). */
 function Details({ result }: { result: ReverseCheckOk }) {
   const { t } = useTranslation();
+  const locale = useLocale();
   return (
     <DetailsFold>
       <p className="text-sm">
-        {t("prepare.trace", { name: result.version.protocol_name, number: String(result.trace.version_number) })}
+        {t("prepare.trace", { name: titleText(result.version.title, result.version.protocol_name, t, locale), number: String(result.trace.version_number) })}
       </p>
       <Facts
         rows={[
@@ -482,7 +484,7 @@ async function copyResult(
 ) {
   const q = (value: Quantity | null, digits = 4) => formatQuantity(value, locale, digits);
   const lines = [
-    `${t("prepare.trace", { name: r.version.protocol_name, number: String(r.trace.version_number) })}${r.version.fictitious ? ` (${t("fictitious")})` : ""}`,
+    `${t("prepare.trace", { name: titleText(r.version.title, r.version.protocol_name, t, locale), number: String(r.trace.version_number) })}${r.version.fictitious ? ` (${t("fictitious")})` : ""}`,
     `${t("check.label_locked")}: ${labelText}`,
     `${t("weight")}: ${q(r.weight_kg)} · ${t("check.rate")}: ${q(r.rate)}`,
     // The copy uses the canonical first view (protocol unit), not the view switched on screen.

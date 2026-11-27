@@ -16,10 +16,23 @@ export type Step = { key: string; operation: string; operands: Quantity[]; resul
 export type Derivation = { value: Quantity; steps: Step[] };
 export type Stock = { label: string; strength: Quantity };
 
+/** The standard protocol name in parts (V3-12); `text` is the German canonical form. */
+export type ProtocolTitle = {
+  text: string;
+  drug: string;
+  strength: Quantity | null;
+  carrier: string | null;
+  syringe: Quantity | null;
+  weight: { lower: Quantity | null; upper: Quantity | null };
+  addition: string;
+};
+
 export type VersionRef = {
   version_id: string;
   protocol_id: string;
   protocol_name: string;
+  title: ProtocolTitle | null;
+  number: number;
   medication_name: string;
   scheme_kind: string;
   dose_unit: string;

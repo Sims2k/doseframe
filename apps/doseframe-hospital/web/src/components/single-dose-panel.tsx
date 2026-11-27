@@ -24,6 +24,7 @@ import { Card } from "@/components/ui/card";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import type { DoseOption, Match, Quantity, SingleDoseOk, SingleDoseResponse } from "@/lib/api";
+import { titleText } from "@/lib/protocol-title";
 import { formatDecimal, formatPercent, formatQuantity, type Locale } from "@/lib/numbers";
 import { useLiveResult } from "@/lib/use-live-result";
 
@@ -275,7 +276,7 @@ export function SingleDosePanel({
           <PrintSyringeLabel data={drawable ? {
             kind: "single_dose",
             drug: drawable.version.medication_name,
-            protocol: drawable.version.protocol_name,
+            protocol: titleText(drawable.version.title, drawable.version.protocol_name, t, locale),
             concentration: drawable.stock.strength,
             diluent: drawable.diluent,
             amount: drawable.rounded,
@@ -345,10 +346,11 @@ function MainAnswer({ result }: { result: DrawableResult }) {
 /** Folded details: the version trace, calculation path and notes (V2-08). */
 function Details({ result }: { result: SingleDoseOk }) {
   const { t } = useTranslation();
+  const locale = useLocale();
   return (
     <DetailsFold>
       <p className="text-sm">
-        {t("prepare.trace", { name: result.version.protocol_name, number: String(result.trace.version_number) })}
+        {t("prepare.trace", { name: titleText(result.version.title, result.version.protocol_name, t, locale), number: String(result.trace.version_number) })}
       </p>
       <Facts rows={result.version.notes.map((n, i) => [i === 0 ? t("notes") : "", n] as [string, string])} />
       <div data-testid="path" className="flex flex-col gap-2 print:hidden">
@@ -366,7 +368,7 @@ function Details({ result }: { result: SingleDoseOk }) {
 async function copyResult(r: DrawableResult, t: T, locale: Locale) {
   const q = (value: Quantity | null) => formatQuantity(value, locale);
   const lines = [
-    `${t("prepare.trace", { name: r.version.protocol_name, number: String(r.trace.version_number) })}${r.version.fictitious ? ` (${t("fictitious")})` : ""}`,
+    `${t("prepare.trace", { name: titleText(r.version.title, r.version.protocol_name, t, locale), number: String(r.trace.version_number) })}${r.version.fictitious ? ` (${t("fictitious")})` : ""}`,
     `${t("single.daily_dose")}: ${q(r.daily_dose)}${r.daily_dose_entered.unit !== r.daily_dose.unit ? ` (${q(r.daily_dose_entered)})` : ""} · ${t("weight")}: ${q(r.weight_kg)}`,
     `${t("single.per_administration")}: ${q(r.rounded)}`,
     t("single.doses_per_day", { count: String(r.doses_per_day) }),

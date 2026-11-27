@@ -101,7 +101,7 @@
     "calculating": "Calculando",
     "no_current": "Nenhum resultado atual",
     "not_checked": "A idade e a idade gestacional não são verificadas.",
-    "trace": "Protocolo {{name}} · versão {{number}}",
+    "trace": "Protocolo {{name}} · V{{number}}",
     "device": "Perfil da bomba",
     "cross_check": "Checagem independente",
     "single_dose_pending": "Esta tela ainda não está disponível para protocolos de dose por administração. Siga o procedimento alternativo."
@@ -440,8 +440,8 @@
     "new_medication": "Nova medicação...",
     "medication_name": "Nome do medicamento",
     "active_ingredient": "Ingrediente ativo",
-    "protocol_name": "Nome do protocolo",
-    "protocol_name_text": "Como o pessoal o verá, por exemplo, \"Adrenalina < 10 kg\".",
+    "protocol_name": "Complemento do nome (opcional)",
+    "protocol_name_text": "O nome é gerado a partir do conteúdo: fármaco, concentração, solução de diluição ou seringa, faixa de peso. Digite aqui apenas um complemento, por exemplo \"linha arterial\".",
     "template": "Iniciar de",
     "template_text": "Todos os valores são copiados para o rascunho; nada é publicado até ser aprovado.",
     "protocol_created": "Rascunho para {{name}} criado.",
@@ -684,5 +684,14 @@
     "label": {
       "severity": "Quando excedido"
     }
-  }
+  },
+  "title": {
+    "all_weights": "todos os pesos",
+    "below": "< {{upper}}",
+    "from": "≥ {{lower}}",
+    "between": "{{lower}} a < {{upper}}",
+    "syringe": "seringa de {{volume}} {{unit}}"
+  },
+  "version_badge": "V{{number}}",
+  "version_badge_hint": "Versão do protocolo {{number}}"
 }

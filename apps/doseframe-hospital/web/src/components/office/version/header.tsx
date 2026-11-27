@@ -10,6 +10,7 @@ import { LifecycleLine, StateBadge } from "@/components/office/state";
 import type { Detail } from "@/components/office/version/types";
 import { WithdrawDialog } from "@/components/office/version/withdraw-dialog";
 import { useLocale } from "@/components/providers";
+import { titleText } from "@/lib/protocol-title";
 import { Badge } from "@/components/ui/badge";
 import {
   Breadcrumb,
@@ -54,7 +55,7 @@ export function VersionHeader({ detail, act, onError }: { detail: Detail; act: A
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
-          <BreadcrumbItem className="max-w-40 truncate sm:max-w-none">{detail.protocol.name}</BreadcrumbItem>
+          <BreadcrumbItem className="max-w-40 truncate sm:max-w-none">{titleText(detail.title, detail.protocol.name, (k: string, p?: Record<string, string>) => t(k, p), locale)}</BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
             <BreadcrumbPage>{t("version_short", { number: detail.number })}</BreadcrumbPage>
@@ -64,7 +65,7 @@ export function VersionHeader({ detail, act, onError }: { detail: Detail; act: A
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">
           <h1 className="text-3xl font-semibold sm:text-4xl">
-            {detail.protocol.name} · {t("version_short", { number: detail.number })}
+            {titleText(detail.title, detail.protocol.name, (k: string, p?: Record<string, string>) => t(k, p), locale)} · {t("version_short", { number: detail.number })}
           </h1>
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <StateBadge state={detail.state} />

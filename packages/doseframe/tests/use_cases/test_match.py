@@ -30,7 +30,8 @@ def world() -> World:
 
 def names(world: World, weight: str) -> list[str]:
     matches = world.match.execute(medication_id(world, "Adrenalin"), q(weight, "kg"))
-    return [m.version.protocol_name for m in matches]
+    # The world names each protocol; that text is the addition after the generated name.
+    return [m.version.title.addition for m in matches if m.version.title]
 
 
 @pytest.mark.parametrize(

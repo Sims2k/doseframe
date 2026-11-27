@@ -76,9 +76,12 @@ def version_for(client: TestClient, prefix: str, weight: str) -> str:
     body = {"medication_id": medication(client, prefix), "weight": qty(weight, "kg")}
     matches = client.post("/api/protocol-matches", json=body).json()["matches"]
     original_names = {
-        "Adrenalin": {"Adrenalin < 10 kg", "Adrenalin ≥ 10 kg"},
-        "Midazolam": {"Midazolam 1 mg/ml"},
-        "Ampicillin": {"Ampicillin, divided daily dose"},
+        "Adrenalin": {
+            "Adrenalin 30 µg/ml · G 5 % · < 10 kg",
+            "Adrenalin 300 µg/ml · G 5 % · ≥ 10 kg",
+        },
+        "Midazolam": {"Midazolam 1 mg/ml · NaCl 0,9 % · < 10 kg"},
+        "Ampicillin": {"Ampicillin 100 mg/ml · 2-ml-Spritze · < 10 kg"},
     }
     if prefix in original_names:
         matches = [

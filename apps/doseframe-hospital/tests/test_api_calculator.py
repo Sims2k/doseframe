@@ -32,12 +32,23 @@ def calculate(client: TestClient, **body: object) -> dict[str, Any]:
 def test_medications_list_only_what_is_in_use(client: TestClient) -> None:
     names = [m["name"] for m in client.get("/api/medications").json()]
     assert names == [
-        "Adrenalin (fictitious)",
-        "Ampicillin (fictitious)",
-        "Coffeincitrat (fictitious)",
-        "Example drug B (fictitious)",
-        "Insulin (fictitious)",
-        "Midazolam (fictitious)",
+        "Adrenalin",
+        "Ampicillin",
+        "Clonidin",
+        "Coffeincitrat",
+        "Dobutamin",
+        "Dopamin",
+        "Esketamin",
+        "Example drug B",
+        "Furosemid",
+        "Insulin",
+        "Midazolam",
+        "Morphin",
+        "Noradrenalin",
+        "Prostaglandin E1",
+        "Sufentanil",
+        "Theophyllin",
+        "Vecuronium",
     ]
 
 
@@ -66,7 +77,8 @@ def test_example_a_over_http(client: TestClient) -> None:
 def test_ten_kg_matches_the_upper_protocol(client: TestClient) -> None:
     body = {"medication_id": medication(client, "Adrenalin"), "weight": qty("10.0", "kg")}
     matches = client.post("/api/protocol-matches", json=body).json()["matches"]
-    assert [m["version"]["protocol_name"] for m in matches] == ["Adrenalin ≥ 10 kg"]
+    names = [m["version"]["protocol_name"] for m in matches]
+    assert names == ["Adrenalin 300 µg/ml · G 5 % · ≥ 10 kg"]
     assert matches[0]["concentration"] == {"value": "300", "unit": "µg/ml"}
 
 
@@ -203,9 +215,9 @@ def test_conversion_and_usual_range(client: TestClient) -> None:  # AT-13
     assert out["usual_range"]["upper"] == {"value": "1", "unit": "µg/kg/min"}
 
 
-def test_no_version_number_outside_the_trace(client: TestClient) -> None:  # V2-08
+def test_version_number_for_the_badge(client: TestClient) -> None:  # V3-12, replaces V2-08
     out = client.post("/api/calculations", json=calc_body(client)).json()
-    assert "number" not in out["version"]
+    assert out["version"]["number"] == 1
     assert out["trace"]["version_number"] == 1
     assert out["version"]["device_name"].endswith("Warnschwelle unbestätigt)")
 

@@ -23,6 +23,7 @@ from doseframe import (
     Preparation,
     ProtocolMatch,
     ProtocolOverview,
+    ProtocolTitle,
     ProtocolVersion,
     Quantity,
     Range,
@@ -36,6 +37,7 @@ from doseframe import (
     dose_unit_options,
     format_decimal,
 )
+from doseframe_hospital.hospital import PLAUSIBLE_WEIGHT
 
 _WIRE = Context(prec=12, rounding=ROUND_HALF_EVEN)
 
@@ -109,11 +111,28 @@ def preparation(p: Preparation | None) -> JsonObj | None:
     }
 
 
+def title(t: ProtocolTitle) -> JsonObj:
+    """The standard name in parts (V3-12), so the browser can render it per language."""
+    shown = t.shown_with(PLAUSIBLE_WEIGHT)
+    return {
+        "text": shown.text(),
+        "drug": shown.drug,
+        "strength": quantity(shown.strength),
+        "carrier": shown.carrier,
+        "syringe": quantity(shown.syringe),
+        "weight": {"lower": quantity(shown.weight.lower), "upper": quantity(shown.weight.upper)},
+        "addition": shown.addition,
+    }
+
+
 def version_ref(v: VersionRef) -> JsonObj:
+    shown = title(v.title) if v.title is not None else None
     return {
         "version_id": v.version_id,
         "protocol_id": v.protocol_id,
-        "protocol_name": v.protocol_name,
+        "protocol_name": shown["text"] if shown else v.protocol_name,
+        "title": shown,
+        "number": v.number,
         "medication_name": v.medication_name,
         "scheme_kind": v.scheme_kind,
         "dose_unit": v.dose_unit.symbol,
@@ -352,6 +371,7 @@ def events(version: ProtocolVersion, names: Mapping[str, str]) -> list[JsonObj]:
 def protocol_overview(o: ProtocolOverview, names: Mapping[str, str]) -> JsonObj:
     return {
         "protocol": {"id": o.protocol.id, "name": o.protocol.name},
+        "title": title(o.title),
         "medication": {"id": o.medication.id, "name": o.medication.name},
         "versions": [
             {
@@ -376,6 +396,7 @@ def version_detail(d: VersionDetail, content: Any, names: Mapping[str, str]) -> 
     return {
         "id": v.id,
         "protocol": {"id": d.protocol.id, "name": d.protocol.name},
+        "title": title(d.title),
         "medication": {"id": d.medication.id, "name": d.medication.name},
         "number": v.number,
         "state": v.state.value,

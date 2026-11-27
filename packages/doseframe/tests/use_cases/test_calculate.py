@@ -62,7 +62,8 @@ class TestExampleA:
         assert result.stock is not None
         assert result.stock.label == "Adrenalin 1 mg/ml (fictitious)"
         ref = result.version
-        assert (ref.medication_name, ref.protocol_name, ref.number) == (
+        assert ref.title is not None
+        assert (ref.medication_name, ref.title.addition, ref.number) == (
             "Adrenalin",
             "Adrenalin < 10 kg",
             1,
