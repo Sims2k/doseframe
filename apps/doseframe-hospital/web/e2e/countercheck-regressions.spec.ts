@@ -94,7 +94,7 @@ test("leaving a countercheck discards its pending comparison", async ({ page }) 
   await requested;
   await page.locator('a[href="/check"]').first().click();
   // The patient step clears the saved case on mount; leaving before it renders made this flaky.
-  await expect(page.getByRole("radio", { name: "Adrenalin" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Adrenalin", exact: true })).toBeVisible();
   await page.locator('a[href="/cross-check"]').first().click();
   release();
   await finished;

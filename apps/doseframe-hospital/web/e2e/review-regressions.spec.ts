@@ -47,7 +47,7 @@ for (const { path, medication, protocol, single } of [
     const matching = page.waitForRequest((r) => r.url().endsWith("/api/protocol-matches"));
     await page.getByRole("button", { name: /Continue/ }).click();
     expect((await matching).postDataJSON().weight).toEqual({ value: "760", unit: "g" });
-    await page.locator('[data-slot="item"]').filter({ has: page.getByText(protocol, { exact: true }) })
+    await page.locator('[data-slot="item"]').filter({ has: page.locator(`[data-protocol="${protocol}"]`) })
       .getByRole("button", { name: "Use this version" }).click();
     if (path === "/check") {
       await page.getByLabel("Drug amount on the label").fill("1.5");

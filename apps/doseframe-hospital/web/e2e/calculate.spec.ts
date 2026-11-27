@@ -41,7 +41,7 @@ test("prepare panel in English: result, previous result while pending, version o
   }
   await expect(page.getByText(/version \d/i)).toBeHidden();
   await page.getByText("Details").click();
-  await expect(page.getByText(/version 1/i)).toBeVisible();
+  await expect(page.getByText(/· V1$/)).toBeVisible(); // the trace line (V3-12)
   let release = () => {};
   const held = new Promise<void>((resolve) => {
     release = resolve;

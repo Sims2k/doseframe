@@ -152,7 +152,7 @@ test("reverse derivation displays time conversion before drug amount", async ({ 
 
 test("a drug with different approved strengths requires the syringe label", async ({ page }) => {
   await page.goto("/check");
-  await page.getByRole("radio", { name: "Midazolam" }).click();
+  await page.getByRole("radio", { name: "Midazolam", exact: true }).click();
   await page.getByLabel("Gewicht", { exact: true }).fill("2");
   await page.getByRole("button", { name: /Weiter/ }).click();
   await page.locator("[data-slot=item]").filter({ has: page.locator('[data-protocol="Midazolam 2 mg/ml · NaCl 0,9 % · < 10 kg"]') })

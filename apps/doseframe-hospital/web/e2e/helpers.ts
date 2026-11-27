@@ -58,12 +58,13 @@ async function chooseProtocol(
   const w = WORDS[language];
   await page.goto(path);
   await setInterfaceLanguage(page, w.switch);
-  await page.getByRole("radio", { name: medication }).click();
+  await page.getByRole("radio", { name: medication, exact: true }).click();
   await page.getByLabel(w.weight).fill(weight);
   await page.getByRole("button", { name: w.next }).click();
   await page
     .locator("[data-slot=item]")
-    .filter({ has: page.locator(`[data-protocol="${protocol}"]`) })
+    // the canonical name, or a protocol whose name ends in this addition (V3-12)
+    .filter({ has: page.locator(`[data-protocol="${protocol}"], [data-protocol$=" · ${protocol}"]`) })
     .getByRole("button", { name: w.use })
     .click();
 }
@@ -134,7 +135,7 @@ export async function withdrawVersion(request: APIRequestContext, protocolName: 
     versions: { version_id: string; state: string }[];
   }[] = await (await request.get("/api/protocols")).json();
   const published = protocols
-    .find((p) => p.title.text === protocolName)
+    .find((p) => p.title.text === protocolName || p.title.text.endsWith(` · ${protocolName}`))
     ?.versions.find((v) => v.state === "published");
   if (!published) throw new Error(`no published version of ${protocolName}`);
   const withdrawn = await request.post(`/api/versions/${published.version_id}/withdraw`, {

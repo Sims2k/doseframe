@@ -11,10 +11,10 @@ async function draftFromAmpicillin(page: Page, name: string) {
   await page.getByRole("button", { name: "Neues Protokoll" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Medikament" }).click();
-  await page.getByRole("option", { name: "Ampicillin" }).click();
+  await page.getByRole("option", { name: "Ampicillin", exact: true }).click();
   await dialog.getByLabel("Zusatz zum Namen (optional)").fill(name);
   await dialog.getByRole("combobox", { name: "Ausgehend von" }).click();
-  await page.getByRole("option", { name: "Ampicillin 100 mg/ml · 2-ml-Spritze · < 10 kg" }).click();
+  await page.getByRole("option", { name: /^Ampicillin 100 mg\/ml · 2-ml-Spritze · < 10 kg · Version \d+$/ }).click();
   await dialog.getByRole("button", { name: "Entwurf anlegen" }).click();
   await expect(page.getByRole("heading", { name: new RegExp(name) })).toBeVisible();
 }
@@ -87,10 +87,10 @@ test("single-dose fields in English: labels, missing deviation, save and reload"
   await page.getByRole("button", { name: "New protocol" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Medication" }).click();
-  await page.getByRole("option", { name: "Ampicillin" }).click();
+  await page.getByRole("option", { name: "Ampicillin", exact: true }).click();
   await dialog.getByLabel("Addition to the name (optional)").fill("Ampicillin office fields en");
   await dialog.getByRole("combobox", { name: "Start from" }).click();
-  await page.getByRole("option", { name: "Ampicillin 100 mg/ml · 2-ml-Spritze · < 10 kg" }).click();
+  await page.getByRole("option", { name: /^Ampicillin 100 mg\/ml · 2 ml syringe · < 10 kg · version \d+$/ }).click();
   await dialog.getByRole("button", { name: "Create draft" }).click();
   await expect(page.getByRole("heading", { name: /Ampicillin office fields en/ })).toBeVisible();
 
