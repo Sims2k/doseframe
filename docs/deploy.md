@@ -22,7 +22,7 @@ The image supplies `DOSEFRAME_DATABASE_URL` and seed-on-start itself (Dockerfile
 
 - Root directory: `apps/doseframe-hospital/web`
 - Environment variable: `DOSEFRAME_API_URL=https://doseframe-api.fly.dev`
-- Production branch: `main`
+- Production branch: `main`. Vercel deploys every merge to `main` by itself; the Fly API does not. After a merge that changes the API or the seed, run `fly deploy` too, or the new web app talks to the old API.
 
 ## Own server (private tailnet)
 
