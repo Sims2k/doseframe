@@ -1,7 +1,9 @@
 # Doseframe package releases
 
-The first release is `doseframe` 0.1.1 Alpha. Version 0.1.0 exists only on TestPyPI:
-a checksum-order bug stopped its tag run after staging, so it was never promoted. The source repository and its GitHub
+The first PyPI release is `doseframe` 0.2.0 Alpha, the framework of Version 3. Version 0.1.0
+exists only on TestPyPI: a checksum-order bug stopped its tag run after staging, so it was never
+promoted. 0.1.1 carried the fix but was never tagged; V3 changed the public API (`ChooseStep`,
+single-dose options, `label_required()`, `ProtocolTitle`), so the next version is 0.2.0. The source repository and its GitHub
 Release notes stay private. Publishing a package makes the distributions available
 on the corresponding package index.
 
@@ -37,7 +39,7 @@ on the corresponding package index.
 ## Stage and publish
 
 1. After approval to release, tag a commit already on `main` with its stable
-   version, such as `v0.1.0`. Push that tag once. Both framework version
+   version, such as `v0.2.0`. Push that tag once. Both framework version
    declarations and the README doctest version must match it. The workflow
    runs the full Python, web and
    hospital browser CI, checks that the version is absent on both indexes, and
