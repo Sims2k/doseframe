@@ -102,6 +102,12 @@
 \umlsimpleclass[x=30, y=-21.6, anchor=center, frozen]{SingleDoseResult}
 \umlsimpleclass[x=35, y=-21.6, anchor=center, frozen]{DoseOption}
 \umlsimpleclass[x=41.5, y=-1.4, anchor=center, frozen]{SettingStep}
+\umlsimpleclass[x=39.4,y=-21.6,anchor=center,frozen]{VersionRef}
+\umlsimpleclass[x=44,y=-21.6,anchor=center,frozen]{ProtocolTitle}
+\draw[tikzuml dependency] (SingleDoseResult.south) -- ++(0,-1.1) -| (VersionRef.south);
+\draw[tikzuml association] (VersionRef.east) -- (ProtocolTitle.west);
+\vtag{ProtocolTitle}{V3}{new}
+\vtag{VersionRef}{V3}{changed}
 
 \draw[tikzuml dependency] (CalculationRouter.east) -| (30.2,0 |- CalculateRateUseCase.north);
 \draw[tikzuml dependency] (DoseframeContainer.west) -| (31.8,0 |- CalculateRateUseCase.north);

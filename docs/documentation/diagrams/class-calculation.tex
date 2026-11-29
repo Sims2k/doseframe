@@ -125,6 +125,17 @@
   \quad weight : Quantity) : Derivation}
 
 % ======================= relationships, all horizontal or vertical =======================
+\umlclass[x=6.5,y=-32.4,anchor=center,fill=frameworkFill]{VersionRef}{
+  version\_id : str \\ protocol\_id : str \\ number : int \\ protocol\_name : str}{}
+\umlclass[x=16.5,y=-32.4,anchor=center,fill=frameworkFill]{ProtocolTitle}{
+  drug : str \\ strength : Quantity [0..1] \\ carrier : str [0..1] \\
+  syringe : Quantity [0..1] \\ weight : WeightScope \\ addition : str}{
+  + text() : str \\ + shown\_with(plausible : WeightScope [0..1]) : ProtocolTitle}
+\draw[tikzuml dependency] (SingleDoseResult.east) -| (VersionRef.north);
+\draw[tikzuml association] (VersionRef.east) -- node[above,font=\sffamily\scriptsize]{title [0..1]} (ProtocolTitle.west);
+\vtag{ProtocolTitle}{V3}{new}
+\vtag{VersionRef}{V3}{changed}
+
 \draw[tikzuml dependency] (-4.0,0 |- CalculateRateUseCase.north) |- (AvailabilityGate.west);
 \draw[tikzuml dependency] (-0.2,0 |- CalculateRateUseCase.north) |- (CalculationStrategy.west);
 \umldep{CalculateRateUseCase}{RoundingPolicyRegistry}

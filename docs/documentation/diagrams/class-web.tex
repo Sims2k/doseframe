@@ -1,20 +1,23 @@
 % Web instance, drawn inside the caller's tikzpicture.
 \tikzset{webinst/.style={fill=instanceFill,draw=investigateColor!60!black}}
-\begin{umlpackage}[fill=instanceFill!65]{web (Next.js)}
+\draw[webinst,fill=instanceFill!65,rounded corners=2pt] (-2.3,-.45) rectangle (12.55,2.8);
+\node[webinst,anchor=south west,font=\sffamily\small\bfseries,inner sep=4pt]
+  at (-2.3,2.8) {web (Next.js)};
 \umlsimpleclass[x=0,y=2.0,webinst,type=component]{ProtocolName}
 \umlsimpleclass[x=5.1,y=2.0,webinst,type=component]{VersionBadge}
 \umlsimpleclass[x=10.2,y=2.0,webinst,type=component]{PrintSyringeLabel}
 \umlsimpleclass[x=0,y=0.4,webinst,type=component]{Stepper}
 \umlsimpleclass[x=5.1,y=0.4,webinst,type=component]{WardGate}
 \umlsimpleclass[x=10.2,y=0.4,webinst,type=component]{ProtocolForm}
-\end{umlpackage}
+
 \node[draw=investigateColor!60!black,fill=white,rounded corners=2pt,
       font=\sffamily\small,inner sep=5pt] (webApi) at (5.1,-2.1)
       {\guillemotleft API\guillemotright\enspace Hospital HTTP interface};
-\foreach \component in {ProtocolName,VersionBadge,PrintSyringeLabel} {
-  \draw[tikzuml dependency] (\component.east) -- ++(1.05,0) |- (webApi.east);
+
+% Dependencies go through the parent flow or office routes where applicable.
+\foreach \component/\lane/\level in {ProtocolName/2.4/-1.05,VersionBadge/7.55/-1.15,PrintSyringeLabel/12.3/-1.25} {
+  \draw[tikzuml dependency] (\component.east) -- (\lane,2.0) -- (\lane,\level) -| (webApi.north);
 }
-\foreach \component in {Stepper,WardGate,ProtocolForm} {
-  \draw[tikzuml dependency] (\component.south) -- (webApi.north -| \component.south)
-    -- (webApi.north);
+\foreach \component/\level in {Stepper/-.7,WardGate/-.8,ProtocolForm/-.9} {
+  \draw[tikzuml dependency] (\component.south) -- (\component.south |- 0,\level) -| (webApi.north);
 }

@@ -274,10 +274,21 @@
   + is\_usable() : bool}
 % the instance's entry and wiring
 \umlclass[x=-11.0, y=-5.7, anchor=center, inst, type=object, name=CalculationRouter]{calculator.router}{}{
-  + protocol\_matches(body : MatchIn) \\\\
+  + protocol\_matches(body : MatchIn) \\
   + calculations(body : CalculationIn)}
 \umlclass[x=-11.0, y=0, anchor=center, inst]{DoseframeContainer}{}{
   + build() : App}
+
+\umlclass[x=6.5,y=-32.4,anchor=center,frozen]{VersionRef}{
+  version\_id : str \\ protocol\_id : str \\ number : int \\ protocol\_name : str}{}
+\umlclass[x=16.5,y=-32.4,anchor=center,frozen]{ProtocolTitle}{
+  drug : str \\ strength : Quantity [0..1] \\ carrier : str [0..1] \\
+  syringe : Quantity [0..1] \\ weight : WeightScope \\ addition : str}{
+  + text() : str \\ + shown\_with(plausible : WeightScope [0..1]) : ProtocolTitle}
+\draw[tikzuml dependency] (SingleDoseResult.east) -| (VersionRef.north);
+\draw[tikzuml association] (VersionRef.east) -- node[above,font=\sffamily\scriptsize]{title [0..1]} (ProtocolTitle.west);
+\vtag{ProtocolTitle}{V3}{new}
+\vtag{VersionRef}{V3}{changed}
 
 \draw[tikzuml dependency] (-4.0,0 |- CalculateRateUseCase.north) |- (AvailabilityGate.west);
 \umldep{CalculateRateUseCase}{RoundingPolicyRegistry}
