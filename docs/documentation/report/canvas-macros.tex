@@ -4,7 +4,8 @@
 \ExplSyntaxOn
 \NewDocumentCommand{\canvasnote}{m}{
   \regex_match:nnF
-    { \A \s* ( TODO | TBD | TBC | N/?A | placeholder | [-.?]+ )? \s* \Z }
+    { \A \s* ( \c{canvasvthree} \s* )?
+      ( [Tt][Oo][Dd][Oo] | [Tt][Bb][DdCc] | [Nn]/?[Aa] | [Pp]laceholder | [-.?]+ )? \s* \Z }
     { #1 }
     {
       \stepcounter{canvasnotes}
@@ -25,12 +26,14 @@
 
 % Coordinates are fractions of the available landscape text width.
 \newlength{\canvasunit}
+\newlength{\canvasyunit}
 \newenvironment{canvasboard}[1]{%
   \par\noindent
   \def\canvascolor{#1}%
-  \setlength{\canvasunit}{.01\linewidth}%
-  \begin{tikzpicture}[x=\canvasunit,y=-\canvasunit]
-}{\end{tikzpicture}\par\medskip}
+  \setlength{\canvasunit}{.0098\linewidth}%
+  \setlength{\canvasyunit}{.0078\linewidth}%
+  \hfill\begin{tikzpicture}[x=\canvasunit,y=-\canvasyunit]
+}{\end{tikzpicture}\hfill\mbox{}\par\smallskip}
 \newcommand{\canvascell}[7]{%
   \path[fill=\canvascolor!10,draw=white,line width=1.2pt]
     (#1,#2) rectangle ++(#3,#4);

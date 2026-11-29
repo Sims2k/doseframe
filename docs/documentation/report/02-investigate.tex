@@ -12,12 +12,22 @@ The key roles were the prescribing physician, the nurse who prepares and checks 
 \caption{Questions, sources and changes from the original brief to V3.}
 \end{figure}
 
+\clearpage
 \section{Part 1: find a job the prototype can do}\label{sec:partone}
 
 The project began by asking where the calculation breaks, who sees each value and what a shared tool could give both sides of the handoff. The initial physician consultation grounded the problem in neonatal preparation. The course brief called for a reusable framework and a concrete instance. Together they led to a narrow scope: prepare a syringe, check a running pump and change a local protocol under review.
 
 Part 1 sketched these jobs as wireframes. They set out the information needed at each step, including weight, dose, the selected protocol and the result. The preparation wireframe in Figure~\ref{fig:prototype-prepare} shows the starting point. The prototype would let someone try the sequence and say where an explanation was missing.
 
+\begin{figure}[H]
+\centering
+\resizebox{.78\linewidth}{!}{\input{report/wireframes/prepare}}
+\caption{Part 1 put the protocol and its weight range before the calculation.}
+\end{figure}
+
+The ward's two preparation models made the framework requirement concrete. The standard formula would not cover a syringe whose strength depends on the patient. That meant a scheme had to carry its own preparation fields and calculation method, while the rules for units and version approval could stay common.
+
+\clearpage
 \section{Iteration 1: make the calculation and its source visible}\label{chap:iter1}
 
 The initiating physician answered a written analysis by email. The MetaVision physician answered in a meeting guided by interview slides. The project compared the ward's preparation tables and sent a German document with six protocol questions. A second senior physician returned a completed copy.
@@ -26,6 +36,11 @@ The sources answered three questions. A mass or time conversion can change a res
 
 V1 put a unit on each quantity and checked it before use. It matched protocols by weight and asked the bedside user to confirm a published version. A different person reviewed each proposed change. Figure~\ref{fig:prototype-prepare} shows how protocol selection carried into the prototype.
 
+The evidence also changed where the project put the boundary between code and local rules. A senior physician confirmed that the lower weight bound was included and the upper bound excluded. Another asked the design to cover a preparation with a stock solution. The framework could express that calculation as a separate scheme. The local instance would choose the scheme and the values it was allowed to use.
+
+The ward tables contained different figures for one drug and mixed minutes and hours in adjacent columns. The project did not import the tables. It used controlled examples for reference cases and made the same worked cases run when a new version went through approval. The office kept a change separate from the version people already used.
+
+\clearpage
 \section{Iteration 2: enter the units staff have in front of them}\label{chap:iter2}
 
 The third senior physician returned Word annotations on 6 October. He described how much work separates the decision to prescribe from a usable syringe. The ward's tables and the prescribing software could show the same quantity in different units. During a running check, the values from the label should stay visible. A divided daily dose also needed a way to show what could be drawn up.
@@ -34,6 +49,17 @@ V2 let the user choose compatible units, including grams or kilograms for weight
 
 On 26 October the project sent a test package. It asked respondents to attempt two tasks without the guide and then work through guided examples and role-specific questions. Figures~\ref{fig:prototype-check} and~\ref{fig:prototype-dose} show the checks and rounding presented to testers.
 
+The document review also exposed questions that the prototype could leave visible and open. Physicians did not give a general pump warning threshold or a single age measure. V2 treated the threshold as unconfirmed local data and told users that it did not check age. It kept one exact value beside the rounded amount so the test round could ask whether the presentation was sufficient.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{report/screenshots/v2/09-single-dose.png}
+  {\includegraphics[width=.72\linewidth,height=.28\textheight,keepaspectratio]{report/screenshots/v2/09-single-dose}}
+  {}
+\caption{The V2 divided-dose panel showed the exact amount beside the amount selected by its rounding rule.}
+\end{figure}
+
+\clearpage
 \section{Iteration 3: make choices and checks easier to read}\label{chap:iter3}
 
 The test package reached colleagues on the unit in early November. The third senior physician, two nurses together and the MetaVision physician returned three forms. Their procedures differed when a calculated rate fell between pump steps. One physician also said a preset could make it harder to use clinical judgement. V3 shows the neighbouring pump settings and drawable amounts and asks the user to make the choice. It keeps the exact value visible.
@@ -49,5 +75,11 @@ Between two settings, the nurses would ask a physician. Their numerical answer a
 The nurses said their record already displays prescriptions, rates and weight-based doses. They saw more value in checking a running infusion at the bedside. The responsible nurse checks running infusions alone overnight and on weekends. A second person always checks when a new infusion is prepared. The nurses found the V2 display understandable and reported no misleading display.
 
 They asked for a syringe label with initials and a check field. V3 added a browser print layout. Direct coupling with a label printer remains \futurework{} (Chapter~\ref{chap:future}). They also asked about alternative carrier solutions. V3 lists those as separately approved demo protocols. The clinic still needs to confirm which alternatives it permits \futurework{} (Chapter~\ref{chap:future}). The nurses considered writing and approving changes physicians' work. They opened a draft and left it there. A physician trial of the office remains \futurework{} (Chapter~\ref{chap:future}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.52\linewidth]{report/screenshots/v3/08-syringe-label}
+\caption{The V3 print layout addresses the nurses' request for initials and a second-check field.}
+\end{figure}
 
 V3 also added a Brazilian Portuguese preview and released the Python library. The project standardized protocol names after finding that the demo's names made similar variants hard to distinguish. The generated title and version badge appear in Figure~\ref{fig:prototype-name}. Chapter~\ref{chap:evaluation} summarizes the November evidence and its limits.

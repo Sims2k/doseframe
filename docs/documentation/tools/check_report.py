@@ -1,15 +1,33 @@
 """Check a built Doseframe report from its LaTeX output and source tree."""
 
+from __future__ import annotations
+
 import argparse
 import ast
 import re
 from pathlib import Path
 
 CANVAS_FIELDS = (
-    "strength", "weaknesses", "bigidea", "essential", "challenge", "problems",
-    "benchmark", "successfactors", "stakeholders", "synthesis", "valueprop",
-    "platform", "prototypetest", "requirements", "designrules", "indicators",
-    "teststrategy", "designpatterns", "codingrules", "refinement",
+    "strength",
+    "weaknesses",
+    "bigidea",
+    "essential",
+    "challenge",
+    "problems",
+    "benchmark",
+    "successfactors",
+    "stakeholders",
+    "synthesis",
+    "valueprop",
+    "platform",
+    "prototypetest",
+    "requirements",
+    "designrules",
+    "indicators",
+    "teststrategy",
+    "designpatterns",
+    "codingrules",
+    "refinement",
 )
 
 
@@ -87,15 +105,26 @@ def diagram_classes_exist(tex_files: list[Path], code_roots: list[Path]) -> list
             source = file.read_text()
             if file.suffix == ".py":
                 tree = ast.parse(source, filename=str(file))
-                classes.update(node.name for node in ast.walk(tree) if isinstance(node, ast.ClassDef))
-                functions.update(node.name for node in tree.body
-                                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)))
-                objects.update(f"{file.stem}.{target.id}" for node in tree.body
-                               if isinstance(node, ast.Assign) for target in node.targets
-                               if isinstance(target, ast.Name))
+                classes.update(
+                    node.name for node in ast.walk(tree) if isinstance(node, ast.ClassDef)
+                )
+                functions.update(
+                    node.name
+                    for node in tree.body
+                    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                )
+                objects.update(
+                    f"{file.stem}.{target.id}"
+                    for node in tree.body
+                    if isinstance(node, ast.Assign)
+                    for target in node.targets
+                    if isinstance(target, ast.Name)
+                )
             else:
                 source = re.sub(r"/\*[\s\S]*?\*/|^\s*//[^\n]*", "", source, flags=re.M)
-                classes.update(re.findall(r"\b(?:function|const|class)\s+([A-Za-z_$][\w$]*)", source))
+                classes.update(
+                    re.findall(r"\b(?:function|const|class)\s+([A-Za-z_$][\w$]*)", source)
+                )
     symbols = {"class": classes, "function": functions, "object": objects}
     return [
         f"{role} {name} is missing from the code ({file.name})"
@@ -144,11 +173,14 @@ def main() -> int:
             "main_body_pages": main_body_pages(aux),
             "no_undefined_refs": no_undefined_refs(log),
             "canvas_fields_complete": canvas_fields_complete(aux),
-            "diagram_classes_exist": diagram_classes_exist(diagrams, [
-                repo / "packages/doseframe/src",
-                repo / "apps/doseframe-hospital/src",
-                repo / "apps/doseframe-hospital/web/src",
-            ]),
+            "diagram_classes_exist": diagram_classes_exist(
+                diagrams,
+                [
+                    repo / "packages/doseframe/src",
+                    repo / "apps/doseframe-hospital/src",
+                    repo / "apps/doseframe-hospital/web/src",
+                ],
+            ),
         }
     except (OSError, ValueError, SyntaxError) as error:
         print(f"report check could not run: {error}")
@@ -163,11 +195,13 @@ def main() -> int:
 
 
 def aux_files(main_aux: Path, source_root: Path) -> list[Path]:
-    return [source_root / main_aux.name, *(
-        source_root / name for name in re.findall(
-            r"\\@input\{([^{}]+\.aux)\}", main_aux.read_text()
-        )
-    )]
+    return [
+        source_root / main_aux.name,
+        *(
+            source_root / name
+            for name in re.findall(r"\\@input\{([^{}]+\.aux)\}", main_aux.read_text())
+        ),
+    ]
 
 
 if __name__ == "__main__":

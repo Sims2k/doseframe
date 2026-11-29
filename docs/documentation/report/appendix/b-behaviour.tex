@@ -13,14 +13,14 @@
 
 \section{Calculation on a confirmed version}
 
-\umlfigure*{sequence-calculate}{Sequence diagram: calculation on a confirmed protocol version (example A)}{Weight 2.4\,kg, concentration 30\,\textmu g/ml, dose 0.02\,\textmu g/kg/min: exact rate 0.096\,ml/h. The protocol names no rounding rule, so nothing is suggested; the setting 0.10\,ml/h entered by the user delivers 0.020833\,\textmu g/kg/min, +4.17\,\%.}
+\umlfigure*{sequence-calculate}{Sequence diagram: calculation on a confirmed protocol version (example A)}{Weight 2.4\,kg, concentration 30\,\textmu g/ml, dose 0.02\,\textmu g/kg/min: exact rate 0.096\,ml/h. The approved rule selects no automatic setting. V3 can offer adjacent settings. The setting 0.10\,ml/h entered by the user delivers 0.020833\,\textmu g/kg/min, +4.17\,\%.}
 
 Every message is an operation from Figure~\ref{fig:class-calculation} or Figure~\ref{fig:class-instance}. The router's \texttt{execute()} call opens one activation of the use case that lasts until the result goes back; step~6 is a call to itself and gets a second, stacked activation.
 \begin{walkthrough}
 \walkstep{1}{Factory method}{The use case asks the version's \texttt{StandardConcentrationScheme} for its strategy; \texttt{create\_strategy()} returns a \texttt{StandardConcentrationStrategy}.}
 \walkstep{2}{Dose to rate}{\texttt{dose\_to\_rate(0.02\,\textmu g/kg/min, 2.4\,kg)} returns the exact rate $0.02 \times 2.4 \times 60 / 30 = 0.096$\,ml/h, computed on \texttt{Decimal} with units checked at every step.}
 \walkstep{3}{Resolve the rounding rule}{\texttt{get(rounding\_policy\_key)} on the registry. This protocol names \texttt{none}, which maps to the default, \texttt{NoAutoRounding}; an unknown key is an error, never a silent fallback.}
-\walkstep{4}{Round}{\texttt{round(0.096\,ml/h, device)} returns \texttt{None}: no setting is suggested.}
+\walkstep{4}{Round}{\texttt{round(0.096\,ml/h, device)} returns \texttt{None}: the approved rule selects no setting. The V3 use case checks adjacent settable rates separately.}
 \walkstep{5}{Rate to dose}{The setting the user entered, 0.10\,ml/h, goes back through the same strategy: \texttt{rate\_to\_dose()} returns 0.020833\,\textmu g/kg/min.}
 \walkstep{6}{Deviation}{The use case stores $(0.020833 - 0.02)/0.02 = +4.17\,\%$ in \texttt{deviation\_pct}.}
 \walkstep{7}{Check chain}{\texttt{run(ctx)} hands the result to the chain.}
@@ -35,10 +35,10 @@ Every message is an operation from Figure~\ref{fig:class-calculation} or Figure~
 The request has two phases, matching the two screens of Flow~1.
 \begin{walkthrough}
 \walkstep{1}{Enter weight}{The user picks the medication and enters the weight in kg or g; 760\,g is read as 0.76\,kg.}
-\walkstep{2}{Controller}{The Next.js UI calls \texttt{post\_protocol\_matches(medication, weight)} on \texttt{CalculationRouter}; as a POST request, the weight never appears in a URL.}
+\walkstep{2}{Controller}{The Next.js UI calls \texttt{POST /api/protocol-matches}, handled by \texttt{calculator.router}; as a POST request, the weight never appears in a URL.}
 \walkstep{3}{Gateway}{Through \texttt{MatchProtocolsUseCase} (not drawn), \texttt{find\_published(medication, weight)} returns the published versions whose \texttt{WeightScope} contains the weight, here version 7. The user confirms it; the tool never chooses.}
 \walkstep{4}{Enter dose}{The user enters the dose and, optionally, the pump setting to check.}
-\walkstep{5}{Pinned request}{\texttt{post\_calculation(request)} carries the version id, so the calculation cannot switch to a newer version. In version 2 it also carries a \texttt{request\_id}, which the answer echoes.}
+\walkstep{5}{Pinned request}{\texttt{POST /api/calculations} carries the version id, so the calculation cannot switch to a newer version. In version 2 it also carries a \texttt{request\_id}, which the answer echoes.}
 \walkstep{6}{Interactor}{The router maps the request model to domain values and calls \texttt{execute(v7, \ldots)}.}
 \walkstep{7}{Availability gate}{Before any arithmetic, \texttt{ensure\_usable(v7)} is called.}
 \walkstep{8}{Reload}{The gate loads version 7 again through \texttt{get\_version} and checks that it is still published.}
@@ -47,7 +47,7 @@ The request has two phases, matching the two screens of Flow~1.
 \end{walkthrough}
 At no step are weight, dose, or result written to storage or to a log.
 
-In version 2 the screen recalculates 300\,ms after the last change. Each request cancels the previous one, and an answer whose \texttt{request\_id} is not the latest is ignored. While a request runs, the last result stays visible with a ``calculating'' marker. The moment the inputs become invalid, blocked or unavailable, all numbers disappear; copy and print work only for a result that belongs to the current inputs.
+Since V2, the screen recalculates 300\,ms after the last change. Each request cancels the previous one, and an answer whose \texttt{request\_id} is not the latest is ignored. While a request runs, the last result stays visible with a ``calculating'' marker. The moment the inputs become invalid, blocked or unavailable, all numbers disappear; copy and print work only for a result that belongs to the current inputs.
 
 \section{Divided daily dose}
 
@@ -56,7 +56,7 @@ In version 2 the screen recalculates 300\,ms after the last change. Each request
 \walkstep{1}{Gate, workflow, units}{\texttt{AvailabilityGate} reloads the version. A version of the infusion workflow is refused as unavailable (\texttt{wrong\_workflow}). A daily dose in another unit of the same kind is converted before any arithmetic.}
 \walkstep{2}{Amount per administration}{The scheme creates its \texttt{SingleDoseStrategy}, here \texttt{DividedDailyDoseStrategy}: $100 \times 3.2 \times 1 / 3 = 106.67$\,mg. An absolute daily dose skips the weight step.}
 \walkstep{3}{Exact volume}{\texttt{prepare\_dose(106.67\,mg, stock)} divides by the stock strength: 1.067\,ml, drawn neat. The single step is DRAW.}
-\walkstep{4}{Rounded volume}{The registry returns the rule the protocol names, here \texttt{nearest\_step}, and rounds to the step of the version's syringe profile: 1.1\,ml. The profile must give a positive step and a capacity; otherwise the answer is \texttt{syringe\_profile\_incomplete}.}
+\walkstep{4}{Drawable volumes}{V3 can use \texttt{ChooseStep} to offer neighbouring volumes and wait for a selection. In V2, The registry returns the rule the protocol names, here \texttt{nearest\_step}, and rounds to the step of the version's syringe profile: 1.1\,ml. The profile must give a positive step and a capacity; otherwise the answer is \texttt{syringe\_profile\_incomplete}.}
 \walkstep{5}{Rounded amount and deviation}{$1.1 \times 100 = 110$\,mg, which is +3.1\,\% against 106.67\,mg.}
 \walkstep{6}{Rounding guard}{A rounded volume of 0\,ml or above the syringe's capacity is a BLOCK. A deviation above \texttt{max\_rounding\_deviation\_pct} is a WARN, above twice that value a BLOCK. Here the limit is 15\,\%, so there is no finding.}
 \walkstep{7}{Checks}{The check chain runs on the prescribed and on the delivered daily dose: $3 \times 110 = 330$\,mg per day, 103.1\,mg/kg per day, in the protocol's dose unit. Both are compared with the usual range and the hard limits.}
