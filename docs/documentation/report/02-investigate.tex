@@ -1,2 +1,53 @@
-\chapter{Investigate}
-% TODO
+\chapter{Investigate}\label{chap:investigate}
+
+\section{Method and stakeholders}
+
+Each pass through Investigate and Act starts with a question that can change a design choice. We identify who knows the answer, describe the situation and ask about one unknown. We record the answer, the requirement and the test or implementation it led to. An answer can confirm a practice, support an interpretation or leave a question open. The earlier questions were reconstructed from the project record. Appendix~\ref{chap:trail} gives the full questions and their evidence.
+
+The key roles were the prescribing physician, the nurse who prepares and checks the syringe, and the physicians who maintain protocols. The initiating senior physician helped frame the problem. A physician who configured MetaVision explained what the installed system already covered. Two more senior physicians reviewed the proposed workflows. Two neonatal nurses took part in the November round and returned a joint form.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{report/figures/journey}
+\caption{Questions, sources and changes from the original brief to V3.}
+\end{figure}
+
+\section{Part 1: find a job the prototype can do}\label{sec:partone}
+
+The project began by asking where the calculation breaks, who sees each value and what a shared tool could give both sides of the handoff. The initial physician consultation grounded the problem in neonatal preparation. The course brief called for a reusable framework and a concrete instance. Together they led to a narrow scope: prepare a syringe, check a running pump and change a local protocol under review.
+
+Part 1 sketched these jobs as wireframes. They set out the information needed at each step, including weight, dose, the selected protocol and the result. The preparation wireframe in Figure~\ref{fig:prototype-prepare} shows the starting point. The prototype would let someone try the sequence and say where an explanation was missing.
+
+\section{Iteration 1: make the calculation and its source visible}\label{chap:iter1}
+
+The initiating physician answered a written analysis by email. The MetaVision physician answered in a meeting guided by interview slides. The project compared the ward's preparation tables and sent a German document with six protocol questions. A second senior physician returned a completed copy.
+
+The sources answered three questions. A mass or time conversion can change a result by a large factor. MetaVision served the physician doing a standard calculation, while the handoff and independent check could benefit from a shared explanation. Changes to preparations needed local approval and a way to tell which version people were using. The project could only infer the nurses' needs at this stage.
+
+V1 put a unit on each quantity and checked it before use. It matched protocols by weight and asked the bedside user to confirm a published version. A different person reviewed each proposed change. Figure~\ref{fig:prototype-prepare} shows how protocol selection carried into the prototype.
+
+\section{Iteration 2: enter the units staff have in front of them}\label{chap:iter2}
+
+The third senior physician returned Word annotations on 6 October. He described how much work separates the decision to prescribe from a usable syringe. The ward's tables and the prescribing software could show the same quantity in different units. During a running check, the values from the label should stay visible. A divided daily dose also needed a way to show what could be drawn up.
+
+V2 let the user choose compatible units, including grams or kilograms for weight. It separated the live preparation and checking screens, showed estimated volume infused and rounded divided doses to the configured syringe step. A protocol had to be complete before a reviewer could approve it. The screen flagged that age was outside the calculation, and the low-rate threshold remained a test value.
+
+On 26 October the project sent a test package. It asked respondents to attempt two tasks without the guide and then work through guided examples and role-specific questions. Figures~\ref{fig:prototype-check} and~\ref{fig:prototype-dose} show the checks and rounding presented to testers.
+
+\section{Iteration 3: make choices and checks easier to read}\label{chap:iter3}
+
+The test package reached colleagues on the unit in early November. The third senior physician, two nurses together and the MetaVision physician returned three forms. Their procedures differed when a calculated rate fell between pump steps. One physician also said a preset could make it harder to use clinical judgement. V3 shows the neighbouring pump settings and drawable amounts and asks the user to make the choice. It keeps the exact value visible.
+
+The third senior physician asked for clearer comparisons, flexible units on the label and more than one concentration for a drug. V3 puts the calculated, intended and read rates together. It accepts compatible units for the amount on a running syringe's label. The demo also includes separately approved concentrations. A user can switch between compatible protocols without re-entering the prescribed dose.
+
+\subsection{What the nurses told us}
+
+The two nurses spent about 15 minutes on the unaided work on a laptop. They called preparation self-explanatory and completed the running-syringe check independently. They wanted each calculation line to change only one unit. The second-person check followed their routine, and they wanted the actual pump setting to appear in the final comparison. V3 split the conversion steps and grouped the rate comparison in response.
+
+Between two settings, the nurses would ask a physician. Their numerical answer appears inconsistent with the example, so the project kept its meaning open. They understood the divided-dose display and found the ampicillin example too coarse for the smallest fictitious case. V3 added a separate demo protocol with a finer syringe scale. Their response did not name a preferred syringe. They understood the blocked result and asked for nothing extra in the label-and-volume example.
+
+The nurses said their record already displays prescriptions, rates and weight-based doses. They saw more value in checking a running infusion at the bedside. The responsible nurse checks running infusions alone overnight and on weekends. A second person always checks when a new infusion is prepared. The nurses found the V2 display understandable and reported no misleading display.
+
+They asked for a syringe label with initials and a check field. V3 added a browser print layout. Direct coupling with a label printer remains \futurework{} (Chapter~\ref{chap:future}). They also asked about alternative carrier solutions. V3 lists those as separately approved demo protocols. The clinic still needs to confirm which alternatives it permits \futurework{} (Chapter~\ref{chap:future}). The nurses considered writing and approving changes physicians' work. They opened a draft and left it there. A physician trial of the office remains \futurework{} (Chapter~\ref{chap:future}).
+
+V3 also added a Brazilian Portuguese preview and released the Python library. The project standardized protocol names after finding that the demo's names made similar variants hard to distinguish. The generated title and version badge appear in Figure~\ref{fig:prototype-name}. Chapter~\ref{chap:evaluation} summarizes the November evidence and its limits.
