@@ -1,3 +1,23 @@
-\chapter{Future work}
+\chapter{Future work}\label{chap:future}
+
+\section{Requests still open}
+
+\futurework{} \textbf{Direct label printing.} The nurses asked for a direct link to a label printer (P1 and GQ3.7). V3 prints through the browser. A direct connection needs the ward's printer model, label format and an agreed print workflow.
+
+\futurework{} \textbf{Carrier and syringe choices.} The nurses asked for alternative carrier solutions (P4 and GQ3.6) and a finer draw step in the ampicillin example (A6 and GQ3.8). V3 demonstrates both ideas with fictitious protocols. A clinic would need to confirm permitted carriers, stock strengths, syringe sizes and their measurement steps.
+
+\textbf{Dosing workflows.} Age-dependent protocols need a per-drug age measure, thresholds and rules for weight floors (K5 and GQ3.10). Loading or one-off doses need their own scheme. General-ward workflows still need a ward nurse's account, and whole-vial rounding needs the ward's available sizes and rules. Body-surface dosing and two drugs in one syringe remain outside the current scope.
+
+\textbf{Patient record integration.} The nurses described prescriptions in the electronic record and a bedside place for quick checks (P1 and P2). Linking the demo to that record would require a clinic-approved interface and a design for how data moves between the systems.
+
+\section{Clinical values and evaluation}
+
+A clinic would have to set limits for high and low rates and tolerable rounding changes for each protocol. The forms identify these questions but give no shared numerical limits. They also leave open the preferred order of units for each drug and the interpretation of the nurses' numerical answer about pump steps.
+
+\futurework{} \textbf{Physician office trial.} The nurses said drafting and approval belong to physicians (A8 and GQ3.9). A clinician should try the full office workflow with a second account and describe where it differs from practice. A separate round should observe bedside checks on a phone and verify whether V3's conversion steps and rounding choices address the November feedback. Review the Portuguese clinical terms and confirm the print layout with the intended label stock.
+
+\section{Engineering}
+
+A PostgreSQL adapter with migrations would give the demo a database option beyond disposable SQLite. Automated deployment would make it easier to publish matching API and web revisions. Any new dosing scheme needs known-result cases and should use the existing extension points where possible.
+
 \label{report:mainend}
-% TODO

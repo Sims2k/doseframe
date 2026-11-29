@@ -1,2 +1,97 @@
-\chapter{Requirements}
-% TODO
+\chapter{Requirements}\label{chap:requirements}
+
+The course asks for a reusable framework and one concrete instance. Doseframe's supported reuse domain is medication calculation and preparation across hospitals, including infusion and divided-daily-dose workflows. Governed protocols and explicit units make their results verifiable. Arbitrary clinical calculations are not claimed.
+
+\section{Functional requirements}\label{sec:functional}
+
+Each requirement has an ID that the rest of the documentation refers to. \emph{Part} says who provides it: the frozen framework, a default plug-in, or the instance.
+
+{\small
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{0.41\textwidth}>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash\footnotesize}p{0.32\textwidth}@{}}
+\textbf{ID} & \textbf{Requirement} & \textbf{Part} & \textbf{Realized by} \\ \hline
+\endhead
+FR-1 & \textbf{Dose to rate, standard concentration.} The clinical user enters weight and dose; the tool shows the preparation, the exact rate, and every intermediate step with its unit. & default plug-in & \texttt{StandardConcentrationStrategy} \\
+FR-2 & \textbf{Dose to rate, individual preparation.} For an individually prepared syringe, the tool calculates how much drug goes into the syringe so that the protocol's reference rate delivers the dose. Two-step preparation with a stock solution works the same way. & default plug-in & \texttt{IndividualPreparationStrategy}, \texttt{TwoStepPreparationStrategy} \\
+FR-3 & \textbf{Rate to dose.} From concentration, rate, and weight, the tool calculates the dose a running pump delivers. & framework & \texttt{rate\_to\_dose()} on every strategy \\
+FR-4 & \textbf{Cross-check view.} All values of one calculation appear on one screen in checking order; the second person enters the rate they read off the pump themselves. & instance & UI, Flow 2 \\
+FR-5 & \textbf{Protocol lifecycle.} A version is drafted, reviewed by a different person, approved only if its reference cases pass, published from a start date, superseded, or withdrawn. & framework & \texttt{ProtocolVersion}, \texttt{LifecycleState}, \texttt{ReferenceCase} \\
+FR-6 & \textbf{Unit consistency.} Every value carries an explicit unit; an incompatible unit blocks the result. & framework & \texttt{Quantity}, \texttt{Unit}, \texttt{UnitCheck} \\
+FR-7 & \textbf{Effect of rounding.} The exact value is always shown. A setting or rounded value is shown with the dose it delivers and the deviation in percent. & framework & \texttt{RoundingPolicy}, \texttt{CalculationResult} \\
+FR-8 & \textbf{Protocol matching by weight.} Weight selects the published versions whose range contains it; the user confirms one, and the calculation is pinned to it. & framework & \texttt{WeightScope}, \texttt{ProtocolRepository} \\
+FR-9 & \textbf{No result without a usable version.} If the version is withdrawn or its status cannot be confirmed, the answer contains no numbers, only the fallback. & framework & \texttt{AvailabilityGate} \\
+\end{longtable}}
+
+\subsection{Added in version 2}\label{sec:functional-v2}
+
+Version 2 answers the feedback received so far. Every requirement carries two statuses. \emph{Evidence} says how well the clinic's feedback supports it: \emph{confirmed} (a clinician reported it; where explicitly marked as a design decision, the project chose it without claiming clinical endorsement), \emph{interpretation} (built on an assumption the clinic has not confirmed; the German clinic document asks), or \emph{deferred} (recorded, not built). \emph{Implementation} says where the code stands: \emph{in the test version} for what is built and tested, \emph{not built} for what is deferred. The IDs in brackets are the decisions of the version 2 design.
+
+{\small
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash\footnotesize}p{0.21\textwidth}@{}}
+\textbf{ID} & \textbf{Requirement} & \textbf{Evidence} & \textbf{Implemen\-tation} & \textbf{Realized by} \\ \hline
+\endhead
+FR-10 & \textbf{Unit selector on every quantity field} (V2-02). The protocol's unit is the default, the clinic's usual units come first, ``more units'' shows the rest. A conversion line in the protocol's unit appears when the unit differs. Units of another kind (\textmu g against IU) stay blocked. Replaces version 1's rule to block instead of convert. & confirmed (third senior physician: guideline and MetaVision use different units) & in the test version & \texttt{unit\_options()}, \texttt{UnitOptions}, \texttt{Quantity.to()}, \texttt{UnitCheck} \\
+FR-11 & \textbf{Weight in g or kg} (V2-03). 760\,g gives the same result as 0.76\,kg. Stored weights stay in kg. & confirmed (third senior physician) & in the test version & \texttt{Role.WEIGHT}, body-mass gram unit \\
+FR-12 & \textbf{Live panel for both perfusor flows} (V2-04). \emph{Prepare:} weight and dose define the syringe; a change means a new preparation; the pump setting is a what-if that keeps the prescribed dose. \emph{Check:} the syringe label is fixed and shown locked; weight, rate and ``running for'' give the delivered dose. The panel names its flow in large type. & confirmed (third senior physician) & in the test version & prepare and check panels; \texttt{CheckRunning\allowbreak PerfusorUseCase} \\
+FR-13 & \textbf{Infused volume in the check flow} (V2-05). Rate on the pump $\times$ ``running for'', labelled an estimate at constant rate, never a measurement. Nothing is stored. & confirmed (third senior physician) & in the test version & \texttt{estimate\_infused()}, \texttt{InfusedEstimate} \\
+FR-14 & \textbf{Complete protocols only} (V2-06). Approval needs a closed weight range, exactly one WARN dose limit with both bounds (the usual range), and a BLOCK dose limit with an upper bound; the WARN band lies within the BLOCK bounds. & confirmed (design decision of the project) & in the test version & \texttt{VersionContent.\allowbreak validate()}, guard G1 \\
+FR-15 & \textbf{Age is not checked} (V2-07). The result says ``within the protocol's usual range for 2.4\,kg'', never ``fits the patient''; the details say that age and gestational age are not checked. Age-dependent limits are not built. & deferred (age) & not built & text of the result and the details \\
+FR-16 & \textbf{Standard name and a small version badge at the bedside} (V2-08, changed in V3 by V3-12). The name is generated from the content: drug, final strength, carrier or syringe, weight range. A small ``V2'' badge sits in the step header and on the picker cards, never next to the result numbers. The office shows the version in full. & confirmed (owner's test, 26 November; replaces V2-08's name-only rule) & in the test version & \texttt{ProtocolTitle}, \texttt{title\_of()}, response field \texttt{version.number} \\
+FR-17 & \textbf{Divided daily doses} (V2-09, V2-10). A daily dose (per kg or absolute) is split into a fixed number of administrations and drawn neat from the made-up product. Not covered: doses prescribed per administration, one-off and loading doses, dilution of the single dose. Rounding the draw volume to the syringe's step is an interpretation (V2-11): the clinic's examples are real, the stock strengths and syringe steps are ours. & confirmed (third senior physician); rounding to the syringe step: interpretation & in the test version & \texttt{SingleDoseScheme}, \texttt{SingleDoseStrategy}, \texttt{CalculateSingle\allowbreak DoseUseCase} \\
+FR-18 & \textbf{Rounding guard for single doses} (V2-18). Each protocol sets a maximum rounding deviation; above it the result carries a WARN, above twice the value a BLOCK. A volume that rounds to 0\,ml or exceeds the syringe is a BLOCK. & interpretation (the rule is our design; the values are assumptions the clinic must confirm) & in the test version & \texttt{max\_rounding\_\allowbreak deviation\_pct}, \texttt{evaluate\_\allowbreak single\_dose()} \\
+\end{longtable}}
+
+Further decisions of version 2 shape how the screens behave and are checked by acceptance tests instead of being listed as functions. The backend does all arithmetic and conversion, and live recalculation cancels stale requests and ignores out-of-order answers (V2-12, V2-19). An invalid, blocked or unavailable state clears all numbers at once, and copy and print work only for a result that belongs to the current inputs (V2-20).
+
+\subsection{Added in version 3}\label{sec:functional-v3}
+
+\begin{description}
+\item[FR-19 \since{V3}] On a protocol that offers neighbouring syringe steps, show each drawable option with its deviation and findings. Copy and print require an explicit choice. A reference case identifies a usable draw by amount and volume.
+\item[FR-20 \since{V3}] Change one unit per step in the reverse calculation: time first, then body weight, then drug amount. The final value stays the same.
+\item[FR-21 \since{V3}] Accept the compatible unit written on a running syringe's label. The conversion is computed on the server and the entered unit appears on screen and in exports. The label is required whenever published protocols for the drug differ in concentration, in any weight band.
+\item[FR-26 \since{V3}] Generate every protocol name from its content in a fixed order (drug and strength, carrier or syringe, weight range written as ``$<$ 10 kg'', ``$\geq$ 10 kg'', ``1 bis $<$ 10 kg'' or ``alle Gewichte''); a typed text is only an addition. Once a protocol has an approved version, the fields in its name are fixed: a different strength, carrier or weight range is a new protocol.
+\item[FR-25 \since{V3}] Print a fictitious syringe label from the current result, with the preparation identifiers (drug amount, final volume and concentration), confirmed device setting or chosen amount, time, initials and a check box.
+\end{description}
+
+\section{Framework, default plug-ins, and hospital data}
+
+Three kinds of content are kept strictly apart.
+\begin{itemize}
+\item \textbf{Frozen spots} hold in every hospital: the lifecycle and its guards, the four-eyes rule, reference cases before approval, drafts as copies of the published version, units with exact decimals, the availability gate, the mandatory check chain, the deviation display, structural rules, half-open weight ranges, no storage of case data, and versions that are never overwritten.
+\item \textbf{Default plug-ins} ship with the framework because they are common clinical practice: standard concentration, individual preparation, and two-step preparation for infusions, the divided-daily-dose scheme with its default \texttt{DividedDailyDoseStrategy} for single doses, \texttt{NoAutoRounding} (the default), \texttt{NearestStepRounding}, and the mandatory checks. \texttt{NearestStepRounding} is registered twice: as \texttt{nearest\_pump\_step} with a one-step floor, so a running pump never rounds to zero, and as \texttt{nearest\_step} without it, so a single dose can round to 0\,ml and is then blocked. A hospital uses, replaces, or extends them at hot-spots 1 to 4. Hot-spot 5, protocol storage, has no default: each hospital implements it.
+\item \textbf{Hospital data and configuration} are what make the instance specific: concentrations, weight ranges, limit values, the rounding rule of each protocol (here: none for perfusors; neighbouring steps offered for the seeded single doses, with syringe sizes the clinic has yet to confirm), the maximum rounding deviation of each single-dose protocol, the approver role (here: physicians), the fallback (here: the paper table), the usual dose units, and the pump and syringe profiles.
+\end{itemize}
+The rule behind this split: no fact that holds for only one hospital may become a frozen spot.
+
+\section{Quality requirements}
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}>{\raggedright\arraybackslash\footnotesize}p{0.30\textwidth}@{}}
+\textbf{ID} & \textbf{Quality} & \textbf{Requirement} & \textbf{How it is checked} \\ \hline
+QR-1 & Unit safety & No value without a unit. A unit of the same kind is converted exactly and the conversion is shown; a unit of another kind blocks the result. Insulin units (IU) are a separate dimension and cannot be converted to mass. & ty type check in CI; known-result tests per strategy; \texttt{Quantity.to()} rejects impossible conversions; acceptance tests AT-13 to AT-15 \\
+QR-2 & Privacy by design & Weight, dose, and result are processed but never stored or logged, in the browser or on the server. No patient identifiers are entered. & no case table in the schema; review of every log call; test that a calculation writes nothing \\
+QR-3 & Traceability & Every result names the protocol version it used; versions are never overwritten. & every response carries \texttt{version\_id}; the repository has no update for a published version \\
+QR-4 & Fail safe & An unusable version or a blocking finding yields no numbers, only an explanation and the fallback. & tests with a withdrawn version and with a BLOCK finding \\
+QR-5 & Changeability & A new preparation model, rounding rule, check, or storage is a new class plugged into a hot-spot, never an edit to the coordinating use case. & import-linter contract in CI; the two-step scheme was added without changing \texttt{CalculateRateUseCase} \\
+QR-6 & Localization & Interface in English and German, Portuguese later. Only interface text is translated; protocol content is shown as approved; numbers follow the locale's decimal separator; units are never translated. & one translation file per language; decimal-separator tests per locale \\
+\end{tabular}
+\end{center}
+
+\section{Technology}
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.7\textwidth}}
+\textbf{Choice} & \textbf{Reason} \\ \hline
+Python, FastAPI & Typed request and response models at the adapter boundary; the domain stays plain Python. All calculation logic runs in the backend. \\
+Own unit model on \texttt{Decimal} & Zero dependencies in the entities ring and exact decimal results; the unit set needed is small. \\
+SQLite & One database file for the hospital instance, simple to set up for the MVP. The hosted test API uses a persistent volume on Fly.io; this is a test deployment, not a claim of hospital-local hosting. It holds protocol data and office accounts only, behind \texttt{ProtocolRepository} (hot-spot~5), so a later move to PostgreSQL is one new repository class. \\
+Next.js, shadcn/ui, Tailwind & The real frontend, which also serves as the demo with fictitious data; it calls the FastAPI backend and never calculates. It runs locally and, for version 2, as a hosted test version. \\
+Vercel and Fly.io & The hosted test version, so the clinicians open it themselves. The web app runs on Vercel; the API with its SQLite file runs on one always-running Fly.io machine, reached through the web app's \texttt{/api} rewrite, so there is one origin and no cross-origin setup. Fictitious data only, a shared ward code, and a database that is disposable until migrations exist. The hosted instance creates no development accounts. \\
+Own Linux server & A second, private instance on the developer's tailnet for own testing (\texttt{tailscale serve}); it may keep development accounts. \\
+react-i18next & An existing i18n library; adding a language is adding a file. \\
+uv, Ruff, ty & Locked, reproducible environments; lint and format in one tool; type checking in CI and as the editor's language server. ty is pre-1.0 and therefore pinned. \\
+\end{tabular}
+\end{center}
