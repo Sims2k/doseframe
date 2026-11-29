@@ -1,2 +1,114 @@
-\chapter{Act: the prototype}
-% TODO
+\chapter{Act: the prototype}\label{chap:prototype}
+
+The prototype has three bedside jobs. Staff can prepare a perfusor, check a running syringe or work out one administration of a divided daily dose. The office provides a separate workflow for changing protocols. The following pages compare the designs and running versions using fictitious data.
+
+The demo is at \href{https://doseframe.vercel.app}{doseframe.vercel.app} (public). The ward code is in the hand-in comment. For the office, use the accounts on the access sheet. The screenshots came from fresh local databases loaded with the demo protocols. V2 is the October test revision \texttt{f21191b}. V3 is the \texttt{v0.2.0} release revision.
+
+\newcommand{\reportshot}[3][]{%
+  \includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio,#1]{report/screenshots/#2/#3.png}%
+}
+\newcommand{\reportoffice}[2]{%
+  \adjustbox{max width=\linewidth,max height=.22\textheight}{%
+    \clipbox{0pt {\dimexpr\height-330bp\relax} 0pt 51bp}{%
+      \includegraphics[width=540bp]{report/screenshots/#1/#2.png}}}%
+}
+\newcommand{\reportwire}[1]{\resizebox{\linewidth}{!}{\input{#1}}}
+\newcommand{\prototypecomparison}[7]{%
+  \section{#1}
+  \begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{.315\linewidth}\centering
+    \textbf{#2}\par\smallskip
+    #3
+  \end{minipage}\hfill
+  \begin{minipage}[t]{.315\linewidth}\centering
+    \textbf{V2}\par\smallskip
+    #4
+  \end{minipage}\hfill
+  \begin{minipage}[t]{.315\linewidth}\centering
+    \textbf{V3}\par\smallskip
+    #5
+  \end{minipage}
+  \caption{#6}\label{#7}
+  \end{figure}%
+}
+
+\begin{landscape}
+\pagestyle{empty}
+\prototypecomparison{Prepare a perfusor}{Part 1 wireframe}
+  {\reportwire{report/wireframes/prepare}}
+  {\reportshot{v2}{06-pump-steps}}{\reportshot[trim={0 663bp 0 540bp},clip]{v3}{06-pump-steps}}
+  {V2 let the user type an intended setting, and V3 offers the neighbouring pump steps after the November forms showed different rounding practices (Section~\ref{chap:iter3}).}
+  {fig:prototype-prepare}
+
+The user first supplies the medication and weight, then confirms a published protocol. The result shows exact calculation, preparation and the effect of the intended setting. If the input blocks the result, the screen gives the reason and shows no rate.
+
+\clearpage
+\prototypecomparison{Reverse check and independent comparison}{Part 1 wireframe}
+  {\reportwire{report/wireframes/check}}
+  {\reportshot{v2}{07-reverse-check}}{\reportshot{v3}{07-reverse-check}}
+  {V3 shows one unit conversion per line so a nurse can reproduce the delivered-dose calculation (Section~\ref{chap:iter3}).}
+  {fig:prototype-check}
+
+In the running-syringe flow, the user can supply the drug amount and final volume from the label. V3 requires those values when approved concentrations differ. The separate second-person view compares the observed rate with the intended setting and shows the exact calculated rate alongside it.
+
+\clearpage
+\prototypecomparison{Divided daily dose}{V2 design wireframe}
+  {\reportwire{diagrams/wf-single-dose}}
+  {\reportshot{v2}{09-single-dose}}{\reportshot{v3}{09-single-dose}}
+  {V2 rounded the result to a syringe mark, and V3 offers drawable amounts without selecting one after testers questioned the preset (Sections~\ref{chap:iter2} and~\ref{chap:iter3}).}
+  {fig:prototype-dose}
+
+The divided-dose workflow was introduced in Iteration~2. The first design for it therefore comes from V2.
+
+\clearpage
+\prototypecomparison{Change, review and approve a protocol}{Part 1 wireframe}
+  {\reportwire{report/wireframes/draft}\par\smallskip\reportwire{report/wireframes/approve}}
+  {\reportoffice{v2}{13-office-review}}{\reportoffice{v3}{13-office-review}}
+  {The office retains the separate reviewer and the reference-case check while V3 replaces free-form names with generated titles (Sections~\ref{chap:iter1} and~\ref{chap:iter3}).}
+  {fig:prototype-office}
+
+An editor starts a draft from a published version and submits it. An approver reviews the changes and reference cases. Once published, the new version appears at the bedside.
+
+\clearpage
+\section{From draft to publication}
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.32\linewidth}
+  \centering\textbf{State}\par\medskip
+  \parbox[c][.22\textheight][c]{\linewidth}{Draft saved}\par\medskip
+  \parbox[c][.22\textheight][c]{\linewidth}{Published after review}
+\end{minipage}\hfill
+\begin{minipage}[t]{.32\linewidth}
+  \centering\textbf{V2}\par\medskip
+  \reportoffice{v2}{12-office-draft}\par\medskip
+  \reportoffice{v2}{14-office-approved}
+\end{minipage}\hfill
+\begin{minipage}[t]{.32\linewidth}
+  \centering\textbf{V3}\par\medskip
+  \reportoffice{v3}{12-office-draft}\par\medskip
+  \reportoffice{v3}{14-office-approved}
+\end{minipage}
+\caption{Both versions keep a change in draft until a separate approver reviews it.}
+\end{figure}
+
+\clearpage
+\prototypecomparison{Identify a protocol and its version}{Part 1 wireframe}
+  {\reportwire{report/wireframes/prepare}}
+  {\reportshot{v2}{15-protocol-name-badge}}{\reportshot{v3}{15-protocol-name-badge}}
+  {V3 groups the drug, strength, carrier or syringe, and weight band in a generated name and places the version beside it (Section~\ref{chap:iter3}).}
+  {fig:prototype-name}
+\end{landscape}
+
+\section{Language preview}
+
+The bedside interface offers English, German and Brazilian Portuguese. Brazilian Portuguese is marked as a preview until a reviewer checks the clinical terminology. The approved protocol content remains as supplied by the clinic.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{.9\linewidth}
+\centering
+\reportshot{v3}{ptbr-language-menu}
+\end{minipage}
+\caption{Brazilian Portuguese selected in the V3 language menu.}
+\end{figure}
