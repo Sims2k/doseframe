@@ -50,45 +50,58 @@ def canvas_fields_complete(aux: str) -> list[str]:
 
 
 CLASS = re.compile(
-    r"\\uml(?:simple|abstract)?(?:class|interface|enum)(?:\[[^\]]*\])?"
+    r"\\uml(?:simple|abstract)?(?:class|interface|enum)(?:\[([^\]]*)\])?"
     r"\s*\{([^{}]+)\}"
 )
 LOOP = re.compile(r"\\foreach\s+([^\s]+)\s+in\s*\{([^{}]+)\}")
 
 
-def diagram_names(source: str) -> set[str]:
+def diagram_names(source: str) -> set[tuple[str, str]]:
     names = set()
-    for name in CLASS.findall(source):
+    for options, name in CLASS.findall(source):
+        kind = re.search(r"\btype\s*=\s*(function|object)", options)
+        role = kind[1] if kind else "class"
         if not name.startswith("\\"):
-            names.add(name)
+            names.add((name.replace(r"\_", "_"), role))
             continue
+        expanded = set()
         for variables, values in LOOP.findall(source):
             parts = variables.split("/")
-            if name in parts:
-                names.update(value.strip().split("/")[parts.index(name)].strip()
-                             for value in values.split(","))
+            if name not in parts:
+                continue
+            index = parts.index(name)
+            for value in values.split(","):
+                fields = value.strip().split("/")
+                if index < len(fields):
+                    expanded.add(fields[index].strip())
+        names.update((value, role) for value in expanded or {name})
     return names
 
 
 def diagram_classes_exist(tex_files: list[Path], code_roots: list[Path]) -> list[str]:
-    symbols = set()
+    classes, functions, objects = set(), set(), set()
     for root in code_roots:
         for file in root.rglob("*"):
             if file.suffix not in {".py", ".tsx", ".ts"} or not file.is_file():
                 continue
             source = file.read_text()
             if file.suffix == ".py":
-                symbols.update(node.name for node in ast.walk(ast.parse(source))
-                               if isinstance(node, ast.ClassDef))
+                tree = ast.parse(source, filename=str(file))
+                classes.update(node.name for node in ast.walk(tree) if isinstance(node, ast.ClassDef))
+                functions.update(node.name for node in tree.body
+                                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)))
+                objects.update(f"{file.stem}.{target.id}" for node in tree.body
+                               if isinstance(node, ast.Assign) for target in node.targets
+                               if isinstance(target, ast.Name))
             else:
                 source = re.sub(r"/\*[\s\S]*?\*/|^\s*//[^\n]*", "", source, flags=re.M)
-                symbols.update(re.findall(
-                    r"\b(?:function|const|class)\s+([A-Za-z_$][\w$]*)", source
-                ))
+                classes.update(re.findall(r"\b(?:function|const|class)\s+([A-Za-z_$][\w$]*)", source))
+    symbols = {"class": classes, "function": functions, "object": objects}
     return [
-        f"class {name} is missing from the code ({file.name})"
+        f"{role} {name} is missing from the code ({file.name})"
         for file in sorted(set(tex_files))
-        for name in sorted(diagram_names(without_comments(file.read_text())) - symbols)
+        for name, role in sorted(diagram_names(without_comments(file.read_text())))
+        if name not in symbols[role]
     ]
 
 
@@ -126,7 +139,7 @@ def main() -> int:
             for file in aux_files(output / root.with_suffix(".aux").name, root.parent)
         )
         log = (output / root.with_suffix(".log").name).read_text(errors="replace")
-        diagrams = source_files(root)
+        diagrams = source_files(root) | source_files(root.parent / "doseframe-class-diagram.tex")
         checks = {
             "main_body_pages": main_body_pages(aux),
             "no_undefined_refs": no_undefined_refs(log),
