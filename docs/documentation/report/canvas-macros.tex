@@ -1,0 +1,12 @@
+\makeatletter
+\newcommand{\canvasentry}[2]{}
+\newcounter{canvasnotes}
+\newcommand{\canvasnote}[1]{%
+  \IfBlankTF{#1}{}{\stepcounter{canvasnotes}}%
+}
+\newcommand{\canvasfield}[2]{%
+  \setcounter{canvasnotes}{0}%
+  #2%
+  \immediate\write\@auxout{\string\canvasentry{#1}{\arabic{canvasnotes}}}%
+}
+\makeatother

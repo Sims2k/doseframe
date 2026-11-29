@@ -1,0 +1,40 @@
+\documentclass[11pt,a4paper]{report}
+\newcommand{\doctitle}{Doseframe -- Final Report}
+\input{preamble}
+\usepackage{pdflscape} % the guiding-question trail is set on landscape pages
+
+\input{report/canvas-macros}
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\Huge\bfseries\color{inkColor} Doseframe}\\[0.5em]
+{\Large\color{actColor} A framework for governed, unit-safe perfusor dose calculation}\\[3em]
+{\large\color{mutedColor} Assignment 2: final report, CBL journey and framework design}\\[0.3em]
+{\normalsize\color{mutedColor} Framework and instance design with Clean Architecture}\\[4em]
+{\large Simon Bernbeck}\\[0.3em]
+{\normalsize\color{mutedColor} 4 December 2026}\\[6em]
+{\small\color{mutedColor} Doseframe is a study project and is not a medical device. All data are fictitious. Do not use this prototype for patient care.}
+\vfill
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\include{report/00-reader}
+\include{report/01-engage}
+\include{report/02-investigate}
+\include{report/03-canvases}
+\include{report/04-framework}
+\include{report/05-prototype}
+\include{report/06-evaluation}
+\include{report/07-future}
+\appendix
+\include{report/appendix/a-requirements}
+\include{report/appendix/b-behaviour}
+\include{report/appendix/c-quality}
+\include{report/appendix/d-evaluation}
+\include{report/appendix/e-trail}
+\include{chapters/90-glossary}
+\end{document}
