@@ -1,0 +1,35 @@
+{
+  "baseURL": "http://127.0.0.1:3011",
+  "revision": "4489feb54e3308006e0031698588908eded1c399",
+  "locale": "en",
+  "office": true,
+  "checks": [
+    "Exact rate and draw volume checked, plus 4.17% deviation at the entered or selected setting.",
+    "Second-person check exercised with both matching and different readings.",
+    "Running syringe and pump reading produce the expected delivered dose.",
+    "Divided dose checked; V3 requires the user to select an offered amount.",
+    "Blocked calculation contains no rate.",
+    "A different user approved the test draft; it appeared at bedside and was then withdrawn."
+  ],
+  "shots": [
+    "01-ward-gate",
+    "02-medication-weight",
+    "03-protocol",
+    "04-perfusor-inputs",
+    "05-perfusor-result",
+    "06-pump-steps",
+    "07-reverse-check",
+    "08-syringe-label",
+    "09-single-dose",
+    "10-blocked",
+    "ptbr-language-menu",
+    "11-office-overview",
+    "12-office-draft",
+    "13-office-review",
+    "14-office-approved",
+    "15-protocol-name-badge"
+  ],
+  "unavailable": [],
+  "recoveredLoginHydrationErrors": 1,
+  "passed": true
+}
