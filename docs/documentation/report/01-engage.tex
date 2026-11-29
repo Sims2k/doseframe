@@ -1,2 +1,31 @@
-\chapter{Engage}
-% TODO
+\chapter{Engage}\label{chap:problem}
+
+On a neonatal ward, a prescription is the first step in starting an infusion. Someone still has to work out how much drug to draw up, how far to dilute it, and what rate to enter on the syringe pump, also called a perfusor. Each step changes how the same dose is expressed. A senior neonatology physician singled out errors in powers of ten in an August 2026 email.
+
+\section{From prescription to syringe}
+
+A physician prescribes a dose, often per kilogram of body weight and per minute or hour. A nurse turns that prescription into a syringe preparation and a rate in millilitres per hour. A second person compares the preparation and pump setting with the prescription. Figure~\ref{fig:error-chain} follows the units across that handoff.
+
+\umlfigure{error-chain}{Where errors can enter a perfusor calculation}{The senior physician confirmed the risks at the unit changes.}
+
+With a standard concentration, the syringe is prepared to a fixed strength and the rate varies with weight and dose. With an individual preparation, the amount in the syringe varies with the patient's weight. A third workflow prepares a stock solution first. A ward can use more than one of these arrangements, which makes the selected protocol part of the calculation.
+
+A pump accepts settings on its own scale. When an exact result falls between two settings, the dose at either setting differs from the prescription. Divided daily doses present a related problem. The exact amount per administration may fall between marks on a syringe. Staff need to see the exact answer, the available choices and how much each choice changes the dose.
+
+\section{What the first interviews established}
+
+The senior physician pointed to confusion between milligrams and micrograms and between minutes and hours. He also pointed to preparation tables that disagreed across documents or placed different time units in adjacent columns. The project kept these tables as evidence of the problem and used fictitious data in the demo.
+
+The physician who configured the perfusor calculation in MetaVision could already make the standard calculation in that system. She saw little value in repeating her workflow. The initiating physician described a gap at the handoff, where staff prepare and check the syringe with less access to the calculation. Their accounts shifted the project toward preparation and independent checking. The nurses later confirmed an opportunity for quick checks at the bedside and reported that their record already showed rates and weight-based doses (Chapter~\ref{chap:investigate}).
+
+A second senior physician reviewed the first hospital document. A third annotated its workflows in October. Those comments helped specify what should be entered at the bedside and which choices belonged in approved protocols. The first feedback from people trying the running prototype came in November.
+
+\section{The challenge}
+
+\engagebox{Big idea}{Make perfusor dose calculations transparent and unit-safe.}
+
+\engagebox{Essential question}{How can perfusor dose calculations be made transparent and unit-safe wherever clinical staff currently lack adequate support?}
+
+\engagebox{Challenge}{Build a tool that turns a prescribed dose into a unit-checked syringe preparation and pump rate. Make the same tool work in reverse so staff can check the dose delivered at an existing setting.}
+
+The project studies these workflows with a reusable Python library and one hospital demo. The bedside tool calculates from a version the user confirms. The protocol office lets an authorized person propose a change and a different person review it. Doseframe starts from an existing prescription. Ward staff remain responsible for prescribing, preparing and setting the real pump. The prototype has no connection to a pump or the patient record.
