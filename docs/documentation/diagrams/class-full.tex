@@ -284,6 +284,8 @@
   + text() : str \\ + shown\_with(plausible : WeightScope [0..1]) : ProtocolTitle}
 \draw[tikzuml dependency] (SingleDoseResult.east) -| (VersionRef.north);
 \draw[tikzuml association] (VersionRef.east) -- node[above,font=\sffamily\scriptsize]{title [0..1]} (ProtocolTitle.west);
+\rtag{ProtocolTitle}{1}{value object}
+\rtag{VersionRef}{2}{version reference}
 \vtag{ProtocolTitle}{V3}{new}
 \vtag{VersionRef}{V3}{changed}
 
@@ -375,12 +377,12 @@
 \rtag{RoundingPolicy}{1}{domain service}
 \rtag{NoAutoRounding}{1}{domain service}
 \rtag{NearestStepRounding}{1}{domain service}
-\rtag{CalculationResult}{1}{value object}
+\rtag{CalculationResult}{2}{result}
 \rtag{Finding}{1}{value object}
 \rtag{evalsd}{1}{domain service}
-\rtag{SingleDoseResult}{1}{value object}
+\rtag{SingleDoseResult}{2}{result}
 \rtag{ChooseStep}{1}{domain service}
-\rtag{SettingStep}{1}{value object}
+\rtag{SettingStep}{2}{result detail}
 \rtag{DoseOption}{1}{value object}
 % what changed since the initial plan of Assignment 1
 \foreach \entry in {AvailabilityGate,CalculateRateUseCase,CalculationResult,CalculationStrategy,Check,CheckChain,DeviceProfile,Finding,IndividualPreparationScheme,IndividualPreparationStrategy,LifecycleState,Limit,LimitCheck,Medication,NoAutoRounding,PreparationScheme,Protocol,ProtocolRepository,ProtocolVersion,Quantity,ReferenceCase,RoundingPolicy,RoundingPolicyRegistry,StandardConcentrationScheme,StandardConcentrationStrategy,Unit,UnitCheck,VersionRef,WeightScope}{\vtag{\entry}{V1}{new}}
