@@ -65,8 +65,9 @@
 \draw[tikzuml dependency] (OfficeRouter.east) -- (ApiServices.west |- OfficeRouter.east);
 \draw[tikzuml dependency] (ApiServices.south) -- (ApiServices.south |- 0,-5.2) -| (20.2,0 |- ProtocolOffice.north);
 \draw[tikzuml dependency] (ApiServices.west |- 0,-2.3) -| (ClinicalRef.north east);
-\draw[tikzuml dependency] (ApiServices.west |- 0,-2.9) -- (14, -2.9) |- (SessionRegistry.east);
-\draw[tikzuml dependency] (ApiServices.south west) -- (15.7,0 |- ApiServices.south west) |- (AttemptLimiter.east);
+\draw[tikzuml dependency] (ApiServices.west |- 0,-2.9) -- (13.6,-2.9)
+  -- (13.6,-7.05) -| (SessionRegistry.north);
+\draw[tikzuml dependency] (ApiServices.south west) -- (14.9,0 |- ApiServices.south west) |- (AttemptLimiter.east);
 \draw[tikzuml dependency] (SqlProtocolRepository.east) -- (ContentCodec.west |- SqlProtocolRepository.east);
 \draw[draw=inkColor,dashed,-{Triangle[open,length=2.6mm,width=2.4mm]}]
   (SqlProtocolRepository.south) -- (RepoPortRef.north);

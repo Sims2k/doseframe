@@ -34,8 +34,8 @@
 \draw[tikzuml dependency] (CrossCheckPage.south) |- (ProtocolName.west);
 \draw[tikzuml dependency] (CalculatePage.south) -- (CalculatePage.south |- 0,-1.5) -| (FlowHeader.north);
 \draw[tikzuml dependency] (FlowHeader.south) -- (Stepper.north);
-\draw[tikzuml dependency] (CalculatePage.south) -- (CalculatePage.south |- 0,-.5)
-  -- (SingleDosePanel.north |- 0,-.5) -- (SingleDosePanel.north);
+\draw[tikzuml dependency] (CalculatePage.south) -- (CalculatePage.south |- 0,-.95)
+  -- (SingleDosePanel.north |- 0,-.95) -- (SingleDosePanel.north);
 \draw[tikzuml dependency] (ProtocolStep.east) -| (ProtocolName.south west);
 \draw[tikzuml dependency] (ProtocolName.south) -- (VersionBadge.north);
 \draw[tikzuml dependency] (VersionPage.south) -- (ProtocolForm.north);
