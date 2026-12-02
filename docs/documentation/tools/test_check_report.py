@@ -58,3 +58,15 @@ def test_class_loop_and_typescript(tmp_path):
     assert diagram_classes_exist([diagram], [tmp_path]) == [
         "class Missing is missing from the code (diagram.tex)"
     ]
+
+
+def test_abstract_and_private_names_are_checked(tmp_path):
+    diagram = tmp_path / "diagram.tex"
+    diagram.write_text(
+        r"\umlabstract[x=1]{MissingBase}{}{}" "\n"
+        r"\umlinterface[name=Port]{\_Port}{}{}"
+    )
+    (tmp_path / "port.py").write_text("class _Port: pass\n")
+    assert diagram_classes_exist([diagram], [tmp_path]) == [
+        "class MissingBase is missing from the code (diagram.tex)"
+    ]

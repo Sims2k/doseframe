@@ -1,0 +1,99 @@
+% Hospital instance. Embedded in the complete sheet and on its own report page.
+\tikzset{
+  hosp/.style={fill=instanceFill,draw=investigateColor!60!black},
+  boundary/.style={draw=actColor,fill=frameworkFill,rounded corners=2pt,
+    font=\sffamily\footnotesize,inner sep=4pt,align=center},
+  lane/.style={text=investigateColor!60!black,font=\sffamily\bfseries\small,anchor=west},
+}
+\node[lane] at (-3.3,2.4) {HOSPITAL INSTANCE / PYTHON};
+\node[lane] at (-3.3,1.55) {R3 / HTTP adapters};
+\node[lane] at (25.2,1.55) {R3 / persistence adapters};
+\node[lane] at (-3.3,-12.0) {R4 / startup and environment};
+\draw[draw=investigateColor!45] (23.7,2) -- (23.7,-10.5);
+\draw[draw=investigateColor!45] (-3.3,-11.3) -- (52,-11.3);
+
+\umlclass[x=0,y=0,anchor=north,hosp,type=object,name=CalculationRouter]{calculator.router}{}{
+  + calculations(body : CalculationIn) \\
+  + reverse\_checks(body : ReverseCheckIn) \\
+  + single\_dose\_calculations(body : SingleDoseIn)}
+\umlclass[x=10,y=0,anchor=north,hosp,type=object,name=OfficeRouter]{office.office}{}{
+  + derive\_draft(version\_id, user\_id, container) \\
+  + review / approve / withdraw endpoints}
+\umlclass[x=19,y=0,anchor=north,hosp]{ApiServices}{
+  match : MatchProtocolsUseCase \\
+  calculate : CalculateRateUseCase \\
+  single\_dose : CalculateSingleDoseUseCase \\
+  check : CheckRunningPerfusorUseCase \\
+  office : ProtocolOffice \\
+  users : SqlUserDirectory\\ codec : ContentCodec}{}
+\umlclass[x=0,y=-7.8,anchor=north,hosp]{SessionRegistry}{}{}
+\umlclass[x=9,y=-7.8,anchor=north,hosp]{AttemptLimiter}{}{}
+\umlclass[x=30,y=0,anchor=north,hosp]{SqlProtocolRepository}{}{
+  + versions\_of(protocol\_id : str) : list[ProtocolVersion] \\
+  + get\_version(version\_id : str) : ProtocolVersion \\
+  + save\_version(version : ProtocolVersion)}
+\umlclass[x=40,y=0,anchor=north,hosp]{ContentCodec}{}{
+  + encode / decode protocol content}
+\umlclass[x=49,y=0,anchor=north,hosp]{SqlUserDirectory}{}{
+  + get\_actor(user\_id) : Actor \\
+  + authentication and account lookup}
+\umlclass[x=49,y=-5.4,anchor=north,hosp]{AccountAdministration}{}{
+  + manage user accounts and roles}
+\umlclass[x=19,y=-13.0,anchor=north,hosp]{DoseframeContainer}{
+  repo : SqlProtocolRepository \\
+  users : SqlUserDirectory \\
+  clock : Clock}{
+  + build(settings, clock) : DoseframeContainer \\
+  + services() : ApiServices}
+\umlclass[x=31,y=-13.0,anchor=north,hosp]{Settings}{}{}
+\umlclass[x=40,y=-13.0,anchor=north,hosp]{SystemClock}{}{
+  + today() : date}
+\umlinterface[x=40,y=-19.5,anchor=center,fill=frameworkFill]{Clock}{}{
+  + today() : date}
+\umlinterface[x=49,y=-9.0,anchor=center,fill=frameworkFill]{UserDirectory}{}{
+  + get\_actor(user\_id) : Actor}
+\umlclass[x=19,y=-8.5,anchor=center,fill=frameworkFill]{ProtocolOffice}{}{
+  + derive\_draft / submit / approve / withdraw}
+\node[boundary] (RepoPortRef) at (30,-6) {ProtocolRepository\\framework port / governance};
+\node[boundary] (ClinicalRef) at (4.5,-5.9) {Framework use cases\\MatchProtocolsUseCase / CalculateRateUseCase\\CalculateSingleDoseUseCase / CheckRunningPerfusorUseCase};
+\node[boundary] (WebRef) at (-2.0,4.9) {HTTP / JSON\\web instance below};
+
+\draw[tikzuml dependency] (WebRef.south) -- (WebRef.south |- 0,3.45) -| (CalculationRouter.north);
+\draw[tikzuml dependency] (WebRef.east) -| (OfficeRouter.north);
+\draw[tikzuml dependency] (CalculationRouter.south) -- (CalculationRouter.south |- 0,-4.5) -| (ClinicalRef.north);
+\draw[tikzuml dependency] (OfficeRouter.south) -- (OfficeRouter.south |- 0,-4.1) -| (17.4,0 |- ProtocolOffice.north);
+\draw[tikzuml dependency] (OfficeRouter.east) -- (ApiServices.west |- OfficeRouter.east);
+\draw[tikzuml dependency] (ApiServices.south) -- (ApiServices.south |- 0,-5.2) -| (20.2,0 |- ProtocolOffice.north);
+\draw[tikzuml dependency] (ApiServices.west |- 0,-2.3) -| (ClinicalRef.north east);
+\draw[tikzuml dependency] (ApiServices.west |- 0,-2.9) -- (14, -2.9) |- (SessionRegistry.east);
+\draw[tikzuml dependency] (ApiServices.south west) -- (15.7,0 |- ApiServices.south west) |- (AttemptLimiter.east);
+\draw[tikzuml dependency] (SqlProtocolRepository.east) -- (ContentCodec.west |- SqlProtocolRepository.east);
+\draw[draw=inkColor,dashed,-{Triangle[open,length=2.6mm,width=2.4mm]}]
+  (SqlProtocolRepository.south) -- (RepoPortRef.north);
+\draw[tikzuml dependency] (AccountAdministration.north) -- (SqlUserDirectory.south);
+\draw[draw=inkColor,dashed,-{Triangle[open,length=2.6mm,width=2.4mm]}]
+  (SqlUserDirectory.east) -- ++(3.2,0) |- (UserDirectory.east);
+\draw[tikzuml dependency] (DoseframeContainer.north) -- (DoseframeContainer.north |- 0,-10.1)
+  -- (22.7,-10.1) |- (ApiServices.east);
+\draw[tikzuml dependency] (DoseframeContainer.east) -- (Settings.west |- DoseframeContainer.east);
+\draw[tikzuml dependency] (DoseframeContainer.south) -- (DoseframeContainer.south |- 0,-17.5) -| (SystemClock.south);
+\draw[draw=inkColor,dashed,-{Triangle[open,length=2.6mm,width=2.4mm]}]
+  (SystemClock.south) -- (Clock.north);
+\node[anchor=north west,align=left,font=\sffamily\footnotesize,text=mutedColor]
+  at (-3.3,-13.1) {Container supplies SQLite storage and use cases.\\
+  It delegates the built-in policy registration to \texttt{default\_registry()}.\\
+  FastAPI also mounts \texttt{office.auth} and \texttt{office.admin}.\\
+  Teal boxes and callouts are framework types or references.};
+
+\foreach \n/\role in {CalculationRouter/controller,OfficeRouter/controller,ApiServices/services,SessionRegistry/session guard,AttemptLimiter/rate guard,SqlProtocolRepository/gateway,ContentCodec/mapper,SqlUserDirectory/gateway,AccountAdministration/account service}{
+  \rtag{\n}{3}{\role}}
+\rtag{DoseframeContainer}{4}{composition root}
+\rtag{Settings}{4}{configuration}
+\rtag{SystemClock}{4}{system adapter}
+\rtag{ProtocolOffice}{2}{interactor}
+\rtag{UserDirectory}{2}{port}
+\rtag{Clock}{2}{port}
+\foreach \n in {CalculationRouter,OfficeRouter,ApiServices,SqlProtocolRepository,ContentCodec,SqlUserDirectory,AccountAdministration,SessionRegistry,AttemptLimiter,DoseframeContainer,Settings,SystemClock,ProtocolOffice,UserDirectory,Clock}{
+  \vtag{\n}{V1}{new}}
+\foreach \n in {CalculationRouter,OfficeRouter,ApiServices,SqlProtocolRepository,ContentCodec,DoseframeContainer,ProtocolOffice}{
+  \vtag{\n}{V2 / V3}{changed}}

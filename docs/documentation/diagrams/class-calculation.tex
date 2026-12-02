@@ -26,9 +26,12 @@
   + rate\_to\_dose(rate : Quantity, weight : Quantity, \\
   \quad dose\_unit : Unit, concentration : Quantity [0..1]) \\
   \quad : Derivation}
+\umlinterface[x=6.5,y=-2.65,anchor=center,fill=frameworkFill,name=RoundingRulePort]{\_RoundingRule}{}{}
+\rtag{RoundingRulePort}{1}{structural contract}
+\vtag{RoundingRulePort}{review}{new}
 \umlclass[x=6.5, y=-5.7, anchor=center, fill=frameworkFill]{RoundingPolicyRegistry}{}{
-  + register(key : str, policy : RoundingPolicy) \\
-  + get(key : str) : RoundingPolicy}
+  + register(key : str, policy : \_RoundingRule) \\
+  + get(key : str) : \_RoundingRule}
 \umlclass[x=6.5, y=-9.2, anchor=center, fill=frameworkFill]{CheckChain}{
   checks : list[Check]}{
   + append(check : Check) \\
@@ -48,32 +51,18 @@
   dimensions : Map[Dimension, int] \\
   scale : exact fraction}{
   + convert(value, target : Unit) : Decimal}
-\umlinterface[x=16.5, y=-5.7, anchor=center, fill=frameworkFill]{RoundingPolicy}{
-  offers\_choice : bool}{
+\umlabstract[x=16.5, y=-5.7, anchor=center, fill=frameworkFill]{RoundingPolicy}{
+  offers\_choice : bool = false}{
   + round(value : Quantity, \\
   \quad device : DeviceProfile [0..1]) : Quantity [0..1] \\
   + candidates(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : list[Quantity]}
-\umlclass[x=16.5, y=-9.8, anchor=center, fill=frameworkFill]{NoAutoRounding}{
-  offers\_choice = false}{
-  + round(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : Quantity [0..1] \\
-  + candidates(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : list[Quantity]}
-\umlclass[x=16.5, y=-14.2, anchor=center, fill=frameworkFill]{NearestStepRounding}{
-  floor\_one\_step : bool \\ offers\_choice = false}{
-  + round(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : Quantity [0..1] \\
-  + candidates(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : list[Quantity]}
-\umlclass[x=16.5, y=-18.6, anchor=center, fill=frameworkFill]{ChooseStep}{
-  offers\_choice = true}{
-  + round(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : Quantity [0..1] \\
-  + candidates(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : list[Quantity]}
-
-% result, left column
+  \quad device : DeviceProfile [0..1]) : tuple[Quantity, ...]}
+\umlclass[x=16.5, y=-9.8, anchor=center, fill=frameworkFill]{NoAutoRounding}{}{
+  + round(value : Quantity, device : DeviceProfile [0..1]) : Quantity [0..1]}
+\umlclass[x=16.5, y=-14.2, anchor=center, fill=frameworkFill]{NearestStepRounding}{- \_floor : bool}{
+  + round(value : Quantity, device : DeviceProfile [0..1]) : Quantity [0..1]}
+\umlclass[x=16.5, y=-18.6, anchor=center, fill=frameworkFill]{ChooseStep}{offers\_choice = true}{
+  + candidates(value : Quantity, device : DeviceProfile [0..1]) : tuple[Quantity, ...]}
 \umlclass[x=-1.8, y=-12.0, anchor=center, fill=frameworkFill]{CalculationResult}{
   exact\_rate : Derivation [0..1] \\
   setting : Quantity [0..1] \\
@@ -142,15 +131,19 @@
 \draw[tikzuml dependency] (1.4,0 |- CalculateRateUseCase.south) |- (CheckChain.west);
 \umldep{CalculateRateUseCase}{CalculationResult}
 \umlaggreg[mult1=0..*, mult2=0..*, pos1=0.2, pos2=0.8]{CalculationResult}{Finding}
-\umlassoc[mult1=0..*, mult2=1..*, pos1=0.2, pos2=0.8]{RoundingPolicyRegistry}{RoundingPolicy}
+\umlassoc[mult1=0..*, mult2=1..*, pos1=0.2, pos2=0.8]{RoundingPolicyRegistry}{RoundingRulePort}
 \umlaggreg[mult1=0..*, mult2=2..*, pos1=0.2, pos2=0.8]{CheckChain}{Check}
 \umlimpl[geometry=|-]{UnitCheck}{Check}
 \umlimpl[geometry=|-]{LimitCheck}{Check}
 \umlassoc[mult1=0..*, mult2=1, pos1=0.2, pos2=0.8]{Quantity}{Unit}
 % both rounding rules realize RoundingPolicy through one tree on the right
-\foreach \c in {NoAutoRounding, NearestStepRounding, ChooseStep} \draw[bus, dashed] (\c.east) -- (20.8,0 |- \c.east);
-\draw[bus, dashed] (20.8,0 |- ChooseStep.east) -- (20.8,0 |- RoundingPolicy.east);
-\draw[bus, dashed, -{Triangle[open, length=2.6mm, width=2.4mm]}] (20.8,0 |- RoundingPolicy.east) -- (RoundingPolicy.east);
+\draw[bus] (NoAutoRounding.east) -- (21.5,0 |- NoAutoRounding.east);
+\draw[bus] (NearestStepRounding.east) -- (21.5,0 |- NearestStepRounding.east);
+\draw[bus, -{Triangle[open,length=2.6mm,width=2.4mm]}]
+  (21.5,0 |- NearestStepRounding.east) |- (RoundingPolicy.east);
+\draw[bus, -{Triangle[open,length=2.6mm,width=2.4mm]}]
+  (ChooseStep.east) -- (22.7,0 |- ChooseStep.east)
+  -- (22.7,0 |- NoAutoRounding.south east) -- (NoAutoRounding.south east);
 % divided daily dose
 \umldep{CalculateSingleDoseUseCase}{evalsd}
 \umldep{evalsd}{SingleDoseStrategy}
@@ -216,7 +209,7 @@
 \vtag{ChooseStep}{V3}{new}
 \vtag{SettingStep}{V3}{new}
 \vtag{DoseOption}{V3}{new}
-\vtag{RoundingPolicy}{V3}{changed}
+\vtag{RoundingPolicy}{V3 + review}{changed}
 \vtag{NoAutoRounding}{V3}{changed}
 \vtag{NearestStepRounding}{V3}{changed}
 \vtag{CalculationResult}{V3}{changed}

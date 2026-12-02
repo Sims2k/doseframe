@@ -68,7 +68,7 @@ def canvas_fields_complete(aux: str) -> list[str]:
 
 
 CLASS = re.compile(
-    r"\\uml(?:simple|abstract)?(?:class|interface|enum)(?:\[([^\]]*)\])?"
+    r"\\uml(?:abstract|abstractclass|simpleclass|class|interface|enum)(?:\[([^\]]*)\])?"
     r"\s*\{([^{}]+)\}"
 )
 LOOP = re.compile(r"\\foreach\s+([^\s]+)\s+in\s*\{([^{}]+)\}")
@@ -79,7 +79,7 @@ def diagram_names(source: str) -> set[tuple[str, str]]:
     for options, name in CLASS.findall(source):
         kind = re.search(r"\btype\s*=\s*(function|object)", options)
         role = kind[1] if kind else "class"
-        if not name.startswith("\\"):
+        if not name.startswith("\\") or name.startswith(r"\_"):
             names.add((name.replace(r"\_", "_"), role))
             continue
         expanded = set()

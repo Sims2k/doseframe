@@ -26,47 +26,37 @@ Doseframe follows Clean Architecture. The entities in ring~1 define quantities, 
 
 A frozen spot is a rule every instance inherits. \texttt{Quantity} and \texttt{Unit} keep units with the values. \texttt{WeightScope} gives each band an included lower bound and an excluded upper bound. The \texttt{ProtocolVersion} lifecycle keeps past versions, separates author and reviewer, and requires passing reference cases before approval. \texttt{AvailabilityGate} checks that a version can still be used. Every \texttt{CheckChain} starts with \texttt{UnitCheck} and \texttt{LimitCheck}.
 
-\begin{center}
-\small
-\begin{tabular}{@{}p{.31\textwidth}p{.65\textwidth}@{}}
-\toprule
-Hot-spot & How an instance uses it \\
-\midrule
-\texttt{PreparationScheme} & A scheme defines its inputs, then creates a strategy through \texttt{create\_strategy()}. \\
-\texttt{CalculationStrategy} & A strategy implements a calculation, such as the standard concentration or two-step formula. \\
-\texttt{RoundingPolicy} & A protocol selects a policy. Defaults include \texttt{NoAutoRounding}, \texttt{NearestStepRounding} and \texttt{ChooseStep}. \\
-\texttt{Check} & An instance can append a check after the mandatory unit and limit checks. \\
-\texttt{ProtocolRepository} & An instance implements the storage contract. The demo uses \texttt{SqlProtocolRepository}. \\
-\bottomrule
-\end{tabular}
-\end{center}
+\paragraph{1. CalculationStrategy (interface).} A new formula implements the calculation methods. For example, the hospital instance uses the supplied \texttt{TwoStepPreparationStrategy} to compute the concentration of a two-step preparation. A local formula would implement the same contract. The three built-in infusion strategies share a base implementation for converting dose to rate and back.
 
-Local protocol data selects the schemes, limits and policies. An instance can also supply a new implementation behind a hot-spot. The framework uses the contract in either case.
+\paragraph{2. RoundingPolicy (abstract class).} A subclass implements \texttt{round()} and inherits \texttt{offers\_choice = false} and a default \texttt{candidates()} method. The built-in \texttt{ChooseStep} extends \texttt{NoAutoRounding}, enables choice, and overrides \texttt{candidates()} to offer adjacent values. The hospital instance selects it through its protocol configuration. The hand-in revision makes the shared defaults explicit in code and the UML shows solid generalization arrows.
+
+\paragraph{3. PreparationScheme (abstract class).} A scheme inherits validation and stock lookup and adds its own preparation data and steps. The supplied \texttt{TwoStepPreparationScheme}, used in the hospital instance, adds details of the intermediate dilution and provides its matching strategy. The \texttt{InfusionScheme} branch requires subclasses to provide the factory method.
+
+\paragraph{4. Check (interface).} A local check implements \texttt{check()} and is appended after the mandatory checks. The test fixture \texttt{WardCheck} demonstrates the extension and verifies its order. The submitted hospital instance uses the mandatory checks without an extra local rule.
+
+\paragraph{5. ProtocolRepository (interface).} A hospital supplies an implementation for retrieving and saving protocol data. In this instance, \texttt{SqlProtocolRepository} implements the port and uses \texttt{ContentCodec} for stored protocol content. The framework therefore does not depend on SQLAlchemy or SQLite.
 
 \section{The class model}
 
-Figure~\ref{fig:class-overview} shows the main classes at a glance. The next three diagrams show governance, calculation and the instance in more detail. The stand-alone file \texttt{doseframe-class-diagram.pdf} gives the complete model at its natural size.
+Figure~\ref{fig:class-overview} shows the main framework classes. The detail views cover governance, calculation, the framework plug-ins, and the Python and web parts of the hospital instance. The separate \texttt{doseframe-class-diagram.pdf} places the complete model on one zoomable sheet. Matching labels identify cross-package references on that sheet.
 
-\umlfigure*{class-overview}{Class overview}{Teal marks frozen spots, orange marks hot-spots, white marks default plug-ins and olive marks instance components. Grey and violet tags mark changes since Part~1.}
+\umlfigure*{class-overview}{Class overview}{Teal marks frozen spots, orange marks hot-spots, white marks default plug-ins and olive marks instance components. Version badges distinguish the V1--V3 evolution and the hand-in review.}
 
 \umlfigure*{class-governance}{Framework classes for protocol governance}{A draft records its source version. Approval and publication belong to versions, so the history remains available.}
 
 \umlfigure*{class-calculation}{Framework classes for calculation}{The use cases use quantities, a version, a strategy and the check chain. The divided-dose evaluator is a Python function.}
 
-\umlfigure*{class-instance}{Default plug-ins and the Python instance}{The scheme creates a strategy. The SQL repository and FastAPI router belong to the instance.}
+\umlfigure*{class-instance}{Framework preparation schemes and their default strategies}{Each infusion scheme creates a strategy. The strategy performs the calculation.}
 
-\begin{figure}[H]
-\centering
-\resizebox{.76\textwidth}{!}{\begin{tikzpicture}\input{diagrams/class-web}\end{tikzpicture}}
-\caption{Selected Next.js components work with data supplied by the hospital API.}
-\label{fig:class-web}
-\end{figure}
+\umlfigure*{class-hospital-view}{Hospital instance: Python adapters and setup}{The HTTP controllers delegate to use cases. Persistence adapters implement the framework ports. \texttt{DoseframeContainer} assembles the instance and supplies its services.}
+
+\umlfigure*{class-web-view}{Hospital instance: Next.js components}{Pages and the ward gate talk to the HTTP API. Display components receive data from their parents as props.}
 
 \section{Design patterns}\label{sec:patterns}
 
 \textbf{Strategy} lets the calculation use case call \texttt{CalculationStrategy} without choosing a formula by drug name. The shipped strategies cover the three infusion schemes and divided daily doses. Rounding uses a separate policy so a protocol can change how it presents an amount without changing the formula.
 
-\textbf{Factory Method} puts the creation of a strategy on \texttt{PreparationScheme}. For example, \texttt{StandardConcentrationScheme} creates \texttt{StandardConcentrationStrategy}. The use case can then work with the strategy contract.
+\textbf{Factory Method} delegates object creation to subclasses of \texttt{InfusionScheme}. For example, \texttt{StandardConcentrationScheme.create\_strategy()} constructs \texttt{StandardConcentrationStrategy} with the scheme's concentration. The returned object's calculation methods are the Strategy role. \texttt{SingleDoseScheme} has a concrete creation method for its built-in divided-dose algorithm. The infusion hierarchy is where the current code demonstrates subclass delegation.
 
 \textbf{State} puts lifecycle transitions under \texttt{LifecycleState}. \texttt{Draft}, \texttt{InReview}, \texttt{Published} and the other states control the transitions a version can take. \textbf{Prototype} starts a change from a copy of an existing version. \texttt{ProtocolVersion.derive\_draft()} records its origin.
 

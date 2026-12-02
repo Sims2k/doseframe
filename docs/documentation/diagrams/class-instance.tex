@@ -78,52 +78,11 @@
   Example: 0.02 $\times$ 2.4 $\times$ 60 / 30 = 0.096 ml/h.}
 \umlnote[x=5.8, y=-16.4, width=5.6cm]{CalculationStrategy}{The three infusion strategies take dose\_to\_rate and rate\_to\_dose from a shared base, with exactly the signatures of CalculationStrategy (Figure~\ref{fig:class-calculation}).}
 
-% --- bottom block: rounding (#2), storage (#5), and how the application is wired ---
-\umlinterface[x=0, y=-19.6, anchor=center, fill=frameworkFill]{RoundingPolicy}{}{}
-\umlinterface[x=12.6, y=-19.6, anchor=center, width=4.2cm, fill=frameworkFill]{ProtocolRepository}{}{}
-\umlclass[x=0, y=-23.2, anchor=center, fill=frameworkFill]{NearestStepRounding}{
-  floor\_one\_step : bool}{
-  + round(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : Quantity [0..1] \\
-  + candidates(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : list[Quantity]}
-\umlclass[x=-9.0, y=-28.2, anchor=center, fill=frameworkFill]{ChooseStep}{
-  offers\_choice = true}{
-  + round(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : Quantity [0..1] \\
-  + candidates(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : list[Quantity]}
-\umlclass[x=12.6, y=-23.2, anchor=center, fill=instanceFill]{SqlProtocolRepository}{}{
-  + versions\_of(protocol\_id : str) : list[ProtocolVersion] \\
-  + get\_version(version\_id : str) : ProtocolVersion \\
-  + save\_version(version : ProtocolVersion) \\
-  + \dots{} (medications, protocols, device profiles)}
-\umlclass[x=7.5, y=-27.8, anchor=center, fill=instanceFill]{DoseframeContainer}{}{
-  + build() : App}
-\umlsimpleclass[x=7.5, y=-31.2, anchor=center, fill=frameworkFill]{CalculateRateUseCase}
-\umlclass[x=15.4, y=-31.2, anchor=center, fill=instanceFill, type=object, name=CalculationRouter]{calculator.router}{}{
-  + protocol\_matches(body : MatchIn) \\
-  + calculations(body : CalculationIn)}
-
-\umlimpl{NearestStepRounding}{RoundingPolicy}
-\umlimpl[geometry=|-]{ChooseStep}{RoundingPolicy}
-\draw[tikzuml dependency] ($(DoseframeContainer.west)+(0,-0.6)$) -- (ChooseStep.east |- 0,-28.4);
-\umlimpl{SqlProtocolRepository}{ProtocolRepository}
-% the container registers one rounding class twice, under two keys
-\draw[tikzuml dependency] ($(DoseframeContainer.west)+(0,0.2)$) -| (0.7,0 |- NearestStepRounding.south);
-\draw[tikzuml dependency] ($(DoseframeContainer.west)+(0,-0.2)$) -| (-0.7,0 |- NearestStepRounding.south);
-\draw[tikzuml dependency] (DoseframeContainer.east) -| (SqlProtocolRepository.south);
-\umldep{DoseframeContainer}{CalculateRateUseCase}
-\umldep{CalculationRouter}{CalculateRateUseCase}
-\umlnote[x=-5.4, y=-23.2, width=4.2cm, geometry=--, anchor1=east, anchor2=west]{NearestStepRounding}{Registered twice. \mbox{nearest\_pump\_step}: \mbox{floor\_one\_step} = True, so a running pump never rounds to 0. \mbox{nearest\_step}: False, for single doses; 0\,ml is then blocked.}
 % design patterns (refactoring.guru; Repository is architectural)
 \ptag{InfusionScheme}{Factory Method}
-\ptag{SingleDoseScheme}{Factory Method}
+% SingleDoseScheme has a concrete creation method.
 \ptag{CalculationStrategy}{Strategy}
 \ptag{SingleDoseStrategy}{Strategy}
-\ptag{RoundingPolicy}{Strategy}
-\ptag{ProtocolRepository}{Repository}
-\ptag{SqlProtocolRepository}{Adapter}
 \ptag{CalculationRouter}{Adapter}
 % stereotypes beside their lines, never on them
 \begin{scope}[every node/.style={font=\sffamily\footnotesize, inner sep=1.5pt}]

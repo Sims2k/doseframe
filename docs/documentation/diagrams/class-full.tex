@@ -82,13 +82,6 @@
 % the six lifecycle states (State pattern), one generalization tree
 \foreach \s/\y in {Draft/-3.6, InReview/-4.8, Approved/-6.0, Published/-7.2, Superseded/-8.4, Withdrawn/-9.6}
   \umlsimpleclass[x=21.5, y=\y, anchor=center, frozen]{\s};
-% the instance's storage, next to the hot-spot it fills
-\umlclass[x=-12.4, y=-3.9, anchor=center, inst]{SqlProtocolRepository}{}{
-  + versions\_of(protocol\_id : str) : list[ProtocolVersion] \\
-  + get\_version(version\_id : str) : ProtocolVersion \\
-  + save\_version(version : ProtocolVersion) \\
-  + \dots{} (medications, protocols, device profiles)}
-
 \umlassoc[mult1=1, mult2=0..*, pos1=0.15, pos2=0.8]{Medication}{Protocol}
 \umlcompo[mult1=1, mult2=0..*, pos1=0.15, pos2=0.8]{Protocol}{ProtocolVersion}
 \umlcompo[arg2=state, mult1=1, mult2=1, pos1=0.2, pos2=0.8]{ProtocolVersion}{LifecycleState}
@@ -103,7 +96,6 @@
   node[mult, pos=0.6, right] {0..*};
 \draw[tikzuml aggregation] (ProtocolVersion.east |- 0,-9.6) node[mult, above right] {0..*} -| (DeviceProfile.north)
   node[mult, pos=0.92, right] {0..1};
-\umlimpl{SqlProtocolRepository}{ProtocolRepository}
 \foreach \s in {Draft, InReview, Approved, Published, Superseded, Withdrawn} \draw[bus] (\s.west) -- (19.0,0 |- \s.west);
 \draw[bus] (19.0,0 |- Draft.west) -- (19.0,0 |- Withdrawn.west);
 \draw[inh] (19.0,0 |- LifecycleState.east) -- (LifecycleState.east);
@@ -188,9 +180,12 @@
   \quad setting : Quantity [0..1]) : CalculationResult}
 \umlclass[x=6.5, y=0.6, anchor=center, frozen]{AvailabilityGate}{}{
   + ensure\_usable(version\_id) : ProtocolVersion}
+\umlinterface[x=6.5,y=-2.65,anchor=center,frozen,name=RoundingRulePort]{\_RoundingRule}{}{}
+\rtag{RoundingRulePort}{1}{structural contract}
+\vtag{RoundingRulePort}{review}{new}
 \umlclass[x=6.5, y=-5.7, anchor=center, frozen]{RoundingPolicyRegistry}{}{
-  + register(key : str, policy : RoundingPolicy) \\
-  + get(key : str) : RoundingPolicy}
+  + register(key : str, policy : \_RoundingRule) \\
+  + get(key : str) : \_RoundingRule}
 \umlclass[x=6.5, y=-9.2, anchor=center, frozen]{CheckChain}{
   checks : list[Check]}{
   + append(check : Check) \\
@@ -208,30 +203,18 @@
   dimensions : Map[Dimension, int] \\
   scale : exact fraction}{
   + convert(value, target : Unit) : Decimal}
-\umlinterface[x=16.5, y=-5.7, anchor=center, hot]{RoundingPolicy}{
-  offers\_choice : bool}{
+\umlabstract[x=16.5, y=-5.7, anchor=center, hot]{RoundingPolicy}{
+  offers\_choice : bool = false}{
   + round(value : Quantity, \\
   \quad device : DeviceProfile [0..1]) : Quantity [0..1] \\
   + candidates(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : list[Quantity]}
-\umlclass[x=16.5, y=-9.8, anchor=center, plug]{NoAutoRounding}{
-  offers\_choice = false}{
-  + round(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : Quantity [0..1] \\
-  + candidates(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : list[Quantity]}
-\umlclass[x=16.5, y=-14.2, anchor=center, plug]{NearestStepRounding}{
-  floor\_one\_step : bool \\ offers\_choice = false}{
-  + round(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : Quantity [0..1] \\
-  + candidates(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : list[Quantity]}
-\umlclass[x=16.5, y=-19.4, anchor=center, plug]{ChooseStep}{
-  offers\_choice = true}{
-  + round(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : Quantity [0..1] \\
-  + candidates(value : Quantity, \\
-  \quad device : DeviceProfile [0..1]) : list[Quantity]}
+  \quad device : DeviceProfile [0..1]) : tuple[Quantity, ...]}
+\umlclass[x=16.5, y=-9.8, anchor=center, plug]{NoAutoRounding}{}{
+  + round(value : Quantity, device : DeviceProfile [0..1]) : Quantity [0..1]}
+\umlclass[x=16.5, y=-14.2, anchor=center, plug]{NearestStepRounding}{- \_floor : bool}{
+  + round(value : Quantity, device : DeviceProfile [0..1]) : Quantity [0..1]}
+\umlclass[x=16.5, y=-19.4, anchor=center, plug]{ChooseStep}{offers\_choice = true}{
+  + candidates(value : Quantity, device : DeviceProfile [0..1]) : tuple[Quantity, ...]}
 \umlclass[x=-1.8, y=-12.0, anchor=center, frozen]{CalculationResult}{
   exact\_rate : Derivation [0..1] \\
   setting : Quantity [0..1] \\
@@ -272,12 +255,26 @@
   preparation : DosePreparation [0..1] \\
   findings : list[Finding]}{
   + is\_usable() : bool}
-% the instance's entry and wiring
-\umlclass[x=-11.0, y=-5.7, anchor=center, inst, type=object, name=CalculationRouter]{calculator.router}{}{
-  + protocol\_matches(body : MatchIn) \\
-  + calculations(body : CalculationIn)}
-\umlclass[x=-11.0, y=0, anchor=center, inst]{DoseframeContainer}{}{
-  + build() : App}
+\umlclass[x=-10.4,y=0,anchor=center,frozen]{MatchProtocolsUseCase}{}{
+  + execute(medication\_id : str, weight : Quantity) \\
+  \quad : list[ProtocolMatch]}
+\umlclass[x=-9.1,y=-18.3,anchor=center,frozen]{CheckRunningPerfusorUseCase}{}{
+  + execute(request : ReverseCheckRequest) \\
+  \quad : ReverseCheckResult [or Unavailable]}
+\umlclass[x=-10,y=-24.0,anchor=center,frozen]{ReverseCheckResult}{
+  version : VersionRef \\
+  rate : Quantity \\
+  delivered\_dose : Derivation [0..1] \\
+  rate\_difference : Quantity [0..1]}{
+  + is\_usable() : bool}
+\umldep{CheckRunningPerfusorUseCase}{ReverseCheckResult}
+\rtag{ReverseCheckResult}{2}{result}
+\vtag{ReverseCheckResult}{V1}{new}
+\vtag{ReverseCheckResult}{V3}{changed}
+\rtag{MatchProtocolsUseCase}{2}{interactor}
+\rtag{CheckRunningPerfusorUseCase}{2}{interactor}
+\vtag{MatchProtocolsUseCase}{V1}{new}
+\vtag{CheckRunningPerfusorUseCase}{V1}{new}
 
 \umlclass[x=6.5,y=-32.4,anchor=center,frozen]{VersionRef}{
   version\_id : str \\ protocol\_id : str \\ number : int \\ protocol\_name : str}{}
@@ -295,31 +292,28 @@
 \draw[tikzuml dependency] (1.4,0 |- CalculateRateUseCase.south) |- (CheckChain.west);
 \umldep{CalculateRateUseCase}{CalculationResult}
 \umlaggreg[mult1=0..*, mult2=0..*, pos1=0.2, pos2=0.8]{CalculationResult}{Finding}
-\umlassoc[mult1=0..*, mult2=1..*, pos1=0.2, pos2=0.8]{RoundingPolicyRegistry}{RoundingPolicy}
+\umlassoc[mult1=0..*, mult2=1..*, pos1=0.2, pos2=0.8]{RoundingPolicyRegistry}{RoundingRulePort}
 \umlaggreg[mult1=0..*, mult2=2..*, pos1=0.2, pos2=0.8]{CheckChain}{Check}
 \umlimpl[geometry=|-]{UnitCheck}{Check}
 \umlimpl[geometry=|-]{LimitCheck}{Check}
 \umlassoc[mult1=0..*, mult2=1, pos1=0.2, pos2=0.8]{Quantity}{Unit}
-\foreach \c in {NoAutoRounding, NearestStepRounding, ChooseStep} \draw[bus, dashed] (\c.east) -- (20.8,0 |- \c.east);
-\draw[bus, dashed] (20.8,0 |- ChooseStep.east) -- (20.8,0 |- RoundingPolicy.east);
-\draw[bus, dashed, -{Triangle[open, length=2.6mm, width=2.4mm]}] (20.8,0 |- RoundingPolicy.east) -- (RoundingPolicy.east);
+\draw[bus] (NoAutoRounding.east) -- (21.5,0 |- NoAutoRounding.east);
+\draw[bus] (NearestStepRounding.east) -- (21.5,0 |- NearestStepRounding.east);
+\draw[bus, -{Triangle[open,length=2.6mm,width=2.4mm]}]
+  (21.5,0 |- NearestStepRounding.east) |- (RoundingPolicy.east);
+\draw[bus, -{Triangle[open,length=2.6mm,width=2.4mm]}]
+  (ChooseStep.east) -- (22.7,0 |- ChooseStep.east)
+  -- (22.7,0 |- NoAutoRounding.south east) -- (NoAutoRounding.south east);
 \umlcompo[mult1=1, mult2=0..2, pos1=0.2, pos2=0.8]{CalculationResult}{SettingStep}
 \umlcompo[mult1=1, mult2=0..2, pos1=0.2, pos2=0.8]{SingleDoseResult}{DoseOption}
 \umldep{CalculateSingleDoseUseCase}{evalsd}
 \umldep{CalculateSingleDoseUseCase}{SingleDoseResult}
-\umldep{CalculationRouter}{CalculateRateUseCase}
-% the use cases reach the formulas only through hot-spot #1 and the single-dose strategy
-\draw[tikzuml dependency] (-5.2,0 |- CalculateRateUseCase.south) |- (CalculationStrategy.east |- 0,-36.0);
-\draw[tikzuml dependency] (5.0,0 |- evalsd.south) |- (SingleDoseStrategy.east);
-% approval uses the same function as the bedside
-\draw[tikzuml dependency] (ReferenceCase.west) -- (-17.0-38,0 |- ReferenceCase.west) |- (8.2,-41.0) -- (8.2,0 |- evalsd.south);
-% composition root: builds the use case, injects the storage, registers one rounding class twice
-\draw[wire] (DoseframeContainer.east) -| (-5.0,0 |- CalculateRateUseCase.north);
-\draw[wire] (DoseframeContainer.north) -- (DoseframeContainer.north |- 0,7.0) -| (-18.4-38,0 |- SqlProtocolRepository.west) -- (SqlProtocolRepository.west);
-\draw[wire] ($(DoseframeContainer.north)+(0.6,0)$) -- ($(DoseframeContainer.north |- 0,5.6)+(0.6,0)$) -| (23.2,-16.9) -| (15.8,0 |- NearestStepRounding.south);
-\draw[wire] ($(DoseframeContainer.north)+(1.0,0)$) -- ($(DoseframeContainer.north |- 0,5.0)+(1.0,0)$) -| (22.6,-16.6) -| (17.2,0 |- NearestStepRounding.south);
-\draw[wire] ($(DoseframeContainer.north)+(1.4,0)$) -- ($(DoseframeContainer.north |- 0,4.4)+(1.4,0)$) -| (23.8,-22.4) -| (ChooseStep.south);
-
+% Cross-package dependencies are named at the two endpoints rather than
+% routed over every intermediate class.
+\node[anchor=west,align=left,text=mutedColor,font=\sffamily\footnotesize]
+ at (-10.7,-37.2) {Calculation links to section 01 through CalculationStrategy\\
+ and SingleDoseStrategy. ReferenceCase and the bedside use case\\
+ share evaluate\_single\_dose for divided doses.};
 \umlnote[x=3.4, y=-19.6, width=4.4cm]{UnitCheck}{Kernel prefix: UnitCheck then LimitCheck, both mandatory. Hot-spot \#4 only appends further checks. run() stops at the first BLOCK finding.}
 \umlnote[x=10.0, y=-19.6, width=4.4cm]{LimitCheck}{Structural rules are fixed BLOCK findings: withdrawal volume above final volume, weight outside scope, concentration not positive.}
 \umlnote[x=-1.8, y=-20.2, width=4.0cm]{CalculateSingleDoseUseCase}{Uses AvailabilityGate, RoundingPolicyRegistry and CheckChain as above. Refuses a version of the infusion workflow (wrong\_workflow).}
@@ -328,16 +322,8 @@
 \node[anchor=west]  at ($(CalculateRateUseCase.south)!0.5!(CalculationResult.north)+(0.15,0)$) {\guillemotleft creates\guillemotright};
 \node[anchor=west]  at ($(CalculateSingleDoseUseCase.south)!0.5!(SingleDoseResult.north)+(0.15,0)$) {\guillemotleft creates\guillemotright};
 \node[anchor=south] at ($(CalculateSingleDoseUseCase.east)!0.5!(evalsd.west)+(0,0.08)$) {\guillemotleft calls\guillemotright};
-\node[anchor=south] at ($(CalculationRouter.east)!0.5!(CalculateRateUseCase.west)+(0,0.08)$) {\guillemotleft calls\guillemotright};
-\node[anchor=south] at (-7.0,0.05) {\guillemotleft builds\guillemotright};
-\node[anchor=south west] at (-17.8-38,7.05) {\guillemotleft injects\guillemotright};
-\node[anchor=south west] at (-8.6,5.65) {\guillemotleft registers\guillemotright{} nearest\_pump\_step (floor\_one\_step = True)};
-\node[anchor=north west] at (-8.6,4.95) {\guillemotleft registers\guillemotright{} nearest\_step (floor\_one\_step = False)};
-\node[anchor=north west] at (-8.2,4.35) {\guillemotleft registers\guillemotright{} choose\_step};
-\node[anchor=west] at (8.35,-38.0) {\guillemotleft calls\guillemotright{} from ReferenceCase.evaluate()};
 \end{scope}
 \end{scope}
-\node[stereo, anchor=north west] at ($(CalculationStrategy.east |- 0,-36.0)+(0.2,-0.05)$) {\guillemotleft uses\guillemotright};
 
 % design patterns (refactoring.guru; Repository is architectural) and hot-spot numbers
 \ptag{ProtocolVersion}{Prototype}
@@ -345,7 +331,7 @@
 \ptag{ProtocolRepository}{Repository \textperiodcentered{} hot-spot \#5}
 \ptag{PreparationScheme}{hot-spot \#3}
 \ptag{InfusionScheme}{Factory Method}
-\ptag{SingleDoseScheme}{Factory Method}
+% SingleDoseScheme has a concrete creation method.
 \ptag{CalculationStrategy}{Strategy \textperiodcentered{} hot-spot \#1}
 \ptag{SingleDoseStrategy}{Strategy}
 \ptag{RoundingPolicy}{Strategy \textperiodcentered{} hot-spot \#2}
@@ -354,8 +340,6 @@
 \ptag{CalculateRateUseCase}{Facade}
 \ptag{CalculateSingleDoseUseCase}{Facade}
 \ptag{NoAutoRounding}{Null Object}
-\ptag{SqlProtocolRepository}{Adapter}
-\ptag{CalculationRouter}{Adapter}
 % Clean Architecture roles (ring and role)
 \rtag{Medication}{1}{entity}
 \rtag{Protocol}{1}{entity}
@@ -369,7 +353,6 @@
 \rtag{SingleDoseScheme}{1}{value object}
 \rtag{Limit}{1}{value object}
 \rtag{DeviceProfile}{1}{value object}
-\rtag{SqlProtocolRepository}{3}{gateway}
 \rtag{StandardConcentrationScheme}{1}{value object}
 \rtag{IndividualPreparationScheme}{1}{value object}
 \rtag{TwoStepPreparationScheme}{1}{value object}
@@ -400,7 +383,13 @@
 \rtag{SettingStep}{1}{value object}
 \rtag{DoseOption}{1}{value object}
 % what changed since the initial plan of Assignment 1
+\foreach \entry in {AvailabilityGate,CalculateRateUseCase,CalculationResult,CalculationStrategy,Check,CheckChain,DeviceProfile,Finding,IndividualPreparationScheme,IndividualPreparationStrategy,LifecycleState,Limit,LimitCheck,Medication,NoAutoRounding,PreparationScheme,Protocol,ProtocolRepository,ProtocolVersion,Quantity,ReferenceCase,RoundingPolicy,RoundingPolicyRegistry,StandardConcentrationScheme,StandardConcentrationStrategy,Unit,UnitCheck,VersionRef,WeightScope}{\vtag{\entry}{V1}{new}}
 \vtag{TwoStepPreparationStrategy}{V1}{new}
+\vtag{TwoStepPreparationScheme}{V1}{new}
+\foreach \state in {Draft,InReview,Approved,Published,Superseded,Withdrawn}{
+  \rtag{\state}{1}{entity state}
+  \vtag{\state}{V1}{new}
+}
 \vtag{InfusionScheme}{V2}{new}
 \vtag{SingleDoseScheme}{V2}{new}
 \vtag{SingleDoseStrategy}{V2}{new}
@@ -413,19 +402,17 @@
 \vtag{ChooseStep}{V3}{new}
 \vtag{SettingStep}{V3}{new}
 \vtag{DoseOption}{V3}{new}
-\vtag{RoundingPolicy}{V3}{changed}
+\vtag{RoundingPolicy}{V3 + review}{changed}
 \vtag{NoAutoRounding}{V3}{changed}
 \vtag{NearestStepRounding}{V3}{changed}
 \vtag{CalculationResult}{V3}{changed}
 \vtag{SingleDoseResult}{V3}{changed}
 \vtag{evalsd}{V3}{changed}
 \vtag{ReferenceCase}{V3}{changed}
-\rtag{CalculationRouter}{3}{controller}
-\rtag{DoseframeContainer}{4}{main}
 
 % ======================= title and legend =======================
 \node[anchor=south west, font=\sffamily\LARGE\bfseries, text=inkColor] at (-18.4,9.4) {Doseframe: complete class diagram};
-\node[anchor=north west, font=\sffamily\normalsize, text=mutedColor] at (-18.4,9.3) {UML 2.5.1. Every class of the framework, its default plug-ins, and the Doseframe instance, with all attributes and operations (version 3; tags mark what changed since the initial plan).};
+\node[anchor=north west, font=\sffamily\normalsize, text=mutedColor] at (-18.4,9.3) {UML 2.5.1. Full domain and application model with default plug-ins and the hospital instance. Members shown cover the modeled relationships.};
 \begin{scope}[every node/.style={font=\sffamily\normalsize}, box/.style={minimum width=1.1cm, minimum height=0.5cm}]
 \node[anchor=west, font=\sffamily\normalsize\bfseries] (l0) at (-18.4,-46) {Legend};
 \node[frozen, box, right=0.6cm of l0] (b1) {};  \node[right=0.15cm of b1] (l1) {frozen spot};
@@ -439,9 +426,16 @@
 \node[right=0.8cm of l7, font=\sffamily\tiny\bfseries, text=white, fill=vthreeColor, rounded corners=1pt, inner sep=1.6pt] (t3) {new in V3};
 \node[right=0.15cm of t3] (l8) {added since the initial plan (grey: V1 or V2)};
 \node[right=0.8cm of l8, font=\sffamily\tiny\bfseries, text=vthreeColor, fill=white, draw=vthreeColor, rounded corners=1pt, inner sep=1.3pt] (t4) {changed in V3};
-\node[right=0.15cm of t4] {members changed};
+\node[right=0.15cm of t4] {members changed; review = December hand-in revision};
 \end{scope}
-\begin{scope}[xshift=23cm,yshift=-52cm]
+\node[anchor=west,font=\sffamily\bfseries\Large,text=actColor] at (-16,5.3) {01 / Framework: governance and preparation};
+\node[anchor=west,font=\sffamily\bfseries\Large,text=actColor] at (29,5.3) {02 / Framework: calculation and checks};
+\draw[draw=actColor!40] (-16,4.8) -- (23.5,4.8);
+\draw[draw=actColor!40] (29,4.8) -- (62,4.8);
+\begin{scope}[xshift=-11cm,yshift=-54cm]
+\input{diagrams/class-hospital}
+\end{scope}
+\begin{scope}[xshift=-10cm,yshift=-83cm]
 \input{diagrams/class-web}
 \end{scope}
 \end{tikzpicture}

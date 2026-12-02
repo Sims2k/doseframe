@@ -21,6 +21,11 @@ What it ships:
 - **Standard protocol names:** `ProtocolTitle` builds a name from the content, in the order drug
   and strength, carrier or syringe, weight range.
 
+Extend the abstract `RoundingPolicy` to add a rounding plug-in. Implement `round()`; the base
+policy gives you `offers_choice = False` and a `candidates()` method that returns zero or one
+suggestions. Override the latter only if your policy offers explicit choices. Existing plug-ins
+that supply only `round()` can still be registered.
+
 ## Installation
 
 Doseframe requires Python 3.13 or newer and has no runtime dependencies.

@@ -89,7 +89,7 @@
 \umlsimpleclass[x=31, y=-7, anchor=center, frozen]{RoundingPolicyRegistry}
 \umlsimpleclass[x=39, y=-7, anchor=center, frozen]{CheckChain}
 \umlsimpleclass[x=44, y=-7, anchor=center, frozen]{Quantity}
-\umlsimpleclass[x=31, y=-10.8, anchor=center, type=interface, hot]{RoundingPolicy}
+\umlsimpleclass[x=31, y=-10.8, anchor=center, type=abstract, hot]{RoundingPolicy}
 \umlsimpleclass[x=39, y=-10.8, anchor=center, type=interface, hot]{Check}
 \umlsimpleclass[x=44, y=-10.8, anchor=center, frozen]{Unit}
 \umlsimpleclass[x=25.4, y=-14.2, anchor=center, plug]{NoAutoRounding}
@@ -116,12 +116,12 @@
 \draw[tikzuml dependency] (32.2,0 |- CalculateRateUseCase.south) |- (39,-5.25) -- (CheckChain.north);
 \umldep{CalculateRateUseCase}{CalculationResult}
 \umlaggreg[mult1=0..*, mult2=0..*, pos1=0.2, pos2=0.8]{CalculationResult}{Finding}
-\umlassoc[mult1=0..*, mult2=1..*, pos1=0.2, pos2=0.8]{RoundingPolicyRegistry}{RoundingPolicy}
+\umldep{RoundingPolicyRegistry}{RoundingPolicy}
 \umlaggreg[mult1=0..*, mult2=2..*, pos1=0.2, pos2=0.8]{CheckChain}{Check}
 \umlassoc[mult1=0..*, mult2=1, pos1=0.2, pos2=0.8]{Quantity}{Unit}
-\draw[bus, dashed] (NoAutoRounding.north) -- (NoAutoRounding.north |- 0,-12.6) -- (NearestStepRounding.north |- 0,-12.6) -- (NearestStepRounding.north);
-\draw[bus, dashed] (ChooseStep.north) -- (ChooseStep.north |- 0,-12.6);
-\draw[bus, dashed, -{Triangle[open, length=2.6mm, width=2.4mm]}] (RoundingPolicy.south |- 0,-12.6) -- (RoundingPolicy.south);
+\draw[bus] (NoAutoRounding.north) -- (NoAutoRounding.north |- 0,-12.6) -- (NearestStepRounding.north |- 0,-12.6) -- (NearestStepRounding.north);
+\umlinherit{ChooseStep}{NoAutoRounding}
+\draw[bus, -{Triangle[open, length=2.6mm, width=2.4mm]}] (RoundingPolicy.south |- 0,-12.6) -- (RoundingPolicy.south);
 \draw[bus, dashed] (UnitCheck.north) -- (UnitCheck.north |- 0,-12.6) -- (LimitCheck.north |- 0,-12.6) -- (LimitCheck.north);
 \draw[bus, dashed, -{Triangle[open, length=2.6mm, width=2.4mm]}] (Check.south |- 0,-12.6) -- (Check.south);
 \umldep{CalculateSingleDoseUseCase}{evalsd}
@@ -164,7 +164,7 @@
 \vtag{ChooseStep}{V3}{new}
 \vtag{DoseOption}{V3}{new}
 \vtag{SettingStep}{V3}{new}
-\vtag{RoundingPolicy}{V3}{changed}
+\vtag{RoundingPolicy}{V3 + review}{changed}
 \vtag{CalculationResult}{V3}{changed}
 \vtag{SingleDoseResult}{V3}{changed}
 \vtag{ReferenceCase}{V3}{changed}

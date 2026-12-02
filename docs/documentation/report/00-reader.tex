@@ -1,6 +1,8 @@
 \chapter{For the reader}\label{report:mainstart}
 
-Doseframe helps explain how a prescribed dose becomes a syringe preparation and a pump setting. Its Python framework checks units and uses approved protocol versions, while the hospital demo supplies local rules and screens. The project grew from physician interviews, written clinical reviews and a test round that reached two nurses.
+In the bedside calculator, the user selects a medication and an available protocol, enters the patient's weight and prescribed dose with its unit, and chooses the stock product. For an infusion, Doseframe returns the preparation steps and calculated pump rate. Where the protocol permits, it shows settable options or an approved rounding suggestion. The user can compare a pump reading with the intended setting. For a divided daily dose, it shows the per-administration amount and drawable volume. If a mandatory check blocks the calculation, it explains the reason and withholds an actionable result.
+
+The reusable Python framework supplies the calculations, checks, and protocol lifecycle. The hospital instance supplies local protocol data, devices, accounts, storage, and screens. The project grew from physician interviews, written clinical reviews and a test round that reached two nurses.
 
 \begin{figure}[H]
 \centering
@@ -24,6 +26,6 @@ Assignment deliverable & Where to look & Page \\
 
 \noindent\textbf{Demo.} \href{https://doseframe.vercel.app}{doseframe.vercel.app} (public). The ward code is in the hand-in comment. Use the access sheet for office accounts.
 
-\noindent\textbf{Code.} \href{https://github.com/Sims2k/doseframe}{Doseframe on GitHub}. The release source ZIP is \href{https://github.com/Sims2k/doseframe/archive/refs/tags/v0.2.0.zip}{\texttt{doseframe-0.2.0.zip}}. The standalone Python library is \href{https://pypi.org/project/doseframe/0.2.0/}{\texttt{doseframe} 0.2.0 on PyPI}.
+\noindent\textbf{Code.} \href{https://github.com/Sims2k/doseframe}{Doseframe on GitHub}. The attached \texttt{doseframe-part-2-source.zip} matches this report and its class diagram. The presentation used the public release. The standalone Python library is \href{https://pypi.org/project/doseframe/0.2.0/}{\texttt{doseframe} 0.2.0 on PyPI}.
 
 \noindent\textbf{Separate items.} The complete class model is in \texttt{doseframe-class-diagram.pdf}. The slides and the individual reflection are separate hand-ins.

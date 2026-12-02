@@ -73,6 +73,18 @@ def test_a_hospital_can_plug_in_its_own_rule() -> None:
     assert policy.round(q("0.096", "ml/h"), None) == q("0.5", "ml/h")
 
 
+def test_subclass_inherits_candidate_and_choice_defaults() -> None:
+    class CustomRule(RoundingPolicy):
+        def round(self, value: Quantity, device: DeviceProfile | None) -> Quantity | None:
+            return value if device is not None else None
+
+    rule = CustomRule()
+    value = q("0.09", "ml/h")
+    assert rule.offers_choice is False
+    assert rule.candidates(value, PUMP) == (value,)
+    assert rule.candidates(value, None) == ()
+
+
 def test_registry() -> None:
     registry = RoundingPolicyRegistry()
     assert registry.keys() == {"none"}

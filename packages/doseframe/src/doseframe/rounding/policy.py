@@ -2,44 +2,55 @@
 
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
 from decimal import ROUND_HALF_EVEN, Decimal
-from typing import Protocol, runtime_checkable
+from typing import Protocol
 
 from doseframe.calculation import neighbouring_steps
 from doseframe.protocols.device import DeviceProfile
 from doseframe.units import CONTEXT, DoseframeError, Quantity
 
 
-@runtime_checkable
-class RoundingPolicy(Protocol):
-    """Turns an exact value into one that is actually given, or suggests nothing (None).
-
-    `value` is any quantity: a pump rate, or a single dose for a rule that rounds to vials.
-    """
+class _RoundingRule(Protocol):
+    """Registration still accepts existing implementations with a round method."""
 
     def round(self, value: Quantity, device: DeviceProfile | None) -> Quantity | None: ...
 
 
-class NoAutoRounding:
-    """The framework default: never suggests a setting. No one approved a rounding decision."""
+class RoundingPolicy(ABC):
+    """Extend this policy to round a quantity or return no suggestion."""
 
-    offers_choice = False
+    offers_choice: bool = False
+
+    @abstractmethod
+    def round(self, value: Quantity, device: DeviceProfile | None) -> Quantity | None:
+        """Return the suggested quantity, if any."""
+
+    def candidates(self, value: Quantity, device: DeviceProfile | None) -> tuple[Quantity, ...]:
+        rounded = self.round(value, device)
+        return () if rounded is None else (rounded,)
+
+    @classmethod
+    def __subclasshook__(cls, subclass: type, /) -> bool:
+        # Keep runtime recognition of round-only plug-ins from version 0.2.0.
+        if cls is RoundingPolicy and callable(getattr(subclass, "round", None)):
+            return True
+        return super().__subclasshook__(subclass)
+
+
+class NoAutoRounding(RoundingPolicy):
+    """The framework default: never suggests a setting. No one approved a rounding decision."""
 
     def round(self, value: Quantity, device: DeviceProfile | None) -> Quantity | None:
         return None
 
-    def candidates(self, value: Quantity, device: DeviceProfile | None) -> tuple[Quantity, ...]:
-        return ()
 
-
-class NearestStepRounding:
+class NearestStepRounding(RoundingPolicy):
     """The nearest multiple of the device's step: a pump's setting step or a syringe's scale.
 
     `floor_one_step` keeps a running infusion from rounding to zero. Single doses switch it off,
     so a dose too small to draw rounds to 0 ml and is blocked instead of multiplied (V2-18).
     """
-
-    offers_choice = False
 
     def __init__(self, floor_one_step: bool = True) -> None:
         self._floor = floor_one_step
@@ -53,10 +64,6 @@ class NearestStepRounding:
         if self._floor:
             steps = max(steps, Decimal(1))
         return Quantity(CONTEXT.multiply(steps, step.value), step.unit).to(value.unit)
-
-    def candidates(self, value: Quantity, device: DeviceProfile | None) -> tuple[Quantity, ...]:
-        rounded = self.round(value, device)
-        return () if rounded is None else (rounded,)
 
 
 class ChooseStep(NoAutoRounding):
@@ -80,16 +87,16 @@ class RoundingPolicyRegistry:
     NONE = "none"
 
     def __init__(self) -> None:
-        self._policies: dict[str, RoundingPolicy] = {self.NONE: NoAutoRounding()}
+        self._policies: dict[str, _RoundingRule] = {self.NONE: NoAutoRounding()}
 
-    def register(self, key: str, policy: RoundingPolicy) -> None:
+    def register(self, key: str, policy: _RoundingRule) -> None:
         if not key.strip():
             raise ValueError("a rounding policy key must not be empty")
         if key in self._policies:
             raise ValueError(f"rounding policy {key!r} is already registered")
         self._policies[key] = policy
 
-    def get(self, key: str) -> RoundingPolicy:
+    def get(self, key: str) -> _RoundingRule:
         try:
             return self._policies[key]
         except KeyError:
