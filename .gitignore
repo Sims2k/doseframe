@@ -43,3 +43,6 @@ docs/documentation/uml-*.boxes
 
 # Private material (course, hospital sources, reviews, monograph) lives in a separate private checkout
 private/
+
+# Agent session transcripts (may hold secrets)
+*this-session-is-being-continued*.txt
