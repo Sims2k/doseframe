@@ -1,114 +1,126 @@
+\setphase{act}
 \chapter{Act: the prototype}\label{chap:prototype}
 
-The prototype has three bedside jobs. Staff can prepare a perfusor, check a running syringe or work out one administration of a divided daily dose. The office provides a separate workflow for changing protocols. The following pages compare the designs and running versions using fictitious data.
+The prototype has three bedside jobs and one office job: prepare a perfusor, check a running syringe, work out
+one administration of a divided daily dose, and change a protocol under review. For each job this chapter shows
+how the screen evolved, from top to bottom: the Part~1 wireframe, the V2 screen that went to the testers in
+October, and the V3 screen after their answers. Numbered markers on the V3 screen point to what changed; the
+list under each stack says what and why.
 
-The demo is at \href{https://doseframe.vercel.app}{doseframe.vercel.app} (public). The ward code is in the hand-in comment. For the office, use the accounts on the access sheet. The screenshots came from fresh local databases loaded with the demo protocols. V2 is the October test revision \texttt{f21191b}. V3 is the \texttt{v0.2.0} release revision.
+\textbf{Try it.} The demo is at \href{https://doseframe.vercel.app}{doseframe.vercel.app} (public); the ward
+code is in the hand-in comment and the office accounts are on the access sheet. All screenshots come from fresh
+local databases loaded with the fictitious demo protocols, never from the hosted version: V2 is revision
+\texttt{f21191b}, V3 the \texttt{v0.2.0} release.
 
-\newcommand{\reportshot}[3][]{%
-  \includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio,#1]{report/screenshots/#2/#3.png}%
-}
-\newcommand{\reportoffice}[2]{%
-  \adjustbox{max width=\linewidth,max height=.22\textheight}{%
-    \clipbox{0pt {\dimexpr\height-330bp\relax} 0pt 51bp}{%
-      \includegraphics[width=540bp]{report/screenshots/#1/#2.png}}}%
-}
-\newcommand{\reportwire}[1]{\resizebox{\linewidth}{!}{\input{#1}}}
-\newcommand{\prototypecomparison}[7]{%
-  \section{#1}
-  \begin{figure}[H]
-  \centering
-  \begin{minipage}[t]{.315\linewidth}\centering
-    \textbf{#2}\par\smallskip
-    #3
-  \end{minipage}\hfill
-  \begin{minipage}[t]{.315\linewidth}\centering
-    \textbf{V2}\par\smallskip
-    #4
-  \end{minipage}\hfill
-  \begin{minipage}[t]{.315\linewidth}\centering
-    \textbf{V3}\par\smallskip
-    #5
-  \end{minipage}
-  \caption{#6}\label{#7}
-  \end{figure}%
-}
+\section{Prepare a perfusor}\label{sec:proto-prepare}
 
-\begin{landscape}
-\pagestyle{empty}
-\prototypecomparison{Prepare a perfusor}{Part 1 wireframe}
-  {\reportwire{report/wireframes/prepare}}
-  {\reportshot{v2}{06-pump-steps}}{\reportshot[trim={0 663bp 0 540bp},clip]{v3}{06-pump-steps}}
-  {V2 let the user type an intended setting, and V3 offers the neighbouring pump steps after the November forms showed different rounding practices (Section~\ref{chap:iter3}).}
-  {fig:prototype-prepare}
+The user picks a medication, enters the weight, confirms one of the published protocols for that weight and
+enters the prescribed dose. The result shows the preparation, the exact pump rate and, for an intended pump
+setting, the dose that setting really delivers. If a check blocks, the screen shows the reason and no rate.
 
-The user first supplies the medication and weight, then confirms a published protocol. The result shows exact calculation, preparation and the effect of the intended setting. If the input blocks the result, the screen gives the reason and shows no rate.
+\stackitem{Part 1: wireframe}{\resizebox{.52\linewidth}{!}{\input{report/wireframes/prepare}}}
+\stackitem{V2: the user types an intended setting}{\markedshot{.48\linewidth}{report/screenshots/v2/06-pump-steps}{0 0 0 0}{}}
+\stackitem*{V3: the neighbouring pump steps are offered}{\markedshot{.48\linewidth}{report/screenshots/v3/06-pump-steps}{0 238bp 0 545bp}{0.97/0.81/1,0.97/0.66/2,0.97/0.08/3}}
+\begin{figure}[H]\caption{Prepare a perfusor: Part 1 wireframe, V2 and V3.}\label{fig:prototype-prepare}\end{figure}
+\vspace{-1.5em}
+\begin{markerlist}
+\mitem{1}{The two settable pump steps next to the exact rate, each with its delivered dose and deviation; nothing is preselected (\gqref{GQ3.1}).}
+\mitem{2}{The heading says ``Calculated rate'' instead of ``Set the pump'': the screen no longer tells the nurse what to set (\gqref{GQ3.2}).}
+\mitem{3}{The dose delivered at the chosen setting and its deviation, the routine the MetaVision physician described (\gqref{GQ3.1}).}
+\end{markerlist}
 
-\clearpage
-\prototypecomparison{Reverse check and independent comparison}{Part 1 wireframe}
-  {\reportwire{report/wireframes/check}}
-  {\reportshot{v2}{07-reverse-check}}{\reportshot{v3}{07-reverse-check}}
-  {V3 shows one unit conversion per line so a nurse can reproduce the delivered-dose calculation (Section~\ref{chap:iter3}).}
-  {fig:prototype-check}
+\section{Check a running syringe and the second-person check}\label{sec:proto-check}
 
-In the running-syringe flow, the user can supply the drug amount and final volume from the label. V3 requires those values when approved concentrations differ. The separate second-person view compares the observed rate with the intended setting and shows the exact calculated rate alongside it.
+In the running-syringe check the user enters what the label says and the rate read off the pump; the screen
+works back to the dose the syringe delivers. The cross-check view puts the calculated rate, the intended
+setting and the independently read rate side by side.
 
-\clearpage
-\prototypecomparison{Divided daily dose}{V2 design wireframe}
-  {\reportwire{diagrams/wf-single-dose}}
-  {\reportshot{v2}{09-single-dose}}{\reportshot{v3}{09-single-dose}}
-  {V2 rounded the result to a syringe mark, and V3 offers drawable amounts without selecting one after testers questioned the preset (Sections~\ref{chap:iter2} and~\ref{chap:iter3}).}
-  {fig:prototype-dose}
+\stackitem{Part 1: wireframe}{\resizebox{.52\linewidth}{!}{\input{report/wireframes/check}}}
+\stackitem{V2: the check keeps the label fixed}{\markedshot{.48\linewidth}{report/screenshots/v2/07-reverse-check}{0 0 0 0}{}}
+\stackitem*{V3: one unit change per line}{\markedshot{.48\linewidth}{report/screenshots/v3/07-reverse-check}{0 0 0 0}{0.97/0.215/1,0.97/0.14/2,0.97/0.57/3}}
+\begin{figure}[H]\caption{Check a running syringe: Part 1 wireframe, V2 and V3.}\label{fig:prototype-check}\end{figure}
+\vspace{-1.5em}
+\begin{markerlist}
+\mitem{1}{The conversion changes the time unit first \dots}
+\mitem{2}{\dots\ and then the drug-amount unit, one unit per line, as the nurses asked (\gqref{GQ3.4}).}
+\mitem{3}{The label's drug amount can be entered in any compatible unit; the third senior physician could only enter mg (\gqref{GQ3.4}, FR-21).}
+\end{markerlist}
 
-The divided-dose workflow was introduced in Iteration~2. The first design for it therefore comes from V2.
+\section{Divided daily dose}\label{sec:proto-dose}
 
-\clearpage
-\prototypecomparison{Change, review and approve a protocol}{Part 1 wireframe}
-  {\reportwire{report/wireframes/draft}\par\smallskip\reportwire{report/wireframes/approve}}
-  {\reportoffice{v2}{13-office-review}}{\reportoffice{v3}{13-office-review}}
-  {The office retains the separate reviewer and the reference-case check while V3 replaces free-form names with generated titles (Sections~\ref{chap:iter1} and~\ref{chap:iter3}).}
-  {fig:prototype-office}
+The divided-dose job arrived in Iteration~2 (\gqref{GQ2.3}), so its first design is the V2 design wireframe,
+not a Part~1 sketch.
 
-An editor starts a draft from a published version and submits it. An approver reviews the changes and reference cases. Once published, the new version appears at the bedside.
+\stackitem{V2 design: wireframe}{\resizebox{.52\linewidth}{!}{\input{diagrams/wf-single-dose}}}
+\stackitem{V2: the amount rounded to a syringe mark}{\markedshot{.48\linewidth}{report/screenshots/v2/09-single-dose}{0 0 0 0}{}}
+\stackitem*{V3: drawable amounts, choose one}{\markedshot{.48\linewidth}{report/screenshots/v3/09-single-dose}{0 0 0 80bp}{0.97/0.44/1,0.97/0.37/2,0.97/0.88/3}}
+\begin{figure}[H]\caption{Divided daily dose: V2 design, V2 and V3.}\label{fig:prototype-dose}\end{figure}
+\vspace{-1.5em}
+\begin{markerlist}
+\mitem{1}{``Drawable amounts: choose one'': the amounts below and above the exact one; nothing is preselected (\gqref{GQ3.2}).}
+\mitem{2}{Each option shows the daily dose it really delivers and its deviation; a blocked option shows its reason.}
+\mitem{3}{``Choose another protocol (keeps the dose where it fits)'': switching to a second concentration keeps the entered dose (\gqref{GQ3.3}).}
+\end{markerlist}
 
-\clearpage
-\section{From draft to publication}
+\section{Change, review and approve a protocol}\label{sec:proto-office}
+
+An editor starts a draft from the published version and submits it. A different person with the approver role
+reviews the changes and the reference cases and approves with a start date; on that date the new version reaches
+the bedside.
+
+\stackitem{Part 1: wireframes (draft, approve)}{\resizebox{.46\linewidth}{!}{\input{report/wireframes/draft}}\hfill\resizebox{.46\linewidth}{!}{\input{report/wireframes/approve}}}
+\stackitem{V2: the review page}{\markedshot{.62\linewidth}{report/screenshots/v2/13-office-review}{0 2524bp 0 0}{}}
+\stackitem*{V3: the review page with the generated name}{\markedshot{.62\linewidth}{report/screenshots/v3/13-office-review}{0 2580bp 0 0}{0.97/0.84/1}}
+\begin{figure}[H]\caption{The protocol office: Part 1 wireframes, V2 and V3.}\label{fig:prototype-office}\end{figure}
+\vspace{-1.5em}
+\begin{markerlist}
+\mitem{1}{The protocol name is generated from drug, strength, carrier and weight band, so similar protocols can be told apart (FR-26). The lifecycle line and the separate reviewer stay as in V2 (\gqref{GQ1.4}).}
+\end{markerlist}
+
+\section{Identify a protocol and its version}\label{sec:proto-name}
+
+\stackitem{V2: a free-form protocol name}{\markedshot{.62\linewidth}{report/screenshots/v2/15-protocol-name-badge}{0 0 0 0}{}}
+\stackitem*{V3: generated name and version badge}{\markedshot{.62\linewidth}{report/screenshots/v3/15-protocol-name-badge}{0 0 0 0}{0.28/0.78/1,0.47/0.78/2}}
+\begin{figure}[H]\caption{Protocol identity: V2 and V3.}\label{fig:prototype-name}\end{figure}
+\vspace{-1.5em}
+\begin{markerlist}
+\mitem{1}{The generated name: drug and strength, carrier, weight band and an optional addition.}
+\mitem{2}{A small version badge, never next to the result numbers (FR-16).}
+\end{markerlist}
+
+\section{The syringe label and a blocked result}\label{sec:proto-label}
+
 \begin{figure}[H]
 \centering
-\begin{minipage}[t]{.32\linewidth}
-  \centering\textbf{State}\par\medskip
-  \parbox[c][.22\textheight][c]{\linewidth}{Draft saved}\par\medskip
-  \parbox[c][.22\textheight][c]{\linewidth}{Published after review}
+\begin{minipage}[t]{.44\linewidth}\centering
+\markedshot{\linewidth}{report/screenshots/v3/08-syringe-label}{0 0 0 0}{}\par\smallskip
+{\small V3: the printable syringe label (\gqref{GQ3.7})}
 \end{minipage}\hfill
-\begin{minipage}[t]{.32\linewidth}
-  \centering\textbf{V2}\par\medskip
-  \reportoffice{v2}{12-office-draft}\par\medskip
-  \reportoffice{v2}{14-office-approved}
-\end{minipage}\hfill
-\begin{minipage}[t]{.32\linewidth}
-  \centering\textbf{V3}\par\medskip
-  \reportoffice{v3}{12-office-draft}\par\medskip
-  \reportoffice{v3}{14-office-approved}
+\begin{minipage}[t]{.5\linewidth}\centering
+\markedshot{\linewidth}{report/screenshots/v3/10-blocked}{0 300bp 0 0}{}\par\smallskip
+{\small A blocked dose: the reason and no rate (QR-4)}
 \end{minipage}
-\caption{Both versions keep a change in draft until a separate approver reviews it.}
+\caption{V3 additions: the label the nurses asked for, and a blocked result.}
+\label{fig:prototype-label}
 \end{figure}
 
-\clearpage
-\prototypecomparison{Identify a protocol and its version}{Part 1 wireframe}
-  {\reportwire{report/wireframes/prepare}}
-  {\reportshot{v2}{15-protocol-name-badge}}{\reportshot{v3}{15-protocol-name-badge}}
-  {V3 groups the drug, strength, carrier or syringe, and weight band in a generated name and places the version beside it (Section~\ref{chap:iter3}).}
-  {fig:prototype-name}
-\end{landscape}
+The label is sized for label rolls and printed through the browser's print dialogue. It shows drug amount,
+final volume, concentration, the confirmed setting or chosen amount, the time, the initials and a check field.
+A direct link to the ward's label printer is future work (Chapter~\ref{chap:future}).
 
-\section{Language preview}
+\section{Language preview}\label{sec:proto-lang}
 
-The bedside interface offers English, German and Brazilian Portuguese. Brazilian Portuguese is marked as a preview until a reviewer checks the clinical terminology. The approved protocol content remains as supplied by the clinic.
+The interface offers English, German and Brazilian Portuguese. Portuguese is marked as a preview until a
+reviewer has checked the clinical terms. Protocol content and units are never translated.
 
 \begin{figure}[H]
 \centering
-\begin{minipage}{.9\linewidth}
-\centering
-\reportshot{v3}{ptbr-language-menu}
-\end{minipage}
+\markedshot{.48\linewidth}{report/screenshots/v3/ptbr-language-menu}{0 0 0 0}{}
 \caption{Brazilian Portuguese selected in the V3 language menu.}
 \end{figure}
+
+\begin{learned}
+The screenshots taught me something the forms did not say directly: V2's heading ``Set the pump'' told the
+nurse what to do, even though no protocol actually rounded. After \gqref{GQ3.2} I read every label on the
+screens again as an instruction someone might follow. Small words carry clinical weight.
+\end{learned}

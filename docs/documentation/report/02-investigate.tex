@@ -1,83 +1,490 @@
+\setphase{investigate}
 \chapter{Investigate}\label{chap:investigate}
 
-\section{Method and stakeholders}
+\begin{callout}[title={Investigate in this project}, colbacktitle=investigateColor!12, colframe=investigateColor!55]
+\small In Investigate I asked the people closest to the problem what I could not know myself. The CBL-SE
+canvas gives Investigate five fields: \emph{problems and opportunities}, the \emph{main benchmark},
+\emph{critical success factors}, \emph{stakeholders} and a \emph{synthesis}. Section~\ref{sec:inv-fields}
+explains each field. Then come the method (Section~\ref{sec:method}) and the rounds of questions: Part~1 and
+three iterations, each with its guiding-question cards. Every card follows one standard (below), names its
+canvas field and says what the answer changed.
+\end{callout}
 
-Each pass through Investigate and Act starts with a question that can change a design choice. We identify who knows the answer, describe the situation and ask about one unknown. We record the answer, the requirement and the test or implementation it led to. An answer can confirm a practice, support an interpretation or leave a question open. The earlier questions were reconstructed from the project record. Appendix~\ref{chap:trail} gives the full questions and their evidence.
+\section{The Investigate fields}\label{sec:inv-fields}
 
-The key roles were the prescribing physician, the nurse who prepares and checks the syringe, and the physicians who maintain protocols. The initiating senior physician helped frame the problem. A physician who configured MetaVision explained what the installed system already covered. Two more senior physicians reviewed the proposed workflows. Two neonatal nurses took part in the November round and returned a joint form.
+\subsection*{Problems and opportunities}
+The clinical problem is unit errors in manual conversion, not wrong weights (\gqref{GQ1.2}). Pump rounding
+adds to it: at 0.05\,ml/h, the next step of 0.06\,ml/h is a 20\,\% change in dose. Very low rates are also
+affected by the dead space of the tubing and the start-up delay of the pump, and the senior physician doubts
+that 0.01\,ml/h is reliable for babies under one kilogram (\gqref{GQ2.5}).
+
+The system problem is speed. Adapting MetaVision to the unit took about two years, and the clinic cannot
+change its configuration itself (\gqref{GQ1.3}). An individual syringe takes about half an hour to work out
+by hand, from scratch for each patient (\gqref{GQ1.1}).
+
+The data problem surprised me most. When I compared the unit's own tables (\gqref{GQ1.5}), I found that:
+\begin{itemize}
+\item one drug had three different dose figures in three documents;
+\item one table row mixed micrograms per kilogram per minute with micrograms per kilogram per hour;
+\item one drug was prepared diluted or undiluted purely by weight band;
+\item one drug's concentration jumped tenfold between weight bands;
+\item one weight table said ``7\,kg'' in its header while its values were scaled for 7.5\,kg;
+\item one drug had two contradicting preparation recipes;
+\item more than eleven separate weight tables shared no formulas, so every protocol change meant editing many tables by hand.
+\end{itemize}
+
+The opportunity followed from that: keep protocols as versioned, locally maintained data, separate from the
+calculation code, so that a formula change can never silently change a protocol and the other way round.
+In V3 the nurses added one more opportunity: a quick check of a running infusion at the bedside
+(\gqref{GQ3.4}, \gqref{GQ3.5}).
+
+\subsection*{Main benchmark}
+The benchmark is MetaVision together with the unit's own tables. I also reviewed open-source dose calculators
+(PediCalc is the closest feature match) and a German online perfusor calculator. None of them offers protocol
+approval or a reverse check of a running syringe, and none keeps a unit on every value. Smart-pump drug
+libraries put dose limits near the device, but they do not explain the calculation to the person preparing it.
+
+\subsection*{Critical success factors}
+\begin{itemize}
+\item One worked example checked from prescription to pump rate with a clinician.
+\item A second person can reproduce the result from the steps on the screen (\gqref{GQ3.4}).
+\item A nurse and a physician complete a realistic task without help (Chapter~\ref{chap:evaluation}).
+\item A physician can change a protocol without a developer (\gqref{GQ3.9}, still open).
+\end{itemize}
+
+\subsection*{Stakeholders}
+The prescribing physicians and the physicians who maintain protocols; the nurses who prepare syringes and
+check running ones; the physician who configured MetaVision, who knows the target logic from the inside;
+pharmacy, which takes part in protocol review; hospital IT, which would host the tool; and the course instructors,
+who evaluate the course work. Section~\ref{sec:method} says who I actually reached.
+
+\subsection*{Synthesis}
+Use explicit units everywhere, keep local content in approved and versioned protocols, and give the person at
+the bedside the exact value, the choices next to it and the effect of each choice. The last part is from V3.
+
+\section{How I asked}\label{sec:method}
+
+Each round started with questions that could change a design decision. From 24 November I held every
+question to one standard: \textbf{who} is asked, in which \textbf{situation}, about exactly \textbf{one
+unknown}, and which \textbf{decision} the answer informs. A question that would not change anything I would
+build did not go on a card. I rewrote all earlier cards to this standard for this report. Where I
+reconstructed a question afterwards from emails and notes, the card says \retro.
+
+I could not observe the ward, so I asked in writing and in one meeting. Table~\ref{tab:resources} lists the
+sources the cards cite. Appendix~\ref{chap:trail} lists every instrument I sent and what came back.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+ID & Source & Round \\
+\midrule
+R1 & Emails with the initiating senior physician and his comments on my problem analysis (Aug--Sep) & 1 \\
+R2 & Meeting with the physician who configured the perfusor calculation in MetaVision (notes from memory) & 1 \\
+R3 & Clinic document with six protocol questions, completed by a second senior physician (Oct) & 1 \\
+R4 & The same document, annotated in Word by a third senior physician (6 Oct) & 2 \\
+R5 & The unit's perfusor tables and my benchmark research & 1 \\
+R6 & My Assignment 1 hand-in, the V1 specification and the Git history & 1 \\
+R7 & V2 design, design review and plan (14--15 Oct) & 2 \\
+R8 & Test package of 26 October: usage guide with fictitious tasks, answer form, hosted test version & 2--3 \\
+R9 & Returned forms: third senior physician (4 Nov), two nurses together (19 Nov), MetaVision physician (21 Nov) & 3 \\
+R10 & A read-only look at the hosted protocol office on 24 November & 3 \\
+\bottomrule
+\end{tabularx}
+\caption{The sources the guiding-question cards cite.}
+\label{tab:resources}
+\end{table}
+
+Figure~\ref{fig:journey} shows the rounds on a time line and how the questions narrowed: from where the
+calculation breaks, to who sees which value, to which units the bedside needs, to which choice the person
+at the pump makes.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{report/figures/journey}
-\caption{Questions, sources and changes from the original brief to V3.}
+\adjustbox{max width=\linewidth}{\input{report/figures/journey}}
+\caption{The journey: rounds of questions from August to December, and how the questions narrowed.}
+\label{fig:journey}
 \end{figure}
 
-\clearpage
 \section{Part 1: find a job the prototype can do}\label{sec:partone}
 
-The project began by asking where the calculation breaks, who sees each value and what a shared tool could give both sides of the handoff. The initial physician consultation grounded the problem in neonatal preparation. The course brief called for a reusable framework and a concrete instance. Together they led to a narrow scope: prepare a syringe, check a running pump and change a local protocol under review.
+\textbf{What I asked.} Where the calculation breaks, who sees each value, and what one tool could give both
+sides of the handoff. \textbf{How.} Emails with my father (R1) and the course brief, which asked for a
+reusable framework and a concrete instance. \textbf{What I learned.} The neonatal preparation is the hard
+part, and a ward uses several preparation methods. \textbf{What I decided.} A narrow scope with three jobs:
+prepare a syringe, check a running pump and change a local protocol under review. I sketched these jobs as
+wireframes (Figure~\ref{fig:prototype-prepare} in Chapter~\ref{chap:prototype}), so that a clinician could
+say where an explanation was missing.
 
-Part 1 sketched these jobs as wireframes. They set out the information needed at each step, including weight, dose, the selected protocol and the result. The preparation wireframe in Figure~\ref{fig:prototype-prepare} shows the starting point. The prototype would let someone try the sequence and say where an explanation was missing.
+The two preparation methods of the ward made the framework requirement concrete. The standard formula does
+not cover a syringe whose strength depends on the patient. So a preparation scheme had to carry its own fields
+and its own calculation, while the rules for units and for approving versions could stay common to all.
 
-\begin{figure}[H]
-\centering
-\resizebox{.78\linewidth}{!}{\input{report/wireframes/prepare}}
-\caption{Part 1 put the protocol and its weight range before the calculation.}
-\end{figure}
-
-The ward's two preparation models made the framework requirement concrete. The standard formula would not cover a syringe whose strength depends on the patient. That meant a scheme had to carry its own preparation fields and calculation method, while the rules for units and version approval could stay common.
-
-\clearpage
 \section{Iteration 1: make the calculation and its source visible}\label{chap:iter1}
 
-The initiating physician answered a written analysis by email. The MetaVision physician answered in a meeting guided by interview slides. The project compared the ward's preparation tables and sent a German document with six protocol questions. A second senior physician returned a completed copy.
+\textbf{How.} My father answered a written analysis by email (R1). The physician who configured MetaVision
+answered in a meeting guided by slides (R2). I compared the unit's tables (R5) and sent a clinic document with
+six protocol questions; a second senior physician returned it completed (R3). \textbf{What I learned.} A unit
+error changes a result by a large factor; MetaVision serves the physician, but not the handoff or the check;
+and changes to preparations need local approval and a visible version. At this stage I could only infer what
+the nurses needed. \textbf{What I decided.} V1 put a unit on every quantity and checked it before use, matched
+protocols by weight, asked the user to confirm a published version and required a different person to review
+every change.
 
-The sources answered three questions. A mass or time conversion can change a result by a large factor. MetaVision served the physician doing a standard calculation, while the handoff and independent check could benefit from a shared explanation. Changes to preparations needed local approval and a way to tell which version people were using. The project could only infer the nurses' needs at this stage.
+\begin{gqcard}{GQ1.1}{Investigate: problems and opportunities}{V1}
+\gqquestion{Which step between a physician's perfusor prescription and the running pump still makes the
+preparing nurse calculate by hand? \retro}
+\gqinforms{What the shared screen must show.}
+\gqwho{Initiating senior physician, by email and in comments on my analysis (R1); MetaVision physician (R2).}
+\gqanswer{The dilution and the conversion to a pump rate. Only physicians work in MetaVision; the nurse who
+draws up the syringe does not see the calculation. An individual preparation takes about half an hour.
+\emph{Confirmed.}}
+\gqdecision{One screen for both sides of the handoff, with the preparation, the pump rate and every step.}
+\gqchange{FR-1, FR-2, FR-4; \texttt{CalculationStrategy}; the prepare flow.}
+\gqstatus{built}
+\end{gqcard}
 
-V1 put a unit on each quantity and checked it before use. It matched protocols by weight and asked the bedside user to confirm a published version. A different person reviewed each proposed change. Figure~\ref{fig:prototype-prepare} shows how protocol selection carried into the prototype.
+\begin{gqcard}{GQ1.2}{Investigate: problems and opportunities}{V1}
+\gqquestion{Which unit or decimal error does the initiating senior physician see most often when perfusor
+rates are converted by hand on his unit?}
+\gqinforms{Whether units become part of every value in the code.}
+\gqwho{Initiating senior physician, comments on my list of error sources (R1); the unit's tables (R5).}
+\gqanswer{Units are ``indeed our biggest risk'': milligrams instead of micrograms is a factor of 1000, hours
+instead of minutes a factor of 60. Drug strengths are a known problem; weight rarely is. One table itself
+mixes per-minute and per-hour units. \emph{Confirmed.}}
+\gqdecision{Every value carries an explicit unit; incompatible units block the result.}
+\gqchange{FR-6; \texttt{Quantity}, \texttt{Unit}, \texttt{UnitCheck}.}
+\gqstatus{built}
+\end{gqcard}
 
-The evidence also changed where the project put the boundary between code and local rules. A senior physician confirmed that the lower weight bound was included and the upper bound excluded. Another asked the design to cover a preparation with a stock solution. The framework could express that calculation as a separate scheme. The local instance would choose the scheme and the values it was allowed to use.
+\begin{gqcard}{GQ1.3}{Engage: essential question}{V1}
+\gqquestion{Does the physician who configured the perfusor calculation in MetaVision see a task on the unit
+that MetaVision does not already cover?}
+\gqinforms{The scope: the physician's calculation, or the handoff and the check.}
+\gqwho{MetaVision physician, in a meeting guided by slides (R2).}
+\gqanswer{No; for her MetaVision works, though she said she may be biased because she helped build it. The
+same meeting showed that adapting MetaVision took about two years and that the clinic cannot change it
+itself. \emph{Confirmed; I kept the counter-evidence.}}
+\gqdecision{Narrow the scope to what MetaVision does not reach: the handoff to nursing, non-standard
+preparations and the check of a running pump.}
+\gqchange{FR-3, FR-4; the reverse check and cross-check flows.}
+\gqstatus{built}
+\end{gqcard}
 
-The ward tables contained different figures for one drug and mixed minutes and hours in adjacent columns. The project did not import the tables. It used controlled examples for reference cases and made the same worked cases run when a new version went through approval. The office kept a change separate from the version people already used.
+\begin{gqcard}{GQ1.4}{Act: design rules}{V1}
+\gqquestion{Who on the unit must approve a change to a perfusor protocol before it may be used at the bedside?}
+\gqinforms{The governance model of protocols.}
+\gqwho{Initiating senior physician (R1), second senior physician (R3), MetaVision physician (R2).}
+\gqanswer{Physicians approve. A joint review by physicians, nursing and pharmacy exists, and every change in
+MetaVision is ``an expensive political matter''. \emph{Confirmed.}}
+\gqdecision{Protocols are versioned data with a lifecycle: a different person reviews a draft, and it can be
+approved only if its reference cases pass.}
+\gqchange{FR-5, FR-9; \texttt{ProtocolVersion}, \texttt{LifecycleState}.}
+\gqstatus{built}
+\end{gqcard}
 
-\clearpage
+\begin{gqcard}{GQ1.5}{Investigate: problems and opportunities}{V1}
+\gqquestion{Do the unit's existing perfusor tables give the same preparation and dose for the same drug and
+weight band? \retro}
+\gqinforms{Whether the demo may import the tables as seed data.}
+\gqwho{I compared the tables (R5); the initiating senior physician confirmed the findings (R1).}
+\gqanswer{No. I found six inconsistencies (listed in Section~\ref{sec:inv-fields}). He confirmed them: ``you
+have to check it a hundred times''. \emph{Confirmed.}}
+\gqdecision{No table is imported. All demo values are fictitious, and a protocol is chosen by weight band.}
+\gqchange{FR-8; \texttt{WeightScope}; fictitious seed data.}
+\gqstatus{built}
+\end{gqcard}
+
+\begin{gqcard}{GQ1.6}{Act: design patterns}{V1}
+\gqquestion{Which of the rules the physicians confirmed in \gqref{GQ1.2} and \gqref{GQ1.4} must hold in every
+hospital, so that no hospital can switch them off by configuration? \retro}
+\gqinforms{What is a frozen spot and what is a hot spot in the framework.}
+\gqwho{Not asked of a person: I answered it from the course material on frameworks and the V1 specification
+(R6), checked against the two answers.}
+\gqanswer{Units with exact decimals, the lifecycle with review by a second person and passing reference
+cases, the availability check and the mandatory safety checks. Preparation schemes, rounding rules, extra
+checks and storage differ between hospitals. \emph{My interpretation.}}
+\gqdecision{The frozen spots and hot spots of Chapter~\ref{chap:development}. A fact that holds for only one
+hospital may not become a frozen spot.}
+\gqchange{The framework split; architecture tests.}
+\gqstatus{built}
+\end{gqcard}
+
+\changestrip{Iteration 1 in pictures: from the Part~1 wireframe to the first running screens.}{fig:strip-iter1}
+  {\resizebox{\linewidth}{!}{\input{report/wireframes/prepare}}}{Part 1: wireframe}
+  {\stripimg{report/screenshots/v2/03-protocol}}{V1/V2: published protocol and version}
+  {\stripimg{report/screenshots/v2/05-perfusor-result}}{V1/V2: result with every step}
+
+\textbf{What changed, and what stayed open.} The ward tables contained different figures for one drug and
+mixed minutes and hours. I did not import them; I used controlled examples as reference cases and made the
+same cases run whenever a new version goes through approval. A senior physician confirmed that the lower
+bound of a weight band is included and the upper bound excluded. Another asked for a preparation with a stock
+solution, which became a third scheme. What the nurses needed was still a guess.
+
 \section{Iteration 2: enter the units staff have in front of them}\label{chap:iter2}
 
-The third senior physician returned Word annotations on 6 October. He described how much work separates the decision to prescribe from a usable syringe. The ward's tables and the prescribing software could show the same quantity in different units. During a running check, the values from the label should stay visible. A divided daily dose also needed a way to show what could be drawn up.
+\textbf{How.} A third senior physician returned Word annotations on the clinic document on 6 October (R4). I
+turned them into a V2 design and had the design reviewed (R7). On 26 October I sent a test package (R8): two
+tasks without the guide, then guided examples and questions by role. \textbf{What I learned.} The guideline,
+the tables and the prescribing software can show the same quantity in different units. During a check of a
+running syringe, the label's values must stay fixed. A divided daily dose needs to show what can actually be
+drawn up. \textbf{What I decided.} V2 let the user choose compatible units, separated the preparing and
+checking screens, showed the estimated volume infused, and rounded divided doses to the syringe step. A
+protocol had to be complete before it could be approved.
 
-V2 let the user choose compatible units, including grams or kilograms for weight. It separated the live preparation and checking screens, showed estimated volume infused and rounded divided doses to the configured syringe step. A protocol had to be complete before a reviewer could approve it. The screen flagged that age was outside the calculation, and the low-rate threshold remained a test value.
+\begin{gqcard}{GQ2.1}{Investigate: problems and opportunities}{V2}
+\gqquestion{When the guideline gives a perfusor dose in a different unit than the protocol, may the
+prescribing physician enter it in the guideline's unit? \retro}
+\gqinforms{Whether quantity fields offer a unit choice.}
+\gqwho{Third senior physician, comments in the Word document (R4); V1 rule (R6).}
+\gqanswer{Yes. Errors arise mainly when the guideline names a unit that MetaVision does not offer; the rate
+should be visible in several units. V1 blocked any other dose unit. \emph{Confirmed.}}
+\gqdecision{A unit selector on every quantity field with a visible conversion line; weight in g or kg.}
+\gqchange{FR-10, FR-11; \texttt{Unit}, unit roles.}
+\gqstatus{built}
+\end{gqcard}
 
-On 26 October the project sent a test package. It asked respondents to attempt two tasks without the guide and then work through guided examples and role-specific questions. Figures~\ref{fig:prototype-check} and~\ref{fig:prototype-dose} show the checks and rounding presented to testers.
+\begin{gqcard}{GQ2.2}{Act: design rules}{V2}
+\gqquestion{When a nurse checks a syringe that is already running, which of its values must stay fixed to what
+is written on the label? \retro}
+\gqinforms{Which fields the check screen lets the user change.}
+\gqwho{Third senior physician (R4); design review, finding 1 (R7).}
+\gqanswer{Concentration and drug amount belong to the label and must not change with the check; weight, the
+rate read off the pump and the running time may. He also wanted to see the volume already infused.
+\emph{Confirmed} for the volume, \emph{my interpretation} for the fixed values.}
+\gqdecision{Two separate screens: preparing defines a new syringe; checking keeps the label. Infused volume as
+an estimate at a constant rate.}
+\gqchange{FR-12, FR-13; the check screen.}
+\gqstatus{built}
+\end{gqcard}
 
-The document review also exposed questions that the prototype could leave visible and open. Physicians did not give a general pump warning threshold or a single age measure. V2 treated the threshold as unconfirmed local data and told users that it did not check age. It kept one exact value beside the rounded amount so the test round could ask whether the presentation was sufficient.
+\begin{gqcard}{GQ2.3}{Investigate: problems and opportunities}{V2}
+\gqquestion{On the neonatal intensive care unit, is one administration of an antibiotic rounded to a whole
+vial or to an amount that can be drawn up?}
+\gqinforms{What a divided daily dose is rounded to.}
+\gqwho{Third senior physician (R4); earlier answer of the initiating senior physician (R1).}
+\gqanswer{To a drawable amount: for example 106.67\,mg becomes 110\,mg, and 3.8\,mg of caffeine citrate
+becomes 4\,mg. Whole vials are used on general wards, ``but not always''. \emph{Confirmed} for the rule.}
+\gqdecision{A divided-daily-dose workflow that rounds the volume to the syringe step and shows the deviation.}
+\gqchange{FR-17, FR-18; \texttt{SingleDoseScheme}, \texttt{NearestStepRounding}.}
+\gqstatus{built}
+\end{gqcard}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=.72\linewidth,height=.28\textheight,keepaspectratio]{report/screenshots/v2/09-single-dose}
-\caption{The V2 divided-dose panel showed the exact amount beside the amount selected by its rounding rule.}
-\end{figure}
+\begin{gqcard}{GQ2.4}{Act: design rules}{V2}
+\gqquestion{Which limits must a perfusor protocol contain before a senior physician may approve it?}
+\gqinforms{The completeness check before approval.}
+\gqwho{Third senior physician (R4); second senior physician (R3).}
+\gqanswer{None are defined today; MetaVision warns only about interactions. The physician would set the
+limits. \emph{Confirmed} that limits are missing; the values are \emph{open}.}
+\gqdecision{Approval requires a closed weight band, a usual range (warning) and an upper blocking limit. The
+values stay clinic data.}
+\gqchange{FR-14; \texttt{Limit}, the approval guard.}
+\gqstatus{built}
+\end{gqcard}
 
-\clearpage
+\begin{gqcard}{GQ2.5}{Investigate: problems and opportunities}{V2}
+\gqquestion{Below which pump rate should Doseframe warn for a perfusor on the syringe pump used on the unit?}
+\gqinforms{The default warning threshold of a device profile.}
+\gqwho{Initiating, second and third senior physician (R1, R3, R4); asked again in the test package (K1).}
+\gqanswer{The pump runs down to 0.01\,ml/h and is used there for very small babies; nobody named a clinical
+threshold. \emph{Open.}}
+\gqdecision{Pump capability, settable range and warning threshold are separate data; the demo assumes
+0.01\,ml/h.}
+\gqchange{\texttt{DeviceProfile}.}
+\gqstatus{open}
+\end{gqcard}
+
+\begin{gqcard}{GQ2.6}{Act: requirements}{V2}
+\gqquestion{Which age measure would an age check of a neonatal dose have to use: age since birth, gestational
+age at birth or postmenstrual age?}
+\gqinforms{Whether V2 can check age at all.}
+\gqwho{The third senior physician asked for an age check (R4); asked again in the test package (K5).}
+\gqanswer{Not answered in this round; the protocols do not say which age counts. \emph{Open.}}
+\gqdecision{No age check in V2. The result says that age is not checked.}
+\gqchange{FR-15; result text. Answered in \gqref{GQ3.10}.}
+\gqstatus{open}
+\end{gqcard}
+
+\changestrip{Iteration 2 in pictures: the V2 screens that went to the testers.}{fig:strip-iter2}
+  {\stripimg{report/screenshots/v2/04-perfusor-inputs}}{V2: units chosen per field}
+  {\stripimg{report/screenshots/v2/07-reverse-check}}{V2: check keeps the label}
+  {\stripimg{report/screenshots/v2/09-single-dose}}{V2: divided dose rounded to a mark}
+
+\textbf{What changed, and what stayed open.} The physicians gave no general pump warning threshold and no single
+age measure. V2 treated the threshold as unconfirmed local data and told users that it did not check age. It
+kept the exact value next to the rounded amount, so the test round could ask whether that was enough.
+
 \section{Iteration 3: make choices and checks easier to read}\label{chap:iter3}
 
-The test package reached colleagues on the unit in early November. The third senior physician, two nurses together and the MetaVision physician returned three forms. Their procedures differed when a calculated rate fell between pump steps. One physician also said a preset could make it harder to use clinical judgement. V3 shows the neighbouring pump settings and drawable amounts and asks the user to make the choice. It keeps the exact value visible.
+\textbf{How.} The test package (R8) reached colleagues on the unit in early November. Three forms came back
+(R9): from the third senior physician, from two nurses together, and from the physician who configured
+MetaVision. \textbf{What I learned.} When a rate falls between two pump steps, the three forms described three
+different procedures, and one physician said a proposed value made her accept it against her own judgement.
+The nurses wanted one unit change per line and the actual pump setting in the final comparison.
+\textbf{What I decided.} V3 shows the exact value and the neighbouring choices, and lets the person choose.
+Section~\ref{sec:nurses} gives the nurses' answers in full.
 
-The third senior physician asked for clearer comparisons, flexible units on the label and more than one concentration for a drug. V3 puts the calculated, intended and read rates together. It accepts compatible units for the amount on a running syringe's label. The demo also includes separately approved concentrations. A user can switch between compatible protocols without re-entering the prescribed dose.
+\begin{gqcard}{GQ3.1}{Investigate: problems and opportunities}{V3}
+\gqquestion{When the calculated rate falls between two settable pump steps (0.096\,ml/h with steps of
+0.01\,ml/h), who on the unit decides which rate is set?}
+\gqinforms{Whether Doseframe may preselect a pump step.}
+\gqwho{Guided example A3 and closing question R3 of the answer form (R8); three forms (R9).}
+\gqanswer{Three procedures: the third senior physician would round up to 0.1\,ml/h; the nurses would ask the
+physician (``probably 0.01\,ml/h'', recorded as written); the MetaVision physician chooses a settable rate and
+records the dose it actually gives. \emph{Confirmed} that there is no common rule.}
+\gqdecision{No perfusor protocol rounds. Doseframe shows the exact rate and offers the two neighbouring steps,
+each with its delivered dose and deviation, labelled neutrally ``Settable pump steps: choose one''.}
+\gqchange{V3-01; pump-step options in \texttt{CalculationResult} (\texttt{SettingStep}).}
+\gqstatus{built}
+\end{gqcard}
 
-\subsection{What the nurses told us}
+\begin{gqcard}{GQ3.2}{Investigate: problems and opportunities}{V3}
+\gqquestion{Does a rounded value proposed by the software change the value a prescribing physician accepts
+for an unstable baby?}
+\gqinforms{Whether the software may propose a rounded value at all.}
+\gqwho{Closing question R3 and the cover email of the MetaVision physician (R9).}
+\gqanswer{Yes. She would normally have rounded up for a less stable child, but took the value on the screen;
+it is hard to decide ``against'' the system. \emph{Confirmed} by one person.}
+\gqdecision{Rounding stays a protocol decision. A protocol can choose a rule that shows the drawable amounts
+below and above the exact amount, with nothing selected; a blocked option shows its reason.}
+\gqchange{FR-19; \texttt{ChooseStep}, \texttt{DoseOption}.}
+\gqstatus{built}
+\end{gqcard}
 
-The two nurses spent about 15 minutes on the unaided work on a laptop. They called preparation self-explanatory and completed the running-syringe check independently. They wanted each calculation line to change only one unit. The second-person check followed their routine, and they wanted the actual pump setting to appear in the final comparison. V3 split the conversion steps and grouped the rate comparison in response.
+\begin{gqcard}{GQ3.3}{Act: requirements}{V3}
+\gqquestion{When a baby needs a syringe at double the protocol's standard concentration to save fluid, may
+the preparing nurse switch to it while the prescribed dose stays the same?}
+\gqinforms{Whether a concentration variant is a setting or a separate approved protocol.}
+\gqwho{Task A1 with a fictitious protocol (R8); third senior physician (R9).}
+\gqanswer{Yes, this is needed: the unit's real standard is twice the demo's, and the smallest babies sometimes
+get double-strength syringes. The dose stays; rate and syringe content change. \emph{Confirmed.}}
+\gqdecision{Already supported: a concentration belongs to an approved protocol. The demo gained a second,
+double-strength protocol and keeps the entered dose when the user switches protocol.}
+\gqchange{V3-05; seed data and the switch in the prepare flow. The answer confirmed the design.}
+\gqstatus{built}
+\end{gqcard}
 
-Between two settings, the nurses would ask a physician. Their numerical answer appears inconsistent with the example, so the project kept its meaning open. They understood the divided-dose display and found the ampicillin example too coarse for the smallest fictitious case. V3 added a separate demo protocol with a finer syringe scale. Their response did not name a preferred syringe. They understood the blocked result and asked for nothing extra in the label-and-volume example.
+\begin{gqcard}{GQ3.4}{Act: requirements}{V3}
+\gqquestion{Which intermediate steps does a nurse need to see to recompute the dose of a running syringe by
+hand?}
+\gqinforms{How the conversion steps of the check are laid out.}
+\gqwho{Task A2 (R8); nurses (R9).}
+\gqanswer{One unit change per step, for example 0.00125\,mg/kg/h $\rightarrow$ 0.0000208\,mg/kg/min
+$\rightarrow$ 0.0208\,\textmu g/kg/min. \emph{Confirmed.}}
+\gqdecision{The conversion is shown one unit at a time. The check also accepts other units for the label's
+drug amount.}
+\gqchange{V3-02, V3-03; FR-20, FR-21; the check screen. Chapter~\ref{chap:development} follows this question
+from the interview to the test.}
+\gqstatus{built}
+\end{gqcard}
 
-The nurses said their record already displays prescriptions, rates and weight-based doses. They saw more value in checking a running infusion at the bedside. The responsible nurse checks running infusions alone overnight and on weekends. A second person always checks when a new infusion is prepared. The nurses found the V2 display understandable and reported no misleading display.
+\begin{gqcard}{GQ3.5}{Act: requirements}{V3}
+\gqquestion{In the second-person check, which pump rate must appear in the final steps: the calculated one or
+the one actually set?}
+\gqinforms{What the final comparison of the cross-check shows.}
+\gqwho{Guided example A5 (R8); nurses (R9).}
+\gqanswer{The order of the check fits their routine. They asked whether the rate actually set (0.1 instead of
+0.096\,ml/h) appears in the last steps. \emph{Confirmed} as a need.}
+\gqdecision{Show the calculated, the intended and the independently read rate together. The guide had asked
+testers to clear the setting, so they never saw that this already worked; I corrected the guide.}
+\gqchange{V3-04; the cross-check view.}
+\gqstatus{built}
+\end{gqcard}
 
-They asked for a syringe label with initials and a check field. V3 added a browser print layout. Direct coupling with a label printer remains \futurework{} (Chapter~\ref{chap:future}). They also asked about alternative carrier solutions. V3 lists those as separately approved demo protocols. The clinic still needs to confirm which alternatives it permits \futurework{} (Chapter~\ref{chap:future}). The nurses considered writing and approving changes physicians' work. They opened a draft and left it there. A physician trial of the office remains \futurework{} (Chapter~\ref{chap:future}).
+\begin{gqcard}{GQ3.6}{Investigate: problems and opportunities}{V3}
+\gqquestion{Which fill-up solution does a nurse use instead of the standard when a baby's blood glucose or
+sodium is high?}
+\gqinforms{Whether the carrier solution must be selectable.}
+\gqwho{Nursing question P4 (R8); nurses (R9).}
+\gqanswer{An alternative must be possible; which one per drug was not stated. \emph{Confirmed} as a need,
+values \emph{open}.}
+\gqdecision{The fill-up solution is already a protocol field. An alternative is a separately approved
+protocol; the demo has one in saline beside the glucose one.}
+\gqchange{V3-06; seed data. Still to ask: did they mean the syringe's fill-up solution or a separate carrier
+infusion?}
+\gqstatus{built}
+\end{gqcard}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=.52\linewidth]{report/screenshots/v3/08-syringe-label}
-\caption{The V3 print layout addresses the nurses' request for initials and a second-check field.}
-\end{figure}
+\begin{gqcard}{GQ3.7}{Act: requirements}{V3}
+\gqquestion{What must the label of a prepared syringe show so that the second nurse can check it?}
+\gqinforms{The content of a printable label.}
+\gqwho{Nursing question P1 (R8); nurses (R9).}
+\gqanswer{The prescription is in the patient record; a link to a label printer with initials and a check field
+``would be great''. \emph{Confirmed} as a wish.}
+\gqdecision{A printable label sized for label rolls, with drug, concentration, rate, initials and a check
+field, printed through the browser. A direct printer link is future work.}
+\gqchange{V3-07; FR-25; \texttt{PrintSyringeLabel}.}
+\gqstatus{built}
+\end{gqcard}
 
-V3 also added a Brazilian Portuguese preview and released the Python library. The project standardized protocol names after finding that the demo's names made similar variants hard to distinguish. The generated title and version badge appear in Figure~\ref{fig:prototype-name}. Chapter~\ref{chap:evaluation} summarizes the November evidence and its limits.
+\begin{gqcard}{GQ3.8}{Investigate: problems and opportunities}{V3}
+\gqquestion{Which draw step does a nurse use for an ampicillin dose of 25\,mg for a 750\,g baby?}
+\gqinforms{The syringe step of the demo protocol for the smallest babies.}
+\gqwho{Guided example A6 (R8); nurses (R9).}
+\gqanswer{The demo rounds too coarsely: it offers only 20 or 30\,mg, not 25\,mg. \emph{Confirmed} as a problem;
+the syringe used was not named.}
+\gqdecision{A separate fictitious protocol for babies under 1\,kg with a 1\,ml syringe in 0.01\,ml steps; the
+existing protocol keeps its syringe. \emph{My interpretation} until the clinic names its syringe.}
+\gqchange{V3-08; seed data.}
+\gqstatus{built}
+\end{gqcard}
+
+\begin{gqcard}{GQ3.9}{Act: design rules}{V3}
+\gqquestion{Who on the unit should write a protocol draft in Doseframe's protocol office, and who should
+approve it?}
+\gqinforms{The roles of the office, and whether nurses need write access.}
+\gqwho{Guided example A8 (R8); forms (R9); the hosted office (R10); request of 24 November.}
+\gqanswer{The nurses: ``both are physicians' work''; they opened a draft and stopped there. Neither physician
+created a test protocol. \emph{Confirmed} for the roles; the office is \emph{untested} by physicians.}
+\gqdecision{Writing and approving stay physicians' roles. I asked two physicians for a ten-minute office test.}
+\gqchange{V3-10; Chapter~\ref{chap:future}.}
+\gqstatus{open}
+\end{gqcard}
+
+\begin{gqcard}{GQ3.10}{Act: requirements}{V3}
+\gqquestion{Which age measure does each age-dependent neonatal protocol use?}
+\gqinforms{Whether the framework needs a dosing basis other than weight.}
+\gqwho{Physician question K5 (R8); third senior physician and MetaVision physician (R9).}
+\gqanswer{It depends on the drug: one antibiotic by gestational age, another by days of life, a third by
+weight. The gestational week selects the scheme; the dose then follows the current weight, never less than
+the birth weight. Most perfusors depend on weight only. \emph{Confirmed}; thresholds \emph{open}.}
+\gqdecision{Age-dependent protocols are future work; the result keeps saying that age is not checked.}
+\gqchange{V3-09; the dosing-basis axis of Chapter~\ref{chap:future}.}
+\gqstatus{future}
+\end{gqcard}
+
+\changestrip{Iteration 3 in pictures: what the November answers changed.}{fig:strip-iter3}
+  {\stripimg{report/screenshots/v3/09-single-dose}}{V3: drawable amounts, none preselected (GQ3.2)}
+  {\stripimg{report/screenshots/v3/07-reverse-check}}{V3: one unit change per line (GQ3.4)}
+  {\stripimg[.08\textheight]{report/screenshots/v3/08-syringe-label}}{V3: printable syringe label (GQ3.7)}
+
+\subsection{What the nurses told me}\label{sec:nurses}
+
+The two nurses worked for about 15 minutes on the tasks without the guide, on a laptop. They called the
+preparation task self-explanatory and did the check of a running syringe on their own. They wanted each line of
+the calculation to change only one unit (\gqref{GQ3.4}). The check by a second person matched their routine,
+and they wanted the actual pump setting in the final comparison (\gqref{GQ3.5}).
+
+Between two pump settings they would ask a physician (\gqref{GQ3.1}). Their numerical answer does not fit the
+example, so I left its meaning open. They understood the divided-dose display, but found the ampicillin
+example too coarse for the smallest baby (\gqref{GQ3.8}). They understood the blocked result.
+
+They said their record already shows prescriptions, rates and weight-based doses, so they saw more value in
+checking a running infusion at the bedside. The responsible nurse checks running infusions alone at night and
+on weekends; a second person always checks a newly prepared infusion. They asked for a syringe label with
+initials and a check field (\gqref{GQ3.7}) and for alternative carrier solutions (\gqref{GQ3.6}). They
+considered writing and approving protocol changes physicians' work (\gqref{GQ3.9}).
+
+\textbf{What changed, and what stayed open.} V3 shows choices instead of a preselected value, splits the
+conversion into single-unit steps, groups the rates in one comparison, prints a label and adds fictitious
+protocols for a second carrier and a finer syringe. It also added a Brazilian Portuguese preview and
+generated protocol names, because similar demo protocols were hard to tell apart. Still open: pump warning
+thresholds, the permitted carriers, the syringe for the smallest babies, the age rules, and a physician's test
+of the office. Chapter~\ref{chap:future} assigns each to the person who must answer it.
+
+\begin{learned}
+My first questions were too broad: ``what is still cumbersome despite MetaVision?'' gave me opinions, not
+decisions. The 24 November standard (one person, one situation, one unknown, one decision) made the cards
+shorter and the answers usable. In \gqref{GQ3.1} three people gave three procedures; that disagreement was
+the answer, and it told me not to choose for them.
+\end{learned}

@@ -1,0 +1,52 @@
+% UML 2.5 class-diagram styles for the generated views (tools/uml/render.py). Needs xcolor and tikz.
+\usetikzlibrary{shapes.multipart,shapes.geometric,arrows.meta,positioning,fit,calc}
+\providecolor{inkColor}{HTML}{1E293B}
+\providecolor{mutedColor}{HTML}{64748B}
+\providecolor{actColor}{HTML}{1E83C8}
+\providecolor{investigateColor}{HTML}{E0A800}
+\providecolor{engageColor}{HTML}{17A653}
+\colorlet{umlFramework}{actColor!9}
+\colorlet{umlInstance}{investigateColor!16}
+\definecolor{umlVone}{HTML}{64748B}
+\definecolor{umlVtwo}{HTML}{0F766E}
+\definecolor{umlVthree}{HTML}{7C3AED}
+\definecolor{umlRing}{HTML}{334155}
+\definecolor{umlPattern}{HTML}{C2410C}
+\definecolor{umlNote}{HTML}{FFFBEB}
+\tikzset{
+  uml/.style={font=\sffamily\scriptsize, text=inkColor},
+  uml class/.style={draw=inkColor, line width=0.5pt, rectangle split, rectangle split parts=3,
+    rectangle split part align={center,left,left}, inner xsep=3pt, inner ysep=2pt,
+    rectangle split empty part height=1.2ex, align=left, anchor=center},
+  uml single/.style={draw=inkColor, line width=0.5pt, inner xsep=4pt, inner ysep=3pt, align=center, anchor=center},
+  uml framework/.style={fill=umlFramework},
+  uml instance/.style={fill=umlInstance},
+  uml ghost/.style={draw=mutedColor, dashed, fill=white, text=mutedColor, line width=0.4pt,
+    inner xsep=4pt, inner ysep=3pt, align=center, anchor=center},
+  uml tag/.style={font=\sffamily\bfseries\fontsize{5}{6}\selectfont, text=white, inner xsep=1.6pt,
+    inner ysep=1pt, rounded corners=0.6pt},
+  uml line/.style={draw=inkColor, line width=0.45pt, rounded corners=1.5pt},
+  uml generalization/.style={uml line, -{Triangle[open, length=2.4mm, width=2.2mm]}},
+  uml realization/.style={uml line, dashed, -{Triangle[open, length=2.4mm, width=2.2mm]}},
+  uml composition/.style={uml line, {Diamond[length=2.6mm, width=1.7mm]}-},
+  uml aggregation/.style={uml line, {Diamond[open, length=2.6mm, width=1.7mm]}-},
+  uml association/.style={uml line, -{Straight Barb[length=1.4mm]}},
+  uml dependency/.style={uml line, dashed, -{Straight Barb[length=1.6mm]}},
+  uml pattern link/.style={draw=mutedColor, dashed, line width=0.4pt},
+  uml pattern/.style={ellipse, draw=mutedColor, dashed, fill=white, font=\sffamily\itshape\scriptsize,
+    text=inkColor, inner sep=1.5pt},
+  uml ptag/.style={font=\sffamily\bfseries\fontsize{5.6}{6.6}\selectfont, text=white, fill=umlPattern,
+    inner xsep=1.6pt, inner ysep=1pt, rounded corners=0.6pt, align=left},
+  uml note/.style={draw=mutedColor, fill=umlNote, font=\sffamily\fontsize{5.8}{7}\selectfont, text=inkColor,
+    inner sep=3pt, align=left, anchor=center},
+  uml label/.style={fill=white, inner sep=0.8pt, font=\sffamily\fontsize{6}{7}\selectfont, text=inkColor},
+  uml mult/.style={fill=white, inner sep=0.6pt, font=\sffamily\fontsize{6}{7}\selectfont, text=inkColor},
+}
+% Box dump for the overlap check: one line "name x1 y1 x2 y2" (pt) per node.
+\newwrite\umlboxes
+\newcommand{\umldumpopen}[1]{\immediate\openout\umlboxes=#1.boxes\relax}
+\newcommand{\umldump}[1]{%
+  \pgfpointanchor{#1}{south west}\pgfgetlastxy{\umlax}{\umlay}%
+  \pgfpointanchor{#1}{north east}\pgfgetlastxy{\umlbx}{\umlby}%
+  \immediate\write\umlboxes{#1 \umlax\space\umlay\space\umlbx\space\umlby}}
+\newcommand{\umldumpclose}{\immediate\closeout\umlboxes}

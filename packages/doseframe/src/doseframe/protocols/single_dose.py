@@ -159,7 +159,7 @@ def evaluate_single_dose(  # noqa: PLR0917
         return _stop(*config)
     offers_choice = bool(getattr(setup.rounding, "offers_choice", False))
     try:
-        exact = scheme.create_strategy().amount_per_administration(daily_dose, weight)
+        exact = scheme.create_calculation().amount_per_administration(daily_dose, weight)
         exact_volume = scheme.prepare_dose(exact.value, stock).volume
         if offers_choice:
             candidates = getattr(setup.rounding, "candidates", None)

@@ -173,7 +173,7 @@ class MatchProtocolsUseCase:
                     if not version.is_usable() or scheme.workflow is not Workflow.INFUSION:
                         continue
                     try:
-                        strategy = cast(InfusionScheme, scheme).create_strategy()
+                        strategy = cast(InfusionScheme, scheme).create_calculation()
                         concentrations.append(strategy.concentration_for(weight).value)
                     except (UnitError, StructuralError):
                         concentrations.append(None)
@@ -188,7 +188,7 @@ class MatchProtocolsUseCase:
         scheme = cast(InfusionScheme, version.content.scheme)
         try:
             concentration: Quantity | None = scheme.shown(
-                scheme.create_strategy().concentration_for(weight).value
+                scheme.create_calculation().concentration_for(weight).value
             )
         except (UnitError, StructuralError):
             concentration = None
@@ -250,7 +250,7 @@ class CalculateRateUseCase:
             except (StructuralError, UnitError) as exc:
                 problems.append(problem(exc))
 
-        strategy = scheme.create_strategy()
+        strategy = scheme.create_calculation()
         concentration = exact = None
         if dose.unit == content.dose_unit:  # another kind: UnitCheck blocks
             try:
@@ -524,7 +524,7 @@ class CheckRunningPerfusorUseCase:
             return wrong
         content = version.content
         scheme = cast(InfusionScheme, content.scheme)
-        strategy = scheme.create_strategy()
+        strategy = scheme.create_calculation()
         problems: list[Finding] = []
         weight, rate = request.weight, request.rate
 

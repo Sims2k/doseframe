@@ -12,7 +12,7 @@ governs the protocols those calculations use with four-eyes approval. Where a pu
 only be set in steps, it offers the two neighbouring steps and leaves the choice to a person.
 Protocol names are generated from their content (`Adrenalin 30 µg/ml · G 5 % · < 10 kg`), and a
 small `V1` badge shows the version. The design is in [`docs/spec/implementation-spec.md`](docs/spec/implementation-spec.md);
-the background, interviews and diagrams are in [`docs/`](docs/README.md).
+the design report and the class diagram are in [`docs/`](docs/README.md).
 
 ## Layout
 
@@ -21,7 +21,7 @@ the background, interviews and diagrams are in [`docs/`](docs/README.md).
 | `packages/doseframe` | The framework: a typed Python library with no runtime dependencies (Clean Architecture rings 1 and 2). |
 | `apps/doseframe-hospital` | The instance: FastAPI backend, SQLite storage, accounts and fictitious seed data (rings 3 and 4). |
 | `apps/doseframe-hospital/web` | The Next.js interface (German, English and a Brazilian Portuguese preview). |
-| `docs/` | Specification, documentation, research material, presentations. |
+| `docs/` | Specification, design report, class diagram, deploy and release runbooks. |
 
 The framework's five hot-spots are `CalculationStrategy` (with `SingleDoseStrategy` for single
 doses), `RoundingPolicy`, `PreparationScheme`, `Check` and `ProtocolRepository`. It ships standard
@@ -83,9 +83,7 @@ pushes, pull requests and version-tag release runs.
 
 The hosted test version is https://doseframe.vercel.app (web on Vercel, API on Fly.io at
 https://doseframe-api.fly.dev, a disposable SQLite database with fictitious data). The bedside
-screens need the ward code; the protocol office needs a personal account. The guide and answer
-form for testers are in [`docs/clinical-testing/`](docs/clinical-testing/README.md), and
-[`docs/deploy.md`](docs/deploy.md) explains how to deploy and reset it. Vercel deploys `main`
+screens need the ward code; the protocol office needs a personal account. [`docs/deploy.md`](docs/deploy.md) explains how to deploy and reset it. Vercel deploys `main`
 on its own; the API is deployed with `fly deploy`.
 
 ## Framework releases

@@ -1,31 +1,72 @@
-\chapter{Engage}\label{chap:problem}
+\setphase{engage}
+\chapter{Engage}\label{chap:problem}\label{chap:engage}
 
-On a neonatal ward, a prescription is the first step in starting an infusion. Someone still has to work out how much drug to draw up, how far to dilute it, and what rate to enter on the syringe pump, also called a perfusor. Each step changes how the same dose is expressed. A senior neonatology physician singled out errors in powers of ten in an August 2026 email.
+\begin{callout}[title={Engage in this project}, colbacktitle=engageColor!12, colframe=engageColor!55]
+\small In Engage I looked for a problem worth solving and turned it into a challenge I could act on. The
+course's CBL-SE canvas gives Engage five fields: my \emph{strengths} and \emph{weaknesses}, the
+\emph{big idea}, the \emph{essential question} and the \emph{challenge}. Below I explain each field as I
+filled it, with the guiding questions behind it. Chapter~\ref{chap:canvas} shows the Engage canvas with all
+its versions.
+\end{callout}
 
-\section{From prescription to syringe}
+\section{Why this problem}
 
-A physician prescribes a dose, often per kilogram of body weight and per minute or hour. A nurse turns that prescription into a syringe preparation and a rate in millilitres per hour. A second person compares the preparation and pump setting with the prescription. Figure~\ref{fig:error-chain} follows the units across that handoff.
+My father is a senior physician in neonatology. In August 2026 he wrote to me about the step after a
+prescription. A physician prescribes a dose, often per kilogram of body weight and per minute. A nurse then
+has to work out how much drug to draw up, how far to dilute it and which rate to enter on the syringe pump.
+He called the errors in powers of ten that creep in at these steps ``indeed our biggest risk''. I had the
+skills to build software and a direct line to people who knew the problem, so this became my challenge.
 
-\umlfigure{error-chain}{Where errors can enter a perfusor calculation}{The senior physician confirmed the risks at the unit changes.}
+\section{Where the errors enter}
 
-With a standard concentration, the syringe is prepared to a fixed strength and the rate varies with weight and dose. With an individual preparation, the amount in the syringe varies with the patient's weight. A third workflow prepares a stock solution first. A ward can use more than one of these arrangements, which makes the selected protocol part of the calculation.
+Figure~\ref{fig:error-chain} follows one prescription from the physician to the dose the pump delivers. Each
+arrow is a unit change. The red boxes are the errors the senior physician named in his comments: a mix-up
+of milligrams and micrograms (a factor of 1000), of hours and minutes (a factor of 60), of drug strengths,
+and the rounding of a calculated rate to a step the pump can actually be set to.
 
-A pump accepts settings on its own scale. When an exact result falls between two settings, the dose at either setting differs from the prescription. Divided daily doses present a related problem. The exact amount per administration may fall between marks on a syringe. Staff need to see the exact answer, the available choices and how much each choice changes the dose.
+\umlfigure{error-chain}{Where errors can enter a perfusor calculation, from prescription to delivered dose}{The senior physician confirmed these risks in his comments on my first problem analysis (\gqref{GQ1.2}).}
 
-\section{What the first interviews established}
+Three things make the step harder than it looks. First, a ward uses more than one way of preparing a syringe:
+a \emph{standard concentration} is the same for every patient, an \emph{individual preparation} depends on
+the patient's weight, and some drugs need a stock solution first. Second, a pump accepts settings only on its
+own scale, so the exact rate often falls between two settings. Third, the local tables that describe the
+preparations disagreed with each other in several places (\gqref{GQ1.5}).
 
-The senior physician pointed to confusion between milligrams and micrograms and between minutes and hours. He also pointed to preparation tables that disagreed across documents or placed different time units in adjacent columns. The project kept these tables as evidence of the problem and used fictitious data in the demo.
+\section{The Engage fields}
 
-The physician who configured the perfusor calculation in MetaVision could already make the standard calculation in that system. She saw little value in repeating her workflow. The initiating physician described a gap at the handoff, where staff prepare and check the syringe with less access to the calculation. Their accounts shifted the project toward preparation and independent checking. The nurses later confirmed an opportunity for quick checks at the bedside and reported that their record already showed rates and weight-based doses (Chapter~\ref{chap:investigate}).
+\subsection*{Strengths}
+I can build the whole stack alone: Python for the calculation library and the server, and a web front end.
+I have direct contact with clinicians, starting with my father, who could open doors to colleagues. My
+background in data protection helped from the start: the tool must not store patient data. The course gave
+structure and regular feedback. No guiding question sits behind this field; it is my own assessment.
 
-A second senior physician reviewed the first hospital document. A third annotated its workflows in October. Those comments helped specify what should be entered at the bedside and which choices belonged in approved protocols. The first feedback from people trying the running prototype came in November.
+\subsection*{Weaknesses}
+I am not a clinician and not an interface designer. I had no access to the installed intensive-care system
+(MetaVision), no experience with medical-device regulation, and no second developer to review my work. I live
+in Brazil and the ward is in Germany, so every round of questions took weeks. This weakness shaped the method:
+I had to ask questions in writing and make each one count (Chapter~\ref{chap:investigate}).
 
-\section{The challenge}
+\subsection*{Big idea}
+\begin{quote}\itshape\color{engageColor!80!black} Make perfusor dose calculations transparent and unit-safe.\end{quote}
+\emph{Transparent} means a second person can follow every step. \emph{Unit-safe} means no number travels
+without its unit. Both words come from the answers to \gqref{GQ1.1} (the nurse calculates by hand and does not
+see the physician's calculation) and \gqref{GQ1.2} (units are the biggest risk).
 
-\engagebox{Big idea}{Make perfusor dose calculations transparent and unit-safe.}
+\subsection*{Essential question}
+\begin{quote}\itshape\color{engageColor!80!black} How can perfusor dose calculations be made transparent and unit-safe wherever clinical staff currently lack adequate support?\end{quote}
+The phrase ``wherever staff lack support'' came from \gqref{GQ1.3}. The physician who configured MetaVision
+told me that the physicians' calculation already works there. The gap was elsewhere: at the handoff to the
+nurse and at the bedside check.
 
-\engagebox{Essential question}{How can perfusor dose calculations be made transparent and unit-safe wherever clinical staff currently lack adequate support?}
+\subsection*{Challenge}
+\begin{quote}\itshape\color{engageColor!80!black} Build a tool that turns a prescribed dose into a unit-checked syringe preparation and pump rate, and that works in reverse, so staff can check the dose a running syringe delivers.\end{quote}
+The course added a second half to the challenge: the tool had to be a reusable \emph{framework} with at least
+one \emph{instance}. That fitted the problem well. Every hospital has its own protocols, pumps and approval
+rules (\gqref{GQ1.4}), but the unit rules and the safety checks are the same everywhere.
 
-\engagebox{Challenge}{Build a tool that turns a prescribed dose into a unit-checked syringe preparation and pump rate. Make the same tool work in reverse so staff can check the dose delivered at an existing setting.}
-
-The project studies these workflows with a reusable Python library and one hospital demo. The bedside tool calculates from a version the user confirms. The protocol office lets an authorized person propose a change and a different person review it. Doseframe starts from an existing prescription. Ward staff remain responsible for prescribing, preparing and setting the real pump. The prototype has no connection to a pump or the patient record.
+\begin{learned}
+I first wanted to rebuild the physicians' calculation, because that was the problem my father described. The
+meeting with the physician who configured MetaVision showed me that this part was already solved for her.
+The lesson was to look for the person who still has no support, not for the calculation that is hardest. That
+moved the whole project to the handoff and the bedside check.
+\end{learned}

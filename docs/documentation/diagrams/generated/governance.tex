@@ -1,0 +1,101 @@
+\begin{tikzpicture}[uml]
+\umldumpopen{uml-governance}
+\draw[uml association] (-0.123,-0.000) -- (-2.710,-0.000);
+\node[uml label, anchor=south] at (-1.416,0.060) (l-Protocol-association-Medication) {for};
+\node[uml mult, anchor=north east] at (-0.243,-0.050) (m1-Protocol-association-Medication) {0..*};
+\node[uml mult, anchor=north west] at (-2.590,-0.050) (m2-Protocol-association-Medication) {1};
+\draw[uml composition] (1.000,-0.930) -- (1.000,-2.318);
+\node[uml label, anchor=east] at (0.920,-1.624) (l-Protocol-composition-ProtocolVersion) {versions};
+\node[uml mult, anchor=north west] at (1.060,-1.050) (m1-Protocol-composition-ProtocolVersion) {1};
+\node[uml mult, anchor=south east] at (0.940,-2.198) (m2-Protocol-composition-ProtocolVersion) {1..*};
+\draw[uml composition] (3.599,-5.400) -- (6.942,-5.400);
+\node[uml label, anchor=south] at (5.271,-5.340) (l-ProtocolVersion-composition-VersionContent) {content};
+\node[uml mult, anchor=north west] at (3.719,-5.450) (m1-ProtocolVersion-composition-VersionContent) {1};
+\node[uml mult, anchor=north east] at (6.822,-5.450) (m2-ProtocolVersion-composition-VersionContent) {1};
+\draw[uml association] (1.000,-8.482) -- (1.000,-10.436);
+\node[uml label, anchor=west] at (1.080,-9.459) (l-ProtocolVersion-association-LifecycleState) {state};
+\node[uml mult, anchor=north east] at (0.940,-8.602) (m1-ProtocolVersion-association-LifecycleState) {0..*};
+\node[uml mult, anchor=south east] at (0.940,-10.316) (m2-ProtocolVersion-association-LifecycleState) {1};
+\draw[uml generalization] (-4.616,-16.144) -- (-4.616,-12.990) -- (-1.572,-12.990);
+\draw[uml generalization] (-2.416,-16.144) -- (-2.416,-12.990) -- (-1.572,-12.990);
+\draw[uml generalization] (-0.600,-16.118) -- (-0.600,-13.564);
+\draw[uml generalization] (1.600,-16.144) -- (1.600,-13.564);
+\draw[uml generalization] (3.326,-16.118) -- (3.326,-13.564);
+\draw[uml generalization] (5.785,-16.144) -- (5.785,-12.990) -- (3.572,-12.990);
+\draw[uml pattern link] (5.788,-12.000) -- (3.572,-12.000);
+\node[uml class, uml framework] (c-Medication) at (-4.00,0.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Medication}\nodepart{two}id : str\\name : str\\active\_ingredient : str\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Medication-1) at (c-Medication.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Medication-2) at (c-Medication.north east) {V1};
+\node[uml class, uml framework] (c-Protocol) at (1.00,0.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Protocol}\nodepart{two}id : str\\medication\_id : str\\name : str\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Protocol-1) at (c-Protocol.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Protocol-2) at (c-Protocol.north east) {V1};
+\node[uml class, uml framework] (c-ProtocolVersion) at (1.00,-5.40) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{ProtocolVersion}\nodepart{two}id : str\\protocol\_id : str\\number : int\\author : str\\based\_on : str [0..1]\\/ state : StateName\\/ reviewer : str [0..1]\\/ effective\_from : date [0..1]\\/ change\_reason : str\nodepart{three}+ derive\_draft(id, author, at) : ProtocolVersion\\+ edit(...)\\+ submit(...)\\+ reject(reviewer : Actor, reason : str, at)\\+ approve(...)\\+ publish(today : date, at)\\+ supersede(at)\\+ withdraw(actor, reason, fallback\_note, at)\\+ is\_usable() : bool\\+ permitted(actor : Actor) : set[Operation]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ProtocolVersion-1) at (c-ProtocolVersion.north west) {E};\node[uml tag, fill=umlVthree, anchor=south east] (t-ProtocolVersion-2) at (c-ProtocolVersion.north east) {V1$\rightarrow$V3};\node[uml ptag, anchor=south east] (t-ProtocolVersion-3) at ([yshift=0.6pt]t-ProtocolVersion-2.north east) {State: Context\\Prototype: Prototype};
+\node[uml class, uml framework] (c-LifecycleState) at (1.00,-12.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{LifecycleState}\nodepart{two}name : StateName \{class\}\\editable : bool \{class\}\nodepart{three}+ submit(v : ProtocolVersion) : LifecycleState\\+ reject(v) : LifecycleState\\+ approve(v) : LifecycleState\\+ publish(v) : LifecycleState\\+ supersede(v) : LifecycleState\\+ withdraw(v) : LifecycleState};
+\node[uml tag, fill=umlRing, anchor=south west] (t-LifecycleState-1) at (c-LifecycleState.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-LifecycleState-2) at (c-LifecycleState.north east) {V1};\node[uml ptag, anchor=south east] (t-LifecycleState-3) at ([yshift=0.6pt]t-LifecycleState-2.north east) {State: State};
+\node[uml class, uml framework] (c-Draft) at (-5.00,-16.80) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Draft}\nodepart{two}\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Draft-1) at (c-Draft.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Draft-2) at (c-Draft.north east) {V1};\node[uml ptag, anchor=south east] (t-Draft-3) at ([yshift=0.6pt]t-Draft-2.north east) {State: ConcreteState};
+\node[uml class, uml framework] (c-InReview) at (-2.80,-16.80) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{InReview}\nodepart{two}\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-InReview-1) at (c-InReview.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-InReview-2) at (c-InReview.north east) {V1};\node[uml ptag, anchor=south east] (t-InReview-3) at ([yshift=0.6pt]t-InReview-2.north east) {State: ConcreteState};
+\node[uml class, uml framework] (c-Approved) at (-0.60,-16.80) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Approved}\nodepart{two}\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Approved-1) at (c-Approved.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Approved-2) at (c-Approved.north east) {V1};\node[uml ptag, anchor=south east] (t-Approved-3) at ([yshift=0.6pt]t-Approved-2.north east) {State: ConcreteState};
+\node[uml class, uml framework] (c-Published) at (1.60,-16.80) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Published}\nodepart{two}\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Published-1) at (c-Published.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Published-2) at (c-Published.north east) {V1};\node[uml ptag, anchor=south east] (t-Published-3) at ([yshift=0.6pt]t-Published-2.north east) {State: ConcreteState};
+\node[uml class, uml framework] (c-Superseded) at (3.90,-16.80) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Superseded}\nodepart{two}\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Superseded-1) at (c-Superseded.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Superseded-2) at (c-Superseded.north east) {V1};\node[uml ptag, anchor=south east] (t-Superseded-3) at ([yshift=0.6pt]t-Superseded-2.north east) {State: ConcreteState};
+\node[uml class, uml framework] (c-Withdrawn) at (6.20,-16.80) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Withdrawn}\nodepart{two}\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Withdrawn-1) at (c-Withdrawn.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Withdrawn-2) at (c-Withdrawn.north east) {V1};\node[uml ptag, anchor=south east] (t-Withdrawn-3) at ([yshift=0.6pt]t-Withdrawn-2.north east) {State: ConcreteState};
+\node[uml ghost] (c-VersionContent) at (8.00,-5.40) {\textbf{VersionContent}\\{\fontsize{5}{6}\selectfont see governance}};
+\node[uml note, text width=3.4cm] (n-guard) at (7.60,-12.00) {Approve only if the reviewer is not the author and every reference case passes; publish on the start date; withdraw from any state after approval.};
+\umldump{c-Medication}
+\umldump{t-Medication-1}
+\umldump{t-Medication-2}
+\umldump{c-Protocol}
+\umldump{t-Protocol-1}
+\umldump{t-Protocol-2}
+\umldump{c-ProtocolVersion}
+\umldump{t-ProtocolVersion-1}
+\umldump{t-ProtocolVersion-2}
+\umldump{t-ProtocolVersion-3}
+\umldump{c-LifecycleState}
+\umldump{t-LifecycleState-1}
+\umldump{t-LifecycleState-2}
+\umldump{t-LifecycleState-3}
+\umldump{c-Draft}
+\umldump{t-Draft-1}
+\umldump{t-Draft-2}
+\umldump{t-Draft-3}
+\umldump{c-InReview}
+\umldump{t-InReview-1}
+\umldump{t-InReview-2}
+\umldump{t-InReview-3}
+\umldump{c-Approved}
+\umldump{t-Approved-1}
+\umldump{t-Approved-2}
+\umldump{t-Approved-3}
+\umldump{c-Published}
+\umldump{t-Published-1}
+\umldump{t-Published-2}
+\umldump{t-Published-3}
+\umldump{c-Superseded}
+\umldump{t-Superseded-1}
+\umldump{t-Superseded-2}
+\umldump{t-Superseded-3}
+\umldump{c-Withdrawn}
+\umldump{t-Withdrawn-1}
+\umldump{t-Withdrawn-2}
+\umldump{t-Withdrawn-3}
+\umldump{c-VersionContent}
+\umldump{n-guard}
+\umldump{l-Protocol-association-Medication}
+\umldump{m1-Protocol-association-Medication}
+\umldump{m2-Protocol-association-Medication}
+\umldump{l-Protocol-composition-ProtocolVersion}
+\umldump{m1-Protocol-composition-ProtocolVersion}
+\umldump{m2-Protocol-composition-ProtocolVersion}
+\umldump{l-ProtocolVersion-composition-VersionContent}
+\umldump{m1-ProtocolVersion-composition-VersionContent}
+\umldump{m2-ProtocolVersion-composition-VersionContent}
+\umldump{l-ProtocolVersion-association-LifecycleState}
+\umldump{m1-ProtocolVersion-association-LifecycleState}
+\umldump{m2-ProtocolVersion-association-LifecycleState}
+\umldumpclose
+\end{tikzpicture}

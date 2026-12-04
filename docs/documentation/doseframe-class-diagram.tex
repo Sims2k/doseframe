@@ -1,14 +1,53 @@
-% Doseframe -- complete class diagram on one page at natural size (about A1 landscape), no scaling.
-% Build: pdflatex doseframe-class-diagram.tex. The diagram is diagrams/class-full.tex.
-% The names-only overview for the documents is doseframe-class-overview.tex.
-\documentclass[11pt]{report}
-\newcommand{\doctitle}{Doseframe -- complete class diagram}
-\input{preamble}
-% Give the natural-size drawing enough line width before preview trims the page.
-\geometry{paperwidth=84cm,paperheight=64cm,margin=1cm}
-\usepackage[active,tightpage]{preview}
-\setlength\PreviewBorder{24pt}
-\PreviewEnvironment{tikzpicture}
+% Doseframe: complete class diagram on one A1 portrait sheet (XeLaTeX).
+% The package views are generated from tools/uml (one model, checked against the code):
+%   uv run python -m tools.uml.build --check
+%   bash ~/.claude/skills/latex-document-skill/scripts/compile_latex.sh doseframe-class-diagram.tex --engine xelatex
+\documentclass{article}
+\usepackage[paperwidth=594mm,paperheight=841mm,margin=14mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{TeX Gyre Heros}
+\usepackage{xcolor,tikz,adjustbox}
+\input{tools/uml/uml-preamble}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newsavebox\umlview
+% \package{title}{view key}{framework|instance}: a UML package frame with a name tab around one view
+\newcommand{\package}[3]{%
+  \sbox\umlview{\input{diagrams/generated/#2}}%
+  \begin{tikzpicture}[baseline=(frame.north)]
+    \node[draw=inkColor, line width=0.7pt, inner sep=5mm, fill=white] (frame) {\usebox\umlview};
+    \node[draw=inkColor, line width=0.7pt, fill=#3, anchor=south west, inner xsep=3mm, inner ysep=1.6mm,
+      font=\sffamily\bfseries\normalsize, text=inkColor] at (frame.north west) {#1};
+  \end{tikzpicture}}
+\colorlet{framework}{actColor!14}
+\colorlet{instance}{investigateColor!22}
 \begin{document}
-\input{diagrams/class-full}
+\sffamily\color{inkColor}
+{\fontsize{40}{46}\selectfont\bfseries Doseframe: complete class diagram}\par\medskip
+{\Large UML 2.5.1. Every class and every relation in one diagram, generated from one model that is checked
+against the code (tools/uml). Orange tags name each class's design-pattern role; the next page shows the same
+model split into nine package views.}\par\bigskip
+\begin{center}\adjustbox{max width=\linewidth, max height=.86\textheight}{\input{diagrams/generated/full}}\end{center}
+\vfill
+{\large\bfseries Legend}\par\smallskip
+\input{tools/uml/legend}
+\clearpage
+{\fontsize{40}{46}\selectfont\bfseries Doseframe: the class diagram by package}\par\medskip
+{\Large UML 2.5.1. One model of every class, checked against the code (tools/uml). Three framework
+packages with nine views; the hospital instance in Python and in the web front end.
+Reference boxes (dashed) point to the view that defines a class.}\par\bigskip
+\begin{center}
+\package{governance}{governance}{framework}\hfill
+\package{governance: version content}{version-content}{framework}\hfill
+\package{calculation: rounding and checks}{rounding-checks}{framework}\par\bigskip\bigskip
+\package{calculation: infusion schemes and strategies}{infusion-calculation}{framework}\hfill
+\package{calculation: divided daily dose and values}{single-dose-calculation}{framework}\hfill
+\package{use cases and ports}{use-cases-ports}{framework}\par\bigskip\bigskip
+\package{use cases: results}{results}{framework}\hfill
+\package{hospital instance: Python}{hospital-python}{instance}\hfill
+\package{hospital instance: web (Next.js)}{hospital-web}{instance}\par\bigskip\bigskip
+\end{center}
+{\large\bfseries Legend}\par\smallskip
+\input{tools/uml/legend}
 \end{document}

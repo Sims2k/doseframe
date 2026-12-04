@@ -1,0 +1,102 @@
+\begin{tikzpicture}[uml]
+\umldumpopen{uml-results}
+\draw[uml dependency] (-5.000,-0.346) -- (-5.000,-3.287);
+\node[uml label, anchor=west] at (-4.920,-1.816) (l-CalculateRateUseCase-dependency-CalculationResult) {«create»};
+\draw[uml dependency] (0.000,-0.346) -- (0.000,-3.263);
+\node[uml label, anchor=west] at (0.080,-1.804) (l-CalculateSingleDoseUseCase-dependency-SingleDoseResult) {«create»};
+\draw[uml dependency] (5.000,-0.346) -- (5.000,-3.285);
+\node[uml label, anchor=west] at (5.080,-1.815) (l-CheckRunningPerfusorUseCase-dependency-ReverseCheckResult) {«create»};
+\draw[uml composition] (-5.000,-5.513) -- (-5.000,-9.017);
+\node[uml label, anchor=east] at (-5.080,-7.265) (l-CalculationResult-composition-SettingStep) {setting\_steps};
+\node[uml mult, anchor=north west] at (-4.940,-5.633) (m1-CalculationResult-composition-SettingStep) {1};
+\node[uml mult, anchor=south west] at (-4.940,-8.897) (m2-CalculationResult-composition-SettingStep) {0..2};
+\draw[uml aggregation] (-6.954,-4.689) -- (-7.454,-4.689) -- (-7.454,-14.336) -- (-5.958,-14.336);
+\node[uml label, anchor=east] at (-7.534,-9.512) (l-CalculationResult-aggregation-Finding) {findings};
+\node[uml mult, anchor=south east] at (-7.074,-4.639) (m1-CalculationResult-aggregation-Finding) {0..*};
+\node[uml mult, anchor=south east] at (-6.078,-14.286) (m2-CalculationResult-aggregation-Finding) {0..*};
+\draw[uml association] (-4.098,-5.513) -- (-4.098,-7.221) -- (4.488,-7.221) -- (4.488,-8.929);
+\node[uml label, anchor=south] at (-1.522,-7.161) (l-CalculationResult-association-VersionRef) {version};
+\node[uml mult, anchor=north west] at (-4.038,-5.633) (m1-CalculationResult-association-VersionRef) {0..*};
+\node[uml mult, anchor=south west] at (4.548,-8.809) (m2-CalculationResult-association-VersionRef) {1};
+\draw[uml composition] (0.000,-5.537) -- (0.000,-9.000);
+\node[uml label, anchor=west] at (0.080,-6.576) (l-SingleDoseResult-composition-DoseOption) {options};
+\node[uml mult, anchor=north east] at (-0.060,-5.657) (m1-SingleDoseResult-composition-DoseOption) {1};
+\node[uml mult, anchor=south east] at (-0.060,-8.880) (m2-SingleDoseResult-composition-DoseOption) {0..*};
+\draw[uml association] (1.393,-4.894) -- (2.609,-4.894) -- (2.609,-9.540) -- (3.825,-9.540);
+\node[uml label, anchor=west] at (2.689,-6.287) (l-SingleDoseResult-association-VersionRef) {version};
+\node[uml mult, anchor=south west] at (1.513,-4.844) (m1-SingleDoseResult-association-VersionRef) {0..*};
+\node[uml mult, anchor=south east] at (3.705,-9.490) (m2-SingleDoseResult-association-VersionRef) {1};
+\draw[uml association] (5.000,-5.515) -- (5.000,-8.929);
+\node[uml label, anchor=west] at (5.080,-7.222) (l-ReverseCheckResult-association-VersionRef) {version};
+\node[uml mult, anchor=north east] at (4.940,-5.635) (m1-ReverseCheckResult-association-VersionRef) {0..*};
+\node[uml mult, anchor=south west] at (5.060,-8.809) (m2-ReverseCheckResult-association-VersionRef) {1};
+\draw[uml association] (5.000,-11.071) -- (5.000,-14.036);
+\node[uml label, anchor=west] at (5.080,-12.553) (l-VersionRef-association-ProtocolTitle) {title};
+\node[uml mult, anchor=north east] at (4.940,-11.191) (m1-VersionRef-association-ProtocolTitle) {0..*};
+\node[uml mult, anchor=south east] at (4.940,-13.916) (m2-VersionRef-association-ProtocolTitle) {0..1};
+\node[uml class, uml framework] (c-CalculationResult) at (-5.00,-4.40) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{CalculationResult}\nodepart{two}exact\_rate : Derivation [0..1]\\setting : Quantity [0..1]\\dose\_at\_setting : Derivation [0..1]\\deviation\_pct : Decimal [0..1]\nodepart{three}+ is\_usable() : bool};
+\node[uml tag, fill=umlRing, anchor=south west] (t-CalculationResult-1) at (c-CalculationResult.north west) {U};\node[uml tag, fill=umlVthree, anchor=south east] (t-CalculationResult-2) at (c-CalculationResult.north east) {V1$\rightarrow$V3};
+\node[uml class, uml framework] (c-SingleDoseResult) at (0.00,-4.40) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{SingleDoseResult}\nodepart{two}exact : Derivation [0..1]\\offers\_choice : bool\\doses\_per\_day : int\\fallback\_note : str [0..1]\nodepart{three}+ is\_usable() : bool};
+\node[uml tag, fill=umlRing, anchor=south west] (t-SingleDoseResult-1) at (c-SingleDoseResult.north west) {U};\node[uml tag, fill=umlVthree, anchor=south east] (t-SingleDoseResult-2) at (c-SingleDoseResult.north east) {V2$\rightarrow$V3};
+\node[uml class, uml framework] (c-ReverseCheckResult) at (5.00,-4.40) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{ReverseCheckResult}\nodepart{two}rate : Quantity\\delivered\_dose : Derivation [0..1]\\prescribed\_dose : Quantity [0..1]\\rate\_difference : Quantity [0..1]\nodepart{three}+ is\_usable() : bool};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ReverseCheckResult-1) at (c-ReverseCheckResult.north west) {U};\node[uml tag, fill=umlVthree, anchor=south east] (t-ReverseCheckResult-2) at (c-ReverseCheckResult.north east) {V1$\rightarrow$V3};
+\node[uml class, uml framework] (c-SettingStep) at (-5.00,-10.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{SettingStep}\nodepart{two}setting : Quantity\\delivered\_dose : Quantity [0..1]\\deviation\_pct : Decimal [0..1]\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-SettingStep-1) at (c-SettingStep.north west) {U};\node[uml tag, fill=umlVthree, anchor=south east] (t-SettingStep-2) at (c-SettingStep.north east) {V3};
+\node[uml class, uml framework] (c-DoseOption) at (0.00,-10.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{DoseOption}\nodepart{two}amount : Quantity [0..1]\\volume : Quantity\\deviation\_pct : Decimal [0..1]\nodepart{three}+ is\_usable() : bool};
+\node[uml tag, fill=umlRing, anchor=south west] (t-DoseOption-1) at (c-DoseOption.north west) {E};\node[uml tag, fill=umlVthree, anchor=south east] (t-DoseOption-2) at (c-DoseOption.north east) {V3};
+\node[uml class, uml framework] (c-VersionRef) at (5.00,-10.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{VersionRef}\nodepart{two}version\_id : str\\protocol\_name : str\\number : int\\fictitious : bool\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-VersionRef-1) at (c-VersionRef.north west) {U};\node[uml tag, fill=umlVthree, anchor=south east] (t-VersionRef-2) at (c-VersionRef.north east) {V1$\rightarrow$V3};
+\node[uml ghost] (c-CalculateRateUseCase) at (-5.00,0.00) {\textbf{CalculateRateUseCase}\\{\fontsize{5}{6}\selectfont see use-cases}};
+\node[uml ghost] (c-CalculateSingleDoseUseCase) at (0.00,0.00) {\textbf{CalculateSingleDoseUseCase}\\{\fontsize{5}{6}\selectfont see use-cases}};
+\node[uml ghost] (c-CheckRunningPerfusorUseCase) at (5.00,0.00) {\textbf{CheckRunningPerfusorUseCase}\\{\fontsize{5}{6}\selectfont see use-cases}};
+\node[uml ghost] (c-Finding) at (-5.00,-14.40) {\textbf{Finding}\\{\fontsize{5}{6}\selectfont see rounding-checks}};
+\node[uml ghost] (c-ProtocolTitle) at (5.00,-14.40) {\textbf{ProtocolTitle}\\{\fontsize{5}{6}\selectfont see governance}};
+\umldump{c-CalculationResult}
+\umldump{t-CalculationResult-1}
+\umldump{t-CalculationResult-2}
+\umldump{c-SingleDoseResult}
+\umldump{t-SingleDoseResult-1}
+\umldump{t-SingleDoseResult-2}
+\umldump{c-ReverseCheckResult}
+\umldump{t-ReverseCheckResult-1}
+\umldump{t-ReverseCheckResult-2}
+\umldump{c-SettingStep}
+\umldump{t-SettingStep-1}
+\umldump{t-SettingStep-2}
+\umldump{c-DoseOption}
+\umldump{t-DoseOption-1}
+\umldump{t-DoseOption-2}
+\umldump{c-VersionRef}
+\umldump{t-VersionRef-1}
+\umldump{t-VersionRef-2}
+\umldump{c-CalculateRateUseCase}
+\umldump{c-CalculateSingleDoseUseCase}
+\umldump{c-CheckRunningPerfusorUseCase}
+\umldump{c-Finding}
+\umldump{c-ProtocolTitle}
+\umldump{l-CalculateRateUseCase-dependency-CalculationResult}
+\umldump{l-CalculateSingleDoseUseCase-dependency-SingleDoseResult}
+\umldump{l-CheckRunningPerfusorUseCase-dependency-ReverseCheckResult}
+\umldump{l-CalculationResult-composition-SettingStep}
+\umldump{m1-CalculationResult-composition-SettingStep}
+\umldump{m2-CalculationResult-composition-SettingStep}
+\umldump{l-CalculationResult-aggregation-Finding}
+\umldump{m1-CalculationResult-aggregation-Finding}
+\umldump{m2-CalculationResult-aggregation-Finding}
+\umldump{l-CalculationResult-association-VersionRef}
+\umldump{m1-CalculationResult-association-VersionRef}
+\umldump{m2-CalculationResult-association-VersionRef}
+\umldump{l-SingleDoseResult-composition-DoseOption}
+\umldump{m1-SingleDoseResult-composition-DoseOption}
+\umldump{m2-SingleDoseResult-composition-DoseOption}
+\umldump{l-SingleDoseResult-association-VersionRef}
+\umldump{m1-SingleDoseResult-association-VersionRef}
+\umldump{m2-SingleDoseResult-association-VersionRef}
+\umldump{l-ReverseCheckResult-association-VersionRef}
+\umldump{m1-ReverseCheckResult-association-VersionRef}
+\umldump{m2-ReverseCheckResult-association-VersionRef}
+\umldump{l-VersionRef-association-ProtocolTitle}
+\umldump{m1-VersionRef-association-ProtocolTitle}
+\umldump{m2-VersionRef-association-ProtocolTitle}
+\umldumpclose
+\end{tikzpicture}

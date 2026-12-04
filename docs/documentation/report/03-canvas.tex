@@ -1,0 +1,171 @@
+\setphase{neutral}
+\chapter{The complete canvas}\label{chap:canvas}
+
+This chapter holds the four CBL-SE canvases of the course in their final state, with their history. I filled
+them in for Part~1 and changed them after each round of questions. A note keeps the badge of the version that
+added it. A note that a later version replaced stays visible, grey and struck through, with the version that
+replaced it. The guiding questions behind a note are linked after it; the cards are in
+Chapter~\ref{chap:investigate}.
+
+The report uses the colours of the course's CBL template throughout: Engage green, Investigate yellow, Act
+blue. Figure~\ref{fig:full-canvas} shows the whole canvas on one page, laid out like the course template:
+Engage leads to Investigate, its synthesis leads to the requirements canvas, and the requirements lead to
+the development approach. The sections after it show each canvas with the history of every note.
+
+\begin{figure}[p]
+\centering
+\adjustbox{max width=\linewidth, max height=.93\textheight}{\input{report/figures/full-canvas}}
+\caption{The full CBL-SE canvas (final state).}
+\label{fig:full-canvas}
+\end{figure}
+
+\begin{callout}[title=Legend]
+\small
+\vbadge{V1}~added for Part~1 and V1 (until 14 October) \qquad
+\vbadge{V2}~added in Iteration~2 (until 23 October) \qquad
+\vbadge{V3}~added in Iteration~3 (until 27 November)\par\smallskip
+{\color{mutedColor}\vbadge{V1}~\sout{replaced note}~$\rightarrow$\,\vbadge{V3}}~a note that V3 replaced \qquad
+\gqref{GQ1.2}~the guiding question behind a note
+\end{callout}
+
+\section{Engage}
+
+\begin{phasecanvas}{engage}{Engage}
+\cfield{strength}{Strengths}{%
+  \cnote[V1]{Full-stack development: Python library and server, web front end}
+  \cnote[V1]{Direct contact with a senior neonatologist who opens doors to colleagues}
+  \cnote[V1]{Data-protection background: store no patient data}
+  \cnote[V1]{Course structure and regular feedback}
+  \cnote[V3]{Released the framework as a Python package (0.2.0)}}
+\cfield{weaknesses}{Weaknesses}{%
+  \cnote[V1]{No clinical and no interface-design training}
+  \cnote[V1]{No access to MetaVision or the patient record}
+  \cnote[V1]{No medical-device regulation experience}
+  \cnote[V1]{Solo developer, no second reviewer}
+  \cnote[V1]{Brazil to Germany: weeks per round}
+  \cnote[V2]{Nurses reachable only through physicians}}
+\cfield{bigidea}{Big idea}{%
+  \cnote[V1][GQ1.1,GQ1.2]{Make perfusor dose calculations transparent and unit-safe.}}
+\cfield{essential}{Essential question}{%
+  \cnote[V1][GQ1.3]{How can perfusor dose calculations be made transparent and unit-safe wherever staff lack support?}}
+\cfieldwide{challenge}{Challenge}{%
+  \cnote[V1][GQ1.3]{Turn a prescribed dose into a unit-checked syringe preparation and pump rate.}
+  \cnote[V1][GQ1.3]{Work back from a running syringe and pump to the delivered dose.}
+  \cnote[V1][GQ1.4,GQ1.6]{Build it as a reusable framework with one hospital instance.}}
+\end{phasecanvas}
+
+
+\clearpage
+\section{Investigate}
+
+\begin{phasecanvas}{investigate}{Investigate}
+\cfield{problems}{Problems and opportunities}{%
+  \cnote[V1][GQ1.2]{Unit errors (×1000, ×60) are the main risk, not weight}
+  \cnote[V1][GQ1.1]{An individual syringe takes about 30 minutes by hand}
+  \cnote[V1][GQ1.3]{MetaVision changes take years; the clinic cannot change it}
+  \cnote[V1][GQ1.5]{The unit's tables disagree in six places}
+  \cnote[V1]{Opportunity: versioned local protocols, separate from code}
+  \cnote[V2][GQ2.1]{Guideline and protocol use different units}
+  \cnote[V2][GQ2.5]{Pump rounding: one step can change the dose by 20\,\%}
+  \cnote[V3][GQ3.4,GQ3.5]{Opportunity: a quick check of a running infusion at the bedside}}
+\cfield{benchmark}{Main benchmark}{%
+  \cnote[V1][GQ1.3]{MetaVision: the physician's standard calculation}
+  \cnote[V1][GQ1.5]{The unit's paper and spreadsheet tables}
+  \cnote[V1]{Open-source calculators (PediCalc) and an online perfusor calculator: no approval, no reverse check}
+  \cnote[V1]{Smart-pump drug libraries: limits at the device, no explanation}}
+\cfield{successfactors}{Critical success factors}{%
+  \cnote[V1]{One worked example checked end to end with a clinician}
+  \cnote[V1][GQ3.4]{A second person can reproduce the result from the screen}
+  \cnote*[V1][V2]{A nurse and a physician observed doing a task}
+  \cnote[V2]{A nurse and a physician complete unaided tasks in the test package}
+  \cnote[V1][GQ3.9]{A physician changes a protocol without a developer}}
+\cfield{stakeholders}{Stakeholders}{%
+  \cnote[V1][GQ1.4]{Prescribing physicians and protocol owners}
+  \cnote[V1][GQ1.3]{The physician who configured MetaVision}
+  \cnote[V1]{Pharmacy, hospital IT, the course instructors}
+  \cnote*[V1][V3]{Me as protocol author until an editor role exists}
+  \cnote[V3][GQ3.9]{Physicians write and approve; nurses read and check}
+  \cnote[V2][GQ3.4]{Nurses who prepare and check syringes}}
+\cfieldwide{synthesis}{Synthesis}{%
+  \cnote[V1]{Explicit units everywhere; local content in approved, versioned protocols.}
+  \cnote*[V2][V3]{Round divided doses to the syringe mark for the user.}
+  \cnote[V3][GQ3.1,GQ3.2]{Show the exact value and the choices next to it; the person decides.}
+  \cnote[V3][GQ3.4]{Support the running-syringe check with one unit change per step.}}
+\end{phasecanvas}
+
+
+\clearpage
+\section{Act: requirements identification}
+
+\begin{phasecanvas}{act}{Act: requirements identification}
+\cfield{valueprop}{Value proposition}{%
+  \cnote[V1]{Nurses: less manual dilution maths, units stay visible}
+  \cnote[V1]{Physicians: a traceable calculation and the effect of a setting}
+  \cnote[V1][GQ1.4]{Protocol owners: publish and withdraw versions, no spreadsheet editing}
+  \cnote[V1]{Framework users: new formulas and rules without touching the core}
+  \cnote[V3][GQ3.4]{Bedside: a quick, independent check of a running syringe}}
+\cfield{platform}{Platform and technologies}{%
+  \cnote[V1]{Python framework, FastAPI server}
+  \cnote[V1]{Next.js web front end, no calculation in the browser}
+  \cnote[V1]{SQLite for protocols and accounts only}
+  \cnote[V1]{Ruff and ty for lint and types; uv and a Makefile}
+  \cnote[V3]{PyPI package 0.2.0; Brazilian Portuguese preview}}
+\cfield{prototypetest}{Prototype test strategy}{%
+  \cnote[V1]{Fictitious cases against the calculation service}
+  \cnote[V1]{Enter a case in the web screen and compare with the service}
+  \cnote*[V1][V2]{No clinician involvement in this stage}
+  \cnote[V2][GQ3.1]{Test package: unaided tasks, guided examples, questions by role}
+  \cnote[V3]{Review the three returned forms and change the build}}
+\cfield{requirements}{Requirements}{%
+  \cnote[V1][GQ1.1]{Prepare a perfusor; check a running one}
+  \cnote[V1][GQ1.4]{Use only an approved, published version}
+  \cnote[V1]{Store no patient data}
+  \cnote[V2][GQ2.3]{Divided daily dose}
+  \cnote*[V2][V3]{Preselect the rounded amount}
+  \cnote[V3][GQ3.2]{Show drawable amounts, none preselected}
+  \cnote[V3][GQ3.7]{Printable syringe label}}
+\cfieldwide{designrules}{Design rules}{%
+  \cnote[V1][GQ1.2]{A unit beside every number, in code and on screen}
+  \cnote[V1][GQ1.6]{Clean Architecture: inner rings know nothing of the web or the database}
+  \cnote[V1]{Domain-driven names from the ward's language; SOLID; open for new schemes, closed for edits}
+  \cnote[V1]{Blocked results and fallback notes are easy to see}
+  \cnote[V3]{Translate the interface; keep approved protocol content as written}}
+\end{phasecanvas}
+
+
+\clearpage
+\section{Act: development approach}
+
+\begin{phasecanvas}{act}{Act: development approach}
+\cfield{indicators}{Indicators}{%
+  \cnote[V1]{All fictitious reference cases pass}
+  \cnote[V1]{Each hot spot has a test with a replacement class}
+  \cnote[V1]{Import contracts enforce the dependency rule}
+  \cnote[V1]{Lint and type checks pass before every merge}
+  \cnote[V3]{The class model is checked against the code}}
+\cfield{teststrategy}{Test strategy}{%
+  \cnote[V1]{Unit tests of formulas and rules, no database}
+  \cnote[V1]{Use-case tests with an in-memory repository}
+  \cnote[V1]{API and persistence tests}
+  \cnote[V2]{Browser tests in English and German}
+  \cnote[V3]{Locale, rounding-choice and label tests}}
+\cfield{designpatterns}{Design patterns}{%
+  \cnote*[V1][V3]{Strategy and Factory Method select calculations}
+  \cnote[V3]{Factory Method decides which calculation object; Strategy defines how it calculates}
+  \cnote[V1]{State for the lifecycle; Prototype for drafts}
+  \cnote[V1]{Chain of Responsibility for safety checks}
+  \cnote[V1]{Repository and Adapter for storage}
+  \cnote[V3][GQ3.2]{Null Object and Template Method for rounding}}
+\cfield{codingrules}{Development rules}{%
+  \cnote[V1]{Domain logic only in the inner rings}
+  \cnote[V1]{Every formula and rounding rule ships with a known-result test}
+  \cnote[V1]{No branching on drug or scheme names outside registration}
+  \cnote[V2]{Spec first, then a plan, then failing tests (Chapter~\ref{chap:development})}
+  \cnote[V1]{Commands only through the Makefile}}
+\cfieldwide{refinement}{Refinement strategy}{%
+  \cnote*[V1][V2]{A weekly checkpoint with the domain expert}
+  \cnote[V2]{Written rounds: one instrument per iteration, answers turned into decisions}
+  \cnote[V1][GQ1.5]{Resolve contradicting tables with staff, never by guessing}
+  \cnote[V1]{A new dosing model needs a new hot spot first, not a special case}
+  \cnote[V3]{Next round: clinical validation in Germany (Chapter~\ref{chap:future})}}
+\end{phasecanvas}

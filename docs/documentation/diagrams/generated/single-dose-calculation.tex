@@ -1,0 +1,63 @@
+\begin{tikzpicture}[uml]
+\umldumpopen{uml-single-dose-calculation}
+\draw[uml generalization] (-3.500,-3.140) -- (-3.500,-0.346);
+\draw[uml dependency] (-3.500,-4.860) -- (-3.500,-7.667);
+\node[uml label, anchor=west] at (-3.420,-6.264) (l-SingleDoseScheme-dependency-DividedDailyDoseStrategy) {«create»};
+\draw[uml realization] (-3.500,-9.333) -- (-3.500,-12.185);
+\draw[uml dependency] (4.500,-4.346) -- (4.500,-7.666);
+\node[uml label, anchor=west] at (4.580,-6.006) (l-CalculationStrategy-dependency-Derivation) {returns};
+\draw[uml association] (4.500,-9.334) -- (4.500,-12.165);
+\node[uml label, anchor=west] at (4.580,-10.749) (l-Derivation-association-Quantity) {value};
+\node[uml mult, anchor=north east] at (4.440,-9.454) (m1-Derivation-association-Quantity) {0..*};
+\node[uml mult, anchor=south east] at (4.440,-12.045) (m2-Derivation-association-Quantity) {1};
+\draw[uml association] (4.500,-13.835) -- (4.500,-16.668);
+\node[uml label, anchor=west] at (4.580,-15.252) (l-Quantity-association-Unit) {unit};
+\node[uml mult, anchor=north east] at (4.440,-13.955) (m1-Quantity-association-Unit) {0..*};
+\node[uml mult, anchor=south east] at (4.440,-16.548) (m2-Quantity-association-Unit) {1};
+\node[uml class, uml framework] (c-SingleDoseScheme) at (-3.50,-4.00) {{\fontsize{5.5}{6.5}\selectfont «hot spot 3»}\\\textbf{SingleDoseScheme}\nodepart{two}doses\_per\_day : int\nodepart{three}+ create\_calculation() : SingleDoseStrategy\\+ prepare\_dose(amount, stock) : DosePreparation};
+\node[uml tag, fill=umlRing, anchor=south west] (t-SingleDoseScheme-1) at (c-SingleDoseScheme.north west) {E};\node[uml tag, fill=umlVtwo, anchor=south east] (t-SingleDoseScheme-2) at (c-SingleDoseScheme.north east) {V2};\node[uml ptag, anchor=south east] (t-SingleDoseScheme-3) at ([yshift=0.6pt]t-SingleDoseScheme-2.north east) {Factory Method: ConcreteCreator};
+\node[uml class, uml framework] (c-DividedDailyDoseStrategy) at (-3.50,-8.50) {{\fontsize{5.5}{6.5}\selectfont «plug-in»}\\\textbf{DividedDailyDoseStrategy}\nodepart{two}doses\_per\_day : int\nodepart{three}+ amount\_per\_administration(daily\_dose, weight)\\\quad : Derivation};
+\node[uml tag, fill=umlRing, anchor=south west] (t-DividedDailyDoseStrategy-1) at (c-DividedDailyDoseStrategy.north west) {E};\node[uml tag, fill=umlVtwo, anchor=south east] (t-DividedDailyDoseStrategy-2) at (c-DividedDailyDoseStrategy.north east) {V2};\node[uml ptag, anchor=south east] (t-DividedDailyDoseStrategy-3) at ([yshift=0.6pt]t-DividedDailyDoseStrategy-2.north east) {Strategy: ConcreteStrategy};
+\node[uml class, uml framework] (c-SingleDoseStrategy) at (-3.50,-13.00) {{\fontsize{5.5}{6.5}\selectfont «interface, hot spot 1»}\\\textbf{SingleDoseStrategy}\nodepart{two}\nodepart{three}+ amount\_per\_administration(daily\_dose, weight)\\\quad : Derivation};
+\node[uml tag, fill=umlRing, anchor=south west] (t-SingleDoseStrategy-1) at (c-SingleDoseStrategy.north west) {E};\node[uml tag, fill=umlVtwo, anchor=south east] (t-SingleDoseStrategy-2) at (c-SingleDoseStrategy.north east) {V2};\node[uml ptag, anchor=south east] (t-SingleDoseStrategy-3) at ([yshift=0.6pt]t-SingleDoseStrategy-2.north east) {Strategy: Strategy};
+\node[uml class, uml framework] (c-Derivation) at (4.50,-8.50) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Derivation}\nodepart{two}value : Quantity\\steps : list[CalculationStep]\nodepart{three}+ then(step) : Derivation};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Derivation-1) at (c-Derivation.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Derivation-2) at (c-Derivation.north east) {V1};
+\node[uml class, uml framework] (c-Quantity) at (4.50,-13.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Quantity}\nodepart{two}value : Decimal\\unit : Unit\nodepart{three}+ to(target : Unit) : Quantity};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Quantity-1) at (c-Quantity.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Quantity-2) at (c-Quantity.north east) {V1};
+\node[uml class, uml framework] (c-Unit) at (4.50,-17.50) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Unit}\nodepart{two}terms : list[(Atom, int)]\nodepart{three}+ convert(value : Decimal, target : Unit) : Decimal\\+ is\_compatible(other : Unit) : bool};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Unit-1) at (c-Unit.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Unit-2) at (c-Unit.north east) {V1};
+\node[uml ghost] (c-PreparationScheme) at (-3.50,0.00) {\textbf{\textit{PreparationScheme}}\\{\fontsize{5}{6}\selectfont see calculation}};
+\node[uml ghost] (c-CalculationStrategy) at (4.50,-4.00) {\textbf{CalculationStrategy}\\{\fontsize{5}{6}\selectfont see calculation}};
+\umldump{c-SingleDoseScheme}
+\umldump{t-SingleDoseScheme-1}
+\umldump{t-SingleDoseScheme-2}
+\umldump{t-SingleDoseScheme-3}
+\umldump{c-DividedDailyDoseStrategy}
+\umldump{t-DividedDailyDoseStrategy-1}
+\umldump{t-DividedDailyDoseStrategy-2}
+\umldump{t-DividedDailyDoseStrategy-3}
+\umldump{c-SingleDoseStrategy}
+\umldump{t-SingleDoseStrategy-1}
+\umldump{t-SingleDoseStrategy-2}
+\umldump{t-SingleDoseStrategy-3}
+\umldump{c-Derivation}
+\umldump{t-Derivation-1}
+\umldump{t-Derivation-2}
+\umldump{c-Quantity}
+\umldump{t-Quantity-1}
+\umldump{t-Quantity-2}
+\umldump{c-Unit}
+\umldump{t-Unit-1}
+\umldump{t-Unit-2}
+\umldump{c-PreparationScheme}
+\umldump{c-CalculationStrategy}
+\umldump{l-SingleDoseScheme-dependency-DividedDailyDoseStrategy}
+\umldump{l-CalculationStrategy-dependency-Derivation}
+\umldump{l-Derivation-association-Quantity}
+\umldump{m1-Derivation-association-Quantity}
+\umldump{m2-Derivation-association-Quantity}
+\umldump{l-Quantity-association-Unit}
+\umldump{m1-Quantity-association-Unit}
+\umldump{m2-Quantity-association-Unit}
+\umldumpclose
+\end{tikzpicture}

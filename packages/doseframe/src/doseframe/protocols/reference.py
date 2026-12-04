@@ -66,7 +66,7 @@ class ReferenceCase:
             return self._evaluate_single_dose(
                 cast(SingleDoseScheme, scheme), dose_unit, setup, limits, max_deviation
             )
-        strategy = cast(InfusionScheme, scheme).create_strategy()  # only infusion has rates
+        strategy = cast(InfusionScheme, scheme).create_calculation()  # only infusion has rates
         try:
             if self.direction is CaseDirection.DOSE_TO_RATE:
                 computed = strategy.dose_to_rate(self.input, self.weight).value

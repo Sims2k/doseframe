@@ -1,0 +1,51 @@
+\chapter*{What Doseframe does}\label{report:mainstart}
+\addcontentsline{toc}{chapter}{What Doseframe does}
+\markboth{What Doseframe does}{}
+
+Doseframe helps the people who turn a prescribed infusion into a running syringe pump. On a neonatal
+intensive care unit a physician prescribes a dose, for example 0.02\,\textmu g per kilogram per minute.
+A nurse then has to work out what to draw up, how far to dilute it and which rate in millilitres per hour
+to set on the syringe pump, which the ward calls a \emph{perfusor}. Every step changes the unit, and a slip
+between milligrams and micrograms or between minutes and hours changes the dose by a factor of 1000 or 60.
+Doseframe does these steps from an approved local protocol, shows every step with its unit and refuses to
+give a result it cannot check. Figure~\ref{fig:what-it-does} shows the four jobs.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\small, node distance=0pt,
+  head/.style={font=\sffamily\bfseries\small, text=white, inner sep=4pt, minimum height=0.75cm,
+    text width=#1, align=left},
+  cell/.style={draw=mutedColor!35, fill=white, inner sep=4pt, text width=#1, align=left,
+    minimum height=2.05cm, anchor=north west},
+  job/.style={draw=actColor!60, fill=actColor!8, inner sep=4pt, text width=2.6cm, align=left,
+    minimum height=2.05cm, anchor=north west, font=\small\bfseries}]
+\def\jwa{2.6cm}\def\jwb{2.95cm}\def\jwc{4.05cm}\def\jwd{4.75cm}
+\node[head=\jwa, fill=inkColor, anchor=north west] (h0) at (0,0) {Job};
+\node[head=\jwb, fill=engageColor, anchor=north west] (h1) at (2.85,0) {Who};
+\node[head=\jwc, fill=investigateColor, anchor=north west] (h2) at (6.05,0) {Enters};
+\node[head=\jwd, fill=actColor, anchor=north west] (h3) at (10.35,0) {Gets back};
+\foreach \y/\job/\who/\in/\out in {
+  -0.85/Prepare a perfusor/{Nurse preparing the syringe}/{Medication, weight, prescribed dose with its unit, stock product}/{Approved protocol and version, what to draw up and dilute, pump rate in ml/h, every step with its unit},
+  -3.05/Check a running syringe/{Second nurse or physician at the bedside}/{Label (drug amount, volume), rate read off the pump, weight, prescribed dose}/{Delivered dose compared with the prescription, one unit change per line, warning or a blocked result},
+  -5.25/Divided daily dose/{Nurse preparing one administration}/{Daily dose, weight, number of administrations}/{Exact amount per dose and the drawable amounts next to it, each with its deviation},
+  -7.45/Change a protocol/{Physician as author, a second physician as reviewer}/{A draft copied from the published version, the changed values}/{Reference cases checked, approval by a different person, the new version at the bedside}}{
+  \node[job] at (0,\y) {\job};
+  \node[cell=\jwb] at (2.85,\y) {\who};
+  \node[cell=\jwc] at (6.05,\y) {\in};
+  \node[cell=\jwd] at (10.35,\y) {\out};
+}
+\end{tikzpicture}
+\caption{The four jobs Doseframe does: who uses it, what they enter and what comes back.}
+\label{fig:what-it-does}
+\end{figure}
+
+\textbf{Framework and instance.} Doseframe has two parts. The \emph{framework} is a Python library that any
+hospital could use: units, calculation formulas, rounding rules, safety checks and the approval workflow for
+protocols. The \emph{instance} is one hospital's use of it: its protocols, pumps, accounts, database and the web
+screens shown in this report. All protocol values are fictitious; Doseframe is a study project and not a
+medical device.
+
+\textbf{What it does not do.} Doseframe starts from a prescription; it does not prescribe. It has no
+connection to a pump or to the patient record, and it stores no patient data. Ward staff stay responsible for
+the dose they give.

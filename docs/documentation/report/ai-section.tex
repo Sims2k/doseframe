@@ -1,0 +1,94 @@
+I built Doseframe with two AI coding agents, Claude Code and Codex. What made them useful was not the code
+they wrote but the workflow I made them follow. It has two parts: a \emph{grill-me} interview that settles the
+decisions, and the \emph{Superpowers} skills, which turn those decisions into a written design, a plan and
+tested code, in that order. Figure~\ref{fig:ai-flow} shows the loop I ran for every change, from a clinician's
+answer to a merged pull request.
+
+\begin{figure}[H]
+\centering
+\adjustbox{max width=\linewidth}{%
+\begin{tikzpicture}[font=\sffamily\scriptsize, node distance=3mm,
+  st/.style={draw=actColor!70, fill=actColor!7, rounded corners=2pt, text width=2.2cm, minimum height=1.55cm, align=center},
+  me/.style={st, draw=engageColor!70, fill=engageColor!7},
+  ar/.style={-{Stealth[length=2mm]}, mutedColor, line width=0.6pt}]
+\node[me] (a) {\textbf{Clinician's answer}\\ a guiding-question card};
+\node[me, right=of a] (b) {\textbf{grill-me}\\ one question at a time, each with a recommendation; I decide};
+\node[st, right=of b] (c) {\textbf{Brainstorming}\\ approaches, then a written spec, reviewed};
+\node[st, right=of c] (d) {\textbf{Writing plans}\\ files, names and a failing test per step};
+\node[st, right=of d] (e) {\textbf{Executing plans}\\ test-driven: red, then green, then the full suite};
+\node[me, right=of e] (f) {\textbf{Review}\\ an independent reviewer, then I merge};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f} \draw[ar] (\x) -- (\y);
+\draw[ar] (f.south) -- ++(0,-0.45) -| (b.south) node[pos=0.25, below, text=mutedColor] {a finding goes back into the interview};
+\end{tikzpicture}}
+\caption{How I developed with AI. Green: steps where I decide; blue: steps an agent carries out under my review.}
+\label{fig:ai-flow}
+\end{figure}
+
+\subsection*{The two parts of the workflow}
+
+\textbf{grill-me.} Before any change, I let the agent interview me. It reads the clinicians' answers, the
+existing documents and the code first, then asks one question at a time, always with a recommendation and the
+reason for it. I answer, correct or overrule it. A session runs to 10--40 questions, and it ends only when every
+decision the change depends on is made. The agent is not allowed to decide for me; it is allowed, and asked, to
+be critical, for example by checking each planned change against the code before I commit to it.
+
+\textbf{Superpowers.} The decisions then go through a fixed sequence of skills:
+\begin{enumerate}
+\item \emph{Brainstorming} lays out two or three ways to build the change, I pick one, and the agent writes a
+design document (a spec), which a second agent reviews for gaps.
+\item \emph{Writing plans} turns the spec into tasks: which files change, which names and signatures they use, and
+for every step the test that must fail first.
+\item \emph{Executing plans} works through the tasks under \emph{test-driven development}: write the test, watch it
+fail for the reason the plan names, write the code, watch it pass, run the whole suite.
+\item \emph{Review}: an independent agent that has not seen the work reads the whole change, and I fix what it
+finds with the same red-then-green rule before I merge.
+\end{enumerate}
+The specs and plans are committed with the code (\texttt{docs/superpowers/}), so every decision can be traced.
+
+\subsection*{A worked example: one unit per step (\gqref{GQ3.4})}
+
+\textbf{1. The answer.} On 19 November the two nurses wrote that each line of the check should change only one
+unit, and gave the chain 0.00125\,mg/kg/h $\rightarrow$ 0.0000208\,mg/kg/min $\rightarrow$ 0.0208\,\textmu g/kg/min.
+
+\textbf{2. The interview.} On 24 November a grill-me session went through the three returned forms. I decided
+which requests would reach V3; one unit per step was among them. When I asked the agent to check every planned
+change against the code, it found that the reverse calculation changed mass and time in one step, and confirmed
+that the change was small and belonged in the framework. The same check showed that the actual pump setting was
+already in the cross-check and that our own guide had hidden it from the testers (\gqref{GQ3.5}).
+
+\textbf{3. The spec.} The design (\texttt{docs/superpowers/specs/2026-11-24-version-3-design.md}, section 4.2)
+fixed the rule: \emph{where a conversion step changes amount unit and time unit at once, emit two steps: time
+first, then amount. Final dose and findings must be unchanged; the rendered intermediate steps are tested.}
+
+\textbf{4. The plan.} The plan (\texttt{docs/superpowers/plans/2026-11-25-version-3.md}, Task~2) named the files
+and the test before any code: the steps for 0.00125\,mg/kg/h in \textmu g/kg/min must end with
+\texttt{per\_weight}, \texttt{to\_time\_unit}, \texttt{to\_amount\_unit}, and the final value must equal the V2
+result; run it and see it fail; implement time first, then amount; run it and see it pass.
+
+\textbf{5. Red, then green.} The test was written first, and its first run failed for the right reason:
+\begin{lstlisting}[language={}, numbers=none, basicstyle=\ttfamily\scriptsize]
+>  assert [step.key for step in result.steps] == [
+       "to_amount", "per_weight", "to_time_unit", "to_amount_unit"]
+E  AssertionError: At index 2 diff: 'to_dose_unit' != 'to_time_unit'
+FAILED tests/calculation/test_relation.py::test_reverse_calculation_changes_time_before_amount
+\end{lstlisting}
+After the change the same test passed and the full suite stayed green (commit \texttt{61f2473}). The test checks
+more than the names of the steps: each step must start from the previous step's result, and the final dose must
+equal the direct conversion.
+
+\textbf{6. The review found a gap.} The independent review of the pull request on 26 November found that the
+weight unit could still change in the same step as another unit. In the next grill-me session I decided that
+``one unit per step'' includes the weight, and the fix went in with its own test before the merge.
+
+\subsection*{What AI did and did not do}
+
+The agents wrote most of the code, the tests and first drafts of documents, interviewed me before every change
+and pointed out conflicts with earlier decisions or with the code. They did not talk to clinicians, did not
+choose what to build and did not decide clinical questions: every decision on a card is mine, and where the
+answers disagreed (\gqref{GQ3.1}) I chose not to decide for the clinicians either.
+
+The biggest risk was tests that pass without proving anything: a test that only repeats an easy case, checks a
+mock instead of the real behaviour, or has its assertion weakened until the code passes. Three rules of the
+workflow kept that in check: a test has to fail first, for the reason the plan names; tests assert on real
+results with known values from worked examples; and an independent reviewer reads the whole change before I
+merge.

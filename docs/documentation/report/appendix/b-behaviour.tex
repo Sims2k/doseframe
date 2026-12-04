@@ -1,36 +1,11 @@
-\chapter{Behaviour}\label{chap:behaviour}
+\chapter{More behaviour}\label{chap:behaviour}
 
-\section{Use cases}
+Chapter~\ref{chap:development} shows the protocol lifecycle and one calculation. This appendix adds the path of a request through the rings and the divided daily dose.
 
-\umlfigure*{usecase}{Use case diagram}{Doctors and nurses are both the actor Clinical user. Unit checking, protocol matching, and the availability check are included in every calculation. The cross-check view and the rounding display extend it.}
-
-\begin{itemize}
-\item \textbf{Clinical users.} Doctors and nurses are one actor, \emph{Clinical user}: the doctor calculates, the nurse prepares and checks, on the same screen. Version 2 has three bedside flows: prepare a new perfusor, check a running perfusor, and calculate a divided daily dose. The use case diagram shows all three; the third flow is described in the section on the divided daily dose below. Users can also open the cross-check view. They need no personal login; the calculator is open within the deployment or behind an optional shared ward code.
-\item \textbf{Included behaviour.} Every calculation and every reverse check includes \emph{Check unit consistency} and \emph{Verify protocol is usable}; a new calculation also includes \emph{Match protocol by weight}. A draft is unit-checked as well. None of these can be switched off.
-\item \textbf{Extensions.} \emph{Show pump rounding effect} and \emph{Show cross-check view} extend a calculation.
-\item \textbf{Protocol office.} The protocol editor drafts versions; the clinical approver reviews, approves with a start date, and withdraws them; publication follows automatically on that date. The four-eyes guard keeps the two roles apart for any one version. Both need a personal login, so the system knows who wrote and who approved a change. The technical administrator manages accounts and has no role in medical content.
-\end{itemize}
-
-\section{Calculation on a confirmed version}
-
-\umlfigure*{sequence-calculate}{Sequence diagram: calculation on a confirmed protocol version (example A)}{Weight 2.4\,kg, concentration 30\,\textmu g/ml, dose 0.02\,\textmu g/kg/min: exact rate 0.096\,ml/h. The approved rule selects no automatic setting. V3 can offer adjacent settings. The setting 0.10\,ml/h entered by the user delivers 0.020833\,\textmu g/kg/min, +4.17\,\%.}
-
-Every message is an operation from Figure~\ref{fig:class-calculation} or Figure~\ref{fig:class-instance}. The router's \texttt{execute()} call opens one activation of the use case that lasts until the result goes back; step~6 is a call to itself and gets a second, stacked activation.
-\begin{walkthrough}
-\walkstep{1}{Factory method}{The use case asks the version's \texttt{StandardConcentrationScheme} for its strategy; \texttt{create\_strategy()} returns a \texttt{StandardConcentrationStrategy}.}
-\walkstep{2}{Dose to rate}{\texttt{dose\_to\_rate(0.02\,\textmu g/kg/min, 2.4\,kg)} returns the exact rate $0.02 \times 2.4 \times 60 / 30 = 0.096$\,ml/h, computed on \texttt{Decimal} with units checked at every step.}
-\walkstep{3}{Resolve the rounding rule}{\texttt{get(rounding\_policy\_key)} on the registry. This protocol names \texttt{none}, which maps to the default, \texttt{NoAutoRounding}; an unknown key is an error, never a silent fallback.}
-\walkstep{4}{Round}{\texttt{round(0.096\,ml/h, device)} returns \texttt{None}: the approved rule selects no setting. The V3 use case checks adjacent settable rates separately.}
-\walkstep{5}{Rate to dose}{The setting the user entered, 0.10\,ml/h, goes back through the same strategy: \texttt{rate\_to\_dose()} returns 0.020833\,\textmu g/kg/min.}
-\walkstep{6}{Deviation}{The use case stores $(0.020833 - 0.02)/0.02 = +4.17\,\%$ in \texttt{deviation\_pct}.}
-\walkstep{7}{Check chain}{\texttt{run(ctx)} hands the result to the chain.}
-\walkstep{8}{Unit check}{Before any arithmetic, the use case converts a dose entered in another unit of the same kind to the protocol's unit with \texttt{Quantity.to()}: 0.2\,\textmu g/kg/h becomes about 0.00333\,\textmu g/kg/min, and the screen shows the conversion line. \texttt{UnitCheck.check(ctx)} then blocks any unit of another kind, such as IU against \textmu g. A BLOCK finding would end the chain here.}
-\walkstep{9}{Limit check}{\texttt{LimitCheck.check(ctx)} compares the result with the structural rules, the weight range, the version's limits, the pump profile, and the review date. The chain returns all findings; checks an instance appended would run after this one.}
-\end{walkthrough}
 
 \section{Request path}
 
-\umlfigure*{sequence-request}{Sequence diagram: request path from the screen to the protocol storage}{If the version is withdrawn or its status cannot be confirmed, no numbers are returned. Nothing about the case is stored or logged.}
+\umlfigure{sequence-request}{Sequence diagram: request path from the screen to the protocol storage}{If the version is withdrawn or its status cannot be confirmed, no numbers are returned. Nothing about the case is stored or logged.}
 
 The request has two phases, matching the two screens of Flow~1.
 \begin{walkthrough}
@@ -43,7 +18,7 @@ The request has two phases, matching the two screens of Flow~1.
 \walkstep{7}{Availability gate}{Before any arithmetic, \texttt{ensure\_usable(v7)} is called.}
 \walkstep{8}{Reload}{The gate loads version 7 again through \texttt{get\_version} and checks that it is still published.}
 \walkstep{9a}{Unusable}{Withdrawn, or the status cannot be confirmed: the response contains no numbers, only the fallback named in the configuration.}
-\walkstep{9b}{Usable}{The calculation runs as in Figure~\ref{fig:sequence-calculate}; \texttt{CalculationResult} becomes a \texttt{CalculationResponse} and travels back to the screen.}
+\walkstep{9b}{Usable}{The calculation runs as in Figure~\ref{fig:sequence-calculate} (Chapter~\ref{chap:development}); \texttt{CalculationResult} becomes a \texttt{CalculationResponse} and travels back to the screen.}
 \end{walkthrough}
 At no step are weight, dose, or result written to storage or to a log.
 
@@ -64,19 +39,3 @@ Since V2, the screen recalculates 300\,ms after the last change. Each request ca
 Approval uses the same code. \texttt{evaluate\_single\_dose(scheme, stock, daily\_dose, weight, setup, max\_deviation)} is one pure function in the protocol package that both the use case and the reference cases call, so a case that would block at the bedside cannot pass approval. A reference case has the direction \emph{daily dose to administration}: weight, daily dose, stock label, and the expected rounded amount and volume.
 
 The two perfusor flows keep their use cases. The check flow gains \texttt{running\_for} and returns an \texttt{InfusedEstimate} (rate on the pump $\times$ time, and volume $\times$ concentration), labelled an estimate. It holds the syringe label fixed and never returns preparation instructions.
-
-\section{Protocol lifecycle}
-
-\umlfigure{lifecycle}{State machine of a protocol version}{A person cannot approve their own change, and no version is approved unless its reference cases pass. Withdrawal is possible from every state after approval.}
-
-Each transition is an operation of \texttt{ProtocolVersion}, delegated to the current \texttt{LifecycleState}.
-\begin{walkthrough}
-\walkstep{0}{Derive}{\texttt{derive\_draft(author)} creates a Draft as a copy of the published version, with \texttt{based\_on} set.}
-\walkstep{1}{Submit}{The author submits the draft; it moves to InReview.}
-\walkstep{2}{Reject}{The reviewer returns it to Draft with a required reason.}
-\walkstep{3}{Approve, guard G1}{\texttt{approve(reviewer, effective\_from)} sets the start date. Reviewer $\neq$ author, reviewer holds the approver role, all required fields of the scheme are filled, and every reference case gives its expected result. Version 2 adds completeness findings that refuse approval: an open weight range, no usual range (exactly one WARN dose limit with both bounds), no upper BLOCK dose limit, a WARN band outside the BLOCK bounds, and a single-dose protocol without a maximum rounding deviation or a complete syringe profile.}
-\walkstep{4}{Publish, guard G2}{Today $\geq$ \texttt{effective\_from}. Not a user action: activation, run whenever protocols are read, publishes the version on its start date. Only now can the calculator use it.}
-\walkstep{5}{Supersede}{Publishing a newer version calls \texttt{supersede()} on the previous one, so at most one version per protocol is Published. The old version stays traceable.}
-\walkstep{6}{Withdraw}{From Approved, Published, or Superseded, with a reason. A withdrawn version is never used again; the availability gate refuses it at once.}
-\end{walkthrough}
-When \texttt{review\_due} passes, the version is flagged in the protocol office and calculations with it carry a WARN finding; it is not withdrawn.

@@ -1,6 +1,6 @@
-\chapter{Requirements}\label{chap:requirements}
+\chapter{Requirement details}\label{chap:requirements}
 
-The course asks for a reusable framework and one concrete instance. Doseframe's supported reuse domain is medication calculation and preparation across hospitals, including infusion and divided-daily-dose workflows. Governed protocols and explicit units make their results verifiable. Arbitrary clinical calculations are not claimed.
+Chapter~\ref{chap:requirements-act} lists the requirements in short. This appendix gives their full wording, the evidence behind each and how the framework, its default plug-ins and the hospital data share them. The course asks for a reusable framework and one concrete instance. Doseframe's supported reuse domain is medication calculation and preparation across hospitals, including infusion and divided-daily-dose workflows. Governed protocols and explicit units make their results verifiable. Arbitrary clinical calculations are not claimed.
 
 \section{Functional requirements}\label{sec:functional}
 
@@ -28,7 +28,7 @@ Version 2 answers the feedback received so far. Every requirement carries two st
 
 {\small
 \renewcommand{\arraystretch}{1.3}
-\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash\footnotesize}p{0.21\textwidth}@{}}
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{0.32\textwidth}>{\raggedright\arraybackslash}p{0.145\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash\footnotesize}p{0.21\textwidth}@{}}
 \textbf{ID} & \textbf{Requirement} & \textbf{Evidence} & \textbf{Implemen\-tation} & \textbf{Realized by} \\ \hline
 \endhead
 FR-10 & \textbf{Unit selector on every quantity field} (V2-02). The protocol's unit is the default, the clinic's usual units come first, ``more units'' shows the rest. A conversion line in the protocol's unit appears when the unit differs. Units of another kind (\textmu g against IU) stay blocked. Replaces version 1's rule to block instead of convert. & confirmed (third senior physician: guideline and MetaVision use different units) & in the test version & \texttt{unit\_options()}, \texttt{UnitOptions}, \texttt{Quantity.to()}, \texttt{UnitCheck} \\
@@ -63,35 +63,3 @@ Three kinds of content are kept strictly apart.
 \item \textbf{Hospital data and configuration} are what make the instance specific: concentrations, weight ranges, limit values, the rounding rule of each protocol (here: none for perfusors; neighbouring steps offered for the seeded single doses, with syringe sizes the clinic has yet to confirm), the maximum rounding deviation of each single-dose protocol, the approver role (here: physicians), the fallback (here: the paper table), the usual dose units, and the pump and syringe profiles.
 \end{itemize}
 The rule behind this split: no fact that holds for only one hospital may become a frozen spot.
-
-\section{Quality requirements}
-
-\begin{center}\small
-\renewcommand{\arraystretch}{1.3}
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}>{\raggedright\arraybackslash\footnotesize}p{0.30\textwidth}@{}}
-\textbf{ID} & \textbf{Quality} & \textbf{Requirement} & \textbf{How it is checked} \\ \hline
-QR-1 & Unit safety & No value without a unit. A unit of the same kind is converted exactly and the conversion is shown; a unit of another kind blocks the result. Insulin units (IU) are a separate dimension and cannot be converted to mass. & ty type check in CI; known-result tests per strategy; \texttt{Quantity.to()} rejects impossible conversions; acceptance tests AT-13 to AT-15 \\
-QR-2 & Privacy by design & Weight, dose, and result are processed but never stored or logged, in the browser or on the server. No patient identifiers are entered. & no case table in the schema; review of every log call; test that a calculation writes nothing \\
-QR-3 & Traceability & Every result names the protocol version it used; versions are never overwritten. & every response carries \texttt{version\_id}; the repository has no update for a published version \\
-QR-4 & Fail safe & An unusable version or a blocking finding yields no numbers, only an explanation and the fallback. & tests with a withdrawn version and with a BLOCK finding \\
-QR-5 & Changeability & A new preparation model, rounding rule, check, or storage is a new class plugged into a hot-spot, never an edit to the coordinating use case. & import-linter contract in CI; the two-step scheme was added without changing \texttt{CalculateRateUseCase} \\
-QR-6 & Localization & Interface in English and German, Portuguese later. Only interface text is translated; protocol content is shown as approved; numbers follow the locale's decimal separator; units are never translated. & one translation file per language; decimal-separator tests per locale \\
-\end{tabular}
-\end{center}
-
-\section{Technology}
-
-\begin{center}\small
-\renewcommand{\arraystretch}{1.25}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.7\textwidth}}
-\textbf{Choice} & \textbf{Reason} \\ \hline
-Python, FastAPI & Typed request and response models at the adapter boundary; the domain stays plain Python. All calculation logic runs in the backend. \\
-Own unit model on \texttt{Decimal} & Zero dependencies in the entities ring and exact decimal results; the unit set needed is small. \\
-SQLite & One database file for the hospital instance, simple to set up for the MVP. The hosted test API uses a persistent volume on Fly.io; this is a test deployment, not a claim of hospital-local hosting. It holds protocol data and office accounts only, behind \texttt{ProtocolRepository} (hot-spot~5), so a later move to PostgreSQL is one new repository class. \\
-Next.js, shadcn/ui, Tailwind & The real frontend, which also serves as the demo with fictitious data; it calls the FastAPI backend and never calculates. It runs locally and, for version 2, as a hosted test version. \\
-Vercel and Fly.io & The hosted test version, so the clinicians open it themselves. The web app runs on Vercel; the API with its SQLite file runs on one always-running Fly.io machine, reached through the web app's \texttt{/api} rewrite, so there is one origin and no cross-origin setup. Fictitious data only, a shared ward code, and a database that is disposable until migrations exist. The hosted instance creates no development accounts. \\
-Own Linux server & A second, private instance on the developer's tailnet for own testing (\texttt{tailscale serve}); it may keep development accounts. \\
-react-i18next & An existing i18n library; adding a language is adding a file. \\
-uv, Ruff, ty & Locked, reproducible environments; lint and format in one tool; type checking in CI and as the editor's language server. ty is pre-1.0 and therefore pinned. \\
-\end{tabular}
-\end{center}

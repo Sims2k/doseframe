@@ -1,38 +1,58 @@
 \documentclass[11pt,a4paper]{report}
-\newcommand{\doctitle}{Doseframe -- Final Report}
-\input{preamble}
-\usepackage{pdflscape} % the guiding-question trail is set on landscape pages
-\usepackage{booktabs}
+\newcommand{\doctitle}{Doseframe: Assignment 2 report}
+\input{report/style}
+\ifdefined\only\includeonly{\only}\fi
+\usepackage{pdflscape}
 
 \input{report/canvas-macros}
 \begin{document}
 
 \begin{titlepage}
-\centering
-\vspace*{3cm}
-{\Huge\bfseries\color{inkColor} Doseframe}\\[0.5em]
-{\Large\color{actColor} A framework for governed, unit-safe perfusor dose calculation}\\[3em]
-{\large\color{mutedColor} Assignment 2: final report, CBL journey and framework design}\\[0.3em]
-{\normalsize\color{mutedColor} Framework and instance design with Clean Architecture}\\[4em]
-{\large Simon Bernbeck}\\[0.3em]
-{\normalsize\color{mutedColor} 4 December 2026}\\[6em]
-{\small\color{mutedColor} Doseframe is a study project and is not a medical device. All data are fictitious. Do not use this prototype for patient care.}
+\newgeometry{margin=2.5cm}
+\color{inkColor}
+\vspace*{2.2cm}
+{\color{actColor}\rule{\linewidth}{1.2pt}}\par\vspace{14pt}
+{\fontsize{44}{48}\selectfont\bfseries Doseframe}\par\vspace{10pt}
+{\Large A framework for governed, unit-safe perfusor dose calculation}\par\vspace{14pt}
+{\color{actColor}\rule{\linewidth}{0.4pt}}\par\vspace{26pt}
+{\large Assignment 2: final report}\par\vspace{4pt}
+{\color{mutedColor} How I applied Challenge Based Learning to a framework and its hospital instance}\par
+\vspace{30pt}
+\begin{tikzpicture}[phase/.style={rounded corners=2pt, minimum width=3.6cm, minimum height=0.9cm,
+  font=\sffamily\bfseries, text=white}]
+\node[phase, fill=engageColor] (e) {Engage};
+\node[phase, fill=investigateColor, right=0.5cm of e] (i) {Investigate};
+\node[phase, fill=actColor, right=0.5cm of i] (a) {Act};
+\draw[-{Stealth[length=2.5mm]}, mutedColor, line width=0.8pt] (e) -- (i);
+\draw[-{Stealth[length=2.5mm]}, mutedColor, line width=0.8pt] (i) -- (a);
+\draw[-{Stealth[length=2.5mm]}, mutedColor, line width=0.8pt] (a.south) -- ++(0,-0.45) -| (i.south)
+  node[pos=0.25, below, font=\sffamily\scriptsize, text=mutedColor] {three iterations with the nurses};
+\end{tikzpicture}
 \vfill
+{\large Simon Bernbeck}\par\vspace{2pt}
+{\color{mutedColor} Challenge Based Learning in Software Engineering, 2026.2\quad\textperiodcentered\quad 4 December 2026}\par\vspace{22pt}
+\begin{callout}
+\small Doseframe is a study project and is not a medical device. All data in this report are fictitious.
+Do not use the prototype for patient care.
+\end{callout}
+\restoregeometry
 \end{titlepage}
 
 \tableofcontents
 \clearpage
 
+\include{report/00a-what-it-does}
 \include{report/00-reader}
 \include{report/01-engage}
 \include{report/02-investigate}
-\include{report/03-canvases}
-\include{report/04-framework}
+\include{report/03-canvas}
+\include{report/04-act-requirements}
+\include{report/05-act-development}
 \include{report/05-prototype}
 \include{report/06-evaluation}
-\input{report/06a-development}
 \include{report/07-future}
 \appendix
+\setphase{neutral}
 \include{report/appendix/a-requirements}
 \include{report/appendix/b-behaviour}
 \include{report/appendix/c-quality}

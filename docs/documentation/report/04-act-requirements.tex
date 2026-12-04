@@ -1,0 +1,200 @@
+\setphase{act}
+\chapter{Act: requirements identification}\label{chap:requirements-act}
+
+\begin{callout}[title={Act in this project}, colbacktitle=actColor!12, colframe=actColor!55]
+\small In Act I turned the answers into software, tested it with the people who gave the answers and went
+round again. The course splits Act into two canvases. This chapter follows the first, \emph{requirements
+identification}: value proposition, platform and technologies, prototype test strategy, requirements and
+design rules. Chapter~\ref{chap:development} follows the second, the \emph{development approach}.
+\end{callout}
+
+\section{Value proposition}
+
+Each group of stakeholders gets something different from the same tool:
+\begin{itemize}
+\item \textbf{Nurses} do less dilution arithmetic by hand, and the units stay on the screen instead of in their
+heads. Since V3 they can check a running syringe at the bedside in one place (\gqref{GQ3.4}, \gqref{GQ3.5}).
+\item \textbf{Physicians} see a calculation they can follow step by step, and the dose a chosen pump setting
+really delivers (\gqref{GQ3.1}).
+\item \textbf{Protocol owners} publish and withdraw versions under review by a second person, instead of
+editing eleven spreadsheets (\gqref{GQ1.4}, \gqref{GQ1.5}).
+\item \textbf{A hospital that adopts the framework} adds its own formulas, rounding rules, checks and storage
+as new classes, without touching the core (\gqref{GQ1.6}).
+\end{itemize}
+
+\section{Platform and technologies}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}p{0.27\linewidth}X@{}}
+\toprule
+Choice & Why I chose it \\
+\midrule
+Python framework on \texttt{Decimal} & Exact decimals and my own small unit model: no third-party code in the innermost ring. Published on PyPI as \texttt{doseframe}. \\
+FastAPI server & Typed request and response models at the boundary; the domain stays plain Python. All arithmetic runs on the server. \\
+Next.js, shadcn/ui, Tailwind & The web front end. It never calculates; it shows what the server returns, in English, German and a Brazilian Portuguese preview. \\
+SQLite & One file for protocols and office accounts, behind the \texttt{ProtocolRepository} port, so PostgreSQL later means one new adapter class. No patient data is stored. \\
+Vercel and Fly.io & The hosted test version the clinicians opened themselves, with fictitious data and a shared ward code. \\
+uv, Ruff, ty, import-linter & Reproducible environments, lint and format in one tool, type checks, and a contract that fails the build if an inner ring imports an outer one. \\
+\bottomrule
+\end{tabularx}
+\caption{Platform and technologies.}
+\end{table}
+
+\section{Prototype test strategy}
+
+I tested at two levels. Automated tests prove that the software calculates what it should; they are part of the
+development approach (Chapter~\ref{chap:development}). The test package proves something else: whether a person
+on the unit understands the screens. It had three parts, so that the answers could be told apart:
+\begin{enumerate}
+\item two tasks \emph{without} the guide (prepare a syringe, check a running one), to see whether the screens
+work unaided;
+\item guided examples (pump steps, the second-person check, divided doses, a blocked dose, the protocol office);
+\item questions by role: physicians were asked for clinical facts, nurses for their routine, everyone for an
+overall judgement. ``Not tested'' was always a welcome answer.
+\end{enumerate}
+Chapter~\ref{chap:evaluation} reports what came back.
+
+\section{Requirements}\label{sec:requirements}
+
+The course asks for at least eight functions, three of them customizable for where or by whom the tool is used.
+Table~\ref{tab:fr} lists the functional requirements by the version that added them, with the guiding question
+behind each and the class that realizes it. Appendix~\ref{chap:requirements} gives the full wording and the
+evidence status of each.
+
+{\small
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{0.43\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash\footnotesize}p{0.27\textwidth}@{}}
+\caption{Functional requirements, by version.}\label{tab:fr}\\
+\toprule
+ID & Requirement & Questions & Realized by \\
+\midrule
+\endfirsthead
+\toprule
+ID & Requirement & Questions & Realized by \\
+\midrule
+\endhead
+\multicolumn{4}{@{}l}{\vbadge{V1}} \\
+FR-1 & Dose to rate for a standard concentration, with every step and unit & \gqref{GQ1.1} & \texttt{StandardConcentrationStrategy} \\
+FR-2 & Dose to rate for an individual or two-step preparation & \gqref{GQ1.1} & \texttt{IndividualPreparationStrategy}, \texttt{TwoStepPreparationStrategy} \\
+FR-3 & Rate to dose for a running pump & \gqref{GQ1.3} & \texttt{rate\_to\_dose()} of every strategy \\
+FR-4 & One cross-check view for the second person & \gqref{GQ1.1}, \gqref{GQ3.5} & \texttt{CrossCheckPage} \\
+FR-5 & Protocol lifecycle with review by a different person & \gqref{GQ1.4} & \texttt{ProtocolVersion}, \texttt{LifecycleState} \\
+FR-6 & A unit on every value; incompatible units block & \gqref{GQ1.2} & \texttt{Quantity}, \texttt{UnitCheck} \\
+FR-7 & Exact value always shown; a setting shows its dose and deviation & \gqref{GQ3.1} & \texttt{RoundingPolicy}, \texttt{SettingStep} \\
+FR-8 & Protocol chosen by weight band, confirmed by the user & \gqref{GQ1.5}, \gqref{GQ3.3} & \texttt{WeightScope} \\
+FR-9 & No numbers without a usable version & \gqref{GQ1.4} & \texttt{AvailabilityGate} \\
+\multicolumn{4}{@{}l}{\vbadge{V2}} \\
+FR-10 & Unit selector on every quantity field & \gqref{GQ2.1} & \texttt{Unit}, \texttt{Quantity.to()} \\
+FR-11 & Weight in g or kg & \gqref{GQ2.1} & weight unit role \\
+FR-12 & Separate prepare and check screens; the label stays fixed & \gqref{GQ2.2} & \texttt{CheckRunningPerfusorUseCase} \\
+FR-13 & Estimated volume already infused & \gqref{GQ2.2} & \texttt{ReverseCheckResult} \\
+FR-14 & Only complete protocols can be approved & \gqref{GQ2.4} & \texttt{Limit}, \texttt{VersionContent} \\
+FR-15 & The result says that age is not checked & \gqref{GQ2.6}, \gqref{GQ3.10} & result text \\
+FR-16 & Standard protocol name and a small version badge & --- & \texttt{ProtocolTitle}, \texttt{VersionBadge} \\
+FR-17 & Divided daily dose & \gqref{GQ2.3} & \texttt{SingleDoseScheme}, \texttt{DividedDailyDoseStrategy} \\
+FR-18 & Rounding guard for single doses & \gqref{GQ2.3} & \texttt{NearestStepRounding} \\
+\multicolumn{4}{@{}l}{\vbadge{V3}} \\
+FR-19 & Drawable amounts offered, none preselected & \gqref{GQ3.2}, \gqref{GQ3.8} & \texttt{ChooseStep}, \texttt{DoseOption} \\
+FR-20 & One unit change per step in the reverse check & \gqref{GQ3.4} & \texttt{ReverseCheckResult} \\
+FR-21 & Label amount accepted in any compatible unit & \gqref{GQ3.4} & \texttt{CheckRunningPerfusorUseCase} \\
+FR-25 & Printable syringe label with initials and a check field & \gqref{GQ3.7} & \texttt{PrintSyringeLabel} \\
+FR-26 & Protocol names generated from the content & --- & \texttt{ProtocolTitle} \\
+\bottomrule
+\end{longtable}}
+
+The customizable functions are the five hot spots of Chapter~\ref{chap:development}: the calculation formula,
+the rounding rule, the preparation scheme, extra safety checks and the protocol storage. FR-16 and FR-26 have no
+guiding question: they came from my own test of the office on 26 November, when similar demo protocols were hard
+to tell apart.
+
+\textbf{Quality requirements.} Table~\ref{tab:qr} lists the qualities every version must keep.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{0.18\linewidth}X>{\raggedright\arraybackslash\footnotesize}p{0.25\linewidth}@{}}
+\toprule
+ID & Quality & Requirement & Checked by \\
+\midrule
+QR-1 & Unit safety & No value without a unit; conversions shown; impossible conversions blocked (IU to mass) & type checks; known-result tests \\
+QR-2 & Privacy by design & Weight, dose and result are never stored or logged; no patient identifiers & no case table; a test that a calculation writes nothing \\
+QR-3 & Traceability & Every result names its protocol version; versions are never overwritten & version id in every response \\
+QR-4 & Fail safe & An unusable version or a blocking finding gives no numbers, only the reason and the fallback & tests with a withdrawn version \\
+QR-5 & Changeability & A new formula, rule, check or storage is a new class at a hot spot, never an edit to a use case & import contract; hot-spot tests \\
+QR-6 & Localization & Interface text translated; protocol content and units never translated & decimal-separator tests per locale \\
+\bottomrule
+\end{tabularx}
+\caption{Quality requirements.}
+\label{tab:qr}
+\end{table}
+
+\section{Who does what: use cases}
+
+Figure~\ref{fig:usecase} shows the actors and their use cases. Physicians and nurses are one actor, the
+\emph{clinical user}, because they work on the same screens: one calculates, the other prepares and checks. Unit
+checking, protocol matching and the availability check are included in every calculation and cannot be switched
+off. The protocol office has its own actors: an editor who drafts and an approver who reviews; one person cannot
+take both roles for the same version (\gqref{GQ1.4}).
+
+\umlfigure{usecase}{Use case diagram}{Unit checking, protocol matching and the availability check are included in every calculation. The cross-check view and the rounding display extend it.}
+
+\section{From question to class}
+
+Figure~\ref{fig:gq-map} follows the most important guiding questions to the requirement they produced and the
+class that carries it. Read a row from left to right: the question, the requirement, the class.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize, row sep=1.5mm,
+  g/.style={draw=investigateColor!70, fill=investigateColor!10, rounded corners=1.5pt, minimum width=1.4cm, minimum height=0.48cm, inner sep=2pt},
+  r/.style={draw=actColor!60, fill=white, rounded corners=1.5pt, text width=6.3cm, minimum height=0.48cm, inner sep=2pt, align=left},
+  c/.style={draw=actColor!70, fill=actColor!8, rounded corners=1.5pt, text width=5.2cm, minimum height=0.48cm, inner sep=2pt, align=left, font=\ttfamily\scriptsize},
+  a/.style={-{Stealth[length=1.6mm]}, mutedColor}]
+\foreach \i/\q/\req/\cls in {
+  0/GQ1.1/{FR-1, FR-2: dose to rate with every step}/{CalculationStrategy},
+  1/GQ1.2/{FR-6: a unit on every value}/{Quantity, Unit, UnitCheck},
+  2/GQ1.3/{FR-3: rate to dose for a running pump}/{CheckRunningPerfusorUseCase},
+  3/GQ1.4/{FR-5, FR-9: lifecycle and availability}/{ProtocolVersion, AvailabilityGate},
+  4/GQ1.5/{FR-8: protocol chosen by weight band}/{WeightScope},
+  5/GQ2.1/{FR-10, FR-11: units chosen per field}/{Unit, Quantity.to()},
+  6/GQ2.3/{FR-17: divided daily dose}/{SingleDoseScheme},
+  7/GQ2.4/{FR-14: only complete protocols approved}/{Limit, VersionContent},
+  8/GQ3.1/{FR-7: neighbouring pump steps with their dose}/{SettingStep},
+  9/GQ3.2/{FR-19: drawable amounts, none preselected}/{ChooseStep, DoseOption},
+  10/GQ3.4/{FR-20: one unit change per step}/{ReverseCheckResult},
+  11/GQ3.7/{FR-25: printable syringe label}/{PrintSyringeLabel}}{
+  \node[g] (q\i) at (0,-\i*0.62) {\q};
+  \node[r, anchor=west] (r\i) at (1.35,-\i*0.62) {\req};
+  \node[c, anchor=west] (c\i) at (8.25,-\i*0.62) {\cls};
+  \draw[a] (q\i.east) -- (r\i.west);
+  \draw[a] (r\i.east) -- (c\i.west);
+}
+\node[font=\sffamily\bfseries\scriptsize, text=investigateColor!80!black] at (0,0.55) {Question};
+\node[font=\sffamily\bfseries\scriptsize, text=actColor, anchor=west] at (1.35,0.55) {Requirement};
+\node[font=\sffamily\bfseries\scriptsize, text=actColor, anchor=west] at (8.25,0.55) {Class};
+\end{tikzpicture}
+\caption{From guiding question to requirement to class.}
+\label{fig:gq-map}
+\end{figure}
+
+\section{Design rules}
+
+I followed three sets of rules and one set of my own:
+\begin{itemize}
+\item \textbf{Domain-driven design.} Class names follow the ward's language: a \emph{preparation scheme}, a
+\emph{stock solution}, a \emph{reference case}, a \emph{weight scope}. A clinician should recognize the model.
+\item \textbf{Clean Architecture.} Four rings; the inner rings know nothing of the web, the database or this
+hospital. The dependency rule is checked in every build (Chapter~\ref{chap:development}).
+\item \textbf{SOLID.} Above all open--closed: a new formula, rounding rule, check or storage is a new class, never
+an edit to a use case. Narrow interfaces: calculation, rounding, checks and storage are separate contracts.
+\item \textbf{Clinical rules of my own.} A unit beside every number (\gqref{GQ1.2}); blocked results and the
+fallback note are easy to see; the exact value is always visible next to any rounded one (\gqref{GQ3.1}); the
+interface is translated but approved protocol content is shown as written.
+\end{itemize}
+
+\begin{learned}
+Writing requirements with a guiding question in the same row showed me which ones had no clinical reason. FR-16
+and FR-26 came from my own test, and I am fine with that, but they should not pretend to come from the ward. It
+also showed the opposite case: \gqref{GQ3.3} produced no new requirement at all, because the design already
+allowed a second concentration. An answer that confirms the design is still worth recording.
+\end{learned}

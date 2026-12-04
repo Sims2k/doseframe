@@ -1,0 +1,76 @@
+\begin{tikzpicture}[uml]
+\umldumpopen{uml-use-cases-ports}
+\draw[uml dependency] (-7.421,-0.157) -- (-7.921,-0.157) -- (-7.921,-12.109) -- (-7.119,-12.109);
+\draw[uml dependency] (0.450,-0.372) -- (-1.082,-0.372) -- (-1.082,-6.901);
+\draw[uml dependency] (1.473,0.681) -- (1.473,3.054);
+\node[uml label, anchor=west] at (1.553,1.868) (l-CalculateRateUseCase-dependency-InfusionScheme) {create\_calculation()};
+\draw[uml dependency] (0.429,-3.478) -- (0.159,-3.478) -- (0.159,-7.326) -- (-0.110,-7.326);
+\draw[uml dependency] (6.371,-2.811) -- (6.600,-2.811) -- (6.600,3.054);
+\node[uml label, anchor=west] at (6.680,0.122) (l-CalculateSingleDoseUseCase-dependency-SingleDoseScheme) {create\_calculation()};
+\draw[uml dependency] (-3.573,-3.906) -- (-3.573,-6.901);
+\draw[uml dependency] (-3.785,-8.299) -- (-3.785,-11.279);
+\draw[uml dependency] (-0.110,-7.984) -- (0.719,-7.984) -- (0.719,-11.586);
+\draw[uml dependency] (1.445,-8.361) -- (-2.602,-8.361) -- (-2.602,-11.279);
+\draw[uml dependency] (5.645,-8.837) -- (5.645,-11.700);
+\draw[uml dependency] (1.984,-8.837) -- (1.984,-11.586);
+\draw[uml dependency] (-4.400,-13.521) -- (-4.400,-16.036);
+\node[uml label, anchor=west] at (-4.320,-14.779) (l-ProtocolRepository-dependency-ProtocolVersion) {stores};
+\node[uml class, uml framework] (c-MatchProtocolsUseCase) at (-4.40,0.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{MatchProtocolsUseCase}\nodepart{two}\nodepart{three}+ execute(medication\_id, weight) : list[ProtocolMatch]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-MatchProtocolsUseCase-1) at (c-MatchProtocolsUseCase.north west) {U};\node[uml tag, fill=umlVone, anchor=south east] (t-MatchProtocolsUseCase-2) at (c-MatchProtocolsUseCase.north east) {V1};
+\node[uml class, uml framework] (c-CalculateRateUseCase) at (3.40,0.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{CalculateRateUseCase}\nodepart{two}\nodepart{three}+ execute(request) : CalculationResult $\mid$ Unavailable};
+\node[uml tag, fill=umlRing, anchor=south west] (t-CalculateRateUseCase-1) at (c-CalculateRateUseCase.north west) {U};\node[uml tag, fill=umlVone, anchor=south east] (t-CalculateRateUseCase-2) at (c-CalculateRateUseCase.north east) {V1};\node[uml ptag, anchor=south east] (t-CalculateRateUseCase-3) at ([yshift=0.6pt]t-CalculateRateUseCase-2.north east) {Strategy: Context};
+\node[uml class, uml framework] (c-CheckRunningPerfusorUseCase) at (-4.40,-3.20) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{CheckRunningPerfusorUseCase}\nodepart{two}\nodepart{three}+ execute(request) : ReverseCheckResult $\mid$ Unavailable};
+\node[uml tag, fill=umlRing, anchor=south west] (t-CheckRunningPerfusorUseCase-1) at (c-CheckRunningPerfusorUseCase.north west) {U};\node[uml tag, fill=umlVone, anchor=south east] (t-CheckRunningPerfusorUseCase-2) at (c-CheckRunningPerfusorUseCase.north east) {V1};
+\node[uml class, uml framework] (c-CalculateSingleDoseUseCase) at (3.40,-3.20) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{CalculateSingleDoseUseCase}\nodepart{two}\nodepart{three}+ execute(request) : SingleDoseResult $\mid$ Unavailable};
+\node[uml tag, fill=umlRing, anchor=south west] (t-CalculateSingleDoseUseCase-1) at (c-CalculateSingleDoseUseCase.north west) {U};\node[uml tag, fill=umlVtwo, anchor=south east] (t-CalculateSingleDoseUseCase-2) at (c-CalculateSingleDoseUseCase.north east) {V2};\node[uml ptag, anchor=south east] (t-CalculateSingleDoseUseCase-3) at ([yshift=0.6pt]t-CalculateSingleDoseUseCase-2.north east) {Strategy: Context};
+\node[uml class, uml framework] (c-AvailabilityGate) at (-3.00,-7.60) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{AvailabilityGate}\nodepart{two}\nodepart{three}+ ensure\_usable(version\_id : str) : ProtocolVersion};
+\node[uml tag, fill=umlRing, anchor=south west] (t-AvailabilityGate-1) at (c-AvailabilityGate.north west) {U};\node[uml tag, fill=umlVone, anchor=south east] (t-AvailabilityGate-2) at (c-AvailabilityGate.north east) {V1};
+\node[uml class, uml framework] (c-ProtocolOffice) at (4.40,-7.60) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{ProtocolOffice}\nodepart{two}\nodepart{three}+ derive\_draft(user\_id, version\_id) : ProtocolVersion\\+ submit(user\_id, version\_id) : ProtocolVersion\\+ approve(user\_id, version\_id, effective\_from)\\+ withdraw(...)\\+ diff(user\_id, version\_id) : list[FieldChange]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ProtocolOffice-1) at (c-ProtocolOffice.north west) {U};\node[uml tag, fill=umlVthree, anchor=south east] (t-ProtocolOffice-2) at (c-ProtocolOffice.north east) {V1$\rightarrow$V3};
+\node[uml class, uml framework] (c-ProtocolRepository) at (-4.40,-12.40) {{\fontsize{5.5}{6.5}\selectfont «interface, hot spot 5»}\\\textbf{ProtocolRepository}\nodepart{two}\nodepart{three}+ versions\_of(protocol\_id) : list[ProtocolVersion]\\+ get\_version(version\_id) : ProtocolVersion\\+ save\_version(version)\\+ transaction()};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ProtocolRepository-1) at (c-ProtocolRepository.north west) {U};\node[uml tag, fill=umlVone, anchor=south east] (t-ProtocolRepository-2) at (c-ProtocolRepository.north east) {V1};\node[uml ptag, anchor=south east] (t-ProtocolRepository-3) at ([yshift=0.6pt]t-ProtocolRepository-2.north east) {Repository: Repository};
+\node[uml class, uml framework] (c-Clock) at (1.40,-12.40) {{\fontsize{5.5}{6.5}\selectfont «interface, frozen spot»}\\\textbf{Clock}\nodepart{two}\nodepart{three}+ today() : date\\+ now() : datetime};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Clock-1) at (c-Clock.north west) {U};\node[uml tag, fill=umlVone, anchor=south east] (t-Clock-2) at (c-Clock.north east) {V1};
+\node[uml class, uml framework] (c-UserDirectory) at (5.80,-12.40) {{\fontsize{5.5}{6.5}\selectfont «interface, frozen spot»}\\\textbf{UserDirectory}\nodepart{two}\nodepart{three}+ get\_actor(user\_id : str) : Actor};
+\node[uml tag, fill=umlRing, anchor=south west] (t-UserDirectory-1) at (c-UserDirectory.north west) {U};\node[uml tag, fill=umlVone, anchor=south east] (t-UserDirectory-2) at (c-UserDirectory.north east) {V1};
+\node[uml ghost] (c-InfusionScheme) at (1.40,3.40) {\textbf{\textit{InfusionScheme}}\\{\fontsize{5}{6}\selectfont see calculation}};
+\node[uml ghost] (c-SingleDoseScheme) at (6.60,3.40) {\textbf{SingleDoseScheme}\\{\fontsize{5}{6}\selectfont see calculation}};
+\node[uml ghost] (c-ProtocolVersion) at (-4.40,-16.40) {\textbf{ProtocolVersion}\\{\fontsize{5}{6}\selectfont see governance}};
+\umldump{c-MatchProtocolsUseCase}
+\umldump{t-MatchProtocolsUseCase-1}
+\umldump{t-MatchProtocolsUseCase-2}
+\umldump{c-CalculateRateUseCase}
+\umldump{t-CalculateRateUseCase-1}
+\umldump{t-CalculateRateUseCase-2}
+\umldump{t-CalculateRateUseCase-3}
+\umldump{c-CheckRunningPerfusorUseCase}
+\umldump{t-CheckRunningPerfusorUseCase-1}
+\umldump{t-CheckRunningPerfusorUseCase-2}
+\umldump{c-CalculateSingleDoseUseCase}
+\umldump{t-CalculateSingleDoseUseCase-1}
+\umldump{t-CalculateSingleDoseUseCase-2}
+\umldump{t-CalculateSingleDoseUseCase-3}
+\umldump{c-AvailabilityGate}
+\umldump{t-AvailabilityGate-1}
+\umldump{t-AvailabilityGate-2}
+\umldump{c-ProtocolOffice}
+\umldump{t-ProtocolOffice-1}
+\umldump{t-ProtocolOffice-2}
+\umldump{c-ProtocolRepository}
+\umldump{t-ProtocolRepository-1}
+\umldump{t-ProtocolRepository-2}
+\umldump{t-ProtocolRepository-3}
+\umldump{c-Clock}
+\umldump{t-Clock-1}
+\umldump{t-Clock-2}
+\umldump{c-UserDirectory}
+\umldump{t-UserDirectory-1}
+\umldump{t-UserDirectory-2}
+\umldump{c-InfusionScheme}
+\umldump{c-SingleDoseScheme}
+\umldump{c-ProtocolVersion}
+\umldump{l-CalculateRateUseCase-dependency-InfusionScheme}
+\umldump{l-CalculateSingleDoseUseCase-dependency-SingleDoseScheme}
+\umldump{l-ProtocolRepository-dependency-ProtocolVersion}
+\umldumpclose
+\end{tikzpicture}

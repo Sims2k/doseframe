@@ -1,0 +1,20 @@
+% Legend of the generated class diagrams (UML 2.5 with Doseframe tags). Needs uml-preamble.tex.
+\begin{tikzpicture}[uml, every node/.append style={anchor=west}]
+\matrix[column sep=5mm, row sep=1.6mm, anchor=north west] at (0,0) {
+  \node[uml single, uml framework, minimum width=12mm] {}; & \node{framework class (Doseframe)}; &
+  \node[uml single, uml instance, minimum width=12mm] {}; & \node{hospital instance}; &
+  \node[uml ghost, minimum width=12mm] {\textbf{Name}}; & \node{defined in another package view}; \\
+  \node{\guillemotleft hot spot\guillemotright}; & \node{extension point a hospital fills}; &
+  \node{\guillemotleft frozen spot\guillemotright}; & \node{fixed by the framework}; &
+  \node{\guillemotleft plug-in\guillemotright}; & \node{default implementation of a hot spot}; \\
+  \node[uml tag, fill=umlRing]{E}; & \node{ring: Entities, Use cases, Adapters, Frameworks}; &
+  \node[uml tag, fill=umlVthree]{V1→V3}; & \node{added in V1, changed in V3 (colour = latest)}; &
+  \node[uml pattern]{Strategy}; & \node{design pattern (collaboration)}; \\
+  \draw[uml generalization] (0,0) -- (1.2,0); & \node{generalization}; &
+  \draw[uml realization] (0,0) -- (1.2,0); & \node{realization of an interface}; &
+  \draw[uml dependency] (0,0) -- (1.2,0); & \node{dependency (use, \guillemotleft create\guillemotright)}; \\
+  \draw[uml composition] (0,0) -- (1.2,0); & \node{composition, with multiplicities}; &
+  \draw[uml aggregation] (0,0) -- (1.2,0); & \node{aggregation}; &
+  \draw[uml association] (0,0) -- (1.2,0); & \node{association with role name}; \\
+};
+\end{tikzpicture}

@@ -1,0 +1,100 @@
+\begin{tikzpicture}[uml]
+\umldumpopen{uml-rounding-checks}
+\draw[uml generalization] (-5.880,-7.698) -- (-5.880,-5.055);
+\draw[uml generalization] (-2.520,-7.698) -- (-2.520,-5.055);
+\draw[uml generalization] (-6.400,-11.486) -- (-6.400,-9.101);
+\draw[uml aggregation] (-4.500,-0.840) -- (-4.500,-3.345);
+\node[uml label, anchor=west] at (-4.420,-2.093) (l-RoundingPolicyRegistry-aggregation-RoundingPolicy) {policies};
+\node[uml mult, anchor=north east] at (-4.560,-0.960) (m1-RoundingPolicyRegistry-aggregation-RoundingPolicy) {0..*};
+\node[uml mult, anchor=south east] at (-4.560,-2.645) (m2-RoundingPolicyRegistry-aggregation-RoundingPolicy) {1..*};
+\draw[uml dependency] (-1.430,-4.200) -- (2.575,-4.200);
+\node[uml label, anchor=south] at (0.573,-4.140) (l-RoundingPolicy-dependency-DeviceProfile) {steps of};
+\draw[uml aggregation] (-4.500,-15.217) -- (-4.500,-17.124);
+\node[uml label, anchor=west] at (-4.420,-16.170) (l-CheckChain-aggregation-Check) {checks};
+\node[uml mult, anchor=north east] at (-4.560,-15.337) (m1-CheckChain-aggregation-Check) {0..*};
+\node[uml mult, anchor=south east] at (-4.560,-16.424) (m2-CheckChain-aggregation-Check) {2..*};
+\draw[uml realization] (-5.750,-20.524) -- (-5.750,-18.476);
+\draw[uml realization] (-3.050,-20.524) -- (-3.050,-18.476);
+\draw[uml dependency] (-2.101,-17.800) -- (2.223,-17.800);
+\node[uml label, anchor=south] at (0.061,-17.740) (l-Check-dependency-Finding) {reports};
+\draw[uml dependency] (2.721,0.000) -- (-2.016,0.000);
+\draw[uml dependency] (4.599,-0.346) -- (4.599,-6.964) -- (-3.869,-6.964) -- (-3.869,-13.583);
+\draw[uml pattern link] (1.588,-9.786) -- (-4.958,-9.786) -- (-4.958,-9.101);
+\draw[uml pattern link] (1.488,-14.200) -- (-2.245,-14.200);
+\node[uml class, uml framework] (c-RoundingPolicyRegistry) at (-4.50,0.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{RoundingPolicyRegistry}\nodepart{two}\nodepart{three}+ register(key : str, policy : RoundingPolicy)\\+ get(key : str) : RoundingPolicy};
+\node[uml tag, fill=umlRing, anchor=south west] (t-RoundingPolicyRegistry-1) at (c-RoundingPolicyRegistry.north west) {U};\node[uml tag, fill=umlVone, anchor=south east] (t-RoundingPolicyRegistry-2) at (c-RoundingPolicyRegistry.north east) {V1};\node[uml ptag, anchor=south east] (t-RoundingPolicyRegistry-3) at ([yshift=0.6pt]t-RoundingPolicyRegistry-2.north east) {Registry: Registry};
+\node[uml class, uml framework] (c-RoundingPolicy) at (-4.50,-4.20) {{\fontsize{5.5}{6.5}\selectfont «abstract, hot spot 2»}\\\textbf{\textit{RoundingPolicy}}\nodepart{two}offers\_choice : bool = false\nodepart{three}+ round(value, device [0..1]) : Quantity [0..1] \{abstract\}\\+ candidates(value, device [0..1]) : list[Quantity]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-RoundingPolicy-1) at (c-RoundingPolicy.north west) {E};\node[uml tag, fill=umlVthree, anchor=south east] (t-RoundingPolicy-2) at (c-RoundingPolicy.north east) {V1$\rightarrow$V3};\node[uml ptag, anchor=south east] (t-RoundingPolicy-3) at ([yshift=0.6pt]t-RoundingPolicy-2.north east) {Template Method: AbstractClass};
+\node[uml class, uml framework] (c-NoAutoRounding) at (-6.40,-8.40) {{\fontsize{5.5}{6.5}\selectfont «plug-in»}\\\textbf{NoAutoRounding}\nodepart{two}\nodepart{three}+ round(value, device) : Quantity [0..1]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-NoAutoRounding-1) at (c-NoAutoRounding.north west) {E};\node[uml tag, fill=umlVthree, anchor=south east] (t-NoAutoRounding-2) at (c-NoAutoRounding.north east) {V1$\rightarrow$V3};\node[uml ptag, anchor=south east] (t-NoAutoRounding-3) at ([yshift=0.6pt]t-NoAutoRounding-2.north east) {Null Object: NullObject};
+\node[uml class, uml framework] (c-NearestStepRounding) at (-1.40,-8.40) {{\fontsize{5.5}{6.5}\selectfont «plug-in»}\\\textbf{NearestStepRounding}\nodepart{two}\nodepart{three}+ round(value, device) : Quantity [0..1]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-NearestStepRounding-1) at (c-NearestStepRounding.north west) {E};\node[uml tag, fill=umlVthree, anchor=south east] (t-NearestStepRounding-2) at (c-NearestStepRounding.north east) {V2$\rightarrow$V3};\node[uml ptag, anchor=south east] (t-NearestStepRounding-3) at ([yshift=0.6pt]t-NearestStepRounding-2.north east) {Template Method: ConcreteClass};
+\node[uml class, uml framework] (c-ChooseStep) at (-6.40,-12.20) {{\fontsize{5.5}{6.5}\selectfont «plug-in»}\\\textbf{ChooseStep}\nodepart{two}offers\_choice = true\nodepart{three}+ candidates(value, device) : list[Quantity]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ChooseStep-1) at (c-ChooseStep.north west) {E};\node[uml tag, fill=umlVthree, anchor=south east] (t-ChooseStep-2) at (c-ChooseStep.north east) {V3};\node[uml ptag, anchor=south east] (t-ChooseStep-3) at ([yshift=0.6pt]t-ChooseStep-2.north east) {Template Method: ConcreteClass};
+\node[uml class, uml framework] (c-CheckChain) at (-4.50,-14.40) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{CheckChain}\nodepart{two}\nodepart{three}+ append(check : Check)\\+ run(ctx : CheckContext) : list[Finding]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-CheckChain-1) at (c-CheckChain.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-CheckChain-2) at (c-CheckChain.north east) {V1};\node[uml ptag, anchor=south east] (t-CheckChain-3) at ([yshift=0.6pt]t-CheckChain-2.north east) {Chain of Responsibility: Client};
+\node[uml class, uml framework] (c-Check) at (-4.50,-17.80) {{\fontsize{5.5}{6.5}\selectfont «interface, hot spot 4»}\\\textbf{Check}\nodepart{two}\nodepart{three}+ check(ctx : CheckContext) : list[Finding]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Check-1) at (c-Check.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Check-2) at (c-Check.north east) {V1};\node[uml ptag, anchor=south east] (t-Check-3) at ([yshift=0.6pt]t-Check-2.north east) {Chain of Responsibility: Handler};
+\node[uml class, uml framework] (c-UnitCheck) at (-7.00,-21.20) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{UnitCheck}\nodepart{two}\nodepart{three}+ check(ctx : CheckContext) : list[Finding]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-UnitCheck-1) at (c-UnitCheck.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-UnitCheck-2) at (c-UnitCheck.north east) {V1};\node[uml ptag, anchor=south east] (t-UnitCheck-3) at ([yshift=0.6pt]t-UnitCheck-2.north east) {Chain of Responsibility: ConcreteHandler};
+\node[uml class, uml framework] (c-LimitCheck) at (-1.60,-21.20) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{LimitCheck}\nodepart{two}\nodepart{three}+ check(ctx : CheckContext) : list[Finding]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-LimitCheck-1) at (c-LimitCheck.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-LimitCheck-2) at (c-LimitCheck.north east) {V1};\node[uml ptag, anchor=south east] (t-LimitCheck-3) at ([yshift=0.6pt]t-LimitCheck-2.north east) {Chain of Responsibility: ConcreteHandler};
+\node[uml class, uml framework] (c-Finding) at (3.50,-17.80) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Finding}\nodepart{two}code : str\\severity : Severity\\message : str\\params : Map[str, str]\nodepart{three}+ blocks() : bool};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Finding-1) at (c-Finding.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Finding-2) at (c-Finding.north east) {V1};
+\node[uml ghost] (c-DeviceProfile) at (3.50,-4.20) {\textbf{DeviceProfile}\\{\fontsize{5}{6}\selectfont see governance}};
+\node[uml ghost] (c-CalculateRateUseCase) at (4.20,0.00) {\textbf{CalculateRateUseCase}\\{\fontsize{5}{6}\selectfont see use-cases}};
+\node[uml note, text width=3.4cm] (n-null) at (3.40,-10.00) {Perfusor protocols never round: NoAutoRounding is the default and does nothing on purpose.};
+\node[uml note, text width=3.6cm] (n-chain) at (3.40,-14.20) {UnitCheck, then LimitCheck, always first; a hospital only appends. run() stops at the first blocking finding.};
+\umldump{c-RoundingPolicyRegistry}
+\umldump{t-RoundingPolicyRegistry-1}
+\umldump{t-RoundingPolicyRegistry-2}
+\umldump{t-RoundingPolicyRegistry-3}
+\umldump{c-RoundingPolicy}
+\umldump{t-RoundingPolicy-1}
+\umldump{t-RoundingPolicy-2}
+\umldump{t-RoundingPolicy-3}
+\umldump{c-NoAutoRounding}
+\umldump{t-NoAutoRounding-1}
+\umldump{t-NoAutoRounding-2}
+\umldump{t-NoAutoRounding-3}
+\umldump{c-NearestStepRounding}
+\umldump{t-NearestStepRounding-1}
+\umldump{t-NearestStepRounding-2}
+\umldump{t-NearestStepRounding-3}
+\umldump{c-ChooseStep}
+\umldump{t-ChooseStep-1}
+\umldump{t-ChooseStep-2}
+\umldump{t-ChooseStep-3}
+\umldump{c-CheckChain}
+\umldump{t-CheckChain-1}
+\umldump{t-CheckChain-2}
+\umldump{t-CheckChain-3}
+\umldump{c-Check}
+\umldump{t-Check-1}
+\umldump{t-Check-2}
+\umldump{t-Check-3}
+\umldump{c-UnitCheck}
+\umldump{t-UnitCheck-1}
+\umldump{t-UnitCheck-2}
+\umldump{t-UnitCheck-3}
+\umldump{c-LimitCheck}
+\umldump{t-LimitCheck-1}
+\umldump{t-LimitCheck-2}
+\umldump{t-LimitCheck-3}
+\umldump{c-Finding}
+\umldump{t-Finding-1}
+\umldump{t-Finding-2}
+\umldump{c-DeviceProfile}
+\umldump{c-CalculateRateUseCase}
+\umldump{n-null}
+\umldump{n-chain}
+\umldump{l-RoundingPolicyRegistry-aggregation-RoundingPolicy}
+\umldump{m1-RoundingPolicyRegistry-aggregation-RoundingPolicy}
+\umldump{m2-RoundingPolicyRegistry-aggregation-RoundingPolicy}
+\umldump{l-RoundingPolicy-dependency-DeviceProfile}
+\umldump{l-CheckChain-aggregation-Check}
+\umldump{m1-CheckChain-aggregation-Check}
+\umldump{m2-CheckChain-aggregation-Check}
+\umldump{l-Check-dependency-Finding}
+\umldumpclose
+\end{tikzpicture}

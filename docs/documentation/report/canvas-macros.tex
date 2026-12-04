@@ -1,6 +1,3 @@
-\makeatletter
-\newcommand{\canvasentry}[2]{}
-\newcounter{canvasnotes}
 \ExplSyntaxOn
 \NewDocumentCommand{\canvasnote}{m}{
   \regex_match:nnF
@@ -17,12 +14,6 @@
     }
 }
 \ExplSyntaxOff
-\newcommand{\canvasfield}[2]{%
-  \setcounter{canvasnotes}{0}%
-  #2%
-  \immediate\write\@auxout{\string\canvasentry{#1}{\arabic{canvasnotes}}}%
-}
-\makeatother
 
 % Coordinates are fractions of the available landscape text width.
 \newlength{\canvasunit}

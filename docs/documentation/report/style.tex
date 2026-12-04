@@ -1,0 +1,365 @@
+% Doseframe report: the one preamble (XeLaTeX). Scheme from the latex-document-skill thesis and
+% lecture-notes templates: Palatino (TeX Gyre Pagella), microtype, titlesec display chapters,
+% fancyhdr, small bold captions, booktabs, one tcolorbox family, phase colours.
+% Compile: bash ~/.claude/skills/latex-document-skill/scripts/compile_latex.sh doseframe-report.tex --engine xelatex
+
+% ------------------------------------------------------------------ fonts and page
+\usepackage[a4paper,inner=2.5cm,outer=2.5cm,top=2.6cm,bottom=2.7cm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{TeX Gyre Pagella}
+\setmathfont{TeX Gyre Pagella Math}
+\setsansfont{TeX Gyre Heros}[Scale=0.9]
+\setmonofont{Inconsolatazi4-Regular.otf}[BoldFont=Inconsolatazi4-Bold.otf, ItalicFont=Inconsolatazi4-Regular.otf, BoldItalicFont=Inconsolatazi4-Bold.otf, Scale=0.9]
+\usepackage[english]{babel}
+\usepackage[protrusion=true]{microtype}
+\usepackage{setspace}
+\setstretch{1.1}
+\usepackage{parskip}
+\setlength{\parskip}{0.55em plus 0.2em}
+\setlength{\emergencystretch}{2em}
+\usepackage[htt]{hyphenat}
+
+% ------------------------------------------------------------------ packages
+\usepackage{xcolor}
+\usepackage{xparse}
+\usepackage{graphicx}
+\usepackage[export]{adjustbox}
+\usepackage{booktabs,array,tabularx,longtable,multirow}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage[normalem]{ulem}
+
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[font=small,labelfont={bf,color=inkColor},format=hang,skip=6pt]{caption}
+\usepackage{subcaption}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable,raster}
+\usepackage{hyperref}
+
+% ------------------------------------------------------------------ colours
+\definecolor{engageColor}{HTML}{17A653}
+\definecolor{investigateColor}{HTML}{E0A800}
+\definecolor{actColor}{HTML}{1E83C8}
+\definecolor{inkColor}{HTML}{1E293B}
+\definecolor{mutedColor}{HTML}{64748B}
+\definecolor{voneColor}{HTML}{64748B}
+\definecolor{vtwoColor}{HTML}{0F766E}
+\definecolor{vthreeColor}{HTML}{7C3AED}
+\colorlet{phase}{inkColor}
+% the course's CBL-SE canvas template colours, used for the canvases only
+\definecolor{tplengageColor}{HTML}{20C164}
+\definecolor{tplinvestigateColor}{HTML}{F1C21C}
+\definecolor{tplactColor}{HTML}{2896DA}
+\colorlet{tplengageText}{white}
+\colorlet{tplinvestigateText}{inkColor}
+\colorlet{tplactText}{white}
+% \setphase{engage|investigate|act|neutral}: colour of the chapter number, rules and boxes
+\NewDocumentCommand{\setphase}{m}{%
+  \ifcsname #1Color\endcsname\xglobal\colorlet{phase}{#1Color}\else\xglobal\colorlet{phase}{inkColor}\fi
+  \gdef\phasename{#1}}
+\def\phasename{neutral}
+\color{inkColor}
+
+% ------------------------------------------------------------------ headings
+\titleformat{\chapter}[display]
+  {\normalfont\color{inkColor}}
+  {\color{phase}\fontsize{13}{15}\selectfont\scshape\ifx\phasename\neutralname\chaptertitlename\else\phasename\fi
+   \hspace{0.5em}{\fontsize{40}{40}\selectfont\upshape\thechapter}}
+  {6pt}
+  {\titlerule[1.2pt]\vspace{8pt}\fontsize{26}{30}\selectfont\bfseries}
+  [\vspace{2pt}{\color{phase}\titlerule[0.4pt]}]
+\titleformat{name=\chapter,numberless}[display]
+  {\normalfont\color{inkColor}}{}{0pt}
+  {\titlerule[1.2pt]\vspace{8pt}\fontsize{26}{30}\selectfont\bfseries}
+\titlespacing*{\chapter}{0pt}{0pt}{26pt}
+\def\neutralname{neutral}
+\titleformat{\section}{\normalfont\Large\bfseries\color{inkColor}}{\color{phase}\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{inkColor}}{\color{phase}\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\itshape\color{inkColor}}{}{0em}{}
+\titlespacing*{\section}{0pt}{16pt}{6pt}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+
+% ------------------------------------------------------------------ header and footer
+\providecommand{\doctitle}{Doseframe}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{mutedColor!50}\hrule width\headwidth height\headrulewidth\vskip-\headrulewidth}}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancyhead[L]{\small\color{mutedColor}\doctitle}
+\fancyhead[R]{\small\color{mutedColor}\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\color{mutedColor}\thepage}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\color{mutedColor}\thepage}}
+
+\hypersetup{colorlinks=true, hypertexnames=false, linkcolor=actColor, urlcolor=actColor,
+  citecolor=actColor, pdftitle={\doctitle}, pdfauthor={Simon Bernbeck}}
+
+\setlist{topsep=3pt, itemsep=2pt, parsep=0pt}
+\setlist[itemize]{leftmargin=1.4em}
+\setlist[enumerate]{leftmargin=1.6em}
+
+% ------------------------------------------------------------------ small marks
+% \vbadge{V2}: version badge (also used in the class diagrams)
+\NewDocumentCommand{\vbadge}{m}{{\setlength{\fboxsep}{1.1pt}%
+  \edef\vbcolor{voneColor}%
+  \IfSubStr{#1}{V3}{\edef\vbcolor{vthreeColor}}{\IfSubStr{#1}{V2}{\edef\vbcolor{vtwoColor}}{}}%
+  \colorbox{\vbcolor}{\textcolor{white}{\sffamily\scriptsize\bfseries\,#1\,}}}}
+% \gqref{GQ3.4}: link to a guiding-question card
+\NewDocumentCommand{\gqref}{m}{\hyperref[gq:#1]{\textcolor{investigateColor!80!black}{\sffamily\small\bfseries #1}}}
+\NewDocumentCommand{\retro}{}{{\setlength{\fboxsep}{1pt}\fcolorbox{mutedColor}{white}{\textcolor{mutedColor}{\sffamily\scriptsize retrospective}}}}
+% \marker{3}: circled number, the same in a screenshot and in the list below it
+\NewDocumentCommand{\marker}{m}{\tikz[baseline=(m.base)]\node[circle, fill=engageColor, text=white,
+  inner sep=0.6pt, minimum size=1.15em, font=\sffamily\scriptsize\bfseries] (m) {#1};}
+\NewDocumentCommand{\statuspill}{m m}{{\setlength{\fboxsep}{1.4pt}\colorbox{#1}{\textcolor{white}{\sffamily\scriptsize\bfseries\,#2\,}}}}
+\NewDocumentCommand{\built}{m}{\statuspill{actColor}{built #1}}
+\NewDocumentCommand{\planned}{}{\statuspill{investigateColor}{planned V3}}
+\NewDocumentCommand{\futurework}{}{\statuspill{mutedColor}{future work}}
+\NewDocumentCommand{\openq}{}{\statuspill{engageColor}{open}}
+\NewDocumentCommand{\since}{m}{\statuspill{mutedColor!75}{since #1}}
+
+% ------------------------------------------------------------------ one box family
+\tcbset{dfbase/.style={enhanced, breakable, colback=white, colframe=phase!70, boxrule=0.5pt,
+  arc=1.5pt, left=8pt, right=8pt, top=5pt, bottom=5pt, before skip=9pt, after skip=9pt,
+  fonttitle=\sffamily\bfseries\small, coltitle=inkColor, colbacktitle=phase!12,
+  toptitle=1.5pt, bottomtitle=1.5pt}}
+\newtcolorbox{callout}[1][]{dfbase, colframe=mutedColor!50, colback=mutedColor!4, #1}
+\newtcolorbox{readbox}[1][How to read this diagram]{dfbase, colframe=mutedColor!45,
+  colback=mutedColor!4, colbacktitle=mutedColor!12, title=#1}
+\newtcolorbox{openbox}{dfbase, colframe=engageColor!55, colback=engageColor!3,
+  colbacktitle=engageColor!12, title=Still open}
+\newtcolorbox{learned}{dfbase, colframe=phase, colback=phase!4, colbacktitle=phase, coltitle=white,
+  title={What I learned}, borderline west={2.5pt}{0pt}{phase}}
+% old phase boxes, now in the same family
+\newtcolorbox{enginebox}[3]{dfbase, colframe=#1, colbacktitle=#1, coltitle=white, title=#2, #3}
+\NewDocumentCommand{\engagebox}{m+m}{\begin{enginebox}{engageColor}{#1}{}#2\end{enginebox}}
+\NewDocumentCommand{\investigatebox}{m+m}{\begin{enginebox}{investigateColor}{#1}{}#2\end{enginebox}}
+\NewDocumentCommand{\actbox}{m+m}{\begin{enginebox}{actColor}{#1}{}#2\end{enginebox}}
+
+% ------------------------------------------------------------------ guiding-question card
+% \begin{gqcard}{GQ3.4}{Investigate: problems}{V3} \gqquestion{...} \gqwho{...} \gqanswer{...}
+%   \gqdecision{...} \gqchange{...} \gqstatus{built|open|future} \end{gqcard}
+\newtcolorbox{gqcardbox}[3]{dfbase, colframe=investigateColor!70, colbacktitle=investigateColor!12,
+  title={\phantomsection\label{gq:#1}#1\hspace{0.6em}{\mdseries\color{mutedColor}#2}\hfill\vbadge{#3}},
+  before upper={\setlength{\parskip}{3pt}}}
+\NewDocumentEnvironment{gqcard}{m m m}{\begin{gqcardbox}{#1}{#2}{#3}}{\end{gqcardbox}}
+\newlength{\gqlabelwidth}\setlength{\gqlabelwidth}{1.9cm}
+\NewDocumentCommand{\gqrow}{m +m}{\par\noindent\parbox[t]{\gqlabelwidth}{\raggedright\sffamily\small\color{mutedColor}#1}%
+  \parbox[t]{\dimexpr\linewidth-\gqlabelwidth\relax}{\raggedright\small #2}\par}
+\NewDocumentCommand{\gqquestion}{+m}{\par\noindent{\bfseries #1}\par\smallskip}
+\NewDocumentCommand{\gqinforms}{+m}{\gqrow{Informs}{#1}}
+\NewDocumentCommand{\gqwho}{+m}{\gqrow{Asked}{#1}}
+\NewDocumentCommand{\gqanswer}{+m}{\gqrow{Answer}{#1}}
+\NewDocumentCommand{\gqdecision}{+m}{\gqrow{Decision}{#1}}
+\NewDocumentCommand{\gqchange}{+m}{\gqrow{Change}{#1}}
+\NewDocumentCommand{\gqstatus}{m}{\gqrow{Status}{%
+  \IfStrEqCase{#1}{{built}{\statuspill{actColor}{built}}{open}{\openq}{future}{\futurework}}[\statuspill{mutedColor}{#1}]}}
+% compatibility with the old one-line card macro
+\NewDocumentCommand{\gq}{m m m m m m m}{\begin{gqcard}{#1}{#2}{V3}\gqquestion{#3}\gqwho{#4}\gqanswer{#5}\gqdecision{#6}\gqrow{Status}{#7}\end{gqcard}}
+
+% ------------------------------------------------------------------ canvases
+% \begin{phasecanvas}{engage}{Engage canvas} \cfield{bigidea}{Big idea}{\cnote[V1][GQ1.1]{...} ...} \end{phasecanvas}
+% \cnote*[V1→V3][GQ1.3]{replaced note}: grey and struck through
+\makeatletter
+\newcommand{\canvasentry}[2]{}
+\newcounter{canvasnotes}
+\newcommand{\canvasfield}[2]{\setcounter{canvasnotes}{0}#2%
+  \immediate\write\@auxout{\string\canvasentry{#1}{\arabic{canvasnotes}}}}
+\makeatother
+\NewDocumentEnvironment{phasecanvas}{m m}{%
+  \begingroup\colorlet{phase}{tpl#1Color}%
+  \begin{tcolorbox}[dfbase, colframe=phase, colback=phase!5, colbacktitle=phase, coltitle=tpl#1Text,
+    fonttitle=\sffamily\bfseries\normalsize, title={#2}, left=4pt, right=4pt]
+  \begin{tcbraster}[raster columns=2, raster equal height=rows, raster column skip=4pt, raster row skip=4pt]}
+  {\end{tcbraster}\end{tcolorbox}\endgroup}
+\NewDocumentCommand{\cfield}{m m +m}{%
+  \begin{tcolorbox}[dfbase, breakable=false, colframe=phase!60, colback=white, colbacktitle=phase!22,
+    title={#2}, fontupper=\small, left=5pt, right=5pt, top=3pt, bottom=3pt, before upper={\setlength{\parskip}{2pt}\raggedright}]
+  \canvasfield{#1}{#3}\end{tcolorbox}}
+% a field that spans both columns
+\NewDocumentCommand{\cfieldwide}{m m +m}{%
+  \begin{tcolorbox}[dfbase, breakable=false, raster multicolumn=2, colframe=phase!45, colback=white,
+    colbacktitle=phase!22, title={#2}, fontupper=\small, left=5pt, right=5pt, top=3pt, bottom=3pt,
+    before upper={\setlength{\parskip}{2pt}\raggedright}]
+  \canvasfield{#1}{#3}\end{tcolorbox}}
+\NewDocumentCommand{\cnote}{s O{} O{} +m}{\stepcounter{canvasnotes}\par\noindent
+  \IfBooleanTF{#1}
+    {{\color{mutedColor}\ifx\relax#2\relax\else\vbadge{#2}\enspace\fi\sout{#4}%
+      \ifx\relax#3\relax\else\enspace$\rightarrow$\,\vbadge{#3}\fi}}
+    {\ifx\relax#2\relax\else\vbadge{#2}\enspace\fi #4%
+      \ifx\relax#3\relax\else\enspace\gqrefs{#3}\fi}\par}
+% several IDs: \gqrefs{GQ1.1,GQ2.3}
+\ExplSyntaxOn
+\NewDocumentCommand{\gqrefs}{m}{\clist_map_inline:nn {#1} {\gqref{##1}~}\unskip}
+\ExplSyntaxOff
+
+% ------------------------------------------------------------------ code listings
+\lstdefinelanguage{TypeScript}{keywords={const,let,function,return,export,import,from,type,interface,if,else,new,async,await},
+  sensitive=true, comment=[l]{//}, morecomment=[s]{/*}{*/}, morestring=[b]", morestring=[b]'}
+\lstdefinestyle{doseframe}{basicstyle=\ttfamily\footnotesize, keywordstyle=\color{actColor}\bfseries,
+  commentstyle=\color{mutedColor}\itshape, stringstyle=\color{investigateColor!70!black},
+  numbers=left, numberstyle=\tiny\color{mutedColor}, numbersep=6pt, frame=leftline,
+  rulecolor=\color{phase!60}, framerule=1.2pt, xleftmargin=1.6em, breaklines=true,
+  breakatwhitespace=true, columns=fullflexible, keepspaces=true, showstringspaces=false,
+  aboveskip=6pt, belowskip=6pt, upquote=true, literate={→}{{$\rightarrow$}}1 {µ}{{\textmu}}1}
+\lstset{style=doseframe}
+
+% ------------------------------------------------------------------ diagrams
+\usepackage{xstring}
+\usepackage{tikz-uml}
+\usetikzlibrary{positioning,shapes.geometric,calc,arrows.meta,decorations.text}
+\usepackage[export]{adjustbox}
+\tikzumlset{
+  font=\sffamily\scriptsize,
+  class draw=inkColor, class fill=white, class text=inkColor,
+  note draw=mutedColor, note fill=mutedColor!8, note text=inkColor,
+  relationship draw=inkColor, relationship text=inkColor,
+  system draw=actColor, system fill=actColor!4, system text=inkColor,
+  usecase draw=actColor, usecase fill=white, usecase text=inkColor,
+  actor draw=inkColor, actor text=inkColor,
+  state draw=actColor, state fill=white, state text=inkColor,
+  object draw=inkColor, object fill=white, object text=inkColor,
+  call draw=inkColor, call fill=actColor!12, call text=inkColor, call padding=3.5,
+  fragment draw=mutedColor, fragment fill=none, fragment text=inkColor
+}
+% Framework-side vs instance-side classes, and not-yet-built classes.
+\colorlet{frameworkFill}{actColor!10}
+\colorlet{instanceFill}{investigateColor!12}
+\tikzset{future/.style={dashed, draw=mutedColor, text=mutedColor}}
+
+\input{tools/uml/uml-preamble}
+\colorlet{patternColor}{engageColor}
+% Pattern tag above a class: \ptag{ClassName}{Strategy} (after the class is drawn).
+% Names follow the catalog at refactoring.guru/design-patterns.
+\colorlet{patternColor}{engageColor}
+% Clean Architecture role tag, top left of a class: \rtag{ClassName}{ring}{role}, e.g. \rtag{Quantity}{1}{value object}.
+% Roles use Robert C. Martin's names (entity, interactor, gateway, controller, main) plus DDD's value object and domain service.
+\newcommand{\rtag}[3]{\node[font=\sffamily\tiny\bfseries, text=white, fill=actColor!80!black, rounded corners=1pt,
+  inner sep=1.6pt, anchor=south west] at ($(#1.north west)+(0,0.04)$) {R#2 \textperiodcentered{} #3};}
+\newcommand{\ptag}[2]{\node[font=\sffamily\tiny\bfseries, text=white, fill=patternColor, rounded corners=1pt,
+  inner sep=1.6pt, anchor=south east] at ($(#1.north east)+(0,0.04)$) {#2};}
+
+% Version marks on class diagrams: what changed since the initial plan (Assignment 1).
+% \vtag{node}{V2}{new}: filled tag below the bottom right corner (grey up to V2, violet for V3);
+% \vtag{node}{V3}{changed}: outlined tag below the bottom left corner.
+\definecolor{vtwoColor}{HTML}{475569}
+\definecolor{vthreeColor}{HTML}{7C3AED}
+\NewDocumentCommand{\vtag}{m m m}{%
+  \def\vtagcolor{vthreeColor}%
+  \ifnum\pdfstrcmp{#2}{V2}=0 \def\vtagcolor{vtwoColor}\fi
+  \ifnum\pdfstrcmp{#2}{V1}=0 \def\vtagcolor{vtwoColor}\fi
+  \ifnum\pdfstrcmp{#3}{new}=0
+    \node[font=\sffamily\tiny\bfseries, text=white, fill=\vtagcolor, rounded corners=1pt,
+      inner sep=1.6pt, anchor=north east] at ($(#1.south east)+(0,-0.04)$) {new in #2};
+  \else
+    \node[font=\sffamily\tiny\bfseries, text=\vtagcolor, fill=white, draw=\vtagcolor, rounded corners=1pt,
+      inner sep=1.3pt, anchor=north west] at ($(#1.south west)+(0,-0.04)$) {changed in #2};
+  \fi}
+
+% One diagram per figure, shrunk only when it does not fit.
+% \umlfigure*{...} puts a wide diagram on its own page, rotated 90 degrees.
+\usepackage{rotating}
+\usepackage[section]{placeins} % figures never float past the next section heading
+\makeatletter\setlength{\@fptop}{0pt}\makeatother % figure-only pages start at the top
+\NewDocumentCommand{\umlfigurebody}{m m m m}{%
+  \centering
+  \adjustbox{max totalsize={#1}}{\hyphenpenalty=10000\exhyphenpenalty=10000\input{diagrams/#2}}
+  \caption{#3}\label{fig:#2}
+  \par\smallskip{\small\color{mutedColor}#4}}
+% Directly after a heading (\if@nobreak), a normal figure is placed here ([H]), so heading and
+% figure move to the next page together instead of leaving the heading alone. A rotated figure
+% needs its own page anyway; after a heading it skips the barrier, so the text fills the page.
+% Elsewhere the figure floats, and \FloatBarrier keeps it before the walkthrough that explains it.
+\makeatletter
+\NewDocumentCommand{\umlfigure}{s m m m}{%
+  \if@nobreak\def\umlafterhead{1}\else\def\umlafterhead{0}\fi
+  \IfBooleanTF{#1}
+    {\begin{sidewaysfigure}\umlfigurebody{{\textheight}{0.78\textwidth}}{#2}{#3}{#4}\end{sidewaysfigure}%
+     \if\umlafterhead0\FloatBarrier\fi}
+    {\if\umlafterhead1%
+       \begin{figure}[H]\umlfigurebody{{\textwidth}{0.8\textheight}}{#2}{#3}{#4}\end{figure}%
+     \else
+       \begin{figure}[!htbp]\umlfigurebody{{\textwidth}{0.8\textheight}}{#2}{#3}{#4}\end{figure}\FloatBarrier
+     \fi}}
+\makeatother
+
+
+\NewDocumentCommand{\stepno}{m}{{\setlength{\fboxsep}{1.2pt}\colorbox{actColor}{\textcolor{white}{\sffamily\bfseries\,#1\,}}}}
+% \begin{walkthrough} \walkstep{1}{Who}{What happens and why.} ... \end{walkthrough}
+\NewDocumentEnvironment{walkthrough}{}{\begin{itemize}[leftmargin=2.3em, labelsep=0.6em, itemsep=5pt]}{\end{itemize}}
+\NewDocumentCommand{\walkstep}{m m m}{\item[\stepno{#1}] \textbf{#2.} #3}
+
+
+\newif\ifgerman
+\NewDocumentCommand{\tr}{m m}{\ifgerman#2\else#1\fi}
+\colorlet{wfLine}{mutedColor!60}
+\colorlet{wfWarn}{engageColor}
+\tikzset{
+  wfcard/.style={draw=actColor!50, fill=actColor!5, rounded corners=2pt, line width=0.6pt},
+  wfwarn/.style={draw=wfWarn!70, fill=wfWarn!8, rounded corners=2pt, line width=0.6pt},
+  wfok/.style={draw=investigateColor!80, fill=investigateColor!10, rounded corners=2pt, line width=0.6pt},
+  wftext/.style={anchor=north west, inner sep=0pt, font=\sffamily\scriptsize, text=inkColor, align=left},
+  wfhead/.style={anchor=north west, inner sep=0pt, font=\sffamily\small\bfseries, text=inkColor},
+}
+\NewDocumentCommand{\wfscreen}{m m m}{%
+  \draw[draw=inkColor!70, fill=mutedColor!12, line width=0.7pt, rounded corners=3pt] (0,0) rectangle (#1,-#2);
+  \fill[white] (0.02,-0.9) rectangle (#1-0.02,-#2+0.05);
+  \draw[inkColor!70, line width=0.5pt] (0,-0.55) -- (#1,-0.55);
+  \foreach \i in {0,1,2} \fill[mutedColor!55] (0.25+\i*0.22,-0.275) circle (0.065);
+  \node[anchor=west, font=\sffamily\scriptsize\bfseries, text=inkColor] at (0.95,-0.275) {#3};
+  \fill[wfWarn!12] (0.02,-0.56) rectangle (#1-0.02,-0.9);
+  \node[font=\sffamily\tiny, text=wfWarn!80!black] at (#1/2,-0.73)
+    {\tr{Demo -- not for clinical use -- fictitious data}{Demo -- nicht f\"ur die klinische Anwendung -- fiktive Daten}};}
+\NewDocumentCommand{\wffield}{m m m m m}{%
+  \path #1 coordinate (wfa);
+  \node[anchor=south west, inner sep=0pt, font=\sffamily\tiny, text=mutedColor] at ($(wfa)+(0,0.06)$) {#3};
+  \draw[draw=wfLine, fill=white, rounded corners=1.5pt, line width=0.5pt] (wfa) rectangle ++(#2,-0.5);
+  \node[anchor=west, font=\sffamily\scriptsize, text=inkColor] at ($(wfa)+(0.1,-0.25)$) {#4};
+  \node[anchor=east, font=\sffamily\scriptsize, text=mutedColor] at ($(wfa)+(#2-0.1,-0.25)$) {#5};}
+\NewDocumentCommand{\wfbutton}{m m m}{%
+  \path #1 coordinate (wfa);
+  \draw[draw=actColor, fill=actColor, rounded corners=2pt] (wfa) rectangle ++(#2,-0.5);
+  \node[font=\sffamily\scriptsize\bfseries, text=white] at ($(wfa)+(#2/2,-0.25)$) {#3};}
+\NewDocumentCommand{\wfbuttonalt}{m m m}{%
+  \path #1 coordinate (wfa);
+  \draw[draw=actColor, fill=white, rounded corners=2pt] (wfa) rectangle ++(#2,-0.5);
+  \node[font=\sffamily\scriptsize\bfseries, text=actColor] at ($(wfa)+(#2/2,-0.25)$) {#3};}
+\NewDocumentCommand{\wfnote}{m m m}{%
+  \node[anchor=north west, inner sep=0pt, text width=#2cm, align=left, font=\sffamily\tiny, text=mutedColor] at #1 {#3};}
+\NewDocumentCommand{\wfmark}{m m}{\node[inner sep=0pt] at #1 {\stepno{#2}};}
+
+
+% ------------------------------------------------------------------ "what changed" strip
+% \changestrip{caption}{label}{content 1}{title 1}{content 2}{title 2}{content 3}{title 3}
+\newcommand{\stripimg}[2][.2\textheight]{\includegraphics[width=\linewidth,height=#1,keepaspectratio]{#2}}
+\NewDocumentCommand{\changestrip}{m m m m m m m m}{%
+  \begin{figure}[H]\centering\small
+  \begin{minipage}[b]{.31\linewidth}\centering #3\par\smallskip{\sffamily\scriptsize #4}\end{minipage}\hfill
+  {\color{mutedColor}\large$\rightarrow$}\hfill
+  \begin{minipage}[b]{.31\linewidth}\centering #5\par\smallskip{\sffamily\scriptsize #6}\end{minipage}\hfill
+  {\color{mutedColor}\large$\rightarrow$}\hfill
+  \begin{minipage}[b]{.31\linewidth}\centering #7\par\smallskip{\sffamily\scriptsize #8}\end{minipage}
+  \caption{#1}\label{#2}\end{figure}}
+
+% ------------------------------------------------------------------ prototype stacks
+% \markedshot{width}{file}{trim l b r t}{x/y/n,...}: screenshot with circled markers at relative positions
+\tikzset{shotmarker/.style={circle, fill=engageColor, draw=white, line width=0.6pt, text=white,
+  inner sep=0.5pt, minimum size=1.25em, font=\sffamily\scriptsize\bfseries}}
+\NewDocumentCommand{\markedshot}{m m m m}{%
+  \begin{tikzpicture}
+  \node[anchor=south west, inner sep=0] (img) {\includegraphics[width=#1, trim=#3, clip]{#2}};
+  \draw[mutedColor!40, line width=0.4pt] (img.south west) rectangle (img.north east);
+  \begin{scope}[x={(img.south east)}, y={(img.north west)}]
+  \foreach \mx/\my/\mn in {#4} {\node[shotmarker] at (\mx,\my) {\mn};}
+  \end{scope}
+  \end{tikzpicture}}
+% one item of a vertical stack: label line, then the picture, then a down arrow (unless last)
+\NewDocumentCommand{\stackitem}{s m +m}{%
+  \par\begin{center}\begin{minipage}{\linewidth}\centering{\sffamily\small\bfseries\color{inkColor}#2}\par\smallskip #3\end{minipage}\end{center}%
+  \IfBooleanF{#1}{\vspace{-4pt}\begin{center}{\color{mutedColor}\Large$\downarrow$}\end{center}\vspace{-6pt}}}
+\newenvironment{markerlist}{\begin{itemize}[leftmargin=2em, labelsep=0.5em, itemsep=2pt]}{\end{itemize}}
+\NewDocumentCommand{\mitem}{m +m}{\item[\marker{#1}] #2}

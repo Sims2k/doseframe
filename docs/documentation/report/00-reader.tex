@@ -1,31 +1,57 @@
-\chapter{For the reader}\label{report:mainstart}
+\chapter{For the reader}\label{chap:reader}
 
-In the bedside calculator, the user selects a medication and an available protocol, enters the patient's weight and prescribed dose with its unit, and chooses the stock product. For an infusion, Doseframe returns the preparation steps and calculated pump rate. Where the protocol permits, it shows settable options or an approved rounding suggestion. The user can compare a pump reading with the intended setting. For a divided daily dose, it shows the per-administration amount and drawable volume. If a mandatory check blocks the calculation, it explains the reason and withholds an actionable result.
+This report is my account of the second part of the course project. I took a real problem from a neonatal
+intensive care unit, worked through the three phases of Challenge Based Learning (CBL) with the physicians
+and nurses of that unit, and built a reusable framework and one hospital instance from what they told me.
+The chapters follow the phases: Engage (the problem and the challenge), Investigate (the guiding questions and
+what the answers changed), and Act (requirements, development, prototype and evaluation). The complete
+canvas sits between Investigate and Act, because it is where the questions turned into decisions.
 
-The reusable Python framework supplies the calculations, checks, and protocol lifecycle. The hospital instance supplies local protocol data, devices, accounts, storage, and screens. The project grew from physician interviews, written clinical reviews and a test round that reached two nurses.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{report/figures/cbl-cycle}
-\caption{How the three Challenge Based Learning phases map to this report.}
-\end{figure}
+\section{Where to find the deliverables}
 
 \begin{center}
 \small
-\begin{tabular}{@{}p{0.45\textwidth}p{0.39\textwidth}r@{}}
+\begin{tabular}{@{}p{0.42\textwidth}p{0.4\textwidth}r@{}}
 \toprule
-Assignment deliverable & Where to look & Page \\
+Course deliverable & Where & Page \\
 \midrule
-1. CBL questions and refinements & Investigate and guiding-question trail & \pageref{chap:investigate}, \pageref{chap:trail} \\
-2. Evolved prototype & Act: the prototype & \pageref{chap:prototype} \\
-3. Framework and instance classes & Act: the framework & \pageref{chap:classes} \\
-4. Completed CBL-SE canvases & CBL canvases & \pageref{chap:canvas} \\
+1. Evolution of the guiding questions & Investigate, with every card & \pageref{chap:investigate} \\
+2. High-fidelity prototype & Act: the prototype & \pageref{chap:prototype} \\
+3. Framework class diagram (patterns, hot spots, frozen spots) & Act: development approach, and the A1 sheet & \pageref{chap:development} \\
+4. Completed CBL-SE canvases & The complete canvas, and the opening of each phase & \pageref{chap:canvas} \\
+5. Running demo & Link below; Act: the prototype & \pageref{chap:prototype} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\noindent\textbf{Demo.} \href{https://doseframe.vercel.app}{doseframe.vercel.app} (public). The ward code is in the hand-in comment. Use the access sheet for office accounts.
+\textbf{Demo.} \href{https://doseframe.vercel.app}{doseframe.vercel.app} (public). The ward code is in the
+hand-in comment on Moodle; the office accounts are on the access sheet.
 
-\noindent\textbf{Code.} \href{https://github.com/Sims2k/doseframe}{Doseframe on GitHub}. The attached \texttt{doseframe-part-2-source.zip} matches this report and its class diagram. The presentation used the public release. The standalone Python library is \href{https://pypi.org/project/doseframe/0.2.0/}{\texttt{doseframe} 0.2.0 on PyPI}.
+\textbf{Code.} The attached \texttt{doseframe-part-2-source.zip} matches this report and its class diagram.
+The framework is published as \href{https://pypi.org/project/doseframe/0.2.0/}{\texttt{doseframe} 0.2.0 on
+PyPI}; the factory-method rename described in Chapter~\ref{chap:development} is in the ZIP and will be
+released as 0.2.1.
 
-\noindent\textbf{Separate items.} The complete class model is in \texttt{doseframe-class-diagram.pdf}. The slides and the individual reflection are separate hand-ins.
+\textbf{Separate items.} The complete class diagram is the A1 sheet \texttt{doseframe-class-diagram.pdf}.
+The slides and my individual reflection are separate hand-ins.
+
+\section{How to read the marks}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.27\textwidth}p{0.65\textwidth}@{}}
+\toprule
+Mark & Meaning \\
+\midrule
+\vbadge{V1}\ \vbadge{V2}\ \vbadge{V3} & The product version that added something: V1 (14 October), V2 (23 October), V3 (27 November). \vbadge{V1→V3} means added in V1 and changed in V3. \\
+\gqref{GQ3.4} & A guiding question. Every card is in Chapter~\ref{chap:investigate}; the ID links to it. \\
+\textcolor{engageColor}{\textbf{Engage}}, \textcolor{investigateColor}{\textbf{Investigate}}, \textcolor{actColor}{\textbf{Act}} & The CBL phase. Chapter numbers, rules and boxes take the colour of their phase. \\
+\marker{2} & A numbered marker on a screenshot. The list under the picture says what changed there and why. \\
+\retro & A question I reconstructed afterwards from the project record; I did not ask it in that form. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{People.} I name clinicians by their role. The initiating senior physician is my father; he brought
+me the problem. All patient data in this report and in the demo are fictitious. German and Portuguese
+answers are given in my English translation.

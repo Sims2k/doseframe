@@ -1,0 +1,86 @@
+\begin{tikzpicture}[uml]
+\umldumpopen{uml-infusion-calculation}
+\draw[uml generalization] (-1.500,-3.623) -- (-1.500,-1.278);
+\draw[uml generalization] (4.311,-4.502) -- (2.424,-4.502) -- (2.424,-0.564) -- (0.537,-0.564);
+\draw[uml generalization] (-3.682,-8.563) -- (-3.682,-5.577);
+\draw[uml generalization] (-0.618,-8.538) -- (-0.618,-5.577);
+\draw[uml generalization] (3.977,-8.116) -- (3.977,-5.179) -- (1.233,-5.179);
+\draw[uml dependency] (-2.791,-5.577) -- (-2.791,-15.808) -- (-1.402,-15.808) -- (-1.402,-17.819);
+\node[uml label, anchor=west] at (-2.711,-10.692) (l-InfusionScheme-dependency-CalculationStrategy) {«create»};
+\draw[uml dependency] (-5.600,-10.237) -- (-5.600,-13.280);
+\node[uml label, anchor=west] at (-5.520,-11.758) (l-StandardConcentrationScheme-dependency-StandardConcentrationStrategy) {«create»};
+\draw[uml dependency] (0.000,-10.262) -- (0.000,-13.140);
+\node[uml label, anchor=west] at (0.080,-11.701) (l-IndividualPreparationScheme-dependency-IndividualPreparationStrategy) {«create»};
+\draw[uml dependency] (5.600,-10.684) -- (5.600,-12.999);
+\node[uml label, anchor=west] at (5.680,-11.841) (l-TwoStepPreparationScheme-dependency-TwoStepPreparationStrategy) {«create»};
+\draw[uml realization] (-4.116,-14.720) -- (-4.116,-18.218) -- (-2.954,-18.218);
+\draw[uml realization] (0.000,-14.860) -- (0.000,-17.819);
+\draw[uml realization] (4.116,-15.001) -- (4.116,-18.218) -- (2.954,-18.218);
+\draw[uml pattern link] (-5.506,-3.249) -- (-5.506,-4.021) -- (-4.233,-4.021);
+\draw[uml pattern link] (4.288,-18.800) -- (2.954,-18.800);
+\node[uml class, uml framework] (c-PreparationScheme) at (-1.50,0.00) {{\fontsize{5.5}{6.5}\selectfont «abstract, hot spot 3»}\\\textbf{\textit{PreparationScheme}}\nodepart{two}diluent : str\\stock\_solutions : list[StockSolution]\\concentration\_unit : Unit [0..1]\\workflow : Workflow \{class\}\nodepart{three}+ validate() : list[Finding]\\+ stock(label : str) : StockSolution};
+\node[uml tag, fill=umlRing, anchor=south west] (t-PreparationScheme-1) at (c-PreparationScheme.north west) {E};\node[uml tag, fill=umlVtwo, anchor=south east] (t-PreparationScheme-2) at (c-PreparationScheme.north east) {V1$\rightarrow$V2};\node[uml ptag, anchor=south east] (t-PreparationScheme-3) at ([yshift=0.6pt]t-PreparationScheme-2.north east) {Factory Method: Creator};
+\node[uml class, uml framework] (c-InfusionScheme) at (-1.50,-4.60) {{\fontsize{5.5}{6.5}\selectfont «abstract, hot spot 3»}\\\textbf{\textit{InfusionScheme}}\nodepart{two}final\_volume : Quantity\nodepart{three}+ create\_calculation() : CalculationStrategy\\\quad \{abstract\}\\+ prepare(weight, stock) : Preparation \{abstract\}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-InfusionScheme-1) at (c-InfusionScheme.north west) {E};\node[uml tag, fill=umlVtwo, anchor=south east] (t-InfusionScheme-2) at (c-InfusionScheme.north east) {V2};\node[uml ptag, anchor=south east] (t-InfusionScheme-3) at ([yshift=0.6pt]t-InfusionScheme-2.north east) {Factory Method: Creator};
+\node[uml class, uml framework] (c-StandardConcentrationScheme) at (-5.60,-9.40) {{\fontsize{5.5}{6.5}\selectfont «plug-in»}\\\textbf{StandardConcentrationScheme}\nodepart{two}drug\_amount : Quantity\\/ final\_concentration : Quantity\nodepart{three}+ create\_calculation() : CalculationStrategy};
+\node[uml tag, fill=umlRing, anchor=south west] (t-StandardConcentrationScheme-1) at (c-StandardConcentrationScheme.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-StandardConcentrationScheme-2) at (c-StandardConcentrationScheme.north east) {V1};\node[uml ptag, anchor=south east] (t-StandardConcentrationScheme-3) at ([yshift=0.6pt]t-StandardConcentrationScheme-2.north east) {Factory Method: ConcreteCreator};
+\node[uml class, uml framework] (c-IndividualPreparationScheme) at (0.00,-9.40) {{\fontsize{5.5}{6.5}\selectfont «plug-in»}\\\textbf{IndividualPreparationScheme}\nodepart{two}preparation\_factor : Quantity\\reference\_rate : Quantity [0..1]\nodepart{three}+ create\_calculation() : CalculationStrategy};
+\node[uml tag, fill=umlRing, anchor=south west] (t-IndividualPreparationScheme-1) at (c-IndividualPreparationScheme.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-IndividualPreparationScheme-2) at (c-IndividualPreparationScheme.north east) {V1};\node[uml ptag, anchor=south east] (t-IndividualPreparationScheme-3) at ([yshift=0.6pt]t-IndividualPreparationScheme-2.north east) {Factory Method: ConcreteCreator};
+\node[uml class, uml framework] (c-TwoStepPreparationScheme) at (5.60,-9.40) {{\fontsize{5.5}{6.5}\selectfont «plug-in»}\\\textbf{TwoStepPreparationScheme}\nodepart{two}dilution\_product\_volume : Quantity\\dilution\_diluent\_volume : Quantity\\intermediate\_diluent : str\\preparation\_factor : Quantity\\reference\_rate : Quantity [0..1]\nodepart{three}+ create\_calculation() : CalculationStrategy};
+\node[uml tag, fill=umlRing, anchor=south west] (t-TwoStepPreparationScheme-1) at (c-TwoStepPreparationScheme.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-TwoStepPreparationScheme-2) at (c-TwoStepPreparationScheme.north east) {V1};\node[uml ptag, anchor=south east] (t-TwoStepPreparationScheme-3) at ([yshift=0.6pt]t-TwoStepPreparationScheme-2.north east) {Factory Method: ConcreteCreator};
+\node[uml class, uml framework] (c-StandardConcentrationStrategy) at (-5.60,-14.00) {{\fontsize{5.5}{6.5}\selectfont «plug-in»}\\\textbf{StandardConcentrationStrategy}\nodepart{two}final\_concentration : Quantity\nodepart{three}+ concentration\_for(weight) : Derivation};
+\node[uml tag, fill=umlRing, anchor=south west] (t-StandardConcentrationStrategy-1) at (c-StandardConcentrationStrategy.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-StandardConcentrationStrategy-2) at (c-StandardConcentrationStrategy.north east) {V1};\node[uml ptag, anchor=south east] (t-StandardConcentrationStrategy-3) at ([yshift=0.6pt]t-StandardConcentrationStrategy-2.north east) {Strategy: ConcreteStrategy};
+\node[uml class, uml framework] (c-IndividualPreparationStrategy) at (0.00,-14.00) {{\fontsize{5.5}{6.5}\selectfont «plug-in»}\\\textbf{IndividualPreparationStrategy}\nodepart{two}preparation\_factor : Quantity\\final\_volume : Quantity\nodepart{three}+ concentration\_for(weight) : Derivation};
+\node[uml tag, fill=umlRing, anchor=south west] (t-IndividualPreparationStrategy-1) at (c-IndividualPreparationStrategy.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-IndividualPreparationStrategy-2) at (c-IndividualPreparationStrategy.north east) {V1};\node[uml ptag, anchor=south east] (t-IndividualPreparationStrategy-3) at ([yshift=0.6pt]t-IndividualPreparationStrategy-2.north east) {Strategy: ConcreteStrategy};
+\node[uml class, uml framework] (c-TwoStepPreparationStrategy) at (5.60,-14.00) {{\fontsize{5.5}{6.5}\selectfont «plug-in»}\\\textbf{TwoStepPreparationStrategy}\nodepart{two}preparation\_factor : Quantity\\final\_volume : Quantity\\intermediate\_concentration : Quantity\nodepart{three}+ concentration\_for(weight) : Derivation};
+\node[uml tag, fill=umlRing, anchor=south west] (t-TwoStepPreparationStrategy-1) at (c-TwoStepPreparationStrategy.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-TwoStepPreparationStrategy-2) at (c-TwoStepPreparationStrategy.north east) {V1};\node[uml ptag, anchor=south east] (t-TwoStepPreparationStrategy-3) at ([yshift=0.6pt]t-TwoStepPreparationStrategy-2.north east) {Strategy: ConcreteStrategy};
+\node[uml class, uml framework] (c-CalculationStrategy) at (0.00,-18.80) {{\fontsize{5.5}{6.5}\selectfont «interface, hot spot 1»}\\\textbf{CalculationStrategy}\nodepart{two}\nodepart{three}+ concentration\_for(weight) : Derivation\\+ dose\_to\_rate(dose, weight, conc.) : Derivation\\+ rate\_to\_dose(rate, weight, unit, conc.) : Derivation};
+\node[uml tag, fill=umlRing, anchor=south west] (t-CalculationStrategy-1) at (c-CalculationStrategy.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-CalculationStrategy-2) at (c-CalculationStrategy.north east) {V1};\node[uml ptag, anchor=south east] (t-CalculationStrategy-3) at ([yshift=0.6pt]t-CalculationStrategy-2.north east) {Strategy: Strategy};
+\node[uml ghost] (c-SingleDoseScheme) at (5.60,-4.60) {\textbf{SingleDoseScheme}\\{\fontsize{5}{6}\selectfont see calculation}};
+\node[uml note, text width=3.2cm] (n-fm) at (-6.60,-2.20) {\textbf{Factory Method} decides \emph{which} object: each scheme overrides create\_calculation(). \textbf{Strategy} decides \emph{how} it calculates: the use case only calls CalculationStrategy. One to one today; dosing basis (body surface, age) is the second axis.};
+\node[uml note, text width=3.6cm] (n-formula) at (6.20,-18.80) {Standard concentration: rate [ml/h] = dose [\textmu g/kg/min] $\times$ weight [kg] $\times$ 60 / concentration [\textmu g/ml]; 0.02 $\times$ 2.4 $\times$ 60 / 30 = 0.096\,ml/h.};
+\umldump{c-PreparationScheme}
+\umldump{t-PreparationScheme-1}
+\umldump{t-PreparationScheme-2}
+\umldump{t-PreparationScheme-3}
+\umldump{c-InfusionScheme}
+\umldump{t-InfusionScheme-1}
+\umldump{t-InfusionScheme-2}
+\umldump{t-InfusionScheme-3}
+\umldump{c-StandardConcentrationScheme}
+\umldump{t-StandardConcentrationScheme-1}
+\umldump{t-StandardConcentrationScheme-2}
+\umldump{t-StandardConcentrationScheme-3}
+\umldump{c-IndividualPreparationScheme}
+\umldump{t-IndividualPreparationScheme-1}
+\umldump{t-IndividualPreparationScheme-2}
+\umldump{t-IndividualPreparationScheme-3}
+\umldump{c-TwoStepPreparationScheme}
+\umldump{t-TwoStepPreparationScheme-1}
+\umldump{t-TwoStepPreparationScheme-2}
+\umldump{t-TwoStepPreparationScheme-3}
+\umldump{c-StandardConcentrationStrategy}
+\umldump{t-StandardConcentrationStrategy-1}
+\umldump{t-StandardConcentrationStrategy-2}
+\umldump{t-StandardConcentrationStrategy-3}
+\umldump{c-IndividualPreparationStrategy}
+\umldump{t-IndividualPreparationStrategy-1}
+\umldump{t-IndividualPreparationStrategy-2}
+\umldump{t-IndividualPreparationStrategy-3}
+\umldump{c-TwoStepPreparationStrategy}
+\umldump{t-TwoStepPreparationStrategy-1}
+\umldump{t-TwoStepPreparationStrategy-2}
+\umldump{t-TwoStepPreparationStrategy-3}
+\umldump{c-CalculationStrategy}
+\umldump{t-CalculationStrategy-1}
+\umldump{t-CalculationStrategy-2}
+\umldump{t-CalculationStrategy-3}
+\umldump{c-SingleDoseScheme}
+\umldump{n-fm}
+\umldump{n-formula}
+\umldump{l-InfusionScheme-dependency-CalculationStrategy}
+\umldump{l-StandardConcentrationScheme-dependency-StandardConcentrationStrategy}
+\umldump{l-IndividualPreparationScheme-dependency-IndividualPreparationStrategy}
+\umldump{l-TwoStepPreparationScheme-dependency-TwoStepPreparationStrategy}
+\umldumpclose
+\end{tikzpicture}

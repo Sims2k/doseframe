@@ -1,21 +1,89 @@
+\setphase{act}
 \chapter{Act: evaluation}\label{chap:evaluation}
 
-The November test package asked people to prepare a fictitious syringe and check a running one before opening the guide. It then walked through pump settings, a label, a second-person check, divided doses, a blocked result and the protocol office. The last questions asked about ward practice. The third senior physician answered on 4 November, two neonatal nurses returned one joint form on 19 November, and the physician who configured MetaVision responded on 21 November. Appendix~\ref{chap:evaluation-detail} records the responses by question.
+The November test package (Chapter~\ref{chap:requirements-act}) asked people to prepare a fictitious syringe and
+check a running one before they opened the guide. Then it walked them through pump steps, the second-person
+check, divided doses, a blocked result and the protocol office, and finally asked about their ward practice.
+Three forms came back: from the third senior physician on 4 November, from two nurses together on
+19 November, and from the physician who configured MetaVision on 21 November. Figure~\ref{fig:answers} shows who
+answered which question; Appendix~\ref{chap:evaluation-detail} gives every answer.
 
-\section{What worked in the test round}
+\begin{callout}[title={In short: how did the clinicians respond?}, colbacktitle=actColor!12, colframe=actColor!55]
+\small Mostly positive about the screens: the nurses called preparation self-explanatory and did the
+running-syringe check on their own, and the third senior physician found the input easy and the order clear.
+Mixed about the value, depending on the role: the nurses want a quick check of a running syringe at the
+bedside more than a second calculation; the physician who configured MetaVision sees little gain for
+physicians; the third senior physician sees value in connecting prescription and preparation. Their requests
+changed V3 (Section~\ref{sec:eval-changed}), and the next steps are in Chapter~\ref{chap:future}.
+\end{callout}
 
-The nurses called the preparation task self-explanatory. They also completed the running-syringe check independently and identified the conversion step they needed to reproduce the calculation. The third senior physician described the input as easy and the order as clear. The MetaVision physician reported the expected rate for the demo case and found the wording of the question unclear. The answers leave some steps unreported, so completion of every unaided task cannot be established.
+\begin{figure}[H]
+\centering
+\adjustbox{max width=\linewidth}{%
+\begin{tikzpicture}[font=\sffamily\scriptsize, x=0.52cm, y=0.62cm,
+  yes/.style={circle, fill=#1, inner sep=0pt, minimum size=0.3cm},
+  no/.style={circle, draw=mutedColor!50, inner sep=0pt, minimum size=0.3cm}]
+\def\qs{A0,A1,A2,A3,A4,A5,A6,A7,A8,P1,P2,P3,P4,K1,K2,K3,K4,K5,R1,R2,R3,R4}
+\foreach \q [count=\i] in \qs {\node[rotate=0, text=mutedColor] at (\i,0.75) {\q};}
+\fill[engageColor!6] (0.55,0.4) rectangle (2.45,-4.4);
+\node[text=engageColor, font=\sffamily\tiny] at (1.5,1.35) {unaided};
+\node[text=mutedColor, font=\sffamily\tiny] at (6,1.35) {guided};
+\node[text=mutedColor, font=\sffamily\tiny] at (11.5,1.35) {nurses};
+\node[text=mutedColor, font=\sffamily\tiny] at (16,1.35) {physicians};
+\node[text=mutedColor, font=\sffamily\tiny] at (20.5,1.35) {closing};
+\foreach \x in {9.5,13.5,18.5} \draw[mutedColor!40] (\x,1.5) -- (\x,-4.4);
+\foreach \name/\row/\col/\ans in {
+  {Third senior physician (4 Nov)}/0/actColor/{1,1,1,1,0,1,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1},
+  {Two nurses, together (19 Nov)}/1/investigateColor/{1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,1,0,1,1},
+  {MetaVision physician (21 Nov)}/2/actColor/{1,1,0,1,1,1,1,1,0,0,0,0,0,1,1,1,1,1,1,0,1,1},
+  {Initiating senior physician}/3/actColor/{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+  {Second senior physician}/4/actColor/{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}} {
+  \node[anchor=east, text=inkColor] at (0.3,-\row) {\name};
+  \foreach \a [count=\i] in \ans {\ifnum\a=1 \node[yes=\col] at (\i,-\row) {};\else \node[no] at (\i,-\row) {};\fi}
+}
+\end{tikzpicture}}
+\caption{Who answered which question of the test package. Filled: answered; empty: no answer. The two physicians who started the project had not answered by 24 November.}
+\label{fig:answers}
+\end{figure}
 
-The third senior physician saw value in connecting prescription and preparation. The nurses saw their record as adequate for reading doses and rates. They saw a use for a quick check of a running infusion at the bedside. The MetaVision physician continued to see little benefit for physicians doing the standard calculation. These accounts support the narrower bedside use case.
+\section{What worked}
 
-\section{What changed after the answers}
+The nurses called the preparation task self-explanatory and did the running-syringe check on their own; they
+named the conversion step they needed to recompute it. The third senior physician found the input easy and the
+order clear. The MetaVision physician got the expected rate in the demo case, though she found the wording of the
+question unclear. The answers leave some steps unreported, so I cannot claim that every unaided task was
+completed.
 
-The forms gave three different approaches to choosing a pump setting when the exact rate falls between steps. A physician warned that a preset can steer a decision. V3 keeps the exact answer visible and leaves the choice to the person. The nurses' request to see one conversion per line led to a revised running check. Their question about the pump setting led to one comparison block for the calculated rate, intended setting and observed rate.
+The value people saw differed by role. The third senior physician saw value in connecting the prescription and
+the preparation. The nurses found their patient record enough for reading doses and rates, but saw a use for a
+quick check of a running infusion at the bedside. The MetaVision physician still saw little benefit for
+physicians doing the standard calculation. Together these support the narrower bedside use.
 
-The nurses also asked for a syringe label, alternatives to standard carrier solutions and a finer example for a divided dose. V3 adds a browser print layout, examples of separately approved carrier variants and a smaller syringe for the smallest fictitious ampicillin case. Those changes need a follow-up round. The forms provide no agreed thresholds for high or low rates, no universal acceptable rounding deviation, and no complete age rules.
+\section{What changed after the answers}\label{sec:eval-changed}
 
-\section{What remains to be tested}\label{sec:eval-checks}
+Three people described three ways of choosing a pump setting between two steps (\gqref{GQ3.1}), and one warned
+that a proposed value steers the decision (\gqref{GQ3.2}). V3 therefore keeps the exact answer visible and leaves
+the choice to the person. The nurses' request for one unit change per line changed the running check
+(\gqref{GQ3.4}), and their question about the pump setting led to one comparison block for the calculated,
+intended and read rate (\gqref{GQ3.5}). Their requests for a label, other carrier solutions and a finer example
+led to the print layout and two more fictitious protocols (\gqref{GQ3.6}--\gqref{GQ3.8}). Chapter~\ref{chap:prototype}
+shows each change on the screen.
 
-The three forms came from one neonatal unit. Two nurses responded together, and no sessions were observed. The two physicians who began the project and reviewed the first clinic document had not returned forms by 24 November. All reported devices were desktops or laptops. The hosted office contained one unsubmitted test draft from the nurses and none from a physician. The project therefore still needs a physician to try drafting, submitting, approving and withdrawing a version.
+\section{What remains untested}\label{sec:eval-checks}
 
-The new screenshots show the software responding as expected to scripted fictitious inputs. The questionnaire shows where participants understood the screens and where they asked for changes. Measuring time savings, errors or effects on patient care would require a different study.
+The three forms came from one neonatal unit; the two nurses answered together, and I observed no session. All
+devices were desktops or laptops. Nobody tried V3 yet: every change in this report answers the November forms,
+but none has been tested by the people who asked for it. The protocol office is untested by physicians: the only
+test draft in the hosted office is the nurses', unsubmitted (\gqref{GQ3.9}). The forms gave no agreed limits for
+high or low rates, no acceptable rounding deviation and no complete age rules.
+
+The screenshots show that the software responds as intended to scripted fictitious inputs. The forms show where
+people understood the screens and where they asked for changes. Whether Doseframe saves time or prevents errors
+would need a different study, which I list only as an option (Chapter~\ref{chap:future}).
+
+\begin{learned}
+I expected the nurses to want the calculation the physicians have. They told me they already see the
+prescription, and that what they lack is a quick, independent check of a syringe that is already running. The
+most useful evidence was not praise but the three different answers about the pump step: it showed a real
+disagreement on the ward that a tool must not hide by choosing a default.
+\end{learned}

@@ -1,0 +1,302 @@
+\setphase{act}
+\chapter{Act: development approach}\label{chap:development}\label{chap:classes}\label{chap:architecture}
+
+\begin{callout}[title={The development-approach canvas}, colbacktitle=actColor!12, colframe=actColor!55]
+\small The second Act canvas asks for \emph{indicators}, a \emph{test strategy}, \emph{design patterns},
+\emph{development rules} and a \emph{refinement strategy}. This chapter answers them through the framework
+itself: its rings (Section~\ref{sec:rings}), what stays fixed and what a hospital can extend
+(Sections~\ref{sec:spots} and~\ref{sec:extend}), the class model (Section~\ref{sec:classmodel}), the patterns
+(Section~\ref{sec:patterns}), its behaviour (Section~\ref{sec:behaviour}), how I measured and tested it
+(Section~\ref{sec:indicators}) and how I built it with AI (Section~\ref{sec:ai}).
+\end{callout}
+
+\section{Four rings}\label{sec:rings}
+
+Doseframe follows Clean Architecture. Figure~\ref{fig:framework-instance} shows the split that matters most for
+the course: what any hospital gets from the framework, and what this hospital supplies.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{report/figures/framework-instance-map}
+\caption{The reusable framework and the Python and web parts of the hospital instance.}
+\label{fig:framework-instance}
+\end{figure}
+
+\textbf{E}ntities (ring 1) define quantities, protocols, safety checks and calculation strategies.
+\textbf{U}se cases (ring 2) coordinate them: calculate a rate, match protocols, change a protocol in the office.
+These two rings are the Python package \texttt{doseframe}. \textbf{A}dapters (ring 3) connect HTTP and the
+database to the use cases. \textbf{F}rameworks and drivers (ring 4) start the application, wire its parts and
+host the web screens. Dependencies point inward only: an import contract fails the build if ring 1 or 2 imports
+the web framework, the database or anything of this hospital. The letters E, U, A and F appear as tags on every
+class in the diagrams below.
+
+\umlfigure{architecture}{The four rings of Clean Architecture in Doseframe}{Blue marks framework code, yellow the hospital instance.}
+
+\section{What stays fixed and what a hospital can extend}\label{sec:spots}
+
+A \emph{frozen spot} is a rule every hospital inherits and cannot switch off. A \emph{hot spot} is a place where a
+hospital plugs in its own class. I drew the line with one rule from \gqref{GQ1.6}: no fact that holds for only one
+hospital may become a frozen spot.
+
+\textbf{Frozen spots.} \texttt{Quantity} and \texttt{Unit} keep a unit with every value and calculate on exact
+decimals. \texttt{WeightScope} includes its lower bound and excludes its upper bound. The \texttt{ProtocolVersion}
+lifecycle keeps every past version, needs a reviewer who is not the author, and approves only when the reference
+cases pass. \texttt{AvailabilityGate} refuses a version that is no longer usable. Every \texttt{CheckChain} starts
+with \texttt{UnitCheck} and \texttt{LimitCheck}.
+
+\umlfigure{hotspots}{Frozen spots and the five hot spots}{The kernel holds the frozen spots. Each socket is a hot spot with its contract and pattern; blue plugs ship with the framework, yellow is what this hospital supplies.}
+
+\textbf{Interface or class?} \texttt{RoundingPolicy} carries an attribute (\texttt{offers\_choice}), so it
+cannot be an interface. I reviewed every hot spot by the same test: a contract with methods only is an interface; a contract that carries state or a default implementation is
+an abstract class. Table~\ref{tab:hotspots} gives the result; the class model checks it against the code.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{0.24\linewidth}X>{\raggedright\arraybackslash}p{0.19\linewidth}@{}}
+\toprule
+\# & Hot spot & Why this kind & Pattern \\
+\midrule
+1 & \texttt{CalculationStrategy} & «interface»: three methods, no state & Strategy \\
+2 & \texttt{RoundingPolicy} & «abstract» class: the attribute \texttt{offers\_choice} and a default \texttt{candidates()} & Template Method, Null Object \\
+3 & \texttt{PreparationScheme}, \texttt{InfusionScheme} & «abstract» classes: shared fields, validation and the factory method & Factory Method \\
+4 & \texttt{Check} & «interface»: one method & Chain of Responsibility \\
+5 & \texttt{ProtocolRepository} & «interface»: methods only; the adapter holds the state & Repository, Adapter \\
+\bottomrule
+\end{tabularx}
+\caption{The five hot spots after the interface-or-class review.}
+\label{tab:hotspots}
+\end{table}
+
+\section{Extending each hot spot}\label{sec:extend}
+
+For every hot spot I show one real extension from the code: what it extends, which method it implements, how
+it is registered or injected, and what happens at run time. The listings are copied from the repository; a
+comment marks lines I left out.
+
+\subsection{Hot spot 1: a new calculation formula}
+\textbf{Extends} \texttt{CalculationStrategy}. \textbf{Implements} \texttt{concentration\_for()}; the shared base
+class supplies \texttt{dose\_to\_rate()} and \texttt{rate\_to\_dose()}. \textbf{Registered} by the scheme that
+creates it (hot spot 3). \textbf{At run time} \texttt{CalculateRateUseCase} calls only the interface, so it does not
+know that this strategy draws from an intermediate stock solution.
+\lstinputlisting[language=Python, caption={\texttt{TwoStepPreparationStrategy} implements the calculation contract (\texttt{doseframe/calculation/strategies.py}).}]{report/listings/calc-twostep.py}
+
+\subsection{Hot spot 2: a new rounding rule}
+\textbf{Extends} \texttt{RoundingPolicy} through \texttt{NoAutoRounding}. \textbf{Overrides} the attribute
+\texttt{offers\_choice} and the default \texttt{candidates()}; \texttt{round()} stays ``no rounding''.
+\textbf{Registered} under a key in the registry; a protocol names the key. \textbf{At run time} the use case asks
+the registry for the protocol's rule; with \texttt{choose\_step} it shows the neighbouring pump steps and
+selects none (\gqref{GQ3.1}, \gqref{GQ3.2}).
+\lstinputlisting[language=Python, caption={\texttt{ChooseStep} and its registration (\texttt{doseframe/rounding/policy.py}).}]{report/listings/rounding-choosestep.py}
+
+\subsection{Hot spot 3: a new preparation scheme}
+\textbf{Extends} \texttt{InfusionScheme}. \textbf{Implements} the factory method \texttt{create\_calculation()} and
+\texttt{prepare()}, and declares its own fields. \textbf{Registered} with \texttt{SchemeRegistry} under its
+\texttt{key}, so stored protocol data can name it. \textbf{At run time} the use case calls
+\texttt{create\_calculation()} on whatever scheme the version holds and receives the matching strategy.
+\lstinputlisting[language=Python, caption={\texttt{TwoStepPreparationScheme} creates its strategy (\texttt{doseframe/protocols/schemes.py}).}]{report/listings/scheme-twostep.py}
+
+I renamed the factory method for this hand-in. It used to be called \texttt{create\_strategy()}, a name that
+blurs two patterns: the method belongs to Factory Method, the object it returns plays the Strategy role. \texttt{create\_strategy()} still works as a deprecated alias, so a plug-in written for version
+0.2.0 keeps working and gets a \texttt{DeprecationWarning} (shown, for example, in its tests); a test covers both paths, including a legacy plug-in that calls the old name on its parent class.
+
+\subsection{Hot spot 4: an extra safety check}
+\textbf{Implements} \texttt{Check} with one method. \textbf{Injected} by \texttt{append()} on the hospital's
+\texttt{CheckChain}; the mandatory checks always run first. \textbf{At run time} the chain runs
+\texttt{UnitCheck}, \texttt{LimitCheck} and then the ward's own check, and stops at the first blocking finding.
+This hospital adds no check yet; the test shows the mechanism.
+\lstinputlisting[language=Python, caption={A ward check and the test that appends it (\texttt{tests/checks/test\_chain.py}).}]{report/listings/check-ward.py}
+
+\subsection{Hot spot 5: protocol storage}
+\textbf{Implements} \texttt{ProtocolRepository}. \textbf{Injected} by the composition root
+\texttt{DoseframeContainer}. \textbf{At run time} the availability gate reloads the version through the port before
+every calculation, so a withdrawn version is refused at once. The framework has no default here: each hospital
+brings its storage.
+\lstinputlisting[language=Python, caption={The SQLite adapter of the hospital instance (\texttt{doseframe\_hospital/adapters/persistence/repository.py}).}]{report/listings/repo-sql.py}
+\lstinputlisting[language=Python, firstnumber=74, caption={Injection in the composition root (\texttt{doseframe\_hospital/infrastructure/container.py}).}]{report/listings/container.py}
+
+\section{The class model}\label{sec:classmodel}
+
+The complete class diagram is the A1 sheet \texttt{doseframe-class-diagram.pdf}. It shows 88 classes in nine
+package views: seven of the framework and two of the hospital instance, including the web components added
+since Part~1. I generate the diagrams from one Python model of every class and relation, and a test checks that
+model against the code: a class must exist, its kind must match (a \texttt{Protocol} is an «interface», an
+\texttt{ABC} or a class with abstract methods is «abstract»), and every member shown must exist. A second check
+fails if two boxes, a label and a line, or a line and a third box overlap. The figures below are the same nine
+views; Figure~\ref{fig:uml-legend} explains the notation.
+
+\begin{figure}[H]
+\centering
+\adjustbox{max width=\linewidth}{\input{tools/uml/legend}}
+\caption{Notation of the class diagrams (UML 2.5.1).}
+\label{fig:uml-legend}
+\end{figure}
+
+\newcommand{\umlview}[3]{%
+  \begin{figure}[H]\centering
+  \adjustbox{max width=\linewidth, max height=.8\textheight}{\input{diagrams/generated/#1}}
+  \caption{#2}\label{fig:view-#1}\end{figure}
+  #3}
+
+\subsection{Governance: protocols, versions and their lifecycle}
+\umlview{governance}{Package view: governance.}{}
+A \texttt{Medication} has protocols; a \texttt{Protocol} owns its versions by composition, at least one. A
+\texttt{ProtocolVersion} owns exactly one \texttt{VersionContent} and is always in one \texttt{LifecycleState}.
+The six states are subclasses: each overrides only the transitions it allows, and the base class refuses the rest.
+\texttt{LifecycleState} is a plain class in the code, not an abstract one, so the diagram shows it that way; it is
+never instantiated. Every operation of \texttt{ProtocolVersion} that changes the state (\texttt{submit},
+\texttt{approve}, \texttt{withdraw}, \dots) delegates to the current state. \texttt{derive\_draft()} copies a
+published version into a new draft and records its origin.
+
+\subsection{Governance: what one version holds}
+\umlview{version-content}{Package view: version content.}{}
+\texttt{VersionContent} is the approved data of one version: its \texttt{WeightScope}, its
+\texttt{PreparationScheme}, at least one \texttt{ReferenceCase}, any number of \texttt{Limit}s and an optional
+\texttt{DeviceProfile}. It validates itself before approval (\gqref{GQ2.4}) and runs its reference cases. V3 added
+\texttt{ProtocolTitle}: the name of a protocol is generated from drug, strength, carrier or syringe and weight
+band, so similar protocols can be told apart.
+
+\subsection{Calculation: schemes create their infusion strategy}
+\umlview{infusion-calculation}{Package view: infusion schemes and strategies, with Factory Method and Strategy.}{}
+This view holds hot spots 1 and 3. \texttt{InfusionScheme} declares the factory method
+\texttt{create\_calculation()} as abstract; each of the three default schemes overrides it and «creates» its own
+strategy. All three strategies realize \texttt{CalculationStrategy}. The dashed ellipses mark the two
+collaborations: Factory Method (who creates the object) and Strategy (how it calculates). Section~\ref{sec:patterns}
+explains why the two are kept apart although they map one to one today.
+
+\subsection{Calculation: the divided daily dose and exact values}
+\umlview{single-dose-calculation}{Package view: divided daily dose and exact values.}{}
+V2 added the second branch of \texttt{PreparationScheme} for divided daily doses (\gqref{GQ2.3}).
+\texttt{SingleDoseScheme} is concrete: its factory method returns \texttt{DividedDailyDoseStrategy}, which realizes
+\texttt{SingleDoseStrategy}. Every strategy returns a \texttt{Derivation}: the result as a \texttt{Quantity} plus
+every step that produced it, which is what the screens show line by line (\gqref{GQ3.4}).
+
+\subsection{Rounding policies and the check chain}
+\umlview{rounding-checks}{Package view: rounding policies and the check chain.}{}
+\texttt{RoundingPolicy} is an abstract class with the attribute \texttt{offers\_choice} and a default
+\texttt{candidates()} (Template Method). \texttt{NoAutoRounding} is the default and does nothing on purpose (Null
+Object): a perfusor protocol never rounds. \texttt{ChooseStep} extends it in V3 and offers the neighbouring steps.
+The registry maps keys to policies. \texttt{CheckChain} aggregates at least two checks; \texttt{UnitCheck} and
+\texttt{LimitCheck} are mandatory and come first, and every check reports \texttt{Finding}s.
+
+\subsection{Use cases and ports}
+\umlview{use-cases-ports}{Package view: use cases and the ports they depend on.}{}
+Four bedside use cases and the protocol office. Each calculation first asks \texttt{AvailabilityGate} whether the
+version can still be used. The use cases reach storage, users and time only through three ports:
+\texttt{ProtocolRepository}, \texttt{UserDirectory} and \texttt{Clock}. \texttt{CalculateRateUseCase} uses the
+scheme through \texttt{create\_calculation()} and never names a concrete strategy.
+
+\subsection{Results}
+\umlview{results}{Package view: the results the use cases return.}{}
+Every result names the version it used (\texttt{VersionRef}), so a calculation is traceable (QR-3). V3 added the
+pieces that let a result show choices without making one: \texttt{SettingStep} for the two neighbouring pump
+steps (\gqref{GQ3.1}) and \texttt{DoseOption} for drawable amounts (\gqref{GQ3.2}).
+
+\subsection{Hospital instance: Python}
+\umlview{hospital-python}{Package view: the hospital instance in Python.}{}
+The instance realizes the three ports: \texttt{SqlProtocolRepository} (with \texttt{ContentCodec} for the stored
+content), \texttt{SqlUserDirectory} and \texttt{SystemClock}. \texttt{DoseframeContainer} is the composition root:
+it builds the repository, the rounding registry and the check chain and «creates» \texttt{ApiServices}, which the
+FastAPI routers use. The session and login guards belong to the instance, not the framework.
+
+\subsection{Hospital instance: web}
+\umlview{hospital-web}{Package view: the web pages, components and hooks.}{}
+The web front end is part of the instance. Pages use components and hooks; nothing in the browser calculates.
+V3 added \texttt{PrintSyringeLabel} (\gqref{GQ3.7}), \texttt{ProtocolName} and \texttt{VersionBadge} for the
+generated names, and \texttt{LanguageMenu} for the Portuguese preview. \texttt{useLiveResult} (V2) recalculates
+shortly after each input and ignores answers that arrive out of order.
+
+\subsection{How the model grew}
+Figure~\ref{fig:changes} lists what V2 and V3 added or changed, with the guiding question behind each change.
+
+\begin{figure}[H]
+\centering
+\adjustbox{max width=\linewidth}{\input{diagrams/generated/changes}}
+\caption{Classes added and changed per version. Blue is framework, yellow instance; the ID names the guiding question.}
+\label{fig:changes}
+\end{figure}
+
+\section{Design patterns}\label{sec:patterns}
+
+\textbf{Factory Method and Strategy.} These two are easy to confuse, and my old method name did confuse them.
+\emph{Factory Method} decides \emph{which} object is made: each preparation scheme overrides
+\texttt{create\_calculation()} and returns the strategy that fits its own data. \emph{Strategy} defines \emph{how}
+it calculates: the use case holds a \texttt{CalculationStrategy} and calls \texttt{dose\_to\_rate()} without
+knowing which formula is behind it. I keep both, and I say plainly that today the mapping is one to one: each
+scheme creates exactly one strategy. Strategy alone would be enough if that never changed. It will change: dosing
+by body surface area, or by age bands (\gqref{GQ3.10}), is a second axis next to the preparation. A scheme would
+then pick one of several strategies, and the use case would stay untouched. That is where Strategy pays off, and
+it is in the roadmap (Chapter~\ref{chap:future}).
+
+\textbf{State.} \texttt{ProtocolVersion} delegates every lifecycle operation to its current
+\texttt{LifecycleState}. An illegal transition, such as publishing a draft, is impossible by construction instead
+of guarded by flags.
+
+\textbf{Prototype.} \texttt{derive\_draft()} starts a change as a copy of the published version, so the office
+never edits a version that is in use.
+
+\textbf{Chain of Responsibility.} \texttt{CheckChain} passes the context through its checks in a fixed order and
+stops at the first blocking finding.
+
+\textbf{Template Method and Null Object.} \texttt{RoundingPolicy} defines the steps (\texttt{round} and
+\texttt{candidates}) with a default for the second; \texttt{NoAutoRounding} is the do-nothing rule, so code
+never needs to test for ``no rule''.
+
+\textbf{Repository and Adapter.} \texttt{ProtocolRepository} hides storage behind a port; the SQLite adapter
+maps rows to domain objects. Moving to PostgreSQL means one new adapter.
+
+\section{Behaviour}\label{sec:behaviour}
+
+\subsection{The life of a protocol version}
+
+\umlfigure{lifecycle}{State machine of a protocol version}{A person cannot approve their own change, and no version is approved unless its reference cases pass. A version can be withdrawn from every state after approval.}
+
+A draft starts as a copy of the published version. The author submits it; a different physician reviews it and
+either returns it with a reason or approves it with a start date. Approval needs every reference case to pass and
+the content to be complete (\gqref{GQ2.4}). On the start date the version is published and the previous one is
+superseded; at most one version per protocol is published. A withdrawn version is refused by the availability
+gate at once.
+
+\subsection{One calculation}
+
+\umlfigure{sequence-calculate}{Sequence diagram: one calculation on a confirmed protocol version}{Weight 2.4\,kg, concentration 30\,\textmu g/ml, dose 0.02\,\textmu g/kg/min: exact rate 0.096\,ml/h. The pump setting of 0.10\,ml/h delivers 0.020833\,\textmu g/kg/min, +4.17\,\%.}
+
+\begin{walkthrough}
+\walkstep{1}{Factory method}{The use case asks the version's scheme for its calculation; \texttt{create\_calculation()} returns a \texttt{StandardConcentrationStrategy}.}
+\walkstep{2}{Dose to rate}{$0.02 \times 2.4 \times 60 / 30 = 0.096$\,ml/h, on exact decimals, with units checked at every step.}
+\walkstep{3}{Rounding rule}{The registry returns the rule the protocol names; for a perfusor that is ``none''.}
+\walkstep{4}{Round}{\texttt{NoAutoRounding} selects no setting; V3 offers the neighbouring pump steps separately.}
+\walkstep{5}{Rate to dose}{The setting the user chose, 0.10\,ml/h, goes back through the same strategy: 0.020833\,\textmu g/kg/min.}
+\walkstep{6}{Deviation}{$+4.17\,\%$ against the prescription.}
+\walkstep{7--9}{Checks}{The chain runs \texttt{UnitCheck}, then \texttt{LimitCheck}; a blocking finding removes all numbers from the answer.}
+\end{walkthrough}
+
+\section{Indicators, tests and rules}\label{sec:indicators}
+
+\textbf{Indicators.} At the hand-in, 644 Python tests (including the checks of the class diagram) and 70 web tests pass, with 98\,\% line coverage; Ruff and ty
+report nothing; the import contracts hold; every reference case passes; each hot spot has a test with a
+replacement class; and the class model agrees with the code.
+
+\textbf{Test strategy.} Unit tests check formulas and rules without a database. Use-case tests run against an
+in-memory repository. API and persistence tests check the boundary. Browser tests run the main flows in English
+and German. Every worked example from the clinicians and from the guide is a test with a known result.
+
+\textbf{Development rules.} Domain logic lives only in the inner rings. Every formula, rounding rule and check ships
+with a known-result test. No code branches on a drug name or a scheme type outside the registries. Every number
+carries its unit in its type. Commands run only through the Makefile, the same locally and in continuous
+integration.
+
+\textbf{Refinement strategy.} Each round turned one instrument's answers into a short list of decisions (V2-$n$,
+V3-$n$), each with a guiding question, a test and a commit. Contradicting clinical tables are resolved with staff,
+never by guessing. A new dosing model needs a new hot spot first, not a special case in an existing one.
+
+\section{How I developed with AI}\label{sec:ai}
+
+\input{report/ai-section}
+
+\begin{learned}
+Reviewing the design against its own definitions was worth more than adding to it. I had put
+\texttt{RoundingPolicy} in an interface box out of habit, although it carries state, and I had named a factory
+method after the pattern of the object it returns. Both were small in code and large in meaning. Generating the
+diagram from a model that is checked against the code means such a mismatch now fails a test instead of reaching
+the reader.
+\end{learned}

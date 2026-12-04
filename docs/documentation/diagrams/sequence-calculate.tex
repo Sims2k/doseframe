@@ -19,7 +19,7 @@
 \umlobject[x=31.6, class=LimitCheck]{limit}
 
 \begin{umlcall}[op={\lbl{execute(v7, 2.4 kg, 0.02 $\mu$g/kg/min, 0.10 ml/h)}}, return={\lbl{CalculationResult}}, dt=7]{api}{uc}
-  \begin{umlcall}[op={\lbl{\stepno{1} create\_strategy()}}, return={\lbl{strategy}}, dt=5]{uc}{scheme}
+  \begin{umlcall}[op={\lbl{\stepno{1} create\_calculation()}}, return={\lbl{strategy}}, dt=5]{uc}{scheme}
   \end{umlcall}
   \begin{umlcall}[op={\lbl{\stepno{2} dose\_to\_rate(0.02 $\mu$g/kg/min, 2.4 kg)}}, return={\lbl{0.096 ml/h}}, dt=5]{uc}{strat}
   \end{umlcall}

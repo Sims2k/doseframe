@@ -19,7 +19,7 @@ def test_main_body_pages():
             + rf"\newlabel{{report:mainend}}{{{{8}}{{{end}}}{{Future work}}{{chapter.8}}{{}}}}"
         )
 
-    assert "main body 42 pages > 40" in main_body_pages(aux(44))[0]
+    assert "main body 63 pages > 62" in main_body_pages(aux(65))[0]
     assert main_body_pages(aux(42)) == []
     assert main_body_pages("")
 
@@ -70,3 +70,59 @@ def test_abstract_and_private_names_are_checked(tmp_path):
     assert diagram_classes_exist([diagram], [tmp_path]) == [
         "class MissingBase is missing from the code (diagram.tex)"
     ]
+
+
+def test_cited_gq_without_card_fails(tmp_path):
+    from tools.check_report import gq_cards_and_refs
+
+    (tmp_path / "a.tex").write_text(r"see \gqref{GQ9.9}")
+    assert gq_cards_and_refs([tmp_path / "a.tex"]) == ["GQ9.9 cited but has no card"]
+
+
+def test_card_never_cited_fails(tmp_path):
+    from tools.check_report import gq_cards_and_refs
+
+    (tmp_path / "a.tex").write_text(r"\begin{gqcard}{GQ1.1}{field}{V1} text \end{gqcard}")
+    assert gq_cards_and_refs([tmp_path / "a.tex"]) == ["GQ1.1 has a card but is never cited"]
+
+
+def test_card_and_citation_pass(tmp_path):
+    from tools.check_report import gq_cards_and_refs
+
+    (tmp_path / "a.tex").write_text(r"\begin{gqcard}{GQ1.1}{f}{V1}\end{gqcard} \gqrefs{GQ1.1,GQ1.2}")
+    (tmp_path / "b.tex").write_text(r"\begin{gqcard}{GQ1.2}{f}{V1}\end{gqcard}")
+    assert gq_cards_and_refs([tmp_path / "a.tex", tmp_path / "b.tex"]) == []
+
+
+def test_overfull_box_over_limit_fails():
+    from tools.check_report import overfull_boxes
+
+    assert overfull_boxes("Overfull \\hbox (14.2pt too wide) in paragraph at lines 3--4")
+    assert overfull_boxes("Overfull \\hbox (1.1pt too wide) in paragraph") == []
+    assert overfull_boxes("Overfull \\vbox (30.0pt too high) has occurred") == []
+
+
+def test_main_body_budget_is_62():
+    def aux(end):
+        return (
+            r"\newlabel{report:mainstart}{{1}{3}{Reader}{chapter.1}{}}"
+            + "\n"
+            + rf"\newlabel{{report:mainend}}{{{{8}}{{{end}}}{{Future work}}{{chapter.8}}{{}}}}"
+        )
+
+    assert main_body_pages(aux(64)) == []
+    assert "main body 63 pages > 62" in main_body_pages(aux(65))[0]
+
+
+def test_uml_overlaps_needs_a_build(tmp_path):
+    from tools.check_report import uml_overlaps
+
+    assert uml_overlaps(tmp_path)[0].startswith("no boxes for governance")
+
+
+def test_uml_overlaps_reports_a_crossing(tmp_path):
+    from tools.check_report import uml_overlaps
+
+    for key in ("governance",):
+        (tmp_path / f"uml-{key}.boxes").write_text("c-Medication 0pt 0pt 100pt 100pt\nc-Protocol 50pt 50pt 150pt 150pt\n")
+    assert "governance: c-Medication overlaps c-Protocol" in uml_overlaps(tmp_path, keys=("governance",))

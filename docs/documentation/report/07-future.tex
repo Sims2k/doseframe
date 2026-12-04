@@ -1,29 +1,78 @@
-\chapter{Future work}\label{chap:future}
+\setphase{act}
+\chapter{Future work: a roadmap}\label{chap:future}
 
-\section{Proposed next milestone: Germany, December--January}
+What I could not build or test is not lost: each open point below has a question and the person who must answer
+it. Figure~\ref{fig:roadmap} puts them in order. The first part happens in person, during my visit to Germany in
+December and January.
 
-During my December--January visit I plan to ask the neonatal team for a structured walk-through with fictitious cases. First, we would confirm which pump models and versions the ward uses and check the device profiles against them. Next, the clinical team would review which protocol limits and deviations require a warning or a block. The existing questionnaires did not establish thresholds, so the prototype examples do not set those values for the ward. I also plan to invite the physician who configured MetaVision to try drafting, reviewing and publishing a protocol in the office and explain any differences from the current workflow.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize,
+  lane/.style={anchor=west, font=\sffamily\bfseries\scriptsize, text=inkColor},
+  item/.style={draw=#1!70, fill=#1!8, rounded corners=1.5pt, text width=3.3cm, inner sep=2.5pt, align=left, anchor=north west}]
+\draw[mutedColor, line width=0.6pt] (0,0) -- (15.4,0);
+\foreach \x/\t in {0/{December},5.2/{January},10.4/{February and later}} {
+  \draw[mutedColor] (\x,0.1) -- (\x,-0.1); \node[anchor=south west, text=mutedColor] at (\x,0.1) {\t};}
+\node[item=engageColor] at (0,-0.35) {\textbf{1 Clinical validation}\\ walk-through with fictitious cases on the unit: pump model, deviation limits};
+\node[item=engageColor] at (3.6,-0.35) {\textbf{MetaVision physician}\\ checks the protocol office against current calculations};
+\node[item=investigateColor] at (7.2,-0.35) {\textbf{2 Open requests}\\ carriers, syringe sizes, label printer, age rules};
+\node[item=actColor] at (10.8,-0.35) {\textbf{3 Framework}\\ dosing-basis axis, PostgreSQL adapter, release 0.2.1};
+\node[item=mutedColor] at (10.8,-2.1) {\textbf{Decision}\\ hosted tool or hospital integration; optional impact evaluation};
+\end{tikzpicture}
+\caption{Roadmap after the hand-in.}
+\label{fig:roadmap}
+\end{figure}
 
-The first decision after that walk-through is whether the hosted prototype is useful as a standalone tool for further evaluation. Integration with the hospital system is an option for a later discussion if the team sees a need. A subsequent study could measure effects on time, discrepancies, or other outcomes the clinical team agrees are meaningful.
+\section{Clinical validation in Germany (December and January)}
 
-\section{Requests still open}
+I plan a structured walk-through with the neonatal team, with fictitious cases, on site. Four questions decide
+whether Doseframe can be used beyond a demo:
 
-\futurework{} \textbf{Direct label printing.} The nurses asked for a direct link to a label printer (P1 and GQ3.7). V3 prints through the browser. A direct connection needs the ward's printer model, label format and an agreed print workflow.
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}X>{\raggedright\arraybackslash}p{0.22\linewidth}@{}}
+\toprule
+Topic & Question & Who must answer \\
+\midrule
+Pump model & The demo assumes the B.\,Braun syringe pump. Which model and software version does the unit use, with which settable range and rate steps? Only then are the device profiles real. (\gqref{GQ2.5}) & Nurses and the unit's device officer \\
+Deviation limits & Above which deviation from the prescription does a chosen pump step or drawable amount need a warning, and above which a block? 15\,\% and 20\,\% are candidates; none is confirmed. (\gqref{GQ3.1}, \gqref{GQ3.2}) & Senior physicians \\
+Protocol office & Does a protocol written in Doseframe's office produce the same calculation as MetaVision for the same drug? A ten-minute test: draft, submit, approve with a second account. (\gqref{GQ3.9}) & MetaVision physician, a second physician \\
+Hosting & Would the unit use a hosted, standalone tool, or does it need integration into the hospital's systems? This decides the next engineering step. & Physicians and hospital IT \\
+\bottomrule
+\end{tabularx}
+\caption{The questions for the clinical validation, each with its owner.}
+\end{table}
 
-\futurework{} \textbf{Carrier and syringe choices.} The nurses asked for alternative carrier solutions (P4 and GQ3.6) and a finer draw step in the ampicillin example (A6 and GQ3.8). V3 demonstrates both ideas with fictitious protocols. A clinic would need to confirm permitted carriers, stock strengths, syringe sizes and their measurement steps.
+\section{Open requests from the November round}
 
-\textbf{Dosing workflows.} Age-dependent protocols need a per-drug age measure, thresholds and rules for weight floors (K5 and GQ3.10). Loading or one-off doses need their own scheme. General-ward workflows still need a ward nurse's account, and whole-vial rounding needs the ward's available sizes and rules. Body-surface dosing and two drugs in one syringe remain outside the current scope.
+\begin{itemize}
+\item \futurework{} \textbf{Direct label printing} (\gqref{GQ3.7}). V3 prints through the browser. A direct link
+needs the ward's printer model, label format and print routine.
+\item \futurework{} \textbf{Carrier solutions and syringe sizes} (\gqref{GQ3.6}, \gqref{GQ3.8}). V3 shows both ideas with
+fictitious protocols. The clinic must confirm which carriers it permits, and which syringe it uses for the smallest
+babies; I also still need to ask whether the nurses meant the syringe's fill-up solution or a separate carrier
+infusion.
+\item \futurework{} \textbf{Age-dependent protocols} (\gqref{GQ3.10}). The age measure differs by drug, and the dose
+has a birth-weight floor. This needs the new dosing-basis axis below.
+\item \futurework{} \textbf{A bedside round on a phone.} The nurses check at the bedside; no one has tried V3 on a
+phone yet. The same round should verify that the V3 changes answer the November requests, and a reviewer should
+check the Portuguese clinical terms.
+\end{itemize}
 
-\textbf{Patient record integration.} The nurses described prescriptions in the electronic record and a bedside place for quick checks (P1 and P2). Linking the demo to that record would require a clinic-approved interface and a design for how data moves between the systems.
+\section{Framework evolution}
 
-\section{Clinical values and evaluation}
+\textbf{A second Strategy axis: the dosing basis.} Today a preparation scheme creates exactly one calculation
+strategy, so Factory Method and Strategy map one to one (Section~\ref{sec:patterns}). Dosing by body surface
+area (mg per square metre) and age-band dosing (\gqref{GQ3.10}) are a second axis: the same syringe preparation,
+but a different way to turn the prescription into an amount. A scheme would then combine its preparation with a
+dosing-basis strategy, and the use cases would not change. This is where keeping Strategy pays off.
 
-A clinic would have to set limits for high and low rates and tolerable rounding changes for each protocol. The forms identify these questions but give no shared numerical limits. They also leave open the preferred order of units for each drug and the interpretation of the nurses' numerical answer about pump steps.
+\textbf{Storage and release.} A PostgreSQL adapter with migrations would replace the disposable SQLite database of
+the demo; it is one new class at hot spot~5. The factory-method rename goes out as \texttt{doseframe} 0.2.1 after
+the hand-in.
 
-\futurework{} \textbf{Physician office trial.} The nurses said drafting and approval belong to physicians (A8 and GQ3.9). A clinician should try the full office workflow with a second account and describe where it differs from practice. A separate round should observe bedside checks on a phone and verify whether V3's conversion steps and rounding choices address the November feedback. Review the Portuguese clinical terms and confirm the print layout with the intended label stock.
-
-\section{Engineering}
-
-A PostgreSQL adapter with migrations would give the demo a database option beyond disposable SQLite. Automated deployment would make it easier to publish matching API and web revisions. Any new dosing scheme needs known-result cases and should use the existing extension points where possible.
+\textbf{An optional impact evaluation.} Whether Doseframe saves time or prevents errors could be measured in a
+small, practical study with the unit. I list it only as an option: I see Doseframe as a practical tool for the
+ward, not as a research project, and I have no plan to publish about it.
 
 \label{report:mainend}

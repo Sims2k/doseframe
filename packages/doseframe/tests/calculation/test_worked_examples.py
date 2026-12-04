@@ -21,18 +21,18 @@ class TestExampleA:
     """Standard concentration: 2.4 kg, 30 µg/ml, 0.02 µg/kg/min."""
 
     def test_rate(self, example_a_scheme: StandardConcentrationScheme) -> None:
-        strategy = example_a_scheme.create_strategy()
+        strategy = example_a_scheme.create_calculation()
         rate = strategy.dose_to_rate(q("0.02", "µg/kg/min"), q("2.4", "kg"))
         assert str(rate.value) == "0.096 ml/h"
 
     def test_never_the_old_wrong_value(self, example_a_scheme: StandardConcentrationScheme) -> None:
-        rate = example_a_scheme.create_strategy().dose_to_rate(
+        rate = example_a_scheme.create_calculation().dose_to_rate(
             q("0.02", "µg/kg/min"), q("2.4", "kg")
         )
         assert rate.value != q("0.24", "ml/h")
 
     def test_calculation_path(self, example_a_scheme: StandardConcentrationScheme) -> None:
-        rate = example_a_scheme.create_strategy().dose_to_rate(
+        rate = example_a_scheme.create_calculation().dose_to_rate(
             q("0.02", "µg/kg/min"), q("2.4", "kg")
         )
         assert [(s.key, str(s.result)) for s in rate.steps] == [
@@ -42,7 +42,7 @@ class TestExampleA:
         ]
 
     def test_dose_at_setting(self, example_a_scheme: StandardConcentrationScheme) -> None:
-        strategy = example_a_scheme.create_strategy()
+        strategy = example_a_scheme.create_calculation()
         dose = strategy.rate_to_dose(q("0.10", "ml/h"), q("2.4", "kg"), unit("µg/kg/min"))
         assert dose.value.symbol == "µg/kg/min"
         assert dose.value.value.quantize(Decimal("1E-6")) == Decimal("0.020833")
@@ -76,7 +76,7 @@ class TestExampleB:
         prep = example_b_scheme.prepare(q("3", "kg"), example_b_scheme.stock_solutions[0])
         assert str(prep.drug_amount) == "0.9 mg"
         assert prep.final_concentration == q("18", "µg/ml")
-        dose = example_b_scheme.create_strategy().rate_to_dose(
+        dose = example_b_scheme.create_calculation().rate_to_dose(
             q("1", "ml/h"), q("3", "kg"), unit("µg/kg/min")
         )
         assert dose.value == q("0.1", "µg/kg/min")
@@ -86,7 +86,7 @@ class TestExampleB:
     ) -> None:
         prep = example_b_scheme.prepare(q("30", "kg"), example_b_scheme.stock_solutions[0])
         assert str(prep.drug_amount) == "9 mg"
-        dose = example_b_scheme.create_strategy().rate_to_dose(
+        dose = example_b_scheme.create_calculation().rate_to_dose(
             q("1", "ml/h"), q("30", "kg"), unit("µg/kg/min")
         )
         assert dose.value == q("0.1", "µg/kg/min")
@@ -97,7 +97,9 @@ class TestExampleB:
         assert reference.to("µg/kg/min") == q("0.1", "µg/kg/min")
 
     def test_dose_to_rate(self, example_b_scheme: IndividualPreparationScheme) -> None:
-        rate = example_b_scheme.create_strategy().dose_to_rate(q("0.1", "µg/kg/min"), q("3", "kg"))
+        rate = example_b_scheme.create_calculation().dose_to_rate(
+            q("0.1", "µg/kg/min"), q("3", "kg")
+        )
         assert rate.value == q("1", "ml/h")
         assert [s.key for s in rate.steps] == ["dose_for_weight", "per_hour", "to_volume"]
 
@@ -147,7 +149,7 @@ class TestExampleE:
         assert prep.shelf_life_note == "Stock solution: 24 h in the fridge (fictitious)"
 
     def test_dose_at_one_ml_per_hour(self, example_e_scheme: TwoStepPreparationScheme) -> None:
-        dose = example_e_scheme.create_strategy().rate_to_dose(
+        dose = example_e_scheme.create_calculation().rate_to_dose(
             q("1", "ml/h"), q("3", "kg"), unit("IU/kg/h")
         )
         assert dose.value == q("0.1", "IU/kg/h")
@@ -155,7 +157,7 @@ class TestExampleE:
     def test_calculation_path_names_the_stock(
         self, example_e_scheme: TwoStepPreparationScheme
     ) -> None:
-        concentration = example_e_scheme.create_strategy().concentration_for(q("3", "kg"))
+        concentration = example_e_scheme.create_calculation().concentration_for(q("3", "kg"))
         assert [(s.key, str(s.result)) for s in concentration.steps] == [
             ("drug_amount", "15 IU"),
             ("stock_volume", "1.5 ml"),

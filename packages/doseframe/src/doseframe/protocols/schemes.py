@@ -1,14 +1,16 @@
 """Hot-spot 3: preparation schemes (Factory Method), stock solutions, and the preparation.
 
 A scheme holds the approved preparation data of one protocol version. It knows which formula
-belongs to it (`create_strategy`, the factory method), how the syringe is drawn up for a weight
-(`prepare`), and whether its own data is complete and consistent (`validate`).
+belongs to it (`create_calculation`, the factory method; `create_strategy` is its deprecated
+0.2.0 name), how the syringe is drawn up for a weight (`prepare`), and whether its own data
+is complete and consistent (`validate`).
 
 "ad 50 ml" means: fill up *to* a final volume of 50 ml, not 50 ml plus the drug.
 """
 
 from __future__ import annotations
 
+import warnings
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import StrEnum
@@ -108,6 +110,38 @@ class PreparationScheme(ABC):
     concentration_unit: Unit | None = None
     """The approved unit for showing the final concentration, such as µg/ml for 1.5 mg in 50 ml."""
 
+    def __init_subclass__(cls, **kwargs: object) -> None:
+        """Keep 0.2.0 plug-ins working: a subclass that still defines only `create_strategy`.
+
+        Its method becomes the factory method `create_calculation`, with a DeprecationWarning.
+        Idempotent, because `@dataclass(slots=True)` builds the class a second time.
+        """
+        super(PreparationScheme, cls).__init_subclass__(**kwargs)
+        legacy = cls.__dict__.get("create_strategy")
+        if legacy is not None and "create_calculation" not in cls.__dict__:
+            warnings.warn(
+                f"{cls.__name__}: define create_calculation(); "
+                "create_strategy() is deprecated since 0.2.1",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            cls.create_calculation = legacy  # type: ignore[attr-defined]
+
+    def create_strategy(self) -> object:
+        """Deprecated name of the factory method; use `create_calculation()`."""
+        warnings.warn(
+            "create_strategy() is deprecated since 0.2.1; call create_calculation()",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        # The first real factory method in the MRO: a 0.2.0 plug-in's create_strategy() is aliased
+        # as create_calculation, and may itself call super().create_strategy() (no recursion).
+        for klass in type(self).__mro__:
+            method = klass.__dict__.get("create_calculation")
+            if method is not None and method is not klass.__dict__.get("create_strategy"):
+                return method(self)
+        raise NotImplementedError(f"{type(self).__name__} defines no create_calculation()")
+
     def validate(self) -> list[Finding]:
         """Findings about the scheme's own data. A BLOCK here prevents approval (guard G1).
 
@@ -181,7 +215,7 @@ class InfusionScheme(PreparationScheme):
     final_volume: Quantity
 
     @abstractmethod
-    def create_strategy(self) -> CalculationStrategy:
+    def create_calculation(self) -> CalculationStrategy:
         """Factory method: the calculation strategy that belongs to this scheme."""
 
     @abstractmethod
@@ -231,7 +265,7 @@ class StandardConcentrationScheme(InfusionScheme):
     def named_strength(self) -> Quantity | None:
         return self.final_concentration
 
-    def create_strategy(self) -> CalculationStrategy:
+    def create_calculation(self) -> CalculationStrategy:
         return StandardConcentrationStrategy(self.final_concentration)
 
     def prepare(self, weight: Quantity, stock: StockSolution) -> Preparation:
@@ -266,7 +300,7 @@ class IndividualPreparationScheme(InfusionScheme):
     def named_strength(self) -> Quantity | None:
         return self._per_kg_strength(self.preparation_factor)
 
-    def create_strategy(self) -> CalculationStrategy:
+    def create_calculation(self) -> CalculationStrategy:
         return IndividualPreparationStrategy(self.preparation_factor, self.final_volume)
 
     def prepare(self, weight: Quantity, stock: StockSolution) -> Preparation:
@@ -324,7 +358,7 @@ class TwoStepPreparationScheme(InfusionScheme):
         total = self.dilution_product_volume + self.dilution_diluent_volume
         return stock.strength * self.dilution_product_volume / total
 
-    def create_strategy(self) -> CalculationStrategy:
+    def create_calculation(self) -> CalculationStrategy:
         return TwoStepPreparationStrategy(
             self.preparation_factor,
             self.final_volume,
@@ -429,7 +463,7 @@ class SingleDoseScheme(PreparationScheme):
 
     doses_per_day: int
 
-    def create_strategy(self) -> SingleDoseStrategy:
+    def create_calculation(self) -> SingleDoseStrategy:
         return DividedDailyDoseStrategy(self.doses_per_day)
 
     def prepare_dose(self, amount: Quantity, stock: StockSolution) -> DosePreparation:

@@ -51,8 +51,8 @@ required-imports = ["from __future__ import annotations"]
 ban-relative-imports = "all"
 
 [tool.pytest.ini_options]
-testpaths = ["packages/doseframe/tests", "apps/doseframe-hospital/tests"]
-pythonpath = ["packages/doseframe/tests", "apps/doseframe-hospital/tests"]
+testpaths = ["packages/doseframe/tests", "apps/doseframe-hospital/tests", "docs/documentation/tools"]
+pythonpath = ["packages/doseframe/tests", "apps/doseframe-hospital/tests", "docs/documentation"]
 addopts = ["--import-mode=importlib", "-ra", "--strict-markers"]
 
 [tool.ty.environment]

@@ -1,0 +1,791 @@
+\begin{tikzpicture}[uml]
+\umldumpopen{uml-full}
+\draw[uml association] (-0.123,-0.000) -- (-2.710,-0.000);
+\node[uml label, anchor=south] at (-1.416,0.060) (l-Protocol-association-Medication) {for};
+\node[uml mult, anchor=north east] at (-0.243,-0.050) (m1-Protocol-association-Medication) {0..*};
+\node[uml mult, anchor=north west] at (-2.590,-0.050) (m2-Protocol-association-Medication) {1};
+\draw[uml composition] (1.000,-0.930) -- (1.000,-2.318);
+\node[uml label, anchor=east] at (0.920,-1.624) (l-Protocol-composition-ProtocolVersion) {versions};
+\node[uml mult, anchor=north west] at (1.060,-1.050) (m1-Protocol-composition-ProtocolVersion) {1};
+\node[uml mult, anchor=south east] at (0.940,-2.198) (m2-Protocol-composition-ProtocolVersion) {1..*};
+\draw[uml composition] (3.599,-5.000) -- (18.450,-5.000);
+\node[uml label, anchor=south] at (11.024,-4.940) (l-ProtocolVersion-composition-VersionContent) {content};
+\node[uml mult, anchor=north west] at (3.719,-5.050) (m1-ProtocolVersion-composition-VersionContent) {1};
+\node[uml mult, anchor=north east] at (18.330,-5.050) (m2-ProtocolVersion-composition-VersionContent) {1};
+\draw[uml association] (1.000,-8.482) -- (1.000,-10.436);
+\node[uml label, anchor=west] at (1.080,-9.459) (l-ProtocolVersion-association-LifecycleState) {state};
+\node[uml mult, anchor=north east] at (0.940,-8.602) (m1-ProtocolVersion-association-LifecycleState) {0..*};
+\node[uml mult, anchor=south east] at (0.940,-10.316) (m2-ProtocolVersion-association-LifecycleState) {1};
+\draw[uml generalization] (-4.616,-16.144) -- (-4.616,-12.990) -- (-1.572,-12.990);
+\draw[uml generalization] (-2.416,-16.144) -- (-2.416,-12.990) -- (-1.572,-12.990);
+\draw[uml generalization] (-0.600,-16.118) -- (-0.600,-13.564);
+\draw[uml generalization] (1.600,-16.144) -- (1.600,-13.564);
+\draw[uml generalization] (3.326,-16.118) -- (3.326,-13.564);
+\draw[uml generalization] (5.785,-16.144) -- (5.785,-12.990) -- (3.572,-12.990);
+\draw[uml composition] (19.320,-3.490) -- (19.320,-2.099) -- (17.433,-2.099);
+\node[uml label, anchor=south] at (18.376,-2.039) (l-VersionContent-composition-WeightScope) {weight\_scope};
+\node[uml mult, anchor=south west] at (19.380,-3.370) (m1-VersionContent-composition-WeightScope) {1};
+\node[uml mult, anchor=north west] at (17.553,-2.149) (m2-VersionContent-composition-WeightScope) {1};
+\draw[uml composition] (22.680,-6.510) -- (22.680,-29.211) -- (21.537,-29.211);
+\node[uml label, anchor=west] at (22.760,-17.860) (l-VersionContent-composition-PreparationScheme) {scheme};
+\node[uml mult, anchor=north east] at (22.620,-6.630) (m1-VersionContent-composition-PreparationScheme) {1};
+\node[uml mult, anchor=south west] at (21.657,-29.161) (m2-VersionContent-composition-PreparationScheme) {1};
+\draw[uml composition] (23.320,-6.510) -- (23.320,-10.601);
+\node[uml label, anchor=west] at (23.400,-8.556) (l-VersionContent-composition-ReferenceCase) {reference\_cases};
+\node[uml mult, anchor=north east] at (23.260,-6.630) (m1-VersionContent-composition-ReferenceCase) {1};
+\node[uml mult, anchor=south west] at (23.380,-10.481) (m2-VersionContent-composition-ReferenceCase) {1..*};
+\draw[uml composition] (20.457,-6.510) -- (20.457,-10.745);
+\node[uml label, anchor=west] at (20.537,-8.627) (l-VersionContent-composition-Limit) {limits};
+\node[uml mult, anchor=north east] at (20.397,-6.630) (m1-VersionContent-composition-Limit) {1};
+\node[uml mult, anchor=south east] at (20.397,-10.625) (m2-VersionContent-composition-Limit) {0..*};
+\draw[uml association] (22.680,-3.490) -- (22.680,-2.355) -- (24.259,-2.355);
+\node[uml label, anchor=south] at (23.470,-2.295) (l-VersionContent-association-DeviceProfile) {device};
+\node[uml mult, anchor=south west] at (22.740,-3.090) (m1-VersionContent-association-DeviceProfile) {0..*};
+\node[uml mult, anchor=north east] at (24.139,-2.405) (m2-VersionContent-association-DeviceProfile) {0..1};
+\draw[uml association] (15.400,-6.090) -- (15.400,-2.462);
+\node[uml label, anchor=west] at (15.480,-4.276) (l-ProtocolTitle-association-WeightScope) {weight};
+\node[uml mult, anchor=south east] at (15.340,-5.970) (m1-ProtocolTitle-association-WeightScope) {0..*};
+\node[uml mult, anchor=north east] at (15.340,-2.582) (m2-ProtocolTitle-association-WeightScope) {1};
+\draw[uml dependency] (17.066,-9.110) -- (17.066,-29.211) -- (17.463,-29.211);
+\node[uml label, anchor=west] at (17.146,-19.160) (l-ProtocolTitle-dependency-PreparationScheme) {named from};
+\draw[uml generalization] (19.500,-33.623) -- (19.500,-31.278);
+\draw[uml generalization] (-0.642,-33.645) -- (8.411,-33.645) -- (8.411,-30.564) -- (17.463,-30.564);
+\draw[uml generalization] (17.317,-38.563) -- (17.317,-35.577);
+\draw[uml generalization] (20.382,-38.538) -- (20.382,-35.577);
+\draw[uml generalization] (24.977,-38.116) -- (24.977,-35.179) -- (22.233,-35.179);
+\draw[uml dependency] (18.209,-35.577) -- (18.209,-45.807) -- (19.598,-45.807) -- (19.598,-47.819);
+\node[uml label, anchor=west] at (18.289,-40.692) (l-InfusionScheme-dependency-CalculationStrategy) {«create»};
+\draw[uml dependency] (15.400,-40.236) -- (15.400,-43.280);
+\node[uml label, anchor=west] at (15.480,-41.150) (l-StandardConcentrationScheme-dependency-StandardConcentrationStrategy) {«create»};
+\draw[uml dependency] (21.000,-40.262) -- (21.000,-43.140);
+\node[uml label, anchor=west] at (21.080,-41.701) (l-IndividualPreparationScheme-dependency-IndividualPreparationStrategy) {«create»};
+\draw[uml dependency] (26.600,-40.684) -- (26.600,-42.999);
+\node[uml label, anchor=west] at (26.680,-41.378) (l-TwoStepPreparationScheme-dependency-TwoStepPreparationStrategy) {«create»};
+\draw[uml dependency] (-3.500,-34.860) -- (-3.500,-37.667);
+\node[uml label, anchor=west] at (-3.420,-36.263) (l-SingleDoseScheme-dependency-DividedDailyDoseStrategy) {«create»};
+\draw[uml realization] (16.884,-44.719) -- (16.884,-48.218) -- (18.046,-48.218);
+\draw[uml realization] (21.000,-44.860) -- (21.000,-47.819);
+\draw[uml realization] (25.116,-45.001) -- (25.116,-48.218) -- (23.954,-48.218);
+\draw[uml realization] (-3.500,-39.333) -- (-3.500,-42.185);
+\draw[uml dependency] (18.046,-48.551) -- (12.071,-48.551) -- (12.071,-38.842) -- (6.097,-38.842);
+\node[uml label, anchor=west] at (12.151,-43.696) (l-CalculationStrategy-dependency-Derivation) {returns};
+\draw[uml association] (4.500,-39.334) -- (4.500,-42.164);
+\node[uml label, anchor=west] at (4.580,-40.749) (l-Derivation-association-Quantity) {value};
+\node[uml mult, anchor=north east] at (4.440,-39.454) (m1-Derivation-association-Quantity) {0..*};
+\node[uml mult, anchor=south east] at (4.440,-42.044) (m2-Derivation-association-Quantity) {1};
+\draw[uml association] (4.500,-43.835) -- (4.500,-46.668);
+\node[uml label, anchor=west] at (4.580,-45.252) (l-Quantity-association-Unit) {unit};
+\node[uml mult, anchor=north east] at (4.440,-43.955) (m1-Quantity-association-Unit) {0..*};
+\node[uml mult, anchor=south east] at (4.440,-46.548) (m2-Quantity-association-Unit) {1};
+\draw[uml generalization] (36.120,-7.698) -- (36.120,-5.055);
+\draw[uml generalization] (39.480,-7.698) -- (39.480,-5.055);
+\draw[uml generalization] (35.600,-11.486) -- (35.600,-9.101);
+\draw[uml aggregation] (37.500,-0.840) -- (37.500,-3.345);
+\node[uml label, anchor=west] at (37.580,-2.093) (l-RoundingPolicyRegistry-aggregation-RoundingPolicy) {policies};
+\node[uml mult, anchor=north east] at (37.440,-0.960) (m1-RoundingPolicyRegistry-aggregation-RoundingPolicy) {0..*};
+\node[uml mult, anchor=south east] at (37.440,-2.645) (m2-RoundingPolicyRegistry-aggregation-RoundingPolicy) {1..*};
+\draw[uml dependency] (34.430,-3.706) -- (28.134,-3.706) -- (28.134,-2.829);
+\node[uml label, anchor=south] at (31.282,-3.646) (l-RoundingPolicy-dependency-DeviceProfile) {steps of};
+\draw[uml aggregation] (37.500,-15.217) -- (37.500,-17.124);
+\node[uml label, anchor=west] at (37.580,-16.170) (l-CheckChain-aggregation-Check) {checks};
+\node[uml mult, anchor=north east] at (37.440,-15.337) (m1-CheckChain-aggregation-Check) {0..*};
+\node[uml mult, anchor=south east] at (37.440,-16.424) (m2-CheckChain-aggregation-Check) {2..*};
+\draw[uml realization] (36.250,-20.524) -- (36.250,-18.476);
+\draw[uml realization] (38.950,-20.524) -- (38.950,-18.476);
+\draw[uml dependency] (39.899,-17.800) -- (44.223,-17.800);
+\node[uml label, anchor=south] at (42.061,-17.740) (l-Check-dependency-Finding) {reports};
+\draw[uml dependency] (34.579,-30.157) -- (34.079,-30.157) -- (34.079,-42.109) -- (34.881,-42.109);
+\draw[uml dependency] (42.450,-30.371) -- (40.918,-30.371) -- (40.918,-36.901);
+\draw[uml dependency] (48.350,-29.841) -- (48.850,-29.841) -- (48.850,-0.207) -- (39.984,-0.207);
+\draw[uml dependency] (43.440,-29.319) -- (43.440,-14.867) -- (39.755,-14.867);
+\draw[uml dependency] (44.000,-30.681) -- (44.000,-32.152) -- (20.791,-32.152) -- (20.791,-33.623);
+\node[uml label, anchor=south] at (37.037,-32.092) (l-CalculateRateUseCase-dependency-InfusionScheme) {create\_calculation()};
+\draw[uml dependency] (44.560,-29.319) -- (44.560,-26.900) -- (30.600,-26.900) -- (30.600,-56.900) -- (16.541,-56.900) -- (16.541,-63.287);
+\node[uml label, anchor=east] at (30.520,-47.900) (l-CalculateRateUseCase-dependency-CalculationResult) {«create»};
+\draw[uml dependency] (42.429,-33.478) -- (42.159,-33.478) -- (42.159,-37.325) -- (41.889,-37.325);
+\draw[uml dependency] (44.554,-33.906) -- (44.554,-35.760) -- (-2.688,-35.760) -- (-2.688,-34.860);
+\node[uml label, anchor=south] at (36.050,-35.700) (l-CalculateSingleDoseUseCase-dependency-SingleDoseScheme) {create\_calculation()};
+\draw[uml dependency] (43.000,-33.906) -- (43.000,-40.000) -- (31.200,-40.000) -- (31.200,-56.300) -- (21.000,-56.300) -- (21.000,-63.262);
+\node[uml label, anchor=south] at (37.100,-39.940) (l-CalculateSingleDoseUseCase-dependency-SingleDoseResult) {«create»};
+\draw[uml dependency] (38.427,-33.906) -- (38.427,-36.901);
+\draw[uml dependency] (34.456,-33.478) -- (31.187,-33.478) -- (31.187,-63.917) -- (27.918,-63.917);
+\node[uml label, anchor=west] at (31.267,-58.438) (l-CheckRunningPerfusorUseCase-dependency-ReverseCheckResult) {«create»};
+\draw[uml dependency] (38.215,-38.299) -- (38.215,-41.279);
+\draw[uml dependency] (41.889,-37.984) -- (42.719,-37.984) -- (42.719,-41.586);
+\draw[uml dependency] (43.445,-38.361) -- (39.398,-38.361) -- (39.398,-41.279);
+\draw[uml dependency] (47.645,-38.837) -- (47.645,-41.700);
+\draw[uml dependency] (43.984,-38.837) -- (43.984,-41.586);
+\draw[uml dependency] (34.881,-41.914) -- (11.545,-41.914) -- (11.545,-6.866) -- (3.599,-6.866);
+\node[uml label, anchor=west] at (11.625,-24.390) (l-ProtocolRepository-dependency-ProtocolVersion) {stores};
+\draw[uml composition] (16.000,-65.513) -- (16.000,-69.017);
+\node[uml label, anchor=east] at (15.920,-67.265) (l-CalculationResult-composition-SettingStep) {setting\_steps};
+\node[uml mult, anchor=north west] at (16.060,-65.633) (m1-CalculationResult-composition-SettingStep) {1};
+\node[uml mult, anchor=south west] at (16.060,-68.897) (m2-CalculationResult-composition-SettingStep) {0..2};
+\draw[uml aggregation] (16.000,-63.287) -- (16.000,-56.000) -- (31.500,-56.000) -- (31.500,-26.000) -- (45.162,-26.000) -- (45.162,-18.938);
+\node[uml label, anchor=west] at (31.580,-41.000) (l-CalculationResult-aggregation-Finding) {findings};
+\node[uml mult, anchor=south east] at (15.940,-63.167) (m1-CalculationResult-aggregation-Finding) {0..*};
+\node[uml mult, anchor=north east] at (45.102,-19.058) (m2-CalculationResult-aggregation-Finding) {0..*};
+\draw[uml association] (16.902,-65.513) -- (16.902,-67.221) -- (25.488,-67.221) -- (25.488,-68.929);
+\node[uml label, anchor=south] at (19.478,-67.161) (l-CalculationResult-association-VersionRef) {version};
+\node[uml mult, anchor=north west] at (16.962,-65.633) (m1-CalculationResult-association-VersionRef) {0..*};
+\node[uml mult, anchor=south west] at (25.548,-68.809) (m2-CalculationResult-association-VersionRef) {1};
+\draw[uml composition] (21.000,-65.537) -- (21.000,-69.000);
+\node[uml label, anchor=west] at (21.080,-66.576) (l-SingleDoseResult-composition-DoseOption) {options};
+\node[uml mult, anchor=north east] at (20.940,-65.657) (m1-SingleDoseResult-composition-DoseOption) {1};
+\node[uml mult, anchor=south east] at (20.940,-68.880) (m2-SingleDoseResult-composition-DoseOption) {0..*};
+\draw[uml association] (22.393,-64.894) -- (23.609,-64.894) -- (23.609,-69.540) -- (24.825,-69.540);
+\node[uml label, anchor=west] at (23.689,-66.287) (l-SingleDoseResult-association-VersionRef) {version};
+\node[uml mult, anchor=south west] at (22.513,-64.844) (m1-SingleDoseResult-association-VersionRef) {0..*};
+\node[uml mult, anchor=south east] at (24.705,-69.490) (m2-SingleDoseResult-association-VersionRef) {1};
+\draw[uml association] (26.000,-65.515) -- (26.000,-68.929);
+\node[uml label, anchor=west] at (26.080,-67.222) (l-ReverseCheckResult-association-VersionRef) {version};
+\node[uml mult, anchor=north east] at (25.940,-65.635) (m1-ReverseCheckResult-association-VersionRef) {0..*};
+\node[uml mult, anchor=south west] at (26.060,-68.809) (m2-ReverseCheckResult-association-VersionRef) {1};
+\draw[uml association] (25.693,-71.070) -- (25.693,-85.100) -- (11.400,-85.100) -- (11.400,-25.100) -- (14.686,-25.100) -- (14.686,-9.110);
+\node[uml label, anchor=west] at (11.480,-55.100) (l-VersionRef-association-ProtocolTitle) {title};
+\node[uml mult, anchor=north east] at (25.633,-71.190) (m1-VersionRef-association-ProtocolTitle) {0..*};
+\node[uml mult, anchor=north east] at (14.626,-9.230) (m2-VersionRef-association-ProtocolTitle) {0..1};
+\draw[uml realization] (37.500,-62.881) -- (37.500,-43.521);
+\draw[uml realization] (46.455,-63.162) -- (46.455,-43.100);
+\draw[uml realization] (48.120,-71.763) -- (48.120,-57.488) -- (43.886,-57.488) -- (43.886,-43.214);
+\draw[uml dependency] (37.400,-65.119) -- (37.400,-67.188);
+\draw[uml dependency] (44.000,-67.188) -- (44.000,-64.838);
+\draw[uml composition] (35.021,-72.318) -- (34.181,-72.318) -- (34.181,-64.290) -- (34.681,-64.290);
+\node[uml label, anchor=east] at (34.101,-68.304) (l-DoseframeContainer-composition-SqlProtocolRepository) {repo};
+\node[uml mult, anchor=south east] at (34.901,-72.268) (m1-DoseframeContainer-composition-SqlProtocolRepository) {1};
+\node[uml mult, anchor=south east] at (34.561,-64.240) (m2-DoseframeContainer-composition-SqlProtocolRepository) {1};
+\draw[uml association] (40.979,-72.600) -- (42.237,-72.600);
+\node[uml label, anchor=south] at (41.608,-72.540) (l-DoseframeContainer-association-Settings) {settings};
+\node[uml mult, anchor=north west] at (41.099,-72.650) (m1-DoseframeContainer-association-Settings) {0..*};
+\node[uml mult, anchor=north east] at (42.117,-72.650) (m2-DoseframeContainer-association-Settings) {1};
+\draw[uml association] (37.151,-73.691) -- (37.151,-85.100) -- (32.400,-85.100) -- (32.400,-55.100) -- (43.108,-55.100) -- (43.108,-43.214);
+\node[uml label, anchor=west] at (32.480,-70.100) (l-DoseframeContainer-association-Clock) {clock};
+\node[uml mult, anchor=north east] at (37.091,-73.811) (m1-DoseframeContainer-association-Clock) {0..*};
+\node[uml mult, anchor=north east] at (43.048,-43.334) (m2-DoseframeContainer-association-Clock) {1};
+\draw[uml dependency] (39.724,-73.691) -- (39.724,-76.138);
+\node[uml label, anchor=west] at (39.804,-74.914) (l-DoseframeContainer-dependency-ApiServices) {«create»};
+\draw[uml association] (41.714,-78.662) -- (41.714,-86.900) -- (51.600,-86.900) -- (51.600,-26.900) -- (46.240,-26.900) -- (46.240,-29.319);
+\node[uml label, anchor=west] at (51.680,-56.900) (l-ApiServices-association-CalculateRateUseCase) {calculate};
+\node[uml mult, anchor=north east] at (41.654,-78.782) (m1-ApiServices-association-CalculateRateUseCase) {0..*};
+\node[uml mult, anchor=south east] at (46.180,-29.199) (m2-ApiServices-association-CalculateRateUseCase) {1};
+\draw[uml association] (43.530,-77.400) -- (49.855,-77.400) -- (49.855,-37.926) -- (49.355,-37.926);
+\node[uml label, anchor=west] at (49.935,-57.663) (l-ApiServices-association-ProtocolOffice) {office};
+\node[uml mult, anchor=south west] at (43.650,-77.350) (m1-ApiServices-association-ProtocolOffice) {0..*};
+\node[uml mult, anchor=south west] at (49.475,-37.876) (m2-ApiServices-association-ProtocolOffice) {1};
+\draw[uml composition] (43.530,-76.688) -- (45.159,-76.688);
+\node[uml label, anchor=south] at (44.345,-76.628) (l-ApiServices-composition-SessionRegistry) {sessions};
+\node[uml mult, anchor=north west] at (43.650,-76.738) (m1-ApiServices-composition-SessionRegistry) {1};
+\node[uml mult, anchor=north east] at (45.039,-76.738) (m2-ApiServices-composition-SessionRegistry) {1};
+\draw[uml composition] (43.530,-78.178) -- (46.562,-78.178) -- (46.562,-80.562);
+\node[uml label, anchor=south] at (45.046,-78.118) (l-ApiServices-composition-AttemptLimiter) {attempts};
+\node[uml mult, anchor=north west] at (43.650,-78.228) (m1-ApiServices-composition-AttemptLimiter) {1};
+\node[uml mult, anchor=south west] at (46.622,-80.442) (m2-ApiServices-composition-AttemptLimiter) {1};
+\draw[uml dependency] (-1.099,-60.350) -- (-1.099,-62.013) -- (-6.101,-62.013) -- (-6.101,-63.676);
+\draw[uml dependency] (-0.600,-60.350) -- (-0.600,-62.000) -- (-3.501,-62.000) -- (-3.501,-63.650);
+\draw[uml dependency] (-1.000,-60.350) -- (-1.000,-63.650);
+\draw[uml dependency] (0.300,-60.350) -- (0.300,-63.650);
+\draw[uml dependency] (-0.101,-60.350) -- (-0.101,-67.878) -- (0.051,-67.878);
+\draw[uml dependency] (0.549,-60.100) -- (2.973,-60.100) -- (2.973,-63.900) -- (5.397,-63.900);
+\draw[uml dependency] (-1.749,-60.100) -- (-2.632,-60.100) -- (-2.632,-67.899) -- (-3.094,-67.899);
+\draw[uml dependency] (0.549,-60.060) -- (2.473,-60.060) -- (2.473,-67.912) -- (3.018,-67.912);
+\draw[uml dependency] (3.694,-60.350) -- (3.694,-65.037) -- (-0.901,-65.037) -- (-0.901,-67.676);
+\draw[uml dependency] (4.010,-60.350) -- (4.010,-67.673);
+\draw[uml dependency] (-6.600,-64.324) -- (-6.600,-67.650);
+\draw[uml dependency] (-1.400,-64.350) -- (-1.400,-67.676);
+\draw[uml dependency] (-1.400,-68.324) -- (-1.400,-71.050);
+\draw[uml dependency] (-1.149,-73.500) -- (-1.500,-73.500) -- (-1.500,-76.513) -- (-1.851,-76.513);
+\draw[uml dependency] (0.000,-73.750) -- (0.000,-76.250);
+\draw[uml dependency] (1.149,-73.500) -- (1.500,-73.500) -- (1.500,-76.513) -- (1.851,-76.513);
+\draw[uml dependency] (3.501,-71.050) -- (3.501,-69.687) -- (-0.901,-69.687) -- (-0.901,-68.324);
+\draw[uml dependency] (4.982,-68.000) -- (6.152,-68.000);
+\draw[uml pattern link] (5.788,-12.000) -- (3.572,-12.000);
+\draw[uml pattern link] (43.587,-9.786) -- (37.042,-9.786) -- (37.042,-9.101);
+\draw[uml pattern link] (43.487,-14.200) -- (39.755,-14.200);
+\draw[uml pattern link] (15.494,-33.249) -- (15.494,-34.021) -- (16.767,-34.021);
+\draw[uml pattern link] (25.287,-48.800) -- (23.954,-48.800);
+\node[uml class, uml framework] (c-Medication) at (-4.00,0.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Medication}\nodepart{two}id : str\\name : str\\active\_ingredient : str\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Medication-1) at (c-Medication.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Medication-2) at (c-Medication.north east) {V1};
+\node[uml class, uml framework] (c-Protocol) at (1.00,0.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Protocol}\nodepart{two}id : str\\medication\_id : str\\name : str\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Protocol-1) at (c-Protocol.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Protocol-2) at (c-Protocol.north east) {V1};
+\node[uml class, uml framework] (c-ProtocolVersion) at (1.00,-5.40) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{ProtocolVersion}\nodepart{two}id : str\\protocol\_id : str\\number : int\\author : str\\based\_on : str [0..1]\\/ state : StateName\\/ reviewer : str [0..1]\\/ effective\_from : date [0..1]\\/ change\_reason : str\nodepart{three}+ derive\_draft(id, author, at) : ProtocolVersion\\+ edit(...)\\+ submit(...)\\+ reject(reviewer : Actor, reason : str, at)\\+ approve(...)\\+ publish(today : date, at)\\+ supersede(at)\\+ withdraw(actor, reason, fallback\_note, at)\\+ is\_usable() : bool\\+ permitted(actor : Actor) : set[Operation]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ProtocolVersion-1) at (c-ProtocolVersion.north west) {E};\node[uml tag, fill=umlVthree, anchor=south east] (t-ProtocolVersion-2) at (c-ProtocolVersion.north east) {V1$\rightarrow$V3};\node[uml ptag, anchor=south east] (t-ProtocolVersion-3) at ([yshift=0.6pt]t-ProtocolVersion-2.north east) {State: Context\\Prototype: Prototype};
+\node[uml class, uml framework] (c-LifecycleState) at (1.00,-12.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{LifecycleState}\nodepart{two}name : StateName \{class\}\\editable : bool \{class\}\nodepart{three}+ submit(v : ProtocolVersion) : LifecycleState\\+ reject(v) : LifecycleState\\+ approve(v) : LifecycleState\\+ publish(v) : LifecycleState\\+ supersede(v) : LifecycleState\\+ withdraw(v) : LifecycleState};
+\node[uml tag, fill=umlRing, anchor=south west] (t-LifecycleState-1) at (c-LifecycleState.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-LifecycleState-2) at (c-LifecycleState.north east) {V1};\node[uml ptag, anchor=south east] (t-LifecycleState-3) at ([yshift=0.6pt]t-LifecycleState-2.north east) {State: State};
+\node[uml class, uml framework] (c-Draft) at (-5.00,-16.80) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Draft}\nodepart{two}\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Draft-1) at (c-Draft.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Draft-2) at (c-Draft.north east) {V1};\node[uml ptag, anchor=south east] (t-Draft-3) at ([yshift=0.6pt]t-Draft-2.north east) {State: ConcreteState};
+\node[uml class, uml framework] (c-InReview) at (-2.80,-16.80) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{InReview}\nodepart{two}\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-InReview-1) at (c-InReview.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-InReview-2) at (c-InReview.north east) {V1};\node[uml ptag, anchor=south east] (t-InReview-3) at ([yshift=0.6pt]t-InReview-2.north east) {State: ConcreteState};
+\node[uml class, uml framework] (c-Approved) at (-0.60,-16.80) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Approved}\nodepart{two}\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Approved-1) at (c-Approved.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Approved-2) at (c-Approved.north east) {V1};\node[uml ptag, anchor=south east] (t-Approved-3) at ([yshift=0.6pt]t-Approved-2.north east) {State: ConcreteState};
+\node[uml class, uml framework] (c-Published) at (1.60,-16.80) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Published}\nodepart{two}\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Published-1) at (c-Published.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Published-2) at (c-Published.north east) {V1};\node[uml ptag, anchor=south east] (t-Published-3) at ([yshift=0.6pt]t-Published-2.north east) {State: ConcreteState};
+\node[uml class, uml framework] (c-Superseded) at (3.90,-16.80) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Superseded}\nodepart{two}\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Superseded-1) at (c-Superseded.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Superseded-2) at (c-Superseded.north east) {V1};\node[uml ptag, anchor=south east] (t-Superseded-3) at ([yshift=0.6pt]t-Superseded-2.north east) {State: ConcreteState};
+\node[uml class, uml framework] (c-Withdrawn) at (6.20,-16.80) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Withdrawn}\nodepart{two}\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Withdrawn-1) at (c-Withdrawn.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Withdrawn-2) at (c-Withdrawn.north east) {V1};\node[uml ptag, anchor=south east] (t-Withdrawn-3) at ([yshift=0.6pt]t-Withdrawn-2.north east) {State: ConcreteState};
+\node[uml class, uml framework] (c-VersionContent) at (21.00,-5.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{VersionContent}\nodepart{two}review\_due : date [0..1]\\rounding\_policy\_key : str\\usual\_dose\_units : list[Unit]\\max\_rounding\_deviation\_pct : Decimal [0..1]\\notes : list[str]\\fictitious : bool\nodepart{three}+ validate(...) : list[Finding]\\+ evaluate\_cases(setup) : list[CaseResult]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-VersionContent-1) at (c-VersionContent.north west) {E};\node[uml tag, fill=umlVthree, anchor=south east] (t-VersionContent-2) at (c-VersionContent.north east) {V1$\rightarrow$V3};
+\node[uml class, uml framework] (c-WeightScope) at (15.40,-1.60) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{WeightScope}\nodepart{two}lower : Quantity [0..1]\\upper : Quantity [0..1]\nodepart{three}+ contains(weight : Quantity) : bool};
+\node[uml tag, fill=umlRing, anchor=south west] (t-WeightScope-1) at (c-WeightScope.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-WeightScope-2) at (c-WeightScope.north east) {V1};
+\node[uml class, uml framework] (c-ProtocolTitle) at (15.40,-7.60) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{ProtocolTitle}\nodepart{two}drug : str\\strength : Quantity [0..1]\\carrier : str [0..1]\\syringe : Quantity [0..1]\\weight : WeightScope\\addition : str\nodepart{three}+ text() : str\\+ shown\_with(plausible [0..1]) : ProtocolTitle};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ProtocolTitle-1) at (c-ProtocolTitle.north west) {E};\node[uml tag, fill=umlVthree, anchor=south east] (t-ProtocolTitle-2) at (c-ProtocolTitle.north east) {V3};
+\node[uml class, uml framework] (c-DeviceProfile) at (26.60,-1.60) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{DeviceProfile}\nodepart{two}name : str\\step\_size : Quantity [0..1]\\settable\_range : Range [0..1]\\approved\_range : Range [0..1]\\low\_rate\_warning\_below : Quantity [0..1]\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-DeviceProfile-1) at (c-DeviceProfile.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-DeviceProfile-2) at (c-DeviceProfile.north east) {V1};
+\node[uml class, uml framework] (c-Limit) at (19.80,-12.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Limit}\nodepart{two}target : LimitTarget\\severity : Severity\\justification : str\\lower : Quantity [0..1]\\upper : Quantity [0..1]\nodepart{three}+ violated\_by(value : Quantity) : Quantity [0..1]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Limit-1) at (c-Limit.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Limit-2) at (c-Limit.north east) {V1};
+\node[uml class, uml framework] (c-ReferenceCase) at (26.00,-12.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{ReferenceCase}\nodepart{two}direction : CaseDirection\\weight : Quantity\\input : Quantity\\expected : Quantity\\stock\_label : str [0..1]\\expected\_volume : Quantity [0..1]\nodepart{three}+ evaluate(scheme, dose\_unit, setup) : CaseResult};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ReferenceCase-1) at (c-ReferenceCase.north west) {E};\node[uml tag, fill=umlVthree, anchor=south east] (t-ReferenceCase-2) at (c-ReferenceCase.north east) {V1$\rightarrow$V3};
+\node[uml class, uml framework] (c-RoundingPolicyRegistry) at (37.50,0.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{RoundingPolicyRegistry}\nodepart{two}\nodepart{three}+ register(key : str, policy : RoundingPolicy)\\+ get(key : str) : RoundingPolicy};
+\node[uml tag, fill=umlRing, anchor=south west] (t-RoundingPolicyRegistry-1) at (c-RoundingPolicyRegistry.north west) {U};\node[uml tag, fill=umlVone, anchor=south east] (t-RoundingPolicyRegistry-2) at (c-RoundingPolicyRegistry.north east) {V1};\node[uml ptag, anchor=south east] (t-RoundingPolicyRegistry-3) at ([yshift=0.6pt]t-RoundingPolicyRegistry-2.north east) {Registry: Registry};
+\node[uml class, uml framework] (c-RoundingPolicy) at (37.50,-4.20) {{\fontsize{5.5}{6.5}\selectfont «abstract, hot spot 2»}\\\textbf{\textit{RoundingPolicy}}\nodepart{two}offers\_choice : bool = false\nodepart{three}+ round(value, device [0..1]) : Quantity [0..1] \{abstract\}\\+ candidates(value, device [0..1]) : list[Quantity]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-RoundingPolicy-1) at (c-RoundingPolicy.north west) {E};\node[uml tag, fill=umlVthree, anchor=south east] (t-RoundingPolicy-2) at (c-RoundingPolicy.north east) {V1$\rightarrow$V3};\node[uml ptag, anchor=south east] (t-RoundingPolicy-3) at ([yshift=0.6pt]t-RoundingPolicy-2.north east) {Template Method: AbstractClass};
+\node[uml class, uml framework] (c-NoAutoRounding) at (35.60,-8.40) {{\fontsize{5.5}{6.5}\selectfont «plug-in»}\\\textbf{NoAutoRounding}\nodepart{two}\nodepart{three}+ round(value, device) : Quantity [0..1]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-NoAutoRounding-1) at (c-NoAutoRounding.north west) {E};\node[uml tag, fill=umlVthree, anchor=south east] (t-NoAutoRounding-2) at (c-NoAutoRounding.north east) {V1$\rightarrow$V3};\node[uml ptag, anchor=south east] (t-NoAutoRounding-3) at ([yshift=0.6pt]t-NoAutoRounding-2.north east) {Null Object: NullObject};
+\node[uml class, uml framework] (c-NearestStepRounding) at (40.60,-8.40) {{\fontsize{5.5}{6.5}\selectfont «plug-in»}\\\textbf{NearestStepRounding}\nodepart{two}\nodepart{three}+ round(value, device) : Quantity [0..1]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-NearestStepRounding-1) at (c-NearestStepRounding.north west) {E};\node[uml tag, fill=umlVthree, anchor=south east] (t-NearestStepRounding-2) at (c-NearestStepRounding.north east) {V2$\rightarrow$V3};\node[uml ptag, anchor=south east] (t-NearestStepRounding-3) at ([yshift=0.6pt]t-NearestStepRounding-2.north east) {Template Method: ConcreteClass};
+\node[uml class, uml framework] (c-ChooseStep) at (35.60,-12.20) {{\fontsize{5.5}{6.5}\selectfont «plug-in»}\\\textbf{ChooseStep}\nodepart{two}offers\_choice = true\nodepart{three}+ candidates(value, device) : list[Quantity]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ChooseStep-1) at (c-ChooseStep.north west) {E};\node[uml tag, fill=umlVthree, anchor=south east] (t-ChooseStep-2) at (c-ChooseStep.north east) {V3};\node[uml ptag, anchor=south east] (t-ChooseStep-3) at ([yshift=0.6pt]t-ChooseStep-2.north east) {Template Method: ConcreteClass};
+\node[uml class, uml framework] (c-CheckChain) at (37.50,-14.40) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{CheckChain}\nodepart{two}\nodepart{three}+ append(check : Check)\\+ run(ctx : CheckContext) : list[Finding]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-CheckChain-1) at (c-CheckChain.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-CheckChain-2) at (c-CheckChain.north east) {V1};\node[uml ptag, anchor=south east] (t-CheckChain-3) at ([yshift=0.6pt]t-CheckChain-2.north east) {Chain of Responsibility: Client};
+\node[uml class, uml framework] (c-Check) at (37.50,-17.80) {{\fontsize{5.5}{6.5}\selectfont «interface, hot spot 4»}\\\textbf{Check}\nodepart{two}\nodepart{three}+ check(ctx : CheckContext) : list[Finding]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Check-1) at (c-Check.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Check-2) at (c-Check.north east) {V1};\node[uml ptag, anchor=south east] (t-Check-3) at ([yshift=0.6pt]t-Check-2.north east) {Chain of Responsibility: Handler};
+\node[uml class, uml framework] (c-UnitCheck) at (35.00,-21.20) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{UnitCheck}\nodepart{two}\nodepart{three}+ check(ctx : CheckContext) : list[Finding]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-UnitCheck-1) at (c-UnitCheck.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-UnitCheck-2) at (c-UnitCheck.north east) {V1};\node[uml ptag, anchor=south east] (t-UnitCheck-3) at ([yshift=0.6pt]t-UnitCheck-2.north east) {Chain of Responsibility: ConcreteHandler};
+\node[uml class, uml framework] (c-LimitCheck) at (40.40,-21.20) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{LimitCheck}\nodepart{two}\nodepart{three}+ check(ctx : CheckContext) : list[Finding]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-LimitCheck-1) at (c-LimitCheck.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-LimitCheck-2) at (c-LimitCheck.north east) {V1};\node[uml ptag, anchor=south east] (t-LimitCheck-3) at ([yshift=0.6pt]t-LimitCheck-2.north east) {Chain of Responsibility: ConcreteHandler};
+\node[uml class, uml framework] (c-Finding) at (45.50,-17.80) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Finding}\nodepart{two}code : str\\severity : Severity\\message : str\\params : Map[str, str]\nodepart{three}+ blocks() : bool};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Finding-1) at (c-Finding.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Finding-2) at (c-Finding.north east) {V1};
+\node[uml class, uml framework] (c-SingleDoseScheme) at (-3.50,-34.00) {{\fontsize{5.5}{6.5}\selectfont «hot spot 3»}\\\textbf{SingleDoseScheme}\nodepart{two}doses\_per\_day : int\nodepart{three}+ create\_calculation() : SingleDoseStrategy\\+ prepare\_dose(amount, stock) : DosePreparation};
+\node[uml tag, fill=umlRing, anchor=south west] (t-SingleDoseScheme-1) at (c-SingleDoseScheme.north west) {E};\node[uml tag, fill=umlVtwo, anchor=south east] (t-SingleDoseScheme-2) at (c-SingleDoseScheme.north east) {V2};\node[uml ptag, anchor=south east] (t-SingleDoseScheme-3) at ([yshift=0.6pt]t-SingleDoseScheme-2.north east) {Factory Method: ConcreteCreator};
+\node[uml class, uml framework] (c-DividedDailyDoseStrategy) at (-3.50,-38.50) {{\fontsize{5.5}{6.5}\selectfont «plug-in»}\\\textbf{DividedDailyDoseStrategy}\nodepart{two}doses\_per\_day : int\nodepart{three}+ amount\_per\_administration(daily\_dose, weight)\\\quad : Derivation};
+\node[uml tag, fill=umlRing, anchor=south west] (t-DividedDailyDoseStrategy-1) at (c-DividedDailyDoseStrategy.north west) {E};\node[uml tag, fill=umlVtwo, anchor=south east] (t-DividedDailyDoseStrategy-2) at (c-DividedDailyDoseStrategy.north east) {V2};\node[uml ptag, anchor=south east] (t-DividedDailyDoseStrategy-3) at ([yshift=0.6pt]t-DividedDailyDoseStrategy-2.north east) {Strategy: ConcreteStrategy};
+\node[uml class, uml framework] (c-SingleDoseStrategy) at (-3.50,-43.00) {{\fontsize{5.5}{6.5}\selectfont «interface, hot spot 1»}\\\textbf{SingleDoseStrategy}\nodepart{two}\nodepart{three}+ amount\_per\_administration(daily\_dose, weight)\\\quad : Derivation};
+\node[uml tag, fill=umlRing, anchor=south west] (t-SingleDoseStrategy-1) at (c-SingleDoseStrategy.north west) {E};\node[uml tag, fill=umlVtwo, anchor=south east] (t-SingleDoseStrategy-2) at (c-SingleDoseStrategy.north east) {V2};\node[uml ptag, anchor=south east] (t-SingleDoseStrategy-3) at ([yshift=0.6pt]t-SingleDoseStrategy-2.north east) {Strategy: Strategy};
+\node[uml class, uml framework] (c-Derivation) at (4.50,-38.50) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Derivation}\nodepart{two}value : Quantity\\steps : list[CalculationStep]\nodepart{three}+ then(step) : Derivation};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Derivation-1) at (c-Derivation.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Derivation-2) at (c-Derivation.north east) {V1};
+\node[uml class, uml framework] (c-Quantity) at (4.50,-43.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Quantity}\nodepart{two}value : Decimal\\unit : Unit\nodepart{three}+ to(target : Unit) : Quantity};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Quantity-1) at (c-Quantity.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Quantity-2) at (c-Quantity.north east) {V1};
+\node[uml class, uml framework] (c-Unit) at (4.50,-47.50) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Unit}\nodepart{two}terms : list[(Atom, int)]\nodepart{three}+ convert(value : Decimal, target : Unit) : Decimal\\+ is\_compatible(other : Unit) : bool};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Unit-1) at (c-Unit.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Unit-2) at (c-Unit.north east) {V1};
+\node[uml class, uml framework] (c-PreparationScheme) at (19.50,-30.00) {{\fontsize{5.5}{6.5}\selectfont «abstract, hot spot 3»}\\\textbf{\textit{PreparationScheme}}\nodepart{two}diluent : str\\stock\_solutions : list[StockSolution]\\concentration\_unit : Unit [0..1]\\workflow : Workflow \{class\}\nodepart{three}+ validate() : list[Finding]\\+ stock(label : str) : StockSolution};
+\node[uml tag, fill=umlRing, anchor=south west] (t-PreparationScheme-1) at (c-PreparationScheme.north west) {E};\node[uml tag, fill=umlVtwo, anchor=south east] (t-PreparationScheme-2) at (c-PreparationScheme.north east) {V1$\rightarrow$V2};\node[uml ptag, anchor=south east] (t-PreparationScheme-3) at ([yshift=0.6pt]t-PreparationScheme-2.north east) {Factory Method: Creator};
+\node[uml class, uml framework] (c-InfusionScheme) at (19.50,-34.60) {{\fontsize{5.5}{6.5}\selectfont «abstract, hot spot 3»}\\\textbf{\textit{InfusionScheme}}\nodepart{two}final\_volume : Quantity\nodepart{three}+ create\_calculation() : CalculationStrategy\\\quad \{abstract\}\\+ prepare(weight, stock) : Preparation \{abstract\}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-InfusionScheme-1) at (c-InfusionScheme.north west) {E};\node[uml tag, fill=umlVtwo, anchor=south east] (t-InfusionScheme-2) at (c-InfusionScheme.north east) {V2};\node[uml ptag, anchor=south east] (t-InfusionScheme-3) at ([yshift=0.6pt]t-InfusionScheme-2.north east) {Factory Method: Creator};
+\node[uml class, uml framework] (c-StandardConcentrationScheme) at (15.40,-39.40) {{\fontsize{5.5}{6.5}\selectfont «plug-in»}\\\textbf{StandardConcentrationScheme}\nodepart{two}drug\_amount : Quantity\\/ final\_concentration : Quantity\nodepart{three}+ create\_calculation() : CalculationStrategy};
+\node[uml tag, fill=umlRing, anchor=south west] (t-StandardConcentrationScheme-1) at (c-StandardConcentrationScheme.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-StandardConcentrationScheme-2) at (c-StandardConcentrationScheme.north east) {V1};\node[uml ptag, anchor=south east] (t-StandardConcentrationScheme-3) at ([yshift=0.6pt]t-StandardConcentrationScheme-2.north east) {Factory Method: ConcreteCreator};
+\node[uml class, uml framework] (c-IndividualPreparationScheme) at (21.00,-39.40) {{\fontsize{5.5}{6.5}\selectfont «plug-in»}\\\textbf{IndividualPreparationScheme}\nodepart{two}preparation\_factor : Quantity\\reference\_rate : Quantity [0..1]\nodepart{three}+ create\_calculation() : CalculationStrategy};
+\node[uml tag, fill=umlRing, anchor=south west] (t-IndividualPreparationScheme-1) at (c-IndividualPreparationScheme.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-IndividualPreparationScheme-2) at (c-IndividualPreparationScheme.north east) {V1};\node[uml ptag, anchor=south east] (t-IndividualPreparationScheme-3) at ([yshift=0.6pt]t-IndividualPreparationScheme-2.north east) {Factory Method: ConcreteCreator};
+\node[uml class, uml framework] (c-TwoStepPreparationScheme) at (26.60,-39.40) {{\fontsize{5.5}{6.5}\selectfont «plug-in»}\\\textbf{TwoStepPreparationScheme}\nodepart{two}dilution\_product\_volume : Quantity\\dilution\_diluent\_volume : Quantity\\intermediate\_diluent : str\\preparation\_factor : Quantity\\reference\_rate : Quantity [0..1]\nodepart{three}+ create\_calculation() : CalculationStrategy};
+\node[uml tag, fill=umlRing, anchor=south west] (t-TwoStepPreparationScheme-1) at (c-TwoStepPreparationScheme.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-TwoStepPreparationScheme-2) at (c-TwoStepPreparationScheme.north east) {V1};\node[uml ptag, anchor=south east] (t-TwoStepPreparationScheme-3) at ([yshift=0.6pt]t-TwoStepPreparationScheme-2.north east) {Factory Method: ConcreteCreator};
+\node[uml class, uml framework] (c-StandardConcentrationStrategy) at (15.40,-44.00) {{\fontsize{5.5}{6.5}\selectfont «plug-in»}\\\textbf{StandardConcentrationStrategy}\nodepart{two}final\_concentration : Quantity\nodepart{three}+ concentration\_for(weight) : Derivation};
+\node[uml tag, fill=umlRing, anchor=south west] (t-StandardConcentrationStrategy-1) at (c-StandardConcentrationStrategy.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-StandardConcentrationStrategy-2) at (c-StandardConcentrationStrategy.north east) {V1};\node[uml ptag, anchor=south east] (t-StandardConcentrationStrategy-3) at ([yshift=0.6pt]t-StandardConcentrationStrategy-2.north east) {Strategy: ConcreteStrategy};
+\node[uml class, uml framework] (c-IndividualPreparationStrategy) at (21.00,-44.00) {{\fontsize{5.5}{6.5}\selectfont «plug-in»}\\\textbf{IndividualPreparationStrategy}\nodepart{two}preparation\_factor : Quantity\\final\_volume : Quantity\nodepart{three}+ concentration\_for(weight) : Derivation};
+\node[uml tag, fill=umlRing, anchor=south west] (t-IndividualPreparationStrategy-1) at (c-IndividualPreparationStrategy.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-IndividualPreparationStrategy-2) at (c-IndividualPreparationStrategy.north east) {V1};\node[uml ptag, anchor=south east] (t-IndividualPreparationStrategy-3) at ([yshift=0.6pt]t-IndividualPreparationStrategy-2.north east) {Strategy: ConcreteStrategy};
+\node[uml class, uml framework] (c-TwoStepPreparationStrategy) at (26.60,-44.00) {{\fontsize{5.5}{6.5}\selectfont «plug-in»}\\\textbf{TwoStepPreparationStrategy}\nodepart{two}preparation\_factor : Quantity\\final\_volume : Quantity\\intermediate\_concentration : Quantity\nodepart{three}+ concentration\_for(weight) : Derivation};
+\node[uml tag, fill=umlRing, anchor=south west] (t-TwoStepPreparationStrategy-1) at (c-TwoStepPreparationStrategy.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-TwoStepPreparationStrategy-2) at (c-TwoStepPreparationStrategy.north east) {V1};\node[uml ptag, anchor=south east] (t-TwoStepPreparationStrategy-3) at ([yshift=0.6pt]t-TwoStepPreparationStrategy-2.north east) {Strategy: ConcreteStrategy};
+\node[uml class, uml framework] (c-CalculationStrategy) at (21.00,-48.80) {{\fontsize{5.5}{6.5}\selectfont «interface, hot spot 1»}\\\textbf{CalculationStrategy}\nodepart{two}\nodepart{three}+ concentration\_for(weight) : Derivation\\+ dose\_to\_rate(dose, weight, conc.) : Derivation\\+ rate\_to\_dose(rate, weight, unit, conc.) : Derivation};
+\node[uml tag, fill=umlRing, anchor=south west] (t-CalculationStrategy-1) at (c-CalculationStrategy.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-CalculationStrategy-2) at (c-CalculationStrategy.north east) {V1};\node[uml ptag, anchor=south east] (t-CalculationStrategy-3) at ([yshift=0.6pt]t-CalculationStrategy-2.north east) {Strategy: Strategy};
+\node[uml class, uml framework] (c-MatchProtocolsUseCase) at (37.60,-30.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{MatchProtocolsUseCase}\nodepart{two}\nodepart{three}+ execute(medication\_id, weight) : list[ProtocolMatch]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-MatchProtocolsUseCase-1) at (c-MatchProtocolsUseCase.north west) {U};\node[uml tag, fill=umlVone, anchor=south east] (t-MatchProtocolsUseCase-2) at (c-MatchProtocolsUseCase.north east) {V1};
+\node[uml class, uml framework] (c-CalculateRateUseCase) at (45.40,-30.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{CalculateRateUseCase}\nodepart{two}\nodepart{three}+ execute(request) : CalculationResult $\mid$ Unavailable};
+\node[uml tag, fill=umlRing, anchor=south west] (t-CalculateRateUseCase-1) at (c-CalculateRateUseCase.north west) {U};\node[uml tag, fill=umlVone, anchor=south east] (t-CalculateRateUseCase-2) at (c-CalculateRateUseCase.north east) {V1};\node[uml ptag, anchor=south east] (t-CalculateRateUseCase-3) at ([yshift=0.6pt]t-CalculateRateUseCase-2.north east) {Strategy: Context};
+\node[uml class, uml framework] (c-CheckRunningPerfusorUseCase) at (37.60,-33.20) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{CheckRunningPerfusorUseCase}\nodepart{two}\nodepart{three}+ execute(request) : ReverseCheckResult $\mid$ Unavailable};
+\node[uml tag, fill=umlRing, anchor=south west] (t-CheckRunningPerfusorUseCase-1) at (c-CheckRunningPerfusorUseCase.north west) {U};\node[uml tag, fill=umlVone, anchor=south east] (t-CheckRunningPerfusorUseCase-2) at (c-CheckRunningPerfusorUseCase.north east) {V1};
+\node[uml class, uml framework] (c-CalculateSingleDoseUseCase) at (45.40,-33.20) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{CalculateSingleDoseUseCase}\nodepart{two}\nodepart{three}+ execute(request) : SingleDoseResult $\mid$ Unavailable};
+\node[uml tag, fill=umlRing, anchor=south west] (t-CalculateSingleDoseUseCase-1) at (c-CalculateSingleDoseUseCase.north west) {U};\node[uml tag, fill=umlVtwo, anchor=south east] (t-CalculateSingleDoseUseCase-2) at (c-CalculateSingleDoseUseCase.north east) {V2};\node[uml ptag, anchor=south east] (t-CalculateSingleDoseUseCase-3) at ([yshift=0.6pt]t-CalculateSingleDoseUseCase-2.north east) {Strategy: Context};
+\node[uml class, uml framework] (c-AvailabilityGate) at (39.00,-37.60) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{AvailabilityGate}\nodepart{two}\nodepart{three}+ ensure\_usable(version\_id : str) : ProtocolVersion};
+\node[uml tag, fill=umlRing, anchor=south west] (t-AvailabilityGate-1) at (c-AvailabilityGate.north west) {U};\node[uml tag, fill=umlVone, anchor=south east] (t-AvailabilityGate-2) at (c-AvailabilityGate.north east) {V1};
+\node[uml class, uml framework] (c-ProtocolOffice) at (46.40,-37.60) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{ProtocolOffice}\nodepart{two}\nodepart{three}+ derive\_draft(user\_id, version\_id) : ProtocolVersion\\+ submit(user\_id, version\_id) : ProtocolVersion\\+ approve(user\_id, version\_id, effective\_from)\\+ withdraw(...)\\+ diff(user\_id, version\_id) : list[FieldChange]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ProtocolOffice-1) at (c-ProtocolOffice.north west) {U};\node[uml tag, fill=umlVthree, anchor=south east] (t-ProtocolOffice-2) at (c-ProtocolOffice.north east) {V1$\rightarrow$V3};
+\node[uml class, uml framework] (c-ProtocolRepository) at (37.60,-42.40) {{\fontsize{5.5}{6.5}\selectfont «interface, hot spot 5»}\\\textbf{ProtocolRepository}\nodepart{two}\nodepart{three}+ versions\_of(protocol\_id) : list[ProtocolVersion]\\+ get\_version(version\_id) : ProtocolVersion\\+ save\_version(version)\\+ transaction()};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ProtocolRepository-1) at (c-ProtocolRepository.north west) {U};\node[uml tag, fill=umlVone, anchor=south east] (t-ProtocolRepository-2) at (c-ProtocolRepository.north east) {V1};\node[uml ptag, anchor=south east] (t-ProtocolRepository-3) at ([yshift=0.6pt]t-ProtocolRepository-2.north east) {Repository: Repository};
+\node[uml class, uml framework] (c-Clock) at (43.40,-42.40) {{\fontsize{5.5}{6.5}\selectfont «interface, frozen spot»}\\\textbf{Clock}\nodepart{two}\nodepart{three}+ today() : date\\+ now() : datetime};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Clock-1) at (c-Clock.north west) {U};\node[uml tag, fill=umlVone, anchor=south east] (t-Clock-2) at (c-Clock.north east) {V1};
+\node[uml class, uml framework] (c-UserDirectory) at (47.80,-42.40) {{\fontsize{5.5}{6.5}\selectfont «interface, frozen spot»}\\\textbf{UserDirectory}\nodepart{two}\nodepart{three}+ get\_actor(user\_id : str) : Actor};
+\node[uml tag, fill=umlRing, anchor=south west] (t-UserDirectory-1) at (c-UserDirectory.north west) {U};\node[uml tag, fill=umlVone, anchor=south east] (t-UserDirectory-2) at (c-UserDirectory.north east) {V1};
+\node[uml single, uml instance] (c-WardGate) at (-6.60,-60.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{WardGate}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-WardGate-1) at (c-WardGate.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-WardGate-2) at (c-WardGate.north east) {V1};
+\node[uml single, uml instance] (c-UsersPage) at (-3.90,-60.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{UsersPage}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-UsersPage-1) at (c-UsersPage.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-UsersPage-2) at (c-UsersPage.north east) {V1};
+\node[uml single, uml instance] (c-CalculatePage) at (-0.60,-60.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{CalculatePage}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-CalculatePage-1) at (c-CalculatePage.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-CalculatePage-2) at (c-CalculatePage.north east) {V1$\rightarrow$V3};
+\node[uml single, uml instance] (c-CrossCheckPage) at (4.20,-60.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{CrossCheckPage}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-CrossCheckPage-1) at (c-CrossCheckPage.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-CrossCheckPage-2) at (c-CrossCheckPage.north east) {V1$\rightarrow$V3};
+\node[uml single, uml instance] (c-LanguageMenu) at (6.90,-60.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{LanguageMenu}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-LanguageMenu-1) at (c-LanguageMenu.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-LanguageMenu-2) at (c-LanguageMenu.north east) {V3};
+\node[uml single, uml instance] (c-FlowHeader) at (-6.60,-64.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{FlowHeader}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-FlowHeader-1) at (c-FlowHeader.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-FlowHeader-2) at (c-FlowHeader.north east) {V1};
+\node[uml single, uml instance] (c-PatientStep) at (-4.00,-64.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{PatientStep}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-PatientStep-1) at (c-PatientStep.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-PatientStep-2) at (c-PatientStep.north east) {V1};
+\node[uml single, uml instance] (c-ProtocolStep) at (-1.40,-64.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{ProtocolStep}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ProtocolStep-1) at (c-ProtocolStep.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-ProtocolStep-2) at (c-ProtocolStep.north east) {V1$\rightarrow$V3};
+\node[uml single, uml instance] (c-SingleDosePanel) at (1.20,-64.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{SingleDosePanel}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-SingleDosePanel-1) at (c-SingleDosePanel.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-SingleDosePanel-2) at (c-SingleDosePanel.north east) {V2$\rightarrow$V3};
+\node[uml single, uml instance] (c-PrintSyringeLabel) at (6.60,-64.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{PrintSyringeLabel}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-PrintSyringeLabel-1) at (c-PrintSyringeLabel.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-PrintSyringeLabel-2) at (c-PrintSyringeLabel.north east) {V3};
+\node[uml single, uml instance] (c-Stepper) at (-6.60,-68.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{Stepper}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Stepper-1) at (c-Stepper.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-Stepper-2) at (c-Stepper.north east) {V1};
+\node[uml single, uml instance] (c-useStepFlow) at (-4.00,-68.00) {{\fontsize{5.5}{6.5}\selectfont «hook, instance»}\\\textbf{useStepFlow}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-useStepFlow-1) at (c-useStepFlow.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-useStepFlow-2) at (c-useStepFlow.north east) {V1};
+\node[uml single, uml instance] (c-ProtocolName) at (-1.40,-68.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{ProtocolName}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ProtocolName-1) at (c-ProtocolName.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-ProtocolName-2) at (c-ProtocolName.north east) {V3};
+\node[uml single, uml instance] (c-CalculationPath) at (1.20,-68.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{CalculationPath}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-CalculationPath-1) at (c-CalculationPath.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-CalculationPath-2) at (c-CalculationPath.north east) {V1$\rightarrow$V3};
+\node[uml single, uml instance] (c-useLiveResult) at (4.00,-68.00) {{\fontsize{5.5}{6.5}\selectfont «hook, instance»}\\\textbf{useLiveResult}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-useLiveResult-1) at (c-useLiveResult.north west) {F};\node[uml tag, fill=umlVtwo, anchor=south east] (t-useLiveResult-2) at (c-useLiveResult.north east) {V2};
+\node[uml single, uml instance] (c-ApiError) at (6.80,-68.00) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{ApiError}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ApiError-1) at (c-ApiError.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-ApiError-2) at (c-ApiError.north east) {V1};
+\node[uml single, uml instance] (c-VersionBadge) at (-1.40,-71.40) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{VersionBadge}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-VersionBadge-1) at (c-VersionBadge.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-VersionBadge-2) at (c-VersionBadge.north east) {V3};
+\node[uml single, uml instance] (c-OfficePage) at (4.00,-71.40) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{OfficePage}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-OfficePage-1) at (c-OfficePage.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-OfficePage-2) at (c-OfficePage.north east) {V1};
+\node[uml single, uml instance] (c-VersionPage) at (0.00,-73.40) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{VersionPage}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-VersionPage-1) at (c-VersionPage.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-VersionPage-2) at (c-VersionPage.north east) {V1$\rightarrow$V3};
+\node[uml single, uml instance] (c-ProtocolForm) at (-3.00,-76.60) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{ProtocolForm}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ProtocolForm-1) at (c-ProtocolForm.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-ProtocolForm-2) at (c-ProtocolForm.north east) {V1$\rightarrow$V3};
+\node[uml single, uml instance] (c-ChangesView) at (0.00,-76.60) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{ChangesView}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ChangesView-1) at (c-ChangesView.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-ChangesView-2) at (c-ChangesView.north east) {V1};
+\node[uml single, uml instance] (c-ReviewPanel) at (3.00,-76.60) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{ReviewPanel}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ReviewPanel-1) at (c-ReviewPanel.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-ReviewPanel-2) at (c-ReviewPanel.north east) {V1};
+\node[uml class, uml framework] (c-CalculationResult) at (16.00,-64.40) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{CalculationResult}\nodepart{two}exact\_rate : Derivation [0..1]\\setting : Quantity [0..1]\\dose\_at\_setting : Derivation [0..1]\\deviation\_pct : Decimal [0..1]\nodepart{three}+ is\_usable() : bool};
+\node[uml tag, fill=umlRing, anchor=south west] (t-CalculationResult-1) at (c-CalculationResult.north west) {U};\node[uml tag, fill=umlVthree, anchor=south east] (t-CalculationResult-2) at (c-CalculationResult.north east) {V1$\rightarrow$V3};
+\node[uml class, uml framework] (c-SingleDoseResult) at (21.00,-64.40) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{SingleDoseResult}\nodepart{two}exact : Derivation [0..1]\\offers\_choice : bool\\doses\_per\_day : int\\fallback\_note : str [0..1]\nodepart{three}+ is\_usable() : bool};
+\node[uml tag, fill=umlRing, anchor=south west] (t-SingleDoseResult-1) at (c-SingleDoseResult.north west) {U};\node[uml tag, fill=umlVthree, anchor=south east] (t-SingleDoseResult-2) at (c-SingleDoseResult.north east) {V2$\rightarrow$V3};
+\node[uml class, uml framework] (c-ReverseCheckResult) at (26.00,-64.40) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{ReverseCheckResult}\nodepart{two}rate : Quantity\\delivered\_dose : Derivation [0..1]\\prescribed\_dose : Quantity [0..1]\\rate\_difference : Quantity [0..1]\nodepart{three}+ is\_usable() : bool};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ReverseCheckResult-1) at (c-ReverseCheckResult.north west) {U};\node[uml tag, fill=umlVthree, anchor=south east] (t-ReverseCheckResult-2) at (c-ReverseCheckResult.north east) {V1$\rightarrow$V3};
+\node[uml class, uml framework] (c-SettingStep) at (16.00,-70.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{SettingStep}\nodepart{two}setting : Quantity\\delivered\_dose : Quantity [0..1]\\deviation\_pct : Decimal [0..1]\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-SettingStep-1) at (c-SettingStep.north west) {U};\node[uml tag, fill=umlVthree, anchor=south east] (t-SettingStep-2) at (c-SettingStep.north east) {V3};
+\node[uml class, uml framework] (c-DoseOption) at (21.00,-70.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{DoseOption}\nodepart{two}amount : Quantity [0..1]\\volume : Quantity\\deviation\_pct : Decimal [0..1]\nodepart{three}+ is\_usable() : bool};
+\node[uml tag, fill=umlRing, anchor=south west] (t-DoseOption-1) at (c-DoseOption.north west) {E};\node[uml tag, fill=umlVthree, anchor=south east] (t-DoseOption-2) at (c-DoseOption.north east) {V3};
+\node[uml class, uml framework] (c-VersionRef) at (26.00,-70.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{VersionRef}\nodepart{two}version\_id : str\\protocol\_name : str\\number : int\\fictitious : bool\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-VersionRef-1) at (c-VersionRef.north west) {U};\node[uml tag, fill=umlVthree, anchor=south east] (t-VersionRef-2) at (c-VersionRef.north east) {V1$\rightarrow$V3};
+\node[uml class, uml instance] (c-SqlProtocolRepository) at (37.40,-64.00) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{SqlProtocolRepository}\nodepart{two}\nodepart{three}+ versions\_of(protocol\_id) : list[ProtocolVersion]\\+ get\_version(version\_id)\\+ save\_version(version)\\+ transaction()};
+\node[uml tag, fill=umlRing, anchor=south west] (t-SqlProtocolRepository-1) at (c-SqlProtocolRepository.north west) {A};\node[uml tag, fill=umlVthree, anchor=south east] (t-SqlProtocolRepository-2) at (c-SqlProtocolRepository.north east) {V1$\rightarrow$V3};\node[uml ptag, anchor=south east] (t-SqlProtocolRepository-3) at ([yshift=0.6pt]t-SqlProtocolRepository-2.north east) {Repository: ConcreteRepository\\Adapter: Adapter};
+\node[uml class, uml instance] (c-SqlUserDirectory) at (44.00,-64.00) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{SqlUserDirectory}\nodepart{two}\nodepart{three}+ get\_actor(user\_id) : Actor\\+ authenticate(username, password) : Account [0..1]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-SqlUserDirectory-1) at (c-SqlUserDirectory.north west) {A};\node[uml tag, fill=umlVone, anchor=south east] (t-SqlUserDirectory-2) at (c-SqlUserDirectory.north east) {V1};
+\node[uml class, uml instance] (c-ContentCodec) at (37.40,-68.00) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{ContentCodec}\nodepart{two}\nodepart{three}+ encode(value) : Json\\+ decode\_content(data : Json) : VersionContent};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ContentCodec-1) at (c-ContentCodec.north west) {A};\node[uml tag, fill=umlVthree, anchor=south east] (t-ContentCodec-2) at (c-ContentCodec.north east) {V1$\rightarrow$V3};\node[uml ptag, anchor=south east] (t-ContentCodec-3) at ([yshift=0.6pt]t-ContentCodec-2.north east) {Adapter: Adaptee helper};
+\node[uml class, uml instance] (c-AccountAdministration) at (44.00,-68.00) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{AccountAdministration}\nodepart{two}\nodepart{three}+ create(...)\\+ change(...)};
+\node[uml tag, fill=umlRing, anchor=south west] (t-AccountAdministration-1) at (c-AccountAdministration.north west) {A};\node[uml tag, fill=umlVone, anchor=south east] (t-AccountAdministration-2) at (c-AccountAdministration.north east) {V1};
+\node[uml class, uml instance] (c-SystemClock) at (48.60,-72.60) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{SystemClock}\nodepart{two}\nodepart{three}+ today() : date\\+ now() : datetime};
+\node[uml tag, fill=umlRing, anchor=south west] (t-SystemClock-1) at (c-SystemClock.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-SystemClock-2) at (c-SystemClock.north east) {V1};
+\node[uml class, uml instance] (c-DoseframeContainer) at (38.00,-72.60) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{DoseframeContainer}\nodepart{two}repo : SqlProtocolRepository\\registry : RoundingPolicyRegistry\\chain : CheckChain\nodepart{three}+ build(settings, clock) : DoseframeContainer \{class\}\\+ services() : ApiServices};
+\node[uml tag, fill=umlRing, anchor=south west] (t-DoseframeContainer-1) at (c-DoseframeContainer.north west) {F};\node[uml tag, fill=umlVtwo, anchor=south east] (t-DoseframeContainer-2) at (c-DoseframeContainer.north east) {V1$\rightarrow$V2};
+\node[uml class, uml instance] (c-Settings) at (44.20,-72.60) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{Settings}\nodepart{two}database\_url : str\\session\_idle\_minutes : int\nodepart{three}+ from\_env(env) : Settings \{class\}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Settings-1) at (c-Settings.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-Settings-2) at (c-Settings.north east) {V1};
+\node[uml class, uml instance] (c-ApiServices) at (41.00,-77.40) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{ApiServices}\nodepart{two}calculate : CalculateRateUseCase\\single\_dose : CalculateSingleDoseUseCase\\office : ProtocolOffice\\sessions : SessionRegistry\\attempts : AttemptLimiter\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ApiServices-1) at (c-ApiServices.north west) {A};\node[uml tag, fill=umlVtwo, anchor=south east] (t-ApiServices-2) at (c-ApiServices.north east) {V1$\rightarrow$V2};
+\node[uml class, uml instance] (c-SessionRegistry) at (47.20,-76.40) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{SessionRegistry}\nodepart{two}\nodepart{three}+ open(user\_id) : str\\+ is\_live(session\_id, user\_id) : bool};
+\node[uml tag, fill=umlRing, anchor=south west] (t-SessionRegistry-1) at (c-SessionRegistry.north west) {A};\node[uml tag, fill=umlVone, anchor=south east] (t-SessionRegistry-2) at (c-SessionRegistry.north east) {V1};
+\node[uml class, uml instance] (c-AttemptLimiter) at (47.20,-81.40) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{AttemptLimiter}\nodepart{two}\nodepart{three}+ check(key : str)\\+ fail(key : str)};
+\node[uml tag, fill=umlRing, anchor=south west] (t-AttemptLimiter-1) at (c-AttemptLimiter.north west) {A};\node[uml tag, fill=umlVone, anchor=south east] (t-AttemptLimiter-2) at (c-AttemptLimiter.north east) {V1};
+\node[uml note, text width=3.4cm] (n-governanceguard) at (7.60,-12.00) {Approve only if the reviewer is not the author and every reference case passes; publish on the start date; withdraw from any state after approval.};
+\node[uml note, text width=3.4cm] (n-rounding-checksnull) at (45.40,-10.00) {Perfusor protocols never round: NoAutoRounding is the default and does nothing on purpose.};
+\node[uml note, text width=3.6cm] (n-rounding-checkschain) at (45.40,-14.20) {UnitCheck, then LimitCheck, always first; a hospital only appends. run() stops at the first blocking finding.};
+\node[uml note, text width=3.2cm] (n-infusion-calculationfm) at (14.40,-32.20) {\textbf{Factory Method} decides \emph{which} object: each scheme overrides create\_calculation(). \textbf{Strategy} decides \emph{how} it calculates: the use case only calls CalculationStrategy. One to one today; dosing basis (body surface, age) is the second axis.};
+\node[uml note, text width=3.6cm] (n-infusion-calculationformula) at (27.20,-48.80) {Standard concentration: rate [ml/h] = dose [\textmu g/kg/min] $\times$ weight [kg] $\times$ 60 / concentration [\textmu g/ml]; 0.02 $\times$ 2.4 $\times$ 60 / 30 = 0.096\,ml/h.};
+\umldump{c-Medication}
+\umldump{t-Medication-1}
+\umldump{t-Medication-2}
+\umldump{c-Protocol}
+\umldump{t-Protocol-1}
+\umldump{t-Protocol-2}
+\umldump{c-ProtocolVersion}
+\umldump{t-ProtocolVersion-1}
+\umldump{t-ProtocolVersion-2}
+\umldump{t-ProtocolVersion-3}
+\umldump{c-LifecycleState}
+\umldump{t-LifecycleState-1}
+\umldump{t-LifecycleState-2}
+\umldump{t-LifecycleState-3}
+\umldump{c-Draft}
+\umldump{t-Draft-1}
+\umldump{t-Draft-2}
+\umldump{t-Draft-3}
+\umldump{c-InReview}
+\umldump{t-InReview-1}
+\umldump{t-InReview-2}
+\umldump{t-InReview-3}
+\umldump{c-Approved}
+\umldump{t-Approved-1}
+\umldump{t-Approved-2}
+\umldump{t-Approved-3}
+\umldump{c-Published}
+\umldump{t-Published-1}
+\umldump{t-Published-2}
+\umldump{t-Published-3}
+\umldump{c-Superseded}
+\umldump{t-Superseded-1}
+\umldump{t-Superseded-2}
+\umldump{t-Superseded-3}
+\umldump{c-Withdrawn}
+\umldump{t-Withdrawn-1}
+\umldump{t-Withdrawn-2}
+\umldump{t-Withdrawn-3}
+\umldump{c-VersionContent}
+\umldump{t-VersionContent-1}
+\umldump{t-VersionContent-2}
+\umldump{c-WeightScope}
+\umldump{t-WeightScope-1}
+\umldump{t-WeightScope-2}
+\umldump{c-ProtocolTitle}
+\umldump{t-ProtocolTitle-1}
+\umldump{t-ProtocolTitle-2}
+\umldump{c-DeviceProfile}
+\umldump{t-DeviceProfile-1}
+\umldump{t-DeviceProfile-2}
+\umldump{c-Limit}
+\umldump{t-Limit-1}
+\umldump{t-Limit-2}
+\umldump{c-ReferenceCase}
+\umldump{t-ReferenceCase-1}
+\umldump{t-ReferenceCase-2}
+\umldump{c-RoundingPolicyRegistry}
+\umldump{t-RoundingPolicyRegistry-1}
+\umldump{t-RoundingPolicyRegistry-2}
+\umldump{t-RoundingPolicyRegistry-3}
+\umldump{c-RoundingPolicy}
+\umldump{t-RoundingPolicy-1}
+\umldump{t-RoundingPolicy-2}
+\umldump{t-RoundingPolicy-3}
+\umldump{c-NoAutoRounding}
+\umldump{t-NoAutoRounding-1}
+\umldump{t-NoAutoRounding-2}
+\umldump{t-NoAutoRounding-3}
+\umldump{c-NearestStepRounding}
+\umldump{t-NearestStepRounding-1}
+\umldump{t-NearestStepRounding-2}
+\umldump{t-NearestStepRounding-3}
+\umldump{c-ChooseStep}
+\umldump{t-ChooseStep-1}
+\umldump{t-ChooseStep-2}
+\umldump{t-ChooseStep-3}
+\umldump{c-CheckChain}
+\umldump{t-CheckChain-1}
+\umldump{t-CheckChain-2}
+\umldump{t-CheckChain-3}
+\umldump{c-Check}
+\umldump{t-Check-1}
+\umldump{t-Check-2}
+\umldump{t-Check-3}
+\umldump{c-UnitCheck}
+\umldump{t-UnitCheck-1}
+\umldump{t-UnitCheck-2}
+\umldump{t-UnitCheck-3}
+\umldump{c-LimitCheck}
+\umldump{t-LimitCheck-1}
+\umldump{t-LimitCheck-2}
+\umldump{t-LimitCheck-3}
+\umldump{c-Finding}
+\umldump{t-Finding-1}
+\umldump{t-Finding-2}
+\umldump{c-SingleDoseScheme}
+\umldump{t-SingleDoseScheme-1}
+\umldump{t-SingleDoseScheme-2}
+\umldump{t-SingleDoseScheme-3}
+\umldump{c-DividedDailyDoseStrategy}
+\umldump{t-DividedDailyDoseStrategy-1}
+\umldump{t-DividedDailyDoseStrategy-2}
+\umldump{t-DividedDailyDoseStrategy-3}
+\umldump{c-SingleDoseStrategy}
+\umldump{t-SingleDoseStrategy-1}
+\umldump{t-SingleDoseStrategy-2}
+\umldump{t-SingleDoseStrategy-3}
+\umldump{c-Derivation}
+\umldump{t-Derivation-1}
+\umldump{t-Derivation-2}
+\umldump{c-Quantity}
+\umldump{t-Quantity-1}
+\umldump{t-Quantity-2}
+\umldump{c-Unit}
+\umldump{t-Unit-1}
+\umldump{t-Unit-2}
+\umldump{c-PreparationScheme}
+\umldump{t-PreparationScheme-1}
+\umldump{t-PreparationScheme-2}
+\umldump{t-PreparationScheme-3}
+\umldump{c-InfusionScheme}
+\umldump{t-InfusionScheme-1}
+\umldump{t-InfusionScheme-2}
+\umldump{t-InfusionScheme-3}
+\umldump{c-StandardConcentrationScheme}
+\umldump{t-StandardConcentrationScheme-1}
+\umldump{t-StandardConcentrationScheme-2}
+\umldump{t-StandardConcentrationScheme-3}
+\umldump{c-IndividualPreparationScheme}
+\umldump{t-IndividualPreparationScheme-1}
+\umldump{t-IndividualPreparationScheme-2}
+\umldump{t-IndividualPreparationScheme-3}
+\umldump{c-TwoStepPreparationScheme}
+\umldump{t-TwoStepPreparationScheme-1}
+\umldump{t-TwoStepPreparationScheme-2}
+\umldump{t-TwoStepPreparationScheme-3}
+\umldump{c-StandardConcentrationStrategy}
+\umldump{t-StandardConcentrationStrategy-1}
+\umldump{t-StandardConcentrationStrategy-2}
+\umldump{t-StandardConcentrationStrategy-3}
+\umldump{c-IndividualPreparationStrategy}
+\umldump{t-IndividualPreparationStrategy-1}
+\umldump{t-IndividualPreparationStrategy-2}
+\umldump{t-IndividualPreparationStrategy-3}
+\umldump{c-TwoStepPreparationStrategy}
+\umldump{t-TwoStepPreparationStrategy-1}
+\umldump{t-TwoStepPreparationStrategy-2}
+\umldump{t-TwoStepPreparationStrategy-3}
+\umldump{c-CalculationStrategy}
+\umldump{t-CalculationStrategy-1}
+\umldump{t-CalculationStrategy-2}
+\umldump{t-CalculationStrategy-3}
+\umldump{c-MatchProtocolsUseCase}
+\umldump{t-MatchProtocolsUseCase-1}
+\umldump{t-MatchProtocolsUseCase-2}
+\umldump{c-CalculateRateUseCase}
+\umldump{t-CalculateRateUseCase-1}
+\umldump{t-CalculateRateUseCase-2}
+\umldump{t-CalculateRateUseCase-3}
+\umldump{c-CheckRunningPerfusorUseCase}
+\umldump{t-CheckRunningPerfusorUseCase-1}
+\umldump{t-CheckRunningPerfusorUseCase-2}
+\umldump{c-CalculateSingleDoseUseCase}
+\umldump{t-CalculateSingleDoseUseCase-1}
+\umldump{t-CalculateSingleDoseUseCase-2}
+\umldump{t-CalculateSingleDoseUseCase-3}
+\umldump{c-AvailabilityGate}
+\umldump{t-AvailabilityGate-1}
+\umldump{t-AvailabilityGate-2}
+\umldump{c-ProtocolOffice}
+\umldump{t-ProtocolOffice-1}
+\umldump{t-ProtocolOffice-2}
+\umldump{c-ProtocolRepository}
+\umldump{t-ProtocolRepository-1}
+\umldump{t-ProtocolRepository-2}
+\umldump{t-ProtocolRepository-3}
+\umldump{c-Clock}
+\umldump{t-Clock-1}
+\umldump{t-Clock-2}
+\umldump{c-UserDirectory}
+\umldump{t-UserDirectory-1}
+\umldump{t-UserDirectory-2}
+\umldump{c-WardGate}
+\umldump{t-WardGate-1}
+\umldump{t-WardGate-2}
+\umldump{c-UsersPage}
+\umldump{t-UsersPage-1}
+\umldump{t-UsersPage-2}
+\umldump{c-CalculatePage}
+\umldump{t-CalculatePage-1}
+\umldump{t-CalculatePage-2}
+\umldump{c-CrossCheckPage}
+\umldump{t-CrossCheckPage-1}
+\umldump{t-CrossCheckPage-2}
+\umldump{c-LanguageMenu}
+\umldump{t-LanguageMenu-1}
+\umldump{t-LanguageMenu-2}
+\umldump{c-FlowHeader}
+\umldump{t-FlowHeader-1}
+\umldump{t-FlowHeader-2}
+\umldump{c-PatientStep}
+\umldump{t-PatientStep-1}
+\umldump{t-PatientStep-2}
+\umldump{c-ProtocolStep}
+\umldump{t-ProtocolStep-1}
+\umldump{t-ProtocolStep-2}
+\umldump{c-SingleDosePanel}
+\umldump{t-SingleDosePanel-1}
+\umldump{t-SingleDosePanel-2}
+\umldump{c-PrintSyringeLabel}
+\umldump{t-PrintSyringeLabel-1}
+\umldump{t-PrintSyringeLabel-2}
+\umldump{c-Stepper}
+\umldump{t-Stepper-1}
+\umldump{t-Stepper-2}
+\umldump{c-useStepFlow}
+\umldump{t-useStepFlow-1}
+\umldump{t-useStepFlow-2}
+\umldump{c-ProtocolName}
+\umldump{t-ProtocolName-1}
+\umldump{t-ProtocolName-2}
+\umldump{c-CalculationPath}
+\umldump{t-CalculationPath-1}
+\umldump{t-CalculationPath-2}
+\umldump{c-useLiveResult}
+\umldump{t-useLiveResult-1}
+\umldump{t-useLiveResult-2}
+\umldump{c-ApiError}
+\umldump{t-ApiError-1}
+\umldump{t-ApiError-2}
+\umldump{c-VersionBadge}
+\umldump{t-VersionBadge-1}
+\umldump{t-VersionBadge-2}
+\umldump{c-OfficePage}
+\umldump{t-OfficePage-1}
+\umldump{t-OfficePage-2}
+\umldump{c-VersionPage}
+\umldump{t-VersionPage-1}
+\umldump{t-VersionPage-2}
+\umldump{c-ProtocolForm}
+\umldump{t-ProtocolForm-1}
+\umldump{t-ProtocolForm-2}
+\umldump{c-ChangesView}
+\umldump{t-ChangesView-1}
+\umldump{t-ChangesView-2}
+\umldump{c-ReviewPanel}
+\umldump{t-ReviewPanel-1}
+\umldump{t-ReviewPanel-2}
+\umldump{c-CalculationResult}
+\umldump{t-CalculationResult-1}
+\umldump{t-CalculationResult-2}
+\umldump{c-SingleDoseResult}
+\umldump{t-SingleDoseResult-1}
+\umldump{t-SingleDoseResult-2}
+\umldump{c-ReverseCheckResult}
+\umldump{t-ReverseCheckResult-1}
+\umldump{t-ReverseCheckResult-2}
+\umldump{c-SettingStep}
+\umldump{t-SettingStep-1}
+\umldump{t-SettingStep-2}
+\umldump{c-DoseOption}
+\umldump{t-DoseOption-1}
+\umldump{t-DoseOption-2}
+\umldump{c-VersionRef}
+\umldump{t-VersionRef-1}
+\umldump{t-VersionRef-2}
+\umldump{c-SqlProtocolRepository}
+\umldump{t-SqlProtocolRepository-1}
+\umldump{t-SqlProtocolRepository-2}
+\umldump{t-SqlProtocolRepository-3}
+\umldump{c-SqlUserDirectory}
+\umldump{t-SqlUserDirectory-1}
+\umldump{t-SqlUserDirectory-2}
+\umldump{c-ContentCodec}
+\umldump{t-ContentCodec-1}
+\umldump{t-ContentCodec-2}
+\umldump{t-ContentCodec-3}
+\umldump{c-AccountAdministration}
+\umldump{t-AccountAdministration-1}
+\umldump{t-AccountAdministration-2}
+\umldump{c-SystemClock}
+\umldump{t-SystemClock-1}
+\umldump{t-SystemClock-2}
+\umldump{c-DoseframeContainer}
+\umldump{t-DoseframeContainer-1}
+\umldump{t-DoseframeContainer-2}
+\umldump{c-Settings}
+\umldump{t-Settings-1}
+\umldump{t-Settings-2}
+\umldump{c-ApiServices}
+\umldump{t-ApiServices-1}
+\umldump{t-ApiServices-2}
+\umldump{c-SessionRegistry}
+\umldump{t-SessionRegistry-1}
+\umldump{t-SessionRegistry-2}
+\umldump{c-AttemptLimiter}
+\umldump{t-AttemptLimiter-1}
+\umldump{t-AttemptLimiter-2}
+\umldump{n-governanceguard}
+\umldump{n-rounding-checksnull}
+\umldump{n-rounding-checkschain}
+\umldump{n-infusion-calculationfm}
+\umldump{n-infusion-calculationformula}
+\umldump{l-Protocol-association-Medication}
+\umldump{m1-Protocol-association-Medication}
+\umldump{m2-Protocol-association-Medication}
+\umldump{l-Protocol-composition-ProtocolVersion}
+\umldump{m1-Protocol-composition-ProtocolVersion}
+\umldump{m2-Protocol-composition-ProtocolVersion}
+\umldump{l-ProtocolVersion-composition-VersionContent}
+\umldump{m1-ProtocolVersion-composition-VersionContent}
+\umldump{m2-ProtocolVersion-composition-VersionContent}
+\umldump{l-ProtocolVersion-association-LifecycleState}
+\umldump{m1-ProtocolVersion-association-LifecycleState}
+\umldump{m2-ProtocolVersion-association-LifecycleState}
+\umldump{l-VersionContent-composition-WeightScope}
+\umldump{m1-VersionContent-composition-WeightScope}
+\umldump{m2-VersionContent-composition-WeightScope}
+\umldump{l-VersionContent-composition-PreparationScheme}
+\umldump{m1-VersionContent-composition-PreparationScheme}
+\umldump{m2-VersionContent-composition-PreparationScheme}
+\umldump{l-VersionContent-composition-ReferenceCase}
+\umldump{m1-VersionContent-composition-ReferenceCase}
+\umldump{m2-VersionContent-composition-ReferenceCase}
+\umldump{l-VersionContent-composition-Limit}
+\umldump{m1-VersionContent-composition-Limit}
+\umldump{m2-VersionContent-composition-Limit}
+\umldump{l-VersionContent-association-DeviceProfile}
+\umldump{m1-VersionContent-association-DeviceProfile}
+\umldump{m2-VersionContent-association-DeviceProfile}
+\umldump{l-ProtocolTitle-association-WeightScope}
+\umldump{m1-ProtocolTitle-association-WeightScope}
+\umldump{m2-ProtocolTitle-association-WeightScope}
+\umldump{l-ProtocolTitle-dependency-PreparationScheme}
+\umldump{l-InfusionScheme-dependency-CalculationStrategy}
+\umldump{l-StandardConcentrationScheme-dependency-StandardConcentrationStrategy}
+\umldump{l-IndividualPreparationScheme-dependency-IndividualPreparationStrategy}
+\umldump{l-TwoStepPreparationScheme-dependency-TwoStepPreparationStrategy}
+\umldump{l-SingleDoseScheme-dependency-DividedDailyDoseStrategy}
+\umldump{l-CalculationStrategy-dependency-Derivation}
+\umldump{l-Derivation-association-Quantity}
+\umldump{m1-Derivation-association-Quantity}
+\umldump{m2-Derivation-association-Quantity}
+\umldump{l-Quantity-association-Unit}
+\umldump{m1-Quantity-association-Unit}
+\umldump{m2-Quantity-association-Unit}
+\umldump{l-RoundingPolicyRegistry-aggregation-RoundingPolicy}
+\umldump{m1-RoundingPolicyRegistry-aggregation-RoundingPolicy}
+\umldump{m2-RoundingPolicyRegistry-aggregation-RoundingPolicy}
+\umldump{l-RoundingPolicy-dependency-DeviceProfile}
+\umldump{l-CheckChain-aggregation-Check}
+\umldump{m1-CheckChain-aggregation-Check}
+\umldump{m2-CheckChain-aggregation-Check}
+\umldump{l-Check-dependency-Finding}
+\umldump{l-CalculateRateUseCase-dependency-InfusionScheme}
+\umldump{l-CalculateRateUseCase-dependency-CalculationResult}
+\umldump{l-CalculateSingleDoseUseCase-dependency-SingleDoseScheme}
+\umldump{l-CalculateSingleDoseUseCase-dependency-SingleDoseResult}
+\umldump{l-CheckRunningPerfusorUseCase-dependency-ReverseCheckResult}
+\umldump{l-ProtocolRepository-dependency-ProtocolVersion}
+\umldump{l-CalculationResult-composition-SettingStep}
+\umldump{m1-CalculationResult-composition-SettingStep}
+\umldump{m2-CalculationResult-composition-SettingStep}
+\umldump{l-CalculationResult-aggregation-Finding}
+\umldump{m1-CalculationResult-aggregation-Finding}
+\umldump{m2-CalculationResult-aggregation-Finding}
+\umldump{l-CalculationResult-association-VersionRef}
+\umldump{m1-CalculationResult-association-VersionRef}
+\umldump{m2-CalculationResult-association-VersionRef}
+\umldump{l-SingleDoseResult-composition-DoseOption}
+\umldump{m1-SingleDoseResult-composition-DoseOption}
+\umldump{m2-SingleDoseResult-composition-DoseOption}
+\umldump{l-SingleDoseResult-association-VersionRef}
+\umldump{m1-SingleDoseResult-association-VersionRef}
+\umldump{m2-SingleDoseResult-association-VersionRef}
+\umldump{l-ReverseCheckResult-association-VersionRef}
+\umldump{m1-ReverseCheckResult-association-VersionRef}
+\umldump{m2-ReverseCheckResult-association-VersionRef}
+\umldump{l-VersionRef-association-ProtocolTitle}
+\umldump{m1-VersionRef-association-ProtocolTitle}
+\umldump{m2-VersionRef-association-ProtocolTitle}
+\umldump{l-DoseframeContainer-composition-SqlProtocolRepository}
+\umldump{m1-DoseframeContainer-composition-SqlProtocolRepository}
+\umldump{m2-DoseframeContainer-composition-SqlProtocolRepository}
+\umldump{l-DoseframeContainer-association-Settings}
+\umldump{m1-DoseframeContainer-association-Settings}
+\umldump{m2-DoseframeContainer-association-Settings}
+\umldump{l-DoseframeContainer-association-Clock}
+\umldump{m1-DoseframeContainer-association-Clock}
+\umldump{m2-DoseframeContainer-association-Clock}
+\umldump{l-DoseframeContainer-dependency-ApiServices}
+\umldump{l-ApiServices-association-CalculateRateUseCase}
+\umldump{m1-ApiServices-association-CalculateRateUseCase}
+\umldump{m2-ApiServices-association-CalculateRateUseCase}
+\umldump{l-ApiServices-association-ProtocolOffice}
+\umldump{m1-ApiServices-association-ProtocolOffice}
+\umldump{m2-ApiServices-association-ProtocolOffice}
+\umldump{l-ApiServices-composition-SessionRegistry}
+\umldump{m1-ApiServices-composition-SessionRegistry}
+\umldump{m2-ApiServices-composition-SessionRegistry}
+\umldump{l-ApiServices-composition-AttemptLimiter}
+\umldump{m1-ApiServices-composition-AttemptLimiter}
+\umldump{m2-ApiServices-composition-AttemptLimiter}
+\umldumpclose
+\end{tikzpicture}

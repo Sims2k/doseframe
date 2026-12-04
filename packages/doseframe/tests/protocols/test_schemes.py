@@ -104,21 +104,21 @@ class TestStructuralRules:
         self, example_a_scheme: StandardConcentrationScheme
     ) -> None:
         with pytest.raises(StructuralError):
-            example_a_scheme.create_strategy().dose_to_rate(q("0", "µg/kg/min"), q("2.4", "kg"))
+            example_a_scheme.create_calculation().dose_to_rate(q("0", "µg/kg/min"), q("2.4", "kg"))
 
     def test_dose_in_the_wrong_role(self, example_a_scheme: StandardConcentrationScheme) -> None:
         with pytest.raises(UnitRoleError):
-            example_a_scheme.create_strategy().dose_to_rate(q("0.3", "mg/kg"), q("2.4", "kg"))
+            example_a_scheme.create_calculation().dose_to_rate(q("0.3", "mg/kg"), q("2.4", "kg"))
 
     def test_rate_must_be_ml_per_hour(self, example_a_scheme: StandardConcentrationScheme) -> None:
         with pytest.raises(UnitRoleError):
-            example_a_scheme.create_strategy().rate_to_dose(
+            example_a_scheme.create_calculation().rate_to_dose(
                 q("1", "ml"), q("2.4", "kg"), unit("µg/kg/min")
             )
 
     def test_concentration_override(self, example_a_scheme: StandardConcentrationScheme) -> None:
         """Reverse check with a label of 300 µg/ml instead of 30 µg/ml: ten times the dose."""
-        dose = example_a_scheme.create_strategy().rate_to_dose(
+        dose = example_a_scheme.create_calculation().rate_to_dose(
             q("0.1", "ml/h"), q("2.4", "kg"), unit("µg/kg/min"), q("300", "µg/ml")
         )
         assert dose.value.value.quantize(q("1", "ml").value.scaleb(-5)) == q("0.20833", "ml").value

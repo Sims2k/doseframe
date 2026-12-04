@@ -1,0 +1,123 @@
+\begin{tikzpicture}[uml]
+\umldumpopen{uml-hospital-python}
+\draw[uml realization] (-4.600,-2.881) -- (-4.600,-0.346);
+\draw[uml realization] (2.000,-3.162) -- (2.000,-0.346);
+\draw[uml realization] (6.600,-11.763) -- (6.600,-8.346);
+\draw[uml dependency] (-4.600,-5.119) -- (-4.600,-7.188);
+\draw[uml dependency] (2.000,-7.188) -- (2.000,-4.838);
+\draw[uml composition] (-6.979,-12.318) -- (-7.819,-12.318) -- (-7.819,-4.291) -- (-7.319,-4.291);
+\node[uml label, anchor=east] at (-7.899,-8.304) (l-DoseframeContainer-composition-SqlProtocolRepository) {repo};
+\node[uml mult, anchor=south east] at (-7.099,-12.268) (m1-DoseframeContainer-composition-SqlProtocolRepository) {1};
+\node[uml mult, anchor=south east] at (-7.439,-4.241) (m2-DoseframeContainer-composition-SqlProtocolRepository) {1};
+\draw[uml association] (-1.021,-12.600) -- (0.237,-12.600);
+\node[uml label, anchor=south] at (-0.392,-12.540) (l-DoseframeContainer-association-Settings) {settings};
+\node[uml mult, anchor=north west] at (-0.901,-12.650) (m1-DoseframeContainer-association-Settings) {0..*};
+\node[uml mult, anchor=north east] at (0.117,-12.650) (m2-DoseframeContainer-association-Settings) {1};
+\draw[uml association] (-2.586,-11.509) -- (-2.586,-9.927) -- (6.318,-9.927) -- (6.318,-8.346);
+\node[uml label, anchor=south] at (1.866,-9.867) (l-DoseframeContainer-association-Clock) {clock};
+\node[uml mult, anchor=south west] at (-2.526,-11.389) (m1-DoseframeContainer-association-Clock) {0..*};
+\node[uml mult, anchor=north west] at (6.378,-8.466) (m2-DoseframeContainer-association-Clock) {1};
+\draw[uml dependency] (-2.276,-13.691) -- (-2.276,-16.138);
+\node[uml label, anchor=west] at (-2.196,-14.915) (l-DoseframeContainer-dependency-ApiServices) {«create»};
+\draw[uml association] (-3.530,-18.178) -- (-4.269,-18.178) -- (-4.269,-21.254);
+\node[uml label, anchor=west] at (-4.189,-19.716) (l-ApiServices-association-CalculateRateUseCase) {calculate};
+\node[uml mult, anchor=south east] at (-3.650,-18.128) (m1-ApiServices-association-CalculateRateUseCase) {0..*};
+\node[uml mult, anchor=south east] at (-4.329,-21.134) (m2-ApiServices-association-CalculateRateUseCase) {1};
+\draw[uml association] (-0.200,-18.662) -- (-0.200,-21.254);
+\node[uml label, anchor=west] at (-0.120,-19.958) (l-ApiServices-association-ProtocolOffice) {office};
+\node[uml mult, anchor=north east] at (-0.260,-18.782) (m1-ApiServices-association-ProtocolOffice) {0..*};
+\node[uml mult, anchor=south east] at (-0.260,-21.134) (m2-ApiServices-association-ProtocolOffice) {1};
+\draw[uml composition] (1.530,-16.688) -- (3.159,-16.688);
+\node[uml label, anchor=south] at (2.345,-16.628) (l-ApiServices-composition-SessionRegistry) {sessions};
+\node[uml mult, anchor=north west] at (1.650,-16.738) (m1-ApiServices-composition-SessionRegistry) {1};
+\node[uml mult, anchor=north east] at (3.039,-16.738) (m2-ApiServices-composition-SessionRegistry) {1};
+\draw[uml composition] (1.530,-18.178) -- (4.563,-18.178) -- (4.563,-20.562);
+\node[uml label, anchor=south] at (3.046,-18.118) (l-ApiServices-composition-AttemptLimiter) {attempts};
+\node[uml mult, anchor=north west] at (1.650,-18.228) (m1-ApiServices-composition-AttemptLimiter) {1};
+\node[uml mult, anchor=south west] at (4.623,-20.442) (m2-ApiServices-composition-AttemptLimiter) {1};
+\node[uml class, uml instance] (c-SqlProtocolRepository) at (-4.60,-4.00) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{SqlProtocolRepository}\nodepart{two}\nodepart{three}+ versions\_of(protocol\_id) : list[ProtocolVersion]\\+ get\_version(version\_id)\\+ save\_version(version)\\+ transaction()};
+\node[uml tag, fill=umlRing, anchor=south west] (t-SqlProtocolRepository-1) at (c-SqlProtocolRepository.north west) {A};\node[uml tag, fill=umlVthree, anchor=south east] (t-SqlProtocolRepository-2) at (c-SqlProtocolRepository.north east) {V1$\rightarrow$V3};\node[uml ptag, anchor=south east] (t-SqlProtocolRepository-3) at ([yshift=0.6pt]t-SqlProtocolRepository-2.north east) {Repository: ConcreteRepository\\Adapter: Adapter};
+\node[uml class, uml instance] (c-SqlUserDirectory) at (2.00,-4.00) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{SqlUserDirectory}\nodepart{two}\nodepart{three}+ get\_actor(user\_id) : Actor\\+ authenticate(username, password) : Account [0..1]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-SqlUserDirectory-1) at (c-SqlUserDirectory.north west) {A};\node[uml tag, fill=umlVone, anchor=south east] (t-SqlUserDirectory-2) at (c-SqlUserDirectory.north east) {V1};
+\node[uml class, uml instance] (c-ContentCodec) at (-4.60,-8.00) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{ContentCodec}\nodepart{two}\nodepart{three}+ encode(value) : Json\\+ decode\_content(data : Json) : VersionContent};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ContentCodec-1) at (c-ContentCodec.north west) {A};\node[uml tag, fill=umlVthree, anchor=south east] (t-ContentCodec-2) at (c-ContentCodec.north east) {V1$\rightarrow$V3};\node[uml ptag, anchor=south east] (t-ContentCodec-3) at ([yshift=0.6pt]t-ContentCodec-2.north east) {Adapter: Adaptee helper};
+\node[uml class, uml instance] (c-AccountAdministration) at (2.00,-8.00) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{AccountAdministration}\nodepart{two}\nodepart{three}+ create(...)\\+ change(...)};
+\node[uml tag, fill=umlRing, anchor=south west] (t-AccountAdministration-1) at (c-AccountAdministration.north west) {A};\node[uml tag, fill=umlVone, anchor=south east] (t-AccountAdministration-2) at (c-AccountAdministration.north east) {V1};
+\node[uml class, uml instance] (c-SystemClock) at (6.60,-12.60) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{SystemClock}\nodepart{two}\nodepart{three}+ today() : date\\+ now() : datetime};
+\node[uml tag, fill=umlRing, anchor=south west] (t-SystemClock-1) at (c-SystemClock.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-SystemClock-2) at (c-SystemClock.north east) {V1};
+\node[uml class, uml instance] (c-DoseframeContainer) at (-4.00,-12.60) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{DoseframeContainer}\nodepart{two}repo : SqlProtocolRepository\\registry : RoundingPolicyRegistry\\chain : CheckChain\nodepart{three}+ build(settings, clock) : DoseframeContainer \{class\}\\+ services() : ApiServices};
+\node[uml tag, fill=umlRing, anchor=south west] (t-DoseframeContainer-1) at (c-DoseframeContainer.north west) {F};\node[uml tag, fill=umlVtwo, anchor=south east] (t-DoseframeContainer-2) at (c-DoseframeContainer.north east) {V1$\rightarrow$V2};
+\node[uml class, uml instance] (c-Settings) at (2.20,-12.60) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{Settings}\nodepart{two}database\_url : str\\session\_idle\_minutes : int\nodepart{three}+ from\_env(env) : Settings \{class\}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Settings-1) at (c-Settings.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-Settings-2) at (c-Settings.north east) {V1};
+\node[uml class, uml instance] (c-ApiServices) at (-1.00,-17.40) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{ApiServices}\nodepart{two}calculate : CalculateRateUseCase\\single\_dose : CalculateSingleDoseUseCase\\office : ProtocolOffice\\sessions : SessionRegistry\\attempts : AttemptLimiter\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ApiServices-1) at (c-ApiServices.north west) {A};\node[uml tag, fill=umlVtwo, anchor=south east] (t-ApiServices-2) at (c-ApiServices.north east) {V1$\rightarrow$V2};
+\node[uml class, uml instance] (c-SessionRegistry) at (5.20,-16.40) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{SessionRegistry}\nodepart{two}\nodepart{three}+ open(user\_id) : str\\+ is\_live(session\_id, user\_id) : bool};
+\node[uml tag, fill=umlRing, anchor=south west] (t-SessionRegistry-1) at (c-SessionRegistry.north west) {A};\node[uml tag, fill=umlVone, anchor=south east] (t-SessionRegistry-2) at (c-SessionRegistry.north east) {V1};
+\node[uml class, uml instance] (c-AttemptLimiter) at (5.20,-21.40) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{AttemptLimiter}\nodepart{two}\nodepart{three}+ check(key : str)\\+ fail(key : str)};
+\node[uml tag, fill=umlRing, anchor=south west] (t-AttemptLimiter-1) at (c-AttemptLimiter.north west) {A};\node[uml tag, fill=umlVone, anchor=south east] (t-AttemptLimiter-2) at (c-AttemptLimiter.north east) {V1};
+\node[uml ghost] (c-ProtocolRepository) at (-4.60,0.00) {\textbf{ProtocolRepository}\\{\fontsize{5}{6}\selectfont see use-cases}};
+\node[uml ghost] (c-UserDirectory) at (2.00,0.00) {\textbf{UserDirectory}\\{\fontsize{5}{6}\selectfont see use-cases}};
+\node[uml ghost] (c-Clock) at (6.60,-8.00) {\textbf{Clock}\\{\fontsize{5}{6}\selectfont see use-cases}};
+\node[uml ghost] (c-CalculateRateUseCase) at (-5.20,-21.60) {\textbf{CalculateRateUseCase}\\{\fontsize{5}{6}\selectfont see use-cases}};
+\node[uml ghost] (c-ProtocolOffice) at (-0.20,-21.60) {\textbf{ProtocolOffice}\\{\fontsize{5}{6}\selectfont see use-cases}};
+\umldump{c-SqlProtocolRepository}
+\umldump{t-SqlProtocolRepository-1}
+\umldump{t-SqlProtocolRepository-2}
+\umldump{t-SqlProtocolRepository-3}
+\umldump{c-SqlUserDirectory}
+\umldump{t-SqlUserDirectory-1}
+\umldump{t-SqlUserDirectory-2}
+\umldump{c-ContentCodec}
+\umldump{t-ContentCodec-1}
+\umldump{t-ContentCodec-2}
+\umldump{t-ContentCodec-3}
+\umldump{c-AccountAdministration}
+\umldump{t-AccountAdministration-1}
+\umldump{t-AccountAdministration-2}
+\umldump{c-SystemClock}
+\umldump{t-SystemClock-1}
+\umldump{t-SystemClock-2}
+\umldump{c-DoseframeContainer}
+\umldump{t-DoseframeContainer-1}
+\umldump{t-DoseframeContainer-2}
+\umldump{c-Settings}
+\umldump{t-Settings-1}
+\umldump{t-Settings-2}
+\umldump{c-ApiServices}
+\umldump{t-ApiServices-1}
+\umldump{t-ApiServices-2}
+\umldump{c-SessionRegistry}
+\umldump{t-SessionRegistry-1}
+\umldump{t-SessionRegistry-2}
+\umldump{c-AttemptLimiter}
+\umldump{t-AttemptLimiter-1}
+\umldump{t-AttemptLimiter-2}
+\umldump{c-ProtocolRepository}
+\umldump{c-UserDirectory}
+\umldump{c-Clock}
+\umldump{c-CalculateRateUseCase}
+\umldump{c-ProtocolOffice}
+\umldump{l-DoseframeContainer-composition-SqlProtocolRepository}
+\umldump{m1-DoseframeContainer-composition-SqlProtocolRepository}
+\umldump{m2-DoseframeContainer-composition-SqlProtocolRepository}
+\umldump{l-DoseframeContainer-association-Settings}
+\umldump{m1-DoseframeContainer-association-Settings}
+\umldump{m2-DoseframeContainer-association-Settings}
+\umldump{l-DoseframeContainer-association-Clock}
+\umldump{m1-DoseframeContainer-association-Clock}
+\umldump{m2-DoseframeContainer-association-Clock}
+\umldump{l-DoseframeContainer-dependency-ApiServices}
+\umldump{l-ApiServices-association-CalculateRateUseCase}
+\umldump{m1-ApiServices-association-CalculateRateUseCase}
+\umldump{m2-ApiServices-association-CalculateRateUseCase}
+\umldump{l-ApiServices-association-ProtocolOffice}
+\umldump{m1-ApiServices-association-ProtocolOffice}
+\umldump{m2-ApiServices-association-ProtocolOffice}
+\umldump{l-ApiServices-composition-SessionRegistry}
+\umldump{m1-ApiServices-composition-SessionRegistry}
+\umldump{m2-ApiServices-composition-SessionRegistry}
+\umldump{l-ApiServices-composition-AttemptLimiter}
+\umldump{m1-ApiServices-composition-AttemptLimiter}
+\umldump{m2-ApiServices-composition-AttemptLimiter}
+\umldumpclose
+\end{tikzpicture}

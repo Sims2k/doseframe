@@ -1,0 +1,30 @@
+% The CBL journey: when each round ran, what was asked, how the questions narrowed.
+\begin{tikzpicture}[font=\sffamily\scriptsize, x=1cm, y=1cm,
+  ph/.style={rounded corners=1.5pt, text=white, font=\sffamily\bfseries\scriptsize, minimum height=0.5cm, inner sep=2pt},
+  q/.style={draw=#1!60, fill=#1!6, rounded corners=1.5pt, text width=3.25cm, align=left, inner sep=3pt, anchor=north},
+  dot/.style={circle, fill=#1, inner sep=1.6pt}]
+% time axis: Aug .. early Dec, 1 month = 3.6 cm
+\draw[mutedColor, line width=0.6pt] (0,0) -- (15.2,0);
+\foreach \x/\m in {0/Aug,3.6/Sep,7.2/Oct,10.8/Nov,14.4/Dec}{
+  \draw[mutedColor] (\x,0.08) -- (\x,-0.08); \node[below, text=mutedColor] at (\x,-0.08) {\m};}
+% phase bars
+\node[ph, fill=engageColor, minimum width=3.4cm, anchor=west] at (0,0.75) {Engage};
+\node[ph, fill=investigateColor, minimum width=11.6cm, anchor=west] at (3.5,0.75) {Investigate and Act, three iterations};
+% iterations
+\foreach \x/\w/\t/\c in {3.5/3.8/{Part 1 + Iteration 1}/investigateColor, 7.4/1.6/{Iteration 2}/actColor, 9.1/5.6/{Iteration 3}/vthreeColor}
+  \node[ph, fill=\c!85, minimum width=\w cm, anchor=west] at (\x,1.4) {\t};
+% events
+\foreach \x/\c in {0.6/engageColor, 3.8/investigateColor, 6.0/investigateColor, 7.8/actColor, 8.9/actColor, 11.3/vthreeColor, 13.0/vthreeColor, 13.5/vthreeColor}
+  \node[dot=\c] at (\x,0) {};
+% question boxes: how the questions narrowed
+\node[q=engageColor] (a) at (1.7,-0.7) {\textbf{Where does the calculation break?}\\ email and comments of the initiating physician};
+\node[q=investigateColor] (b) at (5.4,-0.7) {\textbf{Who sees which value, and who approves?}\\ MetaVision meeting, clinic document, ward tables\\ GQ1.1--GQ1.6};
+\node[q=actColor] (c) at (9.1,-0.7) {\textbf{Which units and fixed values at the bedside?}\\ Word annotations of a third physician\\ GQ2.1--GQ2.6};
+\node[q=vthreeColor] (d) at (12.8,-0.7) {\textbf{Which choice does the person make at the pump?}\\ test package: three forms, two nurses\\ GQ3.1--GQ3.10};
+\draw[-{Stealth[length=2mm]}, mutedColor] (a.east) -- (b.west);
+\draw[-{Stealth[length=2mm]}, mutedColor] (b.east) -- (c.west);
+\draw[-{Stealth[length=2mm]}, mutedColor] (c.east) -- (d.west);
+\node[anchor=north west, text=mutedColor, font=\sffamily\scriptsize\itshape] at (0,-3.2)
+  {From a broad problem to one decision at the bedside: each round asked fewer, narrower questions of the people closest to the pump.};
+\node[anchor=west, text=mutedColor] at (10.4,2.0) {V1 14 Oct \quad V2 23 Oct \quad V3 27 Nov};
+\end{tikzpicture}

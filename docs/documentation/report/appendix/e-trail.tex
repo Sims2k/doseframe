@@ -1,63 +1,43 @@
 \chapter{Guiding-question trail}\label{chap:trail}
 
-One row per guiding question, from the question to its evidence in the code. Resources are listed in Section~\ref{sec:resources}; decisions V2-$n$ are in \texttt{docs/spec/version-2-design.md}, decisions V3-$n$ in Chapter~\ref{chap:iter3}. AT-$n$ names an acceptance test of the V2 plan. V3 rows cite the implementation commit and the test that covers the change.
+One row per guiding question, from its sources to its evidence in the code. The cards themselves are in
+Chapter~\ref{chap:investigate}; the sources R1--R10 are listed in Table~\ref{tab:resources}. AT-$n$ is an
+acceptance test of the V2 plan; V3 rows give the implementation commit and the test that covers the change.
 
-\begin{landscape}
-\begin{small}
+{\small
 \renewcommand{\arraystretch}{1.2}
-\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{0.07\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.1\linewidth}>{\raggedright\arraybackslash}p{0.08\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.14\linewidth}l@{}}
-\textbf{GQ} & \textbf{Res.} & \textbf{Answer in short} & \textbf{Decision} & \textbf{FR} & \textbf{Class or diagram} & \textbf{Test or commit} & \textbf{Status} \\ \hline
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{0.08\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}l@{}}
+\toprule
+GQ & Sources & FR & Class or diagram & Test or commit & Status \\
+\midrule
 \endhead
-GQ1.1 & R1, R2 & dilution and rate are calculated by hand; nurses do not see MetaVision & shared screen & FR-1, 2, 4 & \texttt{CalculationStrategy}, Flow 1 & kernel tests, V1 & \built{V1} \\
-GQ1.2 & R1, R5 & units are the biggest risk (×1000, ×60) & explicit units & FR-6 & \texttt{Quantity}, \texttt{UnitCheck} & unit tests, V1 & \built{V1} \\
-GQ1.3 & R2 & MetaVision covers it for physicians (counter-evidence) & scope: handoff, check & FR-3, 4 & Flow 2 & V1 & \built{V1} \\
-GQ1.4 & R1--R3 & physicians approve; changes are costly & four-eyes lifecycle & FR-5, 9 & \texttt{ProtocolVersion}, lifecycle diagram & governance tests, V1 & \built{V1} \\
-GQ1.5 & R1, R5 & tables disagree (six cases) & fictitious seed, weight scope & FR-8 & \texttt{WeightScope} & V1 & \built{V1} \\
-GQ1.6 & R6 & frozen spots vs.\ hot-spots & framework split & all & hot-spot diagram & architecture tests & \built{V1} \\
-GQ2.1 & R4 & enter the guideline's unit & V2-02, 03, 19 & FR-10, 11 & \texttt{Unit}, \texttt{Role.WEIGHT} & AT-13--15, 31; \texttt{0b09574}, \texttt{1c6d8ed}, \texttt{51639e8} & \built{V2} \\
-GQ2.2 & R4, R7 & label fixed in the check; volume wanted & V2-04, 05 & FR-12, 13 & check panel, \texttt{estimate\_infused} & AT-19, 28; \texttt{16ca436}, \texttt{a5dc78e} & \built{V2} \\
-GQ2.3 & R1, R4 & ICU rounds to a drawable amount & V2-09, 11, 18 & FR-17, 18 & \texttt{SingleDoseScheme}, \texttt{NearestStepRounding} & AT-20, 21, 25--27, 32; \texttt{c5dfe67}, \texttt{7a3731b} & \built{V2} \\
-GQ2.4 & R3, R4 & no limits defined today & V2-06 & FR-14 & \texttt{Limit}, approval guard & V2 plan & \built{V2} \\
-GQ2.5 & R1, R3, R4 & no clinical threshold given & V2-14 & --- & device profile & \texttt{5d9a3f6} & \openq \\
-GQ2.6 & R4 & age measure not given & V2-07 & FR-15 & result text & V2 & \openq \\
-GQ3.1 & R8, R9 & three procedures; perfusors not rounded & V3-01 & --- & pump-setting hints & \texttt{a21ef64}; pump-step API and countercheck tests & \built{V3} \\
-GQ3.2 & R9 & preset overrides judgement & V3-01 & FR-19 & \texttt{SingleDoseResult} options & \texttt{10a5669}; single-dose options and choice tests & \built{V3} \\
-GQ3.3 & R8, R9 & double strength, dose kept & V3-05 & FR-8 & separate protocols (existing) & \texttt{c5b5e79}; midazolam switch test & \built{V3} \\
-GQ3.4 & R8, R9 & one unit per step & V3-02, 03 & FR-20, 21 & \texttt{CalculationResult}, check panel & \texttt{c407b89}, \texttt{61f2473}; reverse-check tests & \built{V3} \\
-GQ3.5 & R8, R9 & set rate in the final check & V3-04 & FR-4 & cross-check view (existing) & \texttt{a21ef64}; countercheck test and guide & \built{V3} \\
-GQ3.6 & R8, R9 & alternative carrier needed & V3-06 & FR-8 & \texttt{diluent} (existing) & \texttt{c5b5e79}; seed publication tests & \built{V3} \\
-GQ3.7 & R8, R9 & label with initials and check field & V3-07 & FR-25 & label print layout & \texttt{3b8c644}; syringe label tests & \built{V3} \\
-GQ3.8 & R8, R9 & 25\,mg step missing & V3-08 & --- & seed data & \texttt{c5b5e79}; 750\,g and capacity tests & \built{V3} \\
-GQ3.9 & R8--R10 & physicians write and approve; untested & V3-10 & FR-5 & protocol office & office test requested & \openq \\
-GQ3.10 & R8, R9 & age measure depends on the drug & V3-09 & FR-15 & --- & --- & \futurework \\
-\end{longtable}
-\end{small}
-\end{landscape}
+\gqref{GQ1.1} & R1, R2 & FR-1, 2, 4 & \texttt{CalculationStrategy}, Flow 1 & kernel tests, V1 & \built{V1} \\
+\gqref{GQ1.2} & R1, R5 & FR-6 & \texttt{Quantity}, \texttt{UnitCheck} & unit tests, V1 & \built{V1} \\
+\gqref{GQ1.3} & R2 & FR-3, 4 & Flow 2 & V1 & \built{V1} \\
+\gqref{GQ1.4} & R1--R3 & FR-5, 9 & \texttt{ProtocolVersion}, lifecycle diagram & governance tests, V1 & \built{V1} \\
+\gqref{GQ1.5} & R1, R5 & FR-8 & \texttt{WeightScope} & V1 & \built{V1} \\
+\gqref{GQ1.6} & R6 & all & hot-spot diagram & architecture tests & \built{V1} \\
+\gqref{GQ2.1} & R4 & FR-10, 11 & \texttt{Unit}, \texttt{Role.WEIGHT} & AT-13--15, 31; \texttt{0b09574}, \texttt{1c6d8ed}, \texttt{51639e8} & \built{V2} \\
+\gqref{GQ2.2} & R4, R7 & FR-12, 13 & check panel, \texttt{estimate\_infused} & AT-19, 28; \texttt{16ca436}, \texttt{a5dc78e} & \built{V2} \\
+\gqref{GQ2.3} & R1, R4 & FR-17, 18 & \texttt{SingleDoseScheme}, \texttt{NearestStepRounding} & AT-20, 21, 25--27, 32; \texttt{c5dfe67}, \texttt{7a3731b} & \built{V2} \\
+\gqref{GQ2.4} & R3, R4 & FR-14 & \texttt{Limit}, approval guard & V2 plan & \built{V2} \\
+\gqref{GQ2.5} & R1, R3, R4 & --- & device profile & \texttt{5d9a3f6} & \openq \\
+\gqref{GQ2.6} & R4 & FR-15 & result text & V2 & \openq \\
+\gqref{GQ3.1} & R8, R9 & --- & pump-setting hints & \texttt{a21ef64}; pump-step API and countercheck tests & \built{V3} \\
+\gqref{GQ3.2} & R9 & FR-19 & \texttt{SingleDoseResult} options & \texttt{10a5669}; single-dose options and choice tests & \built{V3} \\
+\gqref{GQ3.3} & R8, R9 & FR-8 & separate protocols (existing) & \texttt{c5b5e79}; midazolam switch test & \built{V3} \\
+\gqref{GQ3.4} & R8, R9 & FR-20, 21 & \texttt{CalculationResult}, check panel & \texttt{c407b89}, \texttt{61f2473}; reverse-check tests & \built{V3} \\
+\gqref{GQ3.5} & R8, R9 & FR-4 & cross-check view (existing) & \texttt{a21ef64}; countercheck test and guide & \built{V3} \\
+\gqref{GQ3.6} & R8, R9 & FR-8 & \texttt{diluent} (existing) & \texttt{c5b5e79}; seed publication tests & \built{V3} \\
+\gqref{GQ3.7} & R8, R9 & FR-25 & label print layout & \texttt{3b8c644}; syringe label tests & \built{V3} \\
+\gqref{GQ3.8} & R8, R9 & --- & seed data & \texttt{c5b5e79}; 750\,g and capacity tests & \built{V3} \\
+\gqref{GQ3.9} & R8--R10 & FR-5 & protocol office & office test requested & \openq \\
+\gqref{GQ3.10} & R8, R9 & FR-15 & --- & --- & \futurework \\
+\bottomrule
+\end{longtable}}
 
-The Portuguese preview is implemented in \texttt{4a70dea}. The locale-key, decimal-format and language-persistence tests cover V3-11.
-
-\section{Resources}\label{sec:resources}
-
-The guiding-question cards and the appendix refer to these resources by number.
-
-\begin{center}\small
-\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{0.56\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}@{}}
-\textbf{ID} & \textbf{Resource} & \textbf{Iteration} \\ \hline
-\endhead
-R1 & Emails with the senior neonatology physician who started the idea, and his line-by-line comments on the written problem analysis (August--September) & 1 \\
-R2 & Presentation-guided conversation with the physician who configured the perfusor calculation in MetaVision; notes from memory, not recorded & 1 \\
-R3 & Clinic document, first version: completed by a second senior physician, with short messages (October) & 1 \\
-R4 & The same document annotated in Word by a third senior physician, returned on 6 October & 2 \\
-R5 & The clinic's perfusor tables and the benchmark research on existing tools & 1 \\
-R6 & Assignment 1 submission, V1 specification and Git history & 1 \\
-R7 & V2 design, design review, implementation plan and plan review (14--15 October) & 2 \\
-R8 & Test package of 26 October: German usage guide with fictitious tasks, Word answer form, hosted test version & 2--3 \\
-R9 & Returned answer forms: third senior physician (4 November), two nurses of the neonatal intensive care unit (19 November), MetaVision physician (21 November, with a cover email) & 3 \\
-R10 & Read-only inspection of the hosted protocol office on 24 November: which test protocols exist & 3 \\
-R11 & The professor's written feedback on Assignment 1 and his notes for the final presentation & 1--3 \\
-\end{longtable}
-\end{center}
+The Portuguese preview is implemented in \texttt{4a70dea}; the locale-key, decimal-format and
+language-persistence tests cover it.
 
 \section{What was sent, and what came back}\label{sec:instruments}
 
@@ -82,161 +62,3 @@ The initiating senior physician and the second senior physician had not answered
 \textbf{How the test package was built.} It separates three kinds of evidence. First, two tasks without the guide (A1 prepare an adrenaline syringe, A2 check a running syringe) show whether the screens are understandable unaided. Second, guided examples (A3--A8) walk through rounding at the pump, the running-syringe check, the second-person check, divided daily doses, a blocked dose and the protocol office. Third, role-specific questions ask physicians (K1--K5) and nurses (P1--P4) for clinical facts the software needs, and closing questions (R1--R5) ask for the overall judgement. Every question could be skipped; ``not tested'' was a welcome answer.
 
 
-\section{Iteration 1: guiding questions}
-\gq{GQ1.1}{Investigate: problems}
-{Which step between a physician's perfusor prescription on the neonatal intensive care unit and the running pump still requires the preparing nurse to calculate by hand?}
-{Initiating senior physician, by email and in comments on the problem analysis (R1); MetaVision physician in a meeting (R2).}
-{The dilution and the conversion to a pump rate. Only physicians work in MetaVision; the nurse who draws up the syringe and sets the pump does not see the calculation. Individual preparations take about half an hour each. \emph{Confirmed.}}
-{One screen for both sides of the handoff, showing the preparation and the pump rate with every intermediate step (FR-1, FR-2, FR-4).}
-{\built{V1}}
-
-\gq{GQ1.2}{Investigate: clinical risk}
-{Which unit or decimal-factor error does the initiating senior physician see most often when perfusor rates are converted by hand on the neonatal intensive care unit?}
-{Initiating senior physician, comments on the list of error sources (R1); the clinic's tables (R5).}
-{Units are ``indeed our biggest risk'': mg instead of \textmu g is a factor of 1000, hour instead of minute a factor of 60. Drug strengths such as U40 and U100 insulin are a known problem; weight rarely is. One table itself mixes per-minute and per-hour units. \emph{Confirmed.}}
-{Every value carries an explicit unit; incompatible units block the result (FR-6).}
-{\built{V1}}
-
-\gq{GQ1.3}{Investigate: opportunities}
-{Does the physician who configured the perfusor calculation in MetaVision see a task on the intensive care unit that MetaVision does not already cover?}
-{MetaVision physician, presentation-guided meeting (R2).}
-{No. For her MetaVision works; she added that she may be biased because she helped build it. The same conversation showed that adapting MetaVision took about two years and that the clinic cannot change it itself. \emph{Confirmed; counter-evidence kept.}}
-{Narrow the scope to what MetaVision does not reach: the handoff to nursing, non-standard preparations, and checking a running pump (FR-3, FR-4).}
-{\built{V1}}
-
-\gq{GQ1.4}{Act: design rules}
-{Who in the neonatal unit must approve a change to a perfusor protocol before it may be used at the bedside?}
-{Initiating senior physician (R1), second senior physician (R3), MetaVision physician (R2).}
-{Physicians approve. A joint review by physicians, nursing and pharmacy already exists; every change in MetaVision is ``an expensive political matter''. \emph{Confirmed.}}
-{Protocols are versioned data with a lifecycle: a draft is reviewed by a different person, approved only if its reference cases pass, then published (FR-5, FR-9).}
-{\built{V1}}
-
-\gq{GQ1.5}{Investigate: data quality}
-{Do the clinic's existing perfusor tables give the same preparation and dose for the same drug and weight range?}
-{The clinic's tables, compared by the developer (R5); errors confirmed by the initiating senior physician (R1).}
-{No. Six inconsistencies were found, for example one drug with three different dose figures and one table mixing time units. He confirmed them: ``you have to check it 100 times''. \emph{Confirmed.}}
-{No table is imported as seed data; all protocol values in the demo are fictitious, and a protocol is chosen by weight range (FR-8).}
-{\built{V1}}
-
-\gq{GQ1.6}{Act: design rules and patterns}
-{Which rules of the dose calculation must hold in every hospital that adopts Doseframe, so that no hospital can change them by configuration?}
-{Course material on frameworks and the V1 specification (R6), checked against the answers to GQ1.2 and GQ1.4.}
-{Units with exact decimals, the protocol lifecycle with four-eyes approval and reference cases, the availability gate and the mandatory check chain. Preparation schemes, rounding rules, additional checks and storage vary by hospital. \emph{Interpretation (design decision).}}
-{Frozen spots and hot-spots as in Chapter~\ref{chap:classes}; no fact that holds for only one hospital may become a frozen spot.}
-{\built{V1}}
-
-
-\section{Iteration 2: guiding questions}
-\gq{GQ2.1}{Investigate: unit risks}
-{When the guideline gives a perfusor dose in a different unit than the protocol, may the prescribing physician enter it in the guideline's unit?}
-{Third senior physician, comments in the returned Word document (R4); V1 rule (R6).}
-{Yes. Errors arise mainly when the guideline names another unit than MetaVision offers; the rate should be visible in several units and the unit should be changeable. V1 blocked any other dose unit. \emph{Confirmed.}}
-{A unit selector on every quantity field with a visible conversion line; weight in g or kg (V2-02, V2-03, V2-19; FR-10, FR-11).}
-{\built{V2}}
-
-\gq{GQ2.2}{Act: workflow rules}
-{When a nurse checks a syringe that is already running, which of its values must stay fixed to what is written on the label?}
-{Third senior physician (R4); design review, finding 1 (R7).}
-{Concentration and drug amount are the label's and must not change with the check; weight, the rate read off the pump and the running time may. He also wants the infused volume. \emph{Confirmed} for the volume, \emph{interpretation} for the fixed values.}
-{Two live panels with different fixed values: preparing defines a new syringe, checking keeps the label (V2-04); infused volume as an estimate at constant rate (V2-05; FR-12, FR-13).}
-{\built{V2}}
-
-\gq{GQ2.3}{Investigate: rounding}
-{On the neonatal intensive care unit, is a single administration of an antibiotic or of caffeine citrate rounded to a whole vial or to an amount that can be drawn up?}
-{Third senior physician (R4); earlier answer of the initiating senior physician (R1).}
-{On the intensive care unit, to a drawable amount: ampicillin 106.67 to 110\,mg, caffeine citrate 3.8 to 4\,mg. Whole vials are used on general wards, ``but not always''. Stock strengths and syringe steps were not given. \emph{Confirmed} for the rule, \emph{interpretation} for the values.}
-{A divided-daily-dose workflow that rounds the draw volume to the syringe step and shows the deviation, with a rounding guard per protocol (V2-09, V2-11, V2-18; FR-17, FR-18).}
-{\built{V2}}
-
-\gq{GQ2.4}{Act: protocol rules}
-{Which limits must a perfusor protocol contain before a senior physician may approve it?}
-{Third senior physician (R4); second senior physician (R3).}
-{None are defined today; MetaVision warns only about interactions. The physician would set the limits. \emph{Confirmed} that limits are missing; the values are \emph{open}.}
-{Approval requires a closed weight range, a usual range (warning) and an upper blocking limit (V2-06; FR-14). The values stay clinic data.}
-{\built{V2} (rule) \quad \openq{} (values)}
-
-\gq{GQ2.5}{Investigate: device limits}
-{Below which pump rate should Doseframe warn for a perfusor on the B.\,Braun Perfusor Space used on the neonatal unit?}
-{Initiating, second and third senior physician (R1, R3, R4).}
-{The device runs down to 0.01\,ml/h and is used there for very small children; no clinical warning threshold was named. \emph{Open.}}
-{Device capability, settable range and warning threshold are kept as separate data; the demo uses 0.01\,ml/h as an assumption (V2-14). Asked again in the test package (K1).}
-{\openq{}}
-
-\gq{GQ2.6}{Act: scope}
-{Which age measure would an age check of a neonatal dose have to use: chronological age, gestational age at birth or postmenstrual age?}
-{Third senior physician asked for an age check (R4).}
-{Not answered; the protocols do not say which age counts. \emph{Open.}}
-{No age check in V2; the result says ``within the protocol's usual range for 2.4\,kg'' and that age is not checked (V2-07; FR-15). Asked again (K5).}
-{\openq{}}
-
-
-\section{Iteration 3: guiding questions}
-\gq{GQ3.1}{Investigate: pump limits}
-{When the calculated rate of a neonatal perfusor falls between two settable steps of the B.\,Braun Perfusor Space (0.096\,ml/h with steps of 0.01\,ml/h), who on the unit decides which rate is set?}
-{Guided example A3 and closing question R3 of the answer form (R8); three returned forms (R9).}
-{Three respondents describe three procedures: the third senior physician would round up to 0.1\,ml/h; the nurses would ask the physician (``vermutlich 0,01\,ml/h'', recorded as written); the MetaVision physician chooses a settable rate and records the dose it actually gives (0.021 instead of 0.02\,\textmu g/kg/min). \emph{Confirmed} that there is no common rule.}
-{No perfusor protocol rounds: Doseframe shows the exact rate, and the existing pump-setting field shows the dose at whatever step is entered, which is the MetaVision physician's routine. The guide's task A3 itself asked testers to enter 0.1. V3 adds the two neighbouring steps as buttons that fill that field, each showing its delivered dose and deviation, labelled neutrally ``Settable pump steps: choose one'' (V3-01).}
-{\built{V3}}
-
-\gq{GQ3.2}{Investigate: clinical risk}
-{Does a rounded value proposed by the software change the value a prescribing physician accepts for an unstable neonate?}
-{Closing question R3 and the cover email of the MetaVision physician (R9).}
-{Yes. She would normally have rounded up for a less stable child, but took the value from the screen; it is hard to decide ``against'' the system. \emph{Confirmed} (one respondent).}
-{Which screen she meant is \emph{open}: perfusors are never rounded, the guide's A3 asked testers to enter 0.1, and in A1 she rounds 0.096 to 0.1 herself. The one place Doseframe rounds on its own is the divided daily dose. V3-01 keeps rounding a protocol decision and adds a rule a protocol can select: it shows the drawable amounts below and above the exact amount, labelled neutrally ``Drawable amounts: choose one''; nothing is selected, a blocked option shows its reason, and preparation, copy and print follow the choice (FR-19). The screen does not name who decides, because the respondents described different procedures (GQ3.1).}
-{\built{V3}}
-
-\gq{GQ3.3}{Act: preparation schemes}
-{When a neonate needs a syringe at a different concentration than the protocol's standard, for example double strength to save fluid, may the preparing nurse switch to it while the prescribed dose stays the same?}
-{Task A1 with the fictitious midazolam protocol (R8); third senior physician (R9).}
-{Yes, this is needed: the unit's midazolam standard is 2\,mg/ml, not the demo's 1\,mg/ml, and the smallest babies sometimes get double-strength syringes. The dose (for example 0.5\,\textmu g/kg/min) stays; rate and syringe content change. \emph{Confirmed.}}
-{Already supported by design: a concentration is part of an approved protocol. A physician copies the protocol in the office, changes the drug amount and has it approved; the bedside then offers both. V3-05 adds a fictitious 2\,mg/ml protocol at double the concentration of the 1\,mg/ml protocol to the demo and keeps the entered dose when the user switches protocol. \emph{The feedback confirmed the design rather than changing it.}}
-{\built{V3}}
-
-\gq{GQ3.4}{Act: result display}
-{Which intermediate steps does a nurse need to see to recompute the dose of a running syringe by hand?}
-{Task A2 (R8); nurses (R9).}
-{One unit change per step, for example 0.00125\,mg/kg/h $\rightarrow$ 0.0000208\,mg/kg/min $\rightarrow$ 0.0208\,\textmu g/kg/min. \emph{Confirmed.}}
-{V3-02: the conversion is shown one unit at a time (FR-20). V3-03: the check also accepts other units for the label amount, which the third senior physician could only enter in mg (FR-21).}
-{\built{V3}}
-
-\gq{GQ3.5}{Act: workflow rules}
-{In the second-person check, which pump rate must appear in the final steps: the calculated one or the one actually set?}
-{Guided example A5 (R8); nurses (R9).}
-{The order of the check fits their four-eyes routine. They asked whether the rate actually set (0.1 instead of 0.096\,ml/h) appears in the last steps. \emph{Confirmed} as a need.}
-{Already built: when a pump setting is entered, the cross-check lists it with its dose and compares the read rate against it. The guide asked testers to clear the setting first, so they did not see it. V3-04 corrects the guide and displays calculated, intended and independently read rates together.}
-{\built{V3}}
-
-\gq{GQ3.6}{Investigate: preparation}
-{Which fill-up solution does a nurse use instead of the standard when a neonate's blood glucose or sodium is high?}
-{Nursing question P4 (R8); nurses (R9).}
-{An alternative carrier solution must be possible; which ones per drug was not stated. \emph{Confirmed} as a need, values \emph{open}.}
-{The fill-up solution is already a field of every protocol. V3-06: an alternative is a separately approved protocol; the demo gets a fictitious adrenaline protocol in NaCl 0.9\,\% beside the glucose 5\,\% one. Whether the nurses meant the syringe's fill-up solution or a separate carrier infusion is still to be asked.}
-{\built{V3}}
-
-\gq{GQ3.7}{Act: result display}
-{What must the label of a prepared syringe show so that the second nurse can check it?}
-{Nursing question P1 (R8); nurses (R9).}
-{The prescription is in the electronic patient record; a coupling with a label printer, with initials and a check field, ``would be great''. \emph{Confirmed} as a wish.}
-{V3-07: a printable label sized for label rolls, with drug, concentration, rate, initials and a check field, printed through the normal print dialogue (FR-25). A direct printer protocol is future work.}
-{\built{V3}}
-
-\gq{GQ3.8}{Investigate: rounding}
-{Which draw step does a nurse use for an ampicillin dose of 25\,mg for a 750\,g neonate (100\,mg/kg per day in three doses)?}
-{Guided example A6 (R8); nurses (R9).}
-{The demo rounds too coarsely: it offers only 20 or 30\,mg, not 25\,mg. \emph{Confirmed} as a problem; the syringe used was not named.}
-{V3-08: a separate fictitious protocol for neonates under 1\,kg with a 1\,ml syringe in 0.01\,ml steps; the existing protocol keeps its syringe, because a 3.2\,kg dose of 1.1\,ml does not fit a 1\,ml syringe. \emph{Interpretation} until the clinic names its syringe; when the birth weight governs the dose stays open.}
-{\built{V3}}
-
-\gq{GQ3.9}{Act: design rules}
-{Who on the neonatal unit should write a protocol draft in Doseframe's protocol office, and who should approve it?}
-{Guided example A8 (R8); nurses and physicians (R9); hosted office (R10); request of 24 November.}
-{The nurses: ``beides ärztliche Tätigkeit'' (both are physicians' work); they did not edit or approve. Neither physician created a test protocol; the only test draft in the office is the nurses'. \emph{Confirmed} for the role; the office itself is \emph{untested} by physicians.}
-{Writing and approval stay physicians' roles (V3-10). A ten-minute office test was requested from the third senior physician and the MetaVision physician, who built the MetaVision protocols.}
-{\openq{}}
-
-\gq{GQ3.10}{Act: scope}
-{Which age measure does each age-dependent neonatal protocol use?}
-{Physician question K5 (R8); third senior physician and MetaVision physician (R9).}
-{It depends on the drug: gentamicin by gestational age, ampicillin by days of life, vancomycin by weight. The gestational week selects the dosing scheme; the dose then follows the current weight, but never less than the birth weight. Most perfusors depend on weight, not age. \emph{Confirmed}; thresholds \emph{open}.}
-{V3-09: age-dependent protocols are future work (Chapter~\ref{chap:future}); the result keeps saying that age is not checked.}
-{\futurework}

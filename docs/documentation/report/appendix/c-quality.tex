@@ -1,24 +1,5 @@
 \chapter{Quality and risks}\label{chap:quality}
 
-\section{Engineering practice}
-
-\begin{itemize}
-\item \textbf{Toolchain.} uv manages Python, the environment, and a committed lock file; Ruff lints and formats; ty type-checks in CI and as the editor's language server. Both must pass with zero findings. A Makefile wraps \texttt{install}, \texttt{lint}, \texttt{typecheck}, \texttt{test}, and \texttt{run}.
-\item \textbf{Tests.} Unit tests for the entities ring without I/O; application tests with an in-memory repository; contract tests between FastAPI models and domain objects; one end-to-end smoke test per interface language, which shows that 0.096 and 0,096 are the same number. Every confirmed worked example is a test. Each hot-spot has a test with a second implementation, which shows that the extension point works, not only the default plug-in.
-\item \textbf{Architecture checks.} An import-linter contract fails the build if a ring-1 package imports from an outer ring, and a check rejects conditional dispatch on medication or protocol type.
-\item \textbf{Development rules.} Each strategy, rounding rule, and check ships with a known-result test. Plug-ins are chosen through hot-spots, never through conditionals. Every number carries its unit in name and type. Protocol content and engine code change in separate commits.
-\end{itemize}
-
-\section{Indicators}
-
-\begin{itemize}
-\item Ruff and ty clean on every change.
-\item Near-full test coverage of the entities ring.
-\item All worked examples pass; one passing test per hot-spot.
-\item No conditional dispatch on medication or protocol type; ring-1 packages import nothing from outer rings.
-\item Progress counted against the nine functionalities and five hot-spots.
-\end{itemize}
-
 \section{Clinical validation}
 
 Correct formulas are necessary but not sufficient. A protocol version counts as reviewed only after its reference cases have been walked through with the clinician. Each inconsistency in the hospital's current tables, such as mixed per-minute and per-hour units for one drug, is resolved individually with the clinician and never corrected by guesswork. Scope requests, such as body-surface-area dosing, enter only through a new extension point.

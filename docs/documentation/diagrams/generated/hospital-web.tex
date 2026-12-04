@@ -1,0 +1,132 @@
+\begin{tikzpicture}[uml]
+\umldumpopen{uml-hospital-web}
+\draw[uml dependency] (-1.099,-0.350) -- (-1.099,-2.013) -- (-6.101,-2.013) -- (-6.101,-3.676);
+\draw[uml dependency] (-0.600,-0.350) -- (-0.600,-2.000) -- (-3.501,-2.000) -- (-3.501,-3.650);
+\draw[uml dependency] (-1.000,-0.350) -- (-1.000,-3.650);
+\draw[uml dependency] (0.300,-0.350) -- (0.300,-3.650);
+\draw[uml dependency] (-0.101,-0.350) -- (-0.101,-7.878) -- (0.051,-7.878);
+\draw[uml dependency] (0.549,-0.100) -- (2.973,-0.100) -- (2.973,-3.900) -- (5.397,-3.900);
+\draw[uml dependency] (-1.749,-0.100) -- (-2.632,-0.100) -- (-2.632,-7.899) -- (-3.094,-7.899);
+\draw[uml dependency] (0.549,-0.060) -- (2.473,-0.060) -- (2.473,-7.912) -- (3.018,-7.912);
+\draw[uml dependency] (3.694,-0.350) -- (3.694,-5.037) -- (-0.901,-5.037) -- (-0.901,-7.676);
+\draw[uml dependency] (4.010,-0.350) -- (4.010,-7.674);
+\draw[uml dependency] (-6.600,-4.324) -- (-6.600,-7.650);
+\draw[uml dependency] (-1.400,-4.350) -- (-1.400,-7.676);
+\draw[uml dependency] (-1.400,-8.324) -- (-1.400,-11.050);
+\draw[uml dependency] (-1.149,-13.500) -- (-1.500,-13.500) -- (-1.500,-16.513) -- (-1.851,-16.513);
+\draw[uml dependency] (0.000,-13.750) -- (0.000,-16.250);
+\draw[uml dependency] (1.149,-13.500) -- (1.500,-13.500) -- (1.500,-16.513) -- (1.851,-16.513);
+\draw[uml dependency] (3.501,-11.050) -- (3.501,-9.687) -- (-0.901,-9.687) -- (-0.901,-8.324);
+\draw[uml dependency] (4.982,-8.000) -- (6.152,-8.000);
+\node[uml single, uml instance] (c-WardGate) at (-6.60,0.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{WardGate}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-WardGate-1) at (c-WardGate.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-WardGate-2) at (c-WardGate.north east) {V1};
+\node[uml single, uml instance] (c-UsersPage) at (-3.90,0.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{UsersPage}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-UsersPage-1) at (c-UsersPage.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-UsersPage-2) at (c-UsersPage.north east) {V1};
+\node[uml single, uml instance] (c-CalculatePage) at (-0.60,0.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{CalculatePage}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-CalculatePage-1) at (c-CalculatePage.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-CalculatePage-2) at (c-CalculatePage.north east) {V1$\rightarrow$V3};
+\node[uml single, uml instance] (c-CrossCheckPage) at (4.20,0.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{CrossCheckPage}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-CrossCheckPage-1) at (c-CrossCheckPage.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-CrossCheckPage-2) at (c-CrossCheckPage.north east) {V1$\rightarrow$V3};
+\node[uml single, uml instance] (c-LanguageMenu) at (6.90,0.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{LanguageMenu}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-LanguageMenu-1) at (c-LanguageMenu.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-LanguageMenu-2) at (c-LanguageMenu.north east) {V3};
+\node[uml single, uml instance] (c-FlowHeader) at (-6.60,-4.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{FlowHeader}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-FlowHeader-1) at (c-FlowHeader.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-FlowHeader-2) at (c-FlowHeader.north east) {V1};
+\node[uml single, uml instance] (c-PatientStep) at (-4.00,-4.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{PatientStep}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-PatientStep-1) at (c-PatientStep.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-PatientStep-2) at (c-PatientStep.north east) {V1};
+\node[uml single, uml instance] (c-ProtocolStep) at (-1.40,-4.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{ProtocolStep}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ProtocolStep-1) at (c-ProtocolStep.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-ProtocolStep-2) at (c-ProtocolStep.north east) {V1$\rightarrow$V3};
+\node[uml single, uml instance] (c-SingleDosePanel) at (1.20,-4.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{SingleDosePanel}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-SingleDosePanel-1) at (c-SingleDosePanel.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-SingleDosePanel-2) at (c-SingleDosePanel.north east) {V2$\rightarrow$V3};
+\node[uml single, uml instance] (c-PrintSyringeLabel) at (6.60,-4.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{PrintSyringeLabel}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-PrintSyringeLabel-1) at (c-PrintSyringeLabel.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-PrintSyringeLabel-2) at (c-PrintSyringeLabel.north east) {V3};
+\node[uml single, uml instance] (c-Stepper) at (-6.60,-8.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{Stepper}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Stepper-1) at (c-Stepper.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-Stepper-2) at (c-Stepper.north east) {V1};
+\node[uml single, uml instance] (c-useStepFlow) at (-4.00,-8.00) {{\fontsize{5.5}{6.5}\selectfont «hook, instance»}\\\textbf{useStepFlow}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-useStepFlow-1) at (c-useStepFlow.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-useStepFlow-2) at (c-useStepFlow.north east) {V1};
+\node[uml single, uml instance] (c-ProtocolName) at (-1.40,-8.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{ProtocolName}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ProtocolName-1) at (c-ProtocolName.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-ProtocolName-2) at (c-ProtocolName.north east) {V3};
+\node[uml single, uml instance] (c-CalculationPath) at (1.20,-8.00) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{CalculationPath}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-CalculationPath-1) at (c-CalculationPath.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-CalculationPath-2) at (c-CalculationPath.north east) {V1$\rightarrow$V3};
+\node[uml single, uml instance] (c-useLiveResult) at (4.00,-8.00) {{\fontsize{5.5}{6.5}\selectfont «hook, instance»}\\\textbf{useLiveResult}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-useLiveResult-1) at (c-useLiveResult.north west) {F};\node[uml tag, fill=umlVtwo, anchor=south east] (t-useLiveResult-2) at (c-useLiveResult.north east) {V2};
+\node[uml single, uml instance] (c-ApiError) at (6.80,-8.00) {{\fontsize{5.5}{6.5}\selectfont «instance»}\\\textbf{ApiError}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ApiError-1) at (c-ApiError.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-ApiError-2) at (c-ApiError.north east) {V1};
+\node[uml single, uml instance] (c-VersionBadge) at (-1.40,-11.40) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{VersionBadge}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-VersionBadge-1) at (c-VersionBadge.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-VersionBadge-2) at (c-VersionBadge.north east) {V3};
+\node[uml single, uml instance] (c-OfficePage) at (4.00,-11.40) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{OfficePage}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-OfficePage-1) at (c-OfficePage.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-OfficePage-2) at (c-OfficePage.north east) {V1};
+\node[uml single, uml instance] (c-VersionPage) at (0.00,-13.40) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{VersionPage}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-VersionPage-1) at (c-VersionPage.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-VersionPage-2) at (c-VersionPage.north east) {V1$\rightarrow$V3};
+\node[uml single, uml instance] (c-ProtocolForm) at (-3.00,-16.60) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{ProtocolForm}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ProtocolForm-1) at (c-ProtocolForm.north west) {F};\node[uml tag, fill=umlVthree, anchor=south east] (t-ProtocolForm-2) at (c-ProtocolForm.north east) {V1$\rightarrow$V3};
+\node[uml single, uml instance] (c-ChangesView) at (0.00,-16.60) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{ChangesView}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ChangesView-1) at (c-ChangesView.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-ChangesView-2) at (c-ChangesView.north east) {V1};
+\node[uml single, uml instance] (c-ReviewPanel) at (3.00,-16.60) {{\fontsize{5.5}{6.5}\selectfont «component, instance»}\\\textbf{ReviewPanel}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ReviewPanel-1) at (c-ReviewPanel.north west) {F};\node[uml tag, fill=umlVone, anchor=south east] (t-ReviewPanel-2) at (c-ReviewPanel.north east) {V1};
+\umldump{c-WardGate}
+\umldump{t-WardGate-1}
+\umldump{t-WardGate-2}
+\umldump{c-UsersPage}
+\umldump{t-UsersPage-1}
+\umldump{t-UsersPage-2}
+\umldump{c-CalculatePage}
+\umldump{t-CalculatePage-1}
+\umldump{t-CalculatePage-2}
+\umldump{c-CrossCheckPage}
+\umldump{t-CrossCheckPage-1}
+\umldump{t-CrossCheckPage-2}
+\umldump{c-LanguageMenu}
+\umldump{t-LanguageMenu-1}
+\umldump{t-LanguageMenu-2}
+\umldump{c-FlowHeader}
+\umldump{t-FlowHeader-1}
+\umldump{t-FlowHeader-2}
+\umldump{c-PatientStep}
+\umldump{t-PatientStep-1}
+\umldump{t-PatientStep-2}
+\umldump{c-ProtocolStep}
+\umldump{t-ProtocolStep-1}
+\umldump{t-ProtocolStep-2}
+\umldump{c-SingleDosePanel}
+\umldump{t-SingleDosePanel-1}
+\umldump{t-SingleDosePanel-2}
+\umldump{c-PrintSyringeLabel}
+\umldump{t-PrintSyringeLabel-1}
+\umldump{t-PrintSyringeLabel-2}
+\umldump{c-Stepper}
+\umldump{t-Stepper-1}
+\umldump{t-Stepper-2}
+\umldump{c-useStepFlow}
+\umldump{t-useStepFlow-1}
+\umldump{t-useStepFlow-2}
+\umldump{c-ProtocolName}
+\umldump{t-ProtocolName-1}
+\umldump{t-ProtocolName-2}
+\umldump{c-CalculationPath}
+\umldump{t-CalculationPath-1}
+\umldump{t-CalculationPath-2}
+\umldump{c-useLiveResult}
+\umldump{t-useLiveResult-1}
+\umldump{t-useLiveResult-2}
+\umldump{c-ApiError}
+\umldump{t-ApiError-1}
+\umldump{t-ApiError-2}
+\umldump{c-VersionBadge}
+\umldump{t-VersionBadge-1}
+\umldump{t-VersionBadge-2}
+\umldump{c-OfficePage}
+\umldump{t-OfficePage-1}
+\umldump{t-OfficePage-2}
+\umldump{c-VersionPage}
+\umldump{t-VersionPage-1}
+\umldump{t-VersionPage-2}
+\umldump{c-ProtocolForm}
+\umldump{t-ProtocolForm-1}
+\umldump{t-ProtocolForm-2}
+\umldump{c-ChangesView}
+\umldump{t-ChangesView-1}
+\umldump{t-ChangesView-2}
+\umldump{c-ReviewPanel}
+\umldump{t-ReviewPanel-1}
+\umldump{t-ReviewPanel-2}
+\umldumpclose
+\end{tikzpicture}

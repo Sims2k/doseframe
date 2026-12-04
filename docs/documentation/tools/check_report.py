@@ -31,6 +31,32 @@ CANVAS_FIELDS = (
 )
 
 
+BODY_BUDGET = 62  # accepted 3 Dec 2026: 62 body pages, no external limit
+CARD = re.compile(r"\\begin\{gqcard\}\{(GQ\d+\.\d+)\}")
+CITE = re.compile(r"\\gqrefs?\{([^{}]+)\}")
+OVERFULL = re.compile(r"Overfull \\hbox \(([\d.]+)pt too wide\)[^\n]*")
+
+
+def gq_cards_and_refs(tex_files: list[Path]) -> list[str]:
+    """Every cited guiding question has a card, and every card is cited somewhere."""
+    cards: set[str] = set()
+    cited: set[str] = set()
+    for file in tex_files:
+        source = without_comments(file.read_text())
+        cards |= set(CARD.findall(source))
+        for group in CITE.findall(source):
+            cited |= {p.strip() for p in group.split(",") if re.fullmatch(r"GQ\d+\.\d+", p.strip())}
+    key = lambda g: tuple(int(n) for n in g[2:].split("."))  # noqa: E731
+    return [f"{g} cited but has no card" for g in sorted(cited - cards, key=key)] + [
+        f"{g} has a card but is never cited" for g in sorted(cards - cited, key=key)
+    ]
+
+
+def overfull_boxes(log: str, limit_pt: float = 2.0) -> list[str]:
+    """Horizontal boxes wider than the text block by more than `limit_pt`."""
+    return [m.group(0).strip() for m in OVERFULL.finditer(log) if float(m.group(1)) > limit_pt]
+
+
 def main_body_pages(aux: str) -> list[str]:
     pages = []
     for label in ("report:mainstart", "report:mainend"):
@@ -41,7 +67,7 @@ def main_body_pages(aux: str) -> list[str]:
     count = pages[1] - pages[0] + 1
     if count < 1:
         return ["main body end precedes its start"]
-    return [f"main body {count} pages > 40"] if count > 40 else []
+    return [f"main body {count} pages > {BODY_BUDGET}"] if count > BODY_BUDGET else []
 
 
 def no_undefined_refs(log: str) -> list[str]:
@@ -134,6 +160,33 @@ def diagram_classes_exist(tex_files: list[Path], code_roots: list[Path]) -> list
     ]
 
 
+def uml_overlaps(build_dir: Path, keys: tuple[str, ...] | None = None) -> list[str]:
+    """Overlap check of every class-diagram view from the boxes its last build measured."""
+    from tools.uml.overlap import check_overlaps, read_boxes  # noqa: PLC0415
+    from tools.uml.render import lines_for  # noqa: PLC0415
+    from tools.uml.views import ALL_VIEWS as VIEWS  # noqa: PLC0415
+
+    problems: list[str] = []
+    for view in VIEWS:
+        if keys is not None and view.key not in keys:
+            continue
+        file = build_dir / f"uml-{view.key}.boxes"
+        if not file.exists():
+            problems.append(f"no boxes for {view.key} (run python -m tools.uml.build)")
+            continue
+        boxes = read_boxes(file.read_text())
+        problems += [f"{view.key}: {p}" for p in check_overlaps(boxes, lines_for(view, boxes))]
+    return problems
+
+
+def class_model_problems() -> list[str]:
+    """The class diagram's model agrees with the code (tools/uml/verify.py)."""
+    from tools.uml.classes import CLASSES, RELATIONS, ROOTS  # noqa: PLC0415
+    from tools.uml.verify import verify  # noqa: PLC0415
+
+    return verify(CLASSES, RELATIONS, ROOTS)
+
+
 def without_comments(source: str) -> str:
     return re.sub(r"(?<!\\)%[^\n]*", "", source)
 
@@ -173,6 +226,10 @@ def main() -> int:
             "main_body_pages": main_body_pages(aux),
             "no_undefined_refs": no_undefined_refs(log),
             "canvas_fields_complete": canvas_fields_complete(aux),
+            "gq_cards_and_refs": gq_cards_and_refs(sorted(source_files(root))),
+            "overfull_boxes": overfull_boxes(log),
+            "class_model_matches_code": class_model_problems(),
+            "uml_overlaps": uml_overlaps(root.parent / "build" / "uml"),
             "diagram_classes_exist": diagram_classes_exist(
                 diagrams,
                 [

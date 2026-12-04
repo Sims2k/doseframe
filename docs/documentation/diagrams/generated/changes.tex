@@ -1,0 +1,59 @@
+\begin{tikzpicture}[font=\sffamily\scriptsize,
+  chip/.style={draw=inkColor!35, rounded corners=1pt, inner sep=1.3pt, text width=4.45cm},
+  colhead/.style={text=white, font=\sffamily\bfseries\small, inner sep=3pt, text width=4.45cm},
+  sub/.style={text=mutedColor, font=\sffamily\scriptsize\itshape, inner sep=1.3pt, text width=4.45cm}]
+\node[colhead, fill=umlVone, anchor=north west] (n0x0) at (0.00,0) {V1 (14 Oct)};
+\node[sub, anchor=north west] (n0x1) at ([yshift=-1.2pt]n0x0.south west) {added (71)};
+\node[chip, fill=umlFramework, anchor=north west] (n0x2) at ([yshift=-1.2pt]n0x1.south west) {governance\hfill 15};
+\node[chip, fill=umlFramework, anchor=north west] (n0x3) at ([yshift=-1.2pt]n0x2.south west) {calculation\hfill 11};
+\node[chip, fill=umlFramework, anchor=north west] (n0x4) at ([yshift=-1.2pt]n0x3.south west) {rounding-checks\hfill 8};
+\node[chip, fill=umlFramework, anchor=north west] (n0x5) at ([yshift=-1.2pt]n0x4.south west) {use-cases\hfill 11};
+\node[chip, fill=umlInstance, anchor=north west] (n0x6) at ([yshift=-1.2pt]n0x5.south west) {hospital-python\hfill 10};
+\node[chip, fill=umlInstance, anchor=north west] (n0x7) at ([yshift=-1.2pt]n0x6.south west) {hospital-web\hfill 16};
+\node[colhead, fill=umlVtwo, anchor=north west] (n1x0) at (4.95,0) {V2 (23 Oct)};
+\node[sub, anchor=north west] (n1x1) at ([yshift=-1.2pt]n1x0.south west) {added (9)};
+\node[chip, fill=umlFramework, anchor=north west] (n1x2) at ([yshift=-1.2pt]n1x1.south west) {\texttt{InfusionScheme}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ2.3}};
+\node[chip, fill=umlFramework, anchor=north west] (n1x3) at ([yshift=-1.2pt]n1x2.south west) {\texttt{SingleDoseScheme}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ2.3}};
+\node[chip, fill=umlFramework, anchor=north west] (n1x4) at ([yshift=-1.2pt]n1x3.south west) {\texttt{SingleDoseStrategy}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ2.3}};
+\node[chip, fill=umlFramework, anchor=north west] (n1x5) at ([yshift=-1.2pt]n1x4.south west) {\texttt{DividedDailyDoseStrategy}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ2.3}};
+\node[chip, fill=umlFramework, anchor=north west] (n1x6) at ([yshift=-1.2pt]n1x5.south west) {\texttt{NearestStepRounding}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ2.3}};
+\node[chip, fill=umlFramework, anchor=north west] (n1x7) at ([yshift=-1.2pt]n1x6.south west) {\texttt{CalculateSingleDoseUseCase}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ2.3}};
+\node[chip, fill=umlFramework, anchor=north west] (n1x8) at ([yshift=-1.2pt]n1x7.south west) {\texttt{SingleDoseResult}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ2.3}};
+\node[chip, fill=umlInstance, anchor=north west] (n1x9) at ([yshift=-1.2pt]n1x8.south west) {\texttt{useLiveResult}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ2.2}};
+\node[chip, fill=umlInstance, anchor=north west] (n1x10) at ([yshift=-1.2pt]n1x9.south west) {\texttt{SingleDosePanel}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ2.3}};
+\node[sub, anchor=north west] (n1x11) at ([yshift=-1.2pt]n1x10.south west) {members changed (3)};
+\node[chip, fill=umlFramework, anchor=north west] (n1x12) at ([yshift=-1.2pt]n1x11.south west) {\texttt{PreparationScheme}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ2.3}};
+\node[chip, fill=umlInstance, anchor=north west] (n1x13) at ([yshift=-1.2pt]n1x12.south west) {\texttt{ApiServices}};
+\node[chip, fill=umlInstance, anchor=north west] (n1x14) at ([yshift=-1.2pt]n1x13.south west) {\texttt{DoseframeContainer}};
+\node[colhead, fill=umlVthree, anchor=north west] (n2x0) at (9.90,0) {V3 (27 Nov)};
+\node[sub, anchor=north west] (n2x1) at ([yshift=-1.2pt]n2x0.south west) {added (8)};
+\node[chip, fill=umlFramework, anchor=north west] (n2x2) at ([yshift=-1.2pt]n2x1.south west) {\texttt{ProtocolTitle}};
+\node[chip, fill=umlFramework, anchor=north west] (n2x3) at ([yshift=-1.2pt]n2x2.south west) {\texttt{ChooseStep}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ3.2}};
+\node[chip, fill=umlFramework, anchor=north west] (n2x4) at ([yshift=-1.2pt]n2x3.south west) {\texttt{SettingStep}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ3.1}};
+\node[chip, fill=umlFramework, anchor=north west] (n2x5) at ([yshift=-1.2pt]n2x4.south west) {\texttt{DoseOption}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ3.2}};
+\node[chip, fill=umlInstance, anchor=north west] (n2x6) at ([yshift=-1.2pt]n2x5.south west) {\texttt{PrintSyringeLabel}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ3.7}};
+\node[chip, fill=umlInstance, anchor=north west] (n2x7) at ([yshift=-1.2pt]n2x6.south west) {\texttt{ProtocolName}};
+\node[chip, fill=umlInstance, anchor=north west] (n2x8) at ([yshift=-1.2pt]n2x7.south west) {\texttt{VersionBadge}};
+\node[chip, fill=umlInstance, anchor=north west] (n2x9) at ([yshift=-1.2pt]n2x8.south west) {\texttt{LanguageMenu}};
+\node[sub, anchor=north west] (n2x10) at ([yshift=-1.2pt]n2x9.south west) {members changed (20)};
+\node[chip, fill=umlFramework, anchor=north west] (n2x11) at ([yshift=-1.2pt]n2x10.south west) {\texttt{ProtocolVersion}};
+\node[chip, fill=umlFramework, anchor=north west] (n2x12) at ([yshift=-1.2pt]n2x11.south west) {\texttt{VersionContent}};
+\node[chip, fill=umlFramework, anchor=north west] (n2x13) at ([yshift=-1.2pt]n2x12.south west) {\texttt{ReferenceCase}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ3.2}};
+\node[chip, fill=umlFramework, anchor=north west] (n2x14) at ([yshift=-1.2pt]n2x13.south west) {\texttt{RoundingPolicy}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ3.2}};
+\node[chip, fill=umlFramework, anchor=north west] (n2x15) at ([yshift=-1.2pt]n2x14.south west) {\texttt{NoAutoRounding}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ3.2}};
+\node[chip, fill=umlFramework, anchor=north west] (n2x16) at ([yshift=-1.2pt]n2x15.south west) {\texttt{NearestStepRounding}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ2.3}};
+\node[chip, fill=umlFramework, anchor=north west] (n2x17) at ([yshift=-1.2pt]n2x16.south west) {\texttt{ProtocolOffice}};
+\node[chip, fill=umlFramework, anchor=north west] (n2x18) at ([yshift=-1.2pt]n2x17.south west) {\texttt{CalculationResult}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ3.1}};
+\node[chip, fill=umlFramework, anchor=north west] (n2x19) at ([yshift=-1.2pt]n2x18.south west) {\texttt{SingleDoseResult}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ2.3}};
+\node[chip, fill=umlFramework, anchor=north west] (n2x20) at ([yshift=-1.2pt]n2x19.south west) {\texttt{ReverseCheckResult}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ3.4}};
+\node[chip, fill=umlFramework, anchor=north west] (n2x21) at ([yshift=-1.2pt]n2x20.south west) {\texttt{VersionRef}};
+\node[chip, fill=umlInstance, anchor=north west] (n2x22) at ([yshift=-1.2pt]n2x21.south west) {\texttt{SqlProtocolRepository}};
+\node[chip, fill=umlInstance, anchor=north west] (n2x23) at ([yshift=-1.2pt]n2x22.south west) {\texttt{ContentCodec}};
+\node[chip, fill=umlInstance, anchor=north west] (n2x24) at ([yshift=-1.2pt]n2x23.south west) {\texttt{CalculatePage}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ3.1}};
+\node[chip, fill=umlInstance, anchor=north west] (n2x25) at ([yshift=-1.2pt]n2x24.south west) {\texttt{CrossCheckPage}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ3.5}};
+\node[chip, fill=umlInstance, anchor=north west] (n2x26) at ([yshift=-1.2pt]n2x25.south west) {\texttt{VersionPage}};
+\node[chip, fill=umlInstance, anchor=north west] (n2x27) at ([yshift=-1.2pt]n2x26.south west) {\texttt{ProtocolStep}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ3.3}};
+\node[chip, fill=umlInstance, anchor=north west] (n2x28) at ([yshift=-1.2pt]n2x27.south west) {\texttt{CalculationPath}};
+\node[chip, fill=umlInstance, anchor=north west] (n2x29) at ([yshift=-1.2pt]n2x28.south west) {\texttt{SingleDosePanel}\hfill{\color{mutedColor}\fontsize{5.5}{6}\selectfont GQ2.3}};
+\node[chip, fill=umlInstance, anchor=north west] (n2x30) at ([yshift=-1.2pt]n2x29.south west) {\texttt{ProtocolForm}};
+\end{tikzpicture}

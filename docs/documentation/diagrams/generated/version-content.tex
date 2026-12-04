@@ -1,0 +1,90 @@
+\begin{tikzpicture}[uml]
+\umldumpopen{uml-version-content}
+\draw[uml composition] (0.000,-0.364) -- (0.000,-3.490);
+\node[uml label, anchor=west] at (0.080,-1.927) (l-ProtocolVersion-composition-VersionContent) {content};
+\node[uml mult, anchor=north east] at (-0.060,-0.484) (m1-ProtocolVersion-composition-VersionContent) {1};
+\node[uml mult, anchor=south east] at (-0.060,-3.370) (m2-ProtocolVersion-composition-VersionContent) {1};
+\draw[uml composition] (-1.680,-3.490) -- (-1.680,-2.099) -- (-3.567,-2.099);
+\node[uml label, anchor=south] at (-2.624,-2.039) (l-VersionContent-composition-WeightScope) {weight\_scope};
+\node[uml mult, anchor=south west] at (-1.620,-3.370) (m1-VersionContent-composition-WeightScope) {1};
+\node[uml mult, anchor=north west] at (-3.447,-2.149) (m2-VersionContent-composition-WeightScope) {1};
+\draw[uml composition] (-1.200,-6.510) -- (-1.200,-9.961) -- (-5.824,-9.961) -- (-5.824,-16.154);
+\node[uml label, anchor=west] at (-5.744,-13.058) (l-VersionContent-composition-PreparationScheme) {scheme};
+\node[uml mult, anchor=north east] at (-1.260,-6.630) (m1-VersionContent-composition-PreparationScheme) {1};
+\node[uml mult, anchor=south east] at (-5.884,-16.034) (m2-VersionContent-composition-PreparationScheme) {1};
+\draw[uml composition] (2.320,-6.510) -- (2.320,-10.601);
+\node[uml label, anchor=west] at (2.400,-8.556) (l-VersionContent-composition-ReferenceCase) {reference\_cases};
+\node[uml mult, anchor=north east] at (2.260,-6.630) (m1-VersionContent-composition-ReferenceCase) {1};
+\node[uml mult, anchor=south west] at (2.380,-10.481) (m2-VersionContent-composition-ReferenceCase) {1..*};
+\draw[uml composition] (-0.543,-6.510) -- (-0.543,-10.745);
+\node[uml label, anchor=west] at (-0.463,-8.627) (l-VersionContent-composition-Limit) {limits};
+\node[uml mult, anchor=north east] at (-0.603,-6.630) (m1-VersionContent-composition-Limit) {1};
+\node[uml mult, anchor=south east] at (-0.603,-10.625) (m2-VersionContent-composition-Limit) {0..*};
+\draw[uml association] (1.680,-3.490) -- (1.680,-2.355) -- (3.259,-2.355);
+\node[uml label, anchor=south] at (2.470,-2.295) (l-VersionContent-association-DeviceProfile) {device};
+\node[uml mult, anchor=south west] at (1.740,-3.090) (m1-VersionContent-association-DeviceProfile) {0..*};
+\node[uml mult, anchor=north east] at (3.139,-2.405) (m2-VersionContent-association-DeviceProfile) {0..1};
+\draw[uml association] (-5.600,-6.090) -- (-5.600,-2.462);
+\node[uml label, anchor=west] at (-5.520,-4.276) (l-ProtocolTitle-association-WeightScope) {weight};
+\node[uml mult, anchor=south east] at (-5.660,-5.970) (m1-ProtocolTitle-association-WeightScope) {0..*};
+\node[uml mult, anchor=north east] at (-5.660,-2.582) (m2-ProtocolTitle-association-WeightScope) {1};
+\draw[uml dependency] (-6.400,-9.110) -- (-6.400,-16.154);
+\node[uml label, anchor=east] at (-6.480,-12.632) (l-ProtocolTitle-dependency-PreparationScheme) {named from};
+\node[uml class, uml framework] (c-VersionContent) at (0.00,-5.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{VersionContent}\nodepart{two}review\_due : date [0..1]\\rounding\_policy\_key : str\\usual\_dose\_units : list[Unit]\\max\_rounding\_deviation\_pct : Decimal [0..1]\\notes : list[str]\\fictitious : bool\nodepart{three}+ validate(...) : list[Finding]\\+ evaluate\_cases(setup) : list[CaseResult]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-VersionContent-1) at (c-VersionContent.north west) {E};\node[uml tag, fill=umlVthree, anchor=south east] (t-VersionContent-2) at (c-VersionContent.north east) {V1$\rightarrow$V3};
+\node[uml class, uml framework] (c-WeightScope) at (-5.60,-1.60) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{WeightScope}\nodepart{two}lower : Quantity [0..1]\\upper : Quantity [0..1]\nodepart{three}+ contains(weight : Quantity) : bool};
+\node[uml tag, fill=umlRing, anchor=south west] (t-WeightScope-1) at (c-WeightScope.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-WeightScope-2) at (c-WeightScope.north east) {V1};
+\node[uml class, uml framework] (c-ProtocolTitle) at (-5.60,-7.60) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{ProtocolTitle}\nodepart{two}drug : str\\strength : Quantity [0..1]\\carrier : str [0..1]\\syringe : Quantity [0..1]\\weight : WeightScope\\addition : str\nodepart{three}+ text() : str\\+ shown\_with(plausible [0..1]) : ProtocolTitle};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ProtocolTitle-1) at (c-ProtocolTitle.north west) {E};\node[uml tag, fill=umlVthree, anchor=south east] (t-ProtocolTitle-2) at (c-ProtocolTitle.north east) {V3};
+\node[uml class, uml framework] (c-DeviceProfile) at (5.60,-1.60) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{DeviceProfile}\nodepart{two}name : str\\step\_size : Quantity [0..1]\\settable\_range : Range [0..1]\\approved\_range : Range [0..1]\\low\_rate\_warning\_below : Quantity [0..1]\nodepart{three}};
+\node[uml tag, fill=umlRing, anchor=south west] (t-DeviceProfile-1) at (c-DeviceProfile.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-DeviceProfile-2) at (c-DeviceProfile.north east) {V1};
+\node[uml class, uml framework] (c-Limit) at (-1.20,-12.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{Limit}\nodepart{two}target : LimitTarget\\severity : Severity\\justification : str\\lower : Quantity [0..1]\\upper : Quantity [0..1]\nodepart{three}+ violated\_by(value : Quantity) : Quantity [0..1]};
+\node[uml tag, fill=umlRing, anchor=south west] (t-Limit-1) at (c-Limit.north west) {E};\node[uml tag, fill=umlVone, anchor=south east] (t-Limit-2) at (c-Limit.north east) {V1};
+\node[uml class, uml framework] (c-ReferenceCase) at (5.00,-12.00) {{\fontsize{5.5}{6.5}\selectfont «frozen spot»}\\\textbf{ReferenceCase}\nodepart{two}direction : CaseDirection\\weight : Quantity\\input : Quantity\\expected : Quantity\\stock\_label : str [0..1]\\expected\_volume : Quantity [0..1]\nodepart{three}+ evaluate(scheme, dose\_unit, setup) : CaseResult};
+\node[uml tag, fill=umlRing, anchor=south west] (t-ReferenceCase-1) at (c-ReferenceCase.north west) {E};\node[uml tag, fill=umlVthree, anchor=south east] (t-ReferenceCase-2) at (c-ReferenceCase.north east) {V1$\rightarrow$V3};
+\node[uml ghost] (c-ProtocolVersion) at (0.00,0.00) {\textbf{ProtocolVersion}\\{\fontsize{5}{6}\selectfont see governance}};
+\node[uml ghost] (c-PreparationScheme) at (-6.40,-16.50) {\textbf{\textit{PreparationScheme}}\\{\fontsize{5}{6}\selectfont see calculation}};
+\umldump{c-VersionContent}
+\umldump{t-VersionContent-1}
+\umldump{t-VersionContent-2}
+\umldump{c-WeightScope}
+\umldump{t-WeightScope-1}
+\umldump{t-WeightScope-2}
+\umldump{c-ProtocolTitle}
+\umldump{t-ProtocolTitle-1}
+\umldump{t-ProtocolTitle-2}
+\umldump{c-DeviceProfile}
+\umldump{t-DeviceProfile-1}
+\umldump{t-DeviceProfile-2}
+\umldump{c-Limit}
+\umldump{t-Limit-1}
+\umldump{t-Limit-2}
+\umldump{c-ReferenceCase}
+\umldump{t-ReferenceCase-1}
+\umldump{t-ReferenceCase-2}
+\umldump{c-ProtocolVersion}
+\umldump{c-PreparationScheme}
+\umldump{l-ProtocolVersion-composition-VersionContent}
+\umldump{m1-ProtocolVersion-composition-VersionContent}
+\umldump{m2-ProtocolVersion-composition-VersionContent}
+\umldump{l-VersionContent-composition-WeightScope}
+\umldump{m1-VersionContent-composition-WeightScope}
+\umldump{m2-VersionContent-composition-WeightScope}
+\umldump{l-VersionContent-composition-PreparationScheme}
+\umldump{m1-VersionContent-composition-PreparationScheme}
+\umldump{m2-VersionContent-composition-PreparationScheme}
+\umldump{l-VersionContent-composition-ReferenceCase}
+\umldump{m1-VersionContent-composition-ReferenceCase}
+\umldump{m2-VersionContent-composition-ReferenceCase}
+\umldump{l-VersionContent-composition-Limit}
+\umldump{m1-VersionContent-composition-Limit}
+\umldump{m2-VersionContent-composition-Limit}
+\umldump{l-VersionContent-association-DeviceProfile}
+\umldump{m1-VersionContent-association-DeviceProfile}
+\umldump{m2-VersionContent-association-DeviceProfile}
+\umldump{l-ProtocolTitle-association-WeightScope}
+\umldump{m1-ProtocolTitle-association-WeightScope}
+\umldump{m2-ProtocolTitle-association-WeightScope}
+\umldump{l-ProtocolTitle-dependency-PreparationScheme}
+\umldumpclose
+\end{tikzpicture}
