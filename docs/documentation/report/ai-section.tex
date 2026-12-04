@@ -72,7 +72,7 @@ result; run it and see it fail; implement time first, then amount; run it and se
 E  AssertionError: At index 2 diff: 'to_dose_unit' != 'to_time_unit'
 FAILED tests/calculation/test_relation.py::test_reverse_calculation_changes_time_before_amount
 \end{lstlisting}
-After the change the same test passed and the full suite stayed green (commit \texttt{61f2473}). The test checks
+After the change the same test passed and the full suite stayed green (commit \texttt{e4f4d85}). The test checks
 more than the names of the steps: each step must start from the previous step's result, and the final dose must
 equal the direct conversion.
 
