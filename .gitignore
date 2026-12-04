@@ -46,3 +46,6 @@ private/
 
 # Agent session transcripts (may hold secrets)
 *this-session-is-being-continued*.txt
+
+# Local agent tooling settings
+.claude/
