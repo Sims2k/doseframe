@@ -12,8 +12,6 @@
     "A different user approved the test draft; it appeared at bedside and was then withdrawn."
   ],
   "shots": [
-    "01-ward-gate",
-    "02-medication-weight",
     "03-protocol",
     "04-perfusor-inputs",
     "05-perfusor-result",
@@ -21,10 +19,7 @@
     "07-reverse-check",
     "09-single-dose",
     "10-blocked",
-    "11-office-overview",
-    "12-office-draft",
     "13-office-review",
-    "14-office-approved",
     "15-protocol-name-badge"
   ],
   "unavailable": [

@@ -1,5 +1,3 @@
-.firecrawl/
-
 # LaTeX build files
 *.aux
 *.log
@@ -26,23 +24,12 @@ dist/
 *.sqlite3
 *.db
 
-# Rendered PDF pages for visual checks (docs/documentation/tools/render_pages.py)
-.render/
-
 # Local secrets
 .env
 
-# Local operator state, nested clones and agent transcripts (may hold secrets)
-runtime/
-repo/
-codex-session-*.md
-
-# generated class-diagram build scratch
+# Generated class-diagram build scratch
 docs/documentation/build/uml/
 docs/documentation/uml-*.boxes
 
-# Private material (course, hospital sources, reviews, monograph) lives in a separate private checkout
-private/
-
-# Agent session transcripts (may hold secrets)
-*this-session-is-being-continued*.txt
+# Local agent tooling
+.claude/
